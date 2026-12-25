@@ -1,0 +1,3 @@
+FROM goldstandard/popgen:1.0
+ENV HOME=/tmp MPLCONFIGDIR=/tmp JUPYTER_PLATFORM_DIRS=1
+WORKDIR /course
