@@ -1,0 +1,825 @@
+---
+title: "31a · From spectra to peptides"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A mass spectrometer measures the mass of small pieces of proteins. How do we find out which proteins were in the tube, and how many of our answers are wrong?
+
+**What you need**
+
+* the image `goldstandard/m31-r:1.0`, built from `modules/31_proteomics/Dockerfile`;
+* about 4 minutes on four cores and 6 GB of memory;
+* no other files. This document downloads its own data (0.43 GB).
+
+```bash
+env/build.sh r                                             # Bioconductor, once
+docker build -t goldstandard/m31-r:1.0 modules/31_proteomics   # this module, with the search engine Sage
+DATA_RW=1 tools/render.sh m31-r modules/31_proteomics/31a_spectra_to_peptides.Rmd
+```
+
+**How we check the answers**
+
+* we compute masses, digestion, a small search engine and the FDR ourselves, and compare them with programs;
+* we put false proteins (traps) into the database. Each hit on a trap is an error that we can count;
+* in this sample four proteins were added in known amounts. We must find the planted ratios.
+
+Part b (`31b_peptides_to_proteins`) asks which proteins change. Part c (`31c_dia`) is about a newer way to measure.
+
+## The biology
+
+**Why proteins?** Proteins do most of the work in a cell. The amount of RNA does not tell us everything about them: proteins live longer or shorter, they get modified, and they move.
+
+**Why pieces?** Whole proteins are hard to measure. So they are cut into **peptides**. The enzyme trypsin cuts after the amino acids K and R. Peptides are easier to separate, they get a charge easily, and they break in a way that we can predict (Dupree *et al.*, 2020).
+
+![From the sample to the protein](figures/Dupree2020_fig1.jpg)
+
+**Figure 1. The whole experiment.** Top left: proteins are taken from cells, blood or tissue. In the older way (black arrows) they are separated on a gel, and a piece of the gel is cut out. In the common way today (red arrows) all proteins are cut in solution. The peptides go through a column, which separates them by time, and then into the mass spectrometer. It makes two kinds of spectra: MS (all peptides at this moment) and MS/MS (the pieces of one peptide). A program compares them with a database of proteins.
+
+**What to take from it:** we never see a protein. We see peptides and conclude that the protein was there. All steps of this lesson follow the way back, from spectrum to protein.
+
+*Source: Fig. 1 of Dupree et al. (2020), Proteomes 8:14, [10.3390/proteomes8030014](https://doi.org/10.3390/proteomes8030014). CC BY.*
+
+![How a peptide breaks](figures/Dupree2020_fig2.jpg)
+
+**Figure 2. Reading a peptide from its pieces.** A: one peptide (VGWPAK) is chosen and hit by gas atoms. It breaks between two amino acids. The piece with the start of the peptide is called b (purple), the one with the end is called y (red). In the spectrum, the distance between two neighbours of the same kind is the mass of one amino acid. B: the names for all places where the chain can break.
+
+**What to take from it:** the spectrum is like a ladder, and each step has the size of one amino acid. Leucine and isoleucine have exactly the same mass, so no ladder can separate them.
+
+*Source: Fig. 2 of Dupree et al. (2020), as above. CC BY.*
+
+**Two ways to choose peptides.** In **DDA** (data-dependent acquisition) the machine picks the strongest peptides at each moment and breaks them one by one. This lesson uses DDA. In **DIA** it breaks everything in a wide window at once (part c).
+
+**Labels.** Our sample has **TMT** labels. Six samples get six chemical labels with the same total mass, and are mixed. The same peptide from all six samples gives one peak. When the peptide breaks, each label sends out its own small ion (126 to 131). Its height tells how much came from each sample.
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 look | the run, one spectrum, isotopes and charge | Gatto and Christoforou 2014 ‡ |
+| 2 masses | mass of a peptide and of its pieces | |
+| 3 digest | cut all proteins in the computer | Dupree *et al.* 2020 |
+| 4 search | our own small search engine | Lazear 2023 ‡; Kong *et al.* 2017 |
+| 5 full search | Sage, and a correction of the masses | Lazear 2023 ‡ |
+| 6 how many are wrong? | FDR with decoys, tested with traps | Elias and Gygi 2007 ‡ |
+| 7 better scores | learn from the data | Käll *et al.* 2007 |
+| 8 amounts | reporter ions against the planted ratios | Ting *et al.* 2011 |
+| 9 proteins | from peptides to proteins | |
+
+## The mathematics
+
+**Mass over charge.** A peptide of mass $M$ with $z$ extra protons is seen at
+
+$$ \frac{m}{z} = \frac{M + z \cdot 1.00728}{z} $$
+
+**Example:** $M = 1000$, two charges: $m/z = 501.007$. Some carbon atoms are heavier by 1.003 (the isotope $^{13}$C). So each peptide gives a row of peaks with a distance of $1.003/z$. **If the peaks are 0.5 apart, the charge is 2.**
+
+**Mass of a peptide.** Add the masses of the amino acids and one water (18.011). For GAVK: $57.021 + 71.037 + 99.068 + 128.095 + 18.011 = 373.232$.
+
+**Pieces.** $b_i$ is the sum of the first $i$ amino acids plus a proton. $y_i$ is the sum of the last $i$ plus water plus a proton.
+
+**The error in ppm.** An error of 0.005 at a mass of 1000 is 5 parts per million. Orbitrap machines can be that good, so a spectrum is only compared with peptides of nearly the same mass. Step 5 shows what happens if the machine is not well adjusted.
+
+**The score.** Count how many pieces of the candidate are in the spectrum. The *hyperscore* rewards many hits:
+
+$$ \log(n_b!) + \log(n_y!) + \log\Big(\sum I_b\Big) + \log\Big(\sum I_y\Big) $$
+
+$n_b$ and $n_y$ are the numbers of b and y pieces that were found, $I$ their heights.
+
+**Target and decoy.** Each spectrum gets a best hit, also if its peptide is not in the database. How many hits are wrong? We add **decoys**: peptides that do not exist, here real ones read backwards. A wrong hit falls on a decoy as often as on a real sequence. So the number of decoys above a limit tells the number of wrong hits among the real ones:
+
+$$ \text{FDR} \approx \frac{\text{decoys above the limit} + 1}{\text{targets above the limit}} $$
+
+**Example:** above a score of 30 there are 2,000 targets and 19 decoys. The FDR is $20/2000 = 1\,\%$. The **q-value** of a hit is the smallest FDR at which it is still accepted.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(Spectra)
+  library(PSMatch)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+BiocParallel::register(BiocParallel::SerialParam())
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+green <- "#1a9f76"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) cat("checksum of ", name, " is ", have, "\n")
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+work <- "/work/31_proteomics"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `run.mzML` | one run of 60 minutes on an Orbitrap: proteins of the bacterium *Erwinia carotovora* with six TMT labels, and four added proteins | Gatto and Christoforou 2014, PRIDE PXD000001 |
+| `erwinia_carotovora.fasta` | all protein sequences of the bacterium, and of the added proteins | the same |
+
+The page of the data set gives the planted ratios for the six labels:
+
+| protein | planted ratios |
+|---|---|
+| all *Erwinia* proteins | 1 : 1 : 1 : 1 : 1 : 1 |
+| enolase from yeast | 10 : 5 : 2.5 : 1 : 2.5 : 10 |
+| serum albumin from cow | 1 : 2.5 : 5 : 10 : 5 : 1 |
+| phosphorylase b from rabbit | 2 : 2 : 2 : 2 : 1 : 1 |
+| cytochrome c from cow | 1 : 1 : 1 : 1 : 1 : 2 |
+
+```{r data}
+px <- "proteomics/Gatto2014_TMT-spikes_PXD000001"
+url <- "https://ftp.pride.ebi.ac.uk/pride/data/archive/2012/03/PXD000001/"
+f_ms <- fetch(px, "run.mzML",
+    paste0(url, "TMT_Erwinia_1uLSike_Top10HCD_isol2_45stepped_60min_01-20141210.mzML"),
+    "038dd84702b01463b1aadfae09cecc4176f319376ff85e9dba883cdc3208fa67")
+f_fa <- fetch(px, "erwinia_carotovora.fasta", paste0(url, "erwinia_carotovora.fasta"),
+    "1fdce9b5150c024533657453c79e3a9e10bce84068a1467545ca6417da61d16b")
+run <- Spectra(f_ms, source = MsBackendMzR())
+print(table(level = msLevel(run)))
+cat("minutes:", round(range(rtime(run)) / 60, 1), "\n")
+fa <- readLines(f_fa, warn = FALSE)
+head_line <- grep("^>", fa)
+prot <- data.table(id = sub("^>(\\S+).*", "\\1", fa[head_line]), text = fa[head_line],
+      seq = vapply(split(fa[-head_line],
+              rep(seq_along(head_line), diff(c(head_line, length(fa) + 1)) - 1)), paste, "",
+          collapse = ""))
+cat(nrow(prot), "proteins;", sum(!grepl("^ECA", prot$id)), "do not have an Erwinia name:\n")
+cat(prot[!grepl("^ECA", id), id], sep = ", ")
+```
+
+**What you see.** 1,431 spectra of whole peptides (level 1) and 6,103 spectra of pieces (level 2) in 60 minutes. The database holds 4,499 proteins. Eleven have other names: the four added proteins, trypsin itself, and some others.
+
+## Step 1. Look at the run
+
+```{r run}
+ms1 <- filterMsLevel(run, 1L)
+tic <- data.table(min = rtime(ms1) / 60, y = tic(ms1))
+one <- ms1[which.min(abs(rtime(ms1) / 60 - 30))]
+pk <- as.data.table(peaksData(one)[[1]])
+next10 <- filterMsLevel(run, 2L)
+next10 <- next10[precScanNum(next10) == scanIndex(one)]
+if (!length(next10)) next10 <- filterMsLevel(run, 2L)[which(rtime(filterMsLevel(run, 2L)) > rtime(one))[1:10]]
+chosen <- data.table(mz = precursorMz(next10), z = precursorCharge(next10),
+    int = precursorIntensity(next10), scan = scanIndex(next10))
+knitr::kable(chosen[, .(`m/z` = round(mz, 3), charge = z, `height, 1e6` = round(int / 1e6, 1), scan)])
+big <- chosen[which.max(int)]
+p1 <- ggplot(tic, aes(min, y / 1e9)) +
+  geom_line(linewidth = .3, colour = blue) +
+  geom_vline(xintercept = rtime(one) / 60, linetype = 3) +
+  labs(x = "time, minutes", y = "all ions, 1e9", title = "the whole run")
+p2 <- ggplot(pk, aes(mz, intensity / 1e6)) +
+  geom_segment(aes(xend = mz, yend = 0), linewidth = .2) +
+  geom_point(data = chosen, aes(mz, 0), colour = orange, shape = 17, size = 1.5) +
+  labs(x = "m/z", y = "intensity, 1e6", title = "one MS1 spectrum, minute 30")
+zoom <- pk[mz > big$mz - 1 & mz < big$mz + 2.6]
+p3 <- ggplot(zoom, aes(mz, intensity / 1e6)) +
+  geom_segment(aes(xend = mz, yend = 0), linewidth = .5) +
+  labs(x = "m/z", y = "intensity, 1e6",
+      title = sprintf("zoom, chosen: %.3f, charge %d", big$mz, big$z))
+p1 / (p2 + p3)
+top <- zoom[intensity > .15 * max(intensity)][order(mz)]
+tops <- top[, peak := cumsum(c(TRUE, diff(mz) > .1))][order(-intensity)][!duplicated(peak)][order(mz)]
+cat("tops of the peaks:", round(tops$mz, 3), "; distances:", round(diff(tops$mz), 3), "\n")
+print(table(`charge of all chosen ions` = precursorCharge(filterMsLevel(run, 2L))))
+```
+
+**What you see.**
+
+* **Top:** the sum of all ions over time. Peptides leave the column from about minute 20.
+* **Bottom left:** one level 1 spectrum. The orange triangles are the ten peptides that the machine chose next. It took them one after the other (scans 2808 to 2817).
+* **Bottom right:** a zoom on the first one. The peaks are 0.33 apart, so the charge is 3.
+* Most chosen ions have charge 2 (3,749) or 3 (1,955).
+
+## Step 2. Masses
+
+```{r masses}
+aa <- c(G = 57.02146, A = 71.03711, S = 87.03203, P = 97.05276, V = 99.06841, T = 101.04768,
+    C = 103.00919, L = 113.08406, I = 113.08406, N = 114.04293, D = 115.02694, Q = 128.05858,
+    K = 128.09496, E = 129.04259, M = 131.04049, H = 137.05891, F = 147.06841, R = 156.10111,
+    Y = 163.06333, W = 186.07931)
+water <- 18.010565
+proton <- 1.007276
+tmt <- 229.162932
+split1 <- function(p) strsplit(p, "")[[1]]
+peptide_mass <- function(p, cys = 0) {
+  x <- split1(p)
+  sum(aa[x]) + water + tmt * (1 + sum(x == "K")) + cys * sum(x == "C")
+}
+ions <- function(p, cys = 0, tag = tmt) {
+  x <- split1(p)
+  m <- aa[x] + tag * (x == "K") + cys * (x == "C")
+  n <- length(x)
+  data.table(ion = c(paste0("b", 1:(n - 1)), paste0("y", 1:(n - 1))),
+      mz = unname(c(cumsum(m)[-n] + tag + proton, cumsum(rev(m))[-n] + water + proton)))
+}
+cat("GAVK without labels:", sum(aa[split1("GAVK")]) + water, "; with TMT:",
+    peptide_mass("GAVK"), "; m/z with 2 charges:", (peptide_mass("GAVK") + 2 * proton) / 2,
+    "\n")
+pkg <- as.data.table(PSMatch::calculateFragments("GAVK", type = c("b", "y"), z = 1, addCarbamidomethyl = FALSE,
+      verbose = FALSE))[type %in% c("b", "y"), .(ion, package = mz)]
+knitr::kable(merge(merge(ions("GAVK")[, .(ion, `with TMT` = mz)],
+            ions("GAVK", tag = 0)[, .(ion, `without labels` = mz)], by = "ion"),
+        pkg[, .(ion, `without labels, PSMatch` = package)], by = "ion"), digits = 4)
+```
+
+**What you see.** GAVK has the mass from the example above, 373.23. With labels at the start and on K it has 831.56. Without labels our pieces are the same as those of the package PSMatch. The labels move every b ion, and here also every y ion, because K is at the end.
+
+## Step 3. Cut the proteins
+
+Trypsin cuts after K and R, but not before P. We allow one missed cut and take peptides of 7 to 30 amino acids.
+
+```{r digest}
+digest <- function(s, missed = 1, len = c(7, 30)) {
+  x <- gregexpr("[KR](?!P)", s, perl = TRUE)[[1]]
+  end <- unique(c(if (x[1] > 0) x, nchar(s)))
+  start <- c(1, head(end, -1) + 1)
+  out <- unlist(lapply(0:missed,
+        function(k) if (length(end) > k) substring(s, start[1:(length(start) - k)],
+            end[(1 + k):length(end)])))
+  out[nchar(out) >= len[1] & nchar(out) <= len[2]]
+}
+cat(digest("MAGKPEVRTIDEKSAMPLERWWYK", 0, c(1, 50)), "\n")
+D <- lapply(prot$seq, digest)
+pep <- unique(data.table(seq = unlist(D), protein = rep(prot$id, lengths(D))))
+pep <- pep[!grepl("[^ACDEFGHIKLMNPQRSTVWY]", seq)]
+share <- pep[, .(n = uniqueN(protein)), seq]
+cat(nrow(share), "different peptides; found in more than one protein:",
+    round(100 * mean(share$n > 1), 1), "%\n")
+```
+
+**What you see.** In the small example MAGKPEVR stays in one piece, because a P follows the K. The whole bacterium gives 153,700 different peptides. Only 1.1 % are found in more than one protein. In humans, with many similar proteins, this problem is larger.
+
+## Step 4. A small search engine
+
+For each spectrum: take all peptides of the right mass, compute their pieces, and count how many are in the spectrum. The best score wins. We search 1,500 spectra.
+
+One question is open. Before digestion, the amino acid cysteine (C) is usually blocked with a chemical, and this changes its mass. Which chemical was used here? We try three answers.
+
+```{r search}
+# our small search engine
+P <- unique(pep$seq)
+rev_pep <- function(p) {
+  x <- split1(p)
+  n <- length(x)
+  paste(c(rev(x[-n]), x[n]), collapse = "")
+}
+decoy <- vapply(P, rev_pep, "")
+decoy <- setdiff(unique(decoy), P)
+base <- data.table(seq = c(P, decoy),
+    decoy = rep(c(FALSE, TRUE), c(length(P), length(decoy))))
+count_of <- function(s, a) nchar(s) - nchar(gsub(a, "", s, fixed = TRUE))
+weigh <- function(s) {
+  m <- rep(water + tmt, length(s))
+  for (a in names(aa)) m <- m + count_of(s, a) * aa[[a]]
+  m + count_of(s, "K") * tmt
+}
+base[, mass0 := weigh(seq)][, nC := count_of(seq, "C")]
+ms2 <- filterMsLevel(run, 2L)
+ms2 <- ms2[precursorCharge(ms2) %in% 2:4]
+set.seed(1)
+some <- sort(sample(length(ms2), 1500))
+S <- ms2[some]
+peaks <- peaksData(S)
+obs <- (precursorMz(S) - proton) * precursorCharge(S)
+hyperscore <- function(p, pk, cys, tol = 20e-6, z = 1) {
+  th <- ions(p, cys)
+  if (z > 2) th <- rbind(th, th[, .(ion = ion, mz = (mz + proton) / 2)])
+  i <- findInterval(th$mz, pk[, 1])
+  i0 <- pmax(i, 1)
+  i1 <- pmin(i + 1, nrow(pk))
+  best <- ifelse(abs(pk[i0, 1] - th$mz) <= abs(pk[i1, 1] - th$mz), i0, i1)
+  ok <- abs(pk[best, 1] - th$mz) <= tol * th$mz
+  isb <- startsWith(th$ion, "b")
+  nb <- sum(ok & isb)
+  ny <- sum(ok & !isb)
+  c(lfactorial(nb) + lfactorial(ny) + log1p(sum(pk[best[ok & isb], 2])) + log1p(sum(pk[best[ok & !isb], 2])),
+      nb + ny)
+}
+search <- function(cys, tol = 25e-6) {
+  setorder(base, mass0)
+  m <- base$mass0 + cys * base$nC
+  o <- order(m)
+  m <- m[o]
+  rbindlist(lapply(seq_along(some),
+      function(k) {
+        lo <- findInterval(obs[k] * (1 - tol), m) + 1
+        hi <- findInterval(obs[k] * (1 + tol), m)
+        if (hi < lo) return(NULL)
+        cand <- o[lo:hi]
+        pk <- peaks[[k]]
+        keep <- order(-pk[, 2])[seq_len(min(150, nrow(pk)))]
+        pk <- pk[sort(keep), , drop = FALSE]
+        s <- vapply(base$seq[cand], hyperscore, c(0, 0), pk = pk, cys = cys,
+            z = precursorCharge(S)[k])
+        b <- which.max(s[1, ])
+        data.table(k = k, scan = some[k], seq = base$seq[cand[b]],
+            decoy = base$decoy[cand[b]], score = s[1, b], matched = s[2, b],
+            candidates = length(cand))
+      }))
+}
+for (cys in c(0, 45.987721, 57.021464)) {
+  r <- search(cys)
+  cat("cysteine +", cys, ": peptides with C among hits with score > 30:",
+      sum(r$score > 30 & grepl("C", r$seq)), "of", sum(r$score > 30), "; decoys",
+      sum(r$score > 30 & r$decoy), "\n")
+}
+```
+
+**What you see.** With +45.988 we find 40 peptides with cysteine, with the other two only 4 and 6. So cysteine carries a methylthio group (+45.988), and not the more common +57.021. **A wrong setting gives no error message. You only lose peptides.**
+
+## Step 5. The full search, and masses that jump
+
+Now the program Sage searches all spectra. We add **traps** to the database: each protein once more, with its letters shuffled. Sage does not know that they are false. There are as many traps as real proteins, so for each hit on a trap we expect one more wrong hit among the real ones.
+
+How close must the masses be? We try a narrow window (10 ppm) and a wide one (100 ppm).
+
+```{r sage}
+# a database with traps: every real protein once more, with shuffled letters
+set.seed(2)
+shuffle <- function(s) {
+  x <- split1(s)
+  n <- length(x)
+  stay <- x %in% c("K", "R", "P")
+  x[!stay] <- sample(x[!stay])
+  paste(x, collapse = "")
+}
+trap <- data.table(id = paste0("TRAP_", prot$id), seq = vapply(prot$seq, shuffle, ""))
+f_db <- file.path(work, "with_traps.fasta")
+writeLines(c(rbind(paste0(">", c(prot$id, trap$id)), c(prot$seq, trap$seq))), f_db)
+sage <- function(name, file, ppm, from = 150) {
+  config <- list(database = list(bucket_size = 32768L,
+              enzyme = list(missed_cleavages = 2L, min_len = 7L, max_len = 50L,
+                  cleave_at = "KR", restrict = "P"), fragment_min_mz = from,
+              fragment_max_mz = 2000, static_mods = list(`^` = tmt, K = tmt, C = 45.987721),
+              variable_mods = list(M = list(15.994915)), max_variable_mods = 2L,
+              decoy_tag = "rev_", generate_decoys = TRUE, fasta = f_db),
+      quant = list(tmt = "Tmt6", tmt_settings = list(level = 2L, sn = FALSE)),
+      precursor_tol = list(ppm = list(-ppm, ppm)), fragment_tol = list(ppm = list(-20, 20)),
+      isotope_errors = list(0L, 0L), deisotope = TRUE, min_peaks = 15L, max_peaks = 150L,
+      min_matched_peaks = 4L, report_psms = 1L, output_directory = file.path(work, name),
+      mzml_paths = list(file))
+  f <- file.path(work, paste0(name, ".json"))
+  writeLines(jsonlite::toJSON(config, auto_unbox = TRUE, pretty = TRUE, digits = NA), f)
+  log <- system2("sage",
+      c("--disable-telemetry-i-dont-want-to-improve-sage", "--batch-size", "1", f),
+      stdout = TRUE, stderr = TRUE, env = paste0("RAYON_NUM_THREADS=", threads))
+  out <- file.path(work, name, "results.sage.tsv")
+  if (!file.exists(out)) stop(paste(tail(log, 5), collapse = "\n"))
+  R <- fread(out)
+  R[, scan := as.integer(sub(".*scan=", "", scannr))]
+  R[,
+      kind := fifelse(label == -1, "decoy",
+          fifelse(
+              vapply(strsplit(proteins, ";"), function(p) all(startsWith(p, "TRAP_")), NA),
+              "trap", "real"))]
+  R[, error := (expmass - calcmass) / calcmass * 1e6][]
+}
+count <- function(name, R) {
+  a <- R[label == 1 & spectrum_q <= .01]
+  data.table(search = name, `spectra accepted at 1 %` = nrow(a),
+      `different peptides` = uniqueN(a$peptide), traps = sum(a$kind == "trap"),
+      `false, estimated from traps, %` = 200 * mean(a$kind == "trap"))
+}
+narrow <- sage("narrow", f_ms, 10)
+wide <- sage("wide", f_ms, 100)
+knitr::kable(rbind(count("10 ppm", narrow), count("100 ppm", wide)), digits = 1)
+```
+
+**What you see.** The wide window finds **twice as many** spectra, with about the same share of errors. So 10 ppm is wrong here. But why? We plot the error of the good hits against time.
+
+```{r calibrate}
+W <- wide[label == 1 & spectrum_q <= .01][order(rt)]
+ggplot(melt(W[, .(rt, `whole peptide` = error, `its pieces` = fragment_ppm)], id.vars = "rt"),
+    aes(rt, value)) +
+  geom_hline(yintercept = c(-10, 10), linetype = 3) +
+  geom_point(size = .5, alpha = .5, colour = blue) +
+  facet_wrap(~ variable) +
+  coord_cartesian(ylim = c(-15, 35)) +
+  labs(x = "time, minutes", y = "measured minus computed mass, ppm")
+# the shift at each moment: the middle of the 15 nearest good spectra
+all2 <- filterMsLevel(run, 2L)
+peaks0 <- peaksData(all2)
+shift <- vapply(rtime(all2) / 60, function(t) median(W$error[order(abs(W$rt - t))[1:15]]), 0)
+new <- spectraData(setBackend(all2, MsBackendMemory()))
+new$precursorMz <- new$precursorMz / (1 + shift * 1e-6)
+new$mz <- IRanges::NumericList(
+    lapply(seq_along(peaks0), function(i) peaks0[[i]][, 1] / (1 + shift[i] * 1e-6)),
+    compress = FALSE)
+new$intensity <- IRanges::NumericList(lapply(peaks0, function(p) p[, 2]), compress = FALSE)
+cal <- Spectra(backendInitialize(MsBackendDataFrame(), new))
+f_cal <- file.path(work, "calibrated.mzML")
+unlink(f_cal)
+suppressMessages(export(cal, backend = MsBackendMzR(), file = f_cal))
+R <- sage("calibrated", f_cal, 10)
+knitr::kable(rbind(count("10 ppm, as measured", narrow), count("100 ppm, as measured", wide),
+        count("10 ppm, calibrated", R)), digits = 1)
+cat("shift by time, ppm:",
+    paste0("minute ", c(20, 22.9, 30, 40, 45), ": ",
+        round(shift[vapply(c(20, 22.9, 30, 40, 45),
+                  function(m) which.min(abs(rtime(all2) / 60 - m)), 1L)], 1), collapse = "; "),
+    "\n")
+cat("middle half of the errors after calibration:",
+    round(quantile(R[label == 1 & spectrum_q <= .01, error], c(.25, .75)), 1), "ppm\n")
+```
+
+**What you see.**
+
+* **The scale of the machine jumps three times.** Near minute 22 the masses are suddenly 20 ppm too high, then 11 ppm, and after minute 42 they are nearly right again.
+* The pieces (right) jump at the same moments. So it is the machine and not a wrong peptide. (For the pieces Sage gives only the size of the error, so they never go below 0.)
+* After we take away the shift, half of the errors are smaller than 0.7 ppm, and the narrow window finds 2,525 spectra and not 1,197.
+* The wide window without correction was nearly as good (2,503). **Narrow without a look at the errors was the mistake.** Many programs correct the masses for you. Look if yours does.
+
+From here on we use the corrected spectra.
+
+## Step 6. How many are wrong?
+
+```{r fdr}
+print(table(`best hit` = R$kind))
+qval <- function(score, decoy) {
+  o <- order(-score)
+  f <- (cumsum(decoy[o]) + 1) / pmax(cumsum(!decoy[o]), 1)
+  q <- rev(cummin(rev(f)))
+  q[order(o)]
+}
+R[, q_hyper := qval(hyperscore, label == -1)][, q_sage := spectrum_q]
+R[, q_disc := qval(sage_discriminant_score, label == -1)]
+truth <- function(use) {
+  x <- R[use & label == 1]
+  data.table(accepted = nrow(x), `different peptides` = uniqueN(x$peptide),
+      traps = sum(x$kind == "trap"),
+      `false, estimated from traps, %` = 100 * 2 * mean(x$kind == "trap"))
+}
+knitr::kable(rbindlist(lapply(c(.001, .01, .05, .1),
+          function(l) rbind(
+              cbind(limit = paste(100 * l, "%"), score = "hyperscore", truth(R$q_hyper <= l)),
+              cbind(limit = paste(100 * l, "%"), score = "Sage, all features",
+                  truth(R$q_sage <= l))))), digits = 1)
+knitr::kable(cbind(limit = "none", truth(TRUE)), digits = 1)
+cat("largest difference between our q-values and those of Sage, same score:",
+    signif(R[label == 1, max(abs(q_disc - q_sage))], 2), "\n")
+h <- ggplot(R, aes(hyperscore, fill = factor(kind, c("real", "trap", "decoy")))) +
+  geom_histogram(bins = 80, position = "identity", alpha = .55) +
+  scale_fill_manual(values = c(blue, orange, ink), name = NULL)
+d <- ggplot(R,
+    aes(sage_discriminant_score, fill = factor(kind, c("real", "trap", "decoy")))) +
+  geom_histogram(bins = 80, position = "identity", alpha = .55) +
+  scale_fill_manual(values = c(blue, orange, ink), name = NULL)
+h + d + plot_layout(guides = "collect")
+```
+
+**What you see.**
+
+* **Without a limit** 3,069 spectra have a best hit, and 18 % of them are false.
+* At 1 % FDR, Sage accepts 2,525 spectra. The traps say that 1.0 % are false. **The decoys told the truth.**
+* At 5 % and 10 % the traps show a little more errors than promised (6.0 and 11.5 %).
+* Our q-values are the same as those of Sage.
+* Sage joins many features to one score. It finds more than the hyperscore alone (2,525 against 2,366). In the right plot the two hills are further apart.
+* Traps and decoys have the same shape. This is what the method needs: **a decoy must look like a wrong hit.**
+
+How good is our own engine from step 4?
+
+```{r agree}
+# our engine once more, now on the calibrated spectra
+back <- match(scanIndex(S), scanIndex(all2))
+S <- cal[back]
+peaks <- peaksData(S)
+obs <- (precursorMz(S) - proton) * precursorCharge(S)
+r0 <- search(45.987721, tol = 10e-6)
+r0[, native := scanIndex(all2)[back][k]][, q := qval(score, decoy)]
+own <- merge(r0,
+    R[, .(native = scan, sage = gsub("\\[[^]]*\\]|-", "", peptide), label, q_sage)],
+    by = "native")
+cat("spectra with a best hit in both:", nrow(own), "\nsame peptide:",
+    round(100 * mean(own$seq == own$sage), 1), "%; among those that pass 1 % in Sage:",
+    round(100 * own[q_sage <= .01 & label == 1, mean(seq == sage)], 1), "%\n")
+cat("accepted at 1 % FDR: our engine", sum(r0$q <= .01 & !r0$decoy),
+    "; Sage with the hyperscore alone, same spectra:",
+    R[scan %in% r0$native & q_hyper <= .01 & label == 1, .N], "\n")
+```
+
+**What you see.** For the spectra that Sage accepts, our engine gives the same peptide in 94.5 % of the cases. It accepts nearly as many (547 against 564). Without a limit only 69 % agree: bad spectra get a random answer from each program.
+
+This is what a good hit looks like:
+
+```{r spectrum}
+best <- R[label == 1 & q_sage < .01 & charge == 2 & !grepl("\\[\\+15", peptide)][order(-hyperscore)][3]
+knitr::kable(best[, .(peptide, proteins, charge, hyperscore, matched_peaks)], digits = 1)
+sp <- cal[match(best$scan, scanIndex(all2))]
+pk <- as.data.table(peaksData(sp)[[1]])
+p <- gsub("\\[[^]]*\\]|-", "", best$peptide)
+th <- ions(p, 45.987721)
+i <- vapply(th$mz,
+    function(m) {
+      j <- which.min(abs(pk$mz - m))
+      if (abs(pk$mz[j] - m) < 20e-6 * m) j else NA_integer_
+    }, 1L)
+hit <- cbind(th, pk[i, .(obs = mz, intensity)])[!is.na(obs)]
+ggplot(pk, aes(mz, intensity)) +
+  geom_segment(aes(xend = mz, yend = 0), colour = grey, linewidth = .3) +
+  geom_segment(data = hit,
+      aes(obs, intensity, xend = obs, yend = 0, colour = substr(ion, 1, 1))) +
+  geom_text_repel(data = hit, aes(obs, intensity, label = ion, colour = substr(ion, 1, 1)),
+      size = 2.8, direction = "y", nudge_y = max(pk$intensity) * .03, segment.size = .2) +
+  scale_colour_manual(values = c(b = orange, y = blue), guide = "none") +
+  labs(x = "m/z", y = "intensity", title = p)
+cat("explained part of the intensity:", round(100 * sum(hit$intensity) / sum(pk$intensity)),
+    "%\n")
+```
+
+**What you see.** Of the 30 possible pieces 29 are there. Read the ladder: the steps between neighbours give the letters. The tall grey peaks on the left are the TMT labels. They do not belong to the ladder, so the named peaks explain only 14 % of the signal.
+
+## Step 7. Learn what a good hit looks like
+
+A good hit has more than a high score: a long ladder, a clear distance to the second best, the right time. The program Percolator (Käll *et al.*, 2007) learns the weights of these features from the data. Good examples are the targets with a high score, bad examples are the decoys. We do the same with a simple model.
+
+```{r rescoring}
+# the idea of Percolator: learn from the data what a good match looks like
+feat <- c("hyperscore", "delta_next", "matched_peaks", "longest_b", "longest_y",
+    "longest_y_pct", "matched_intensity_pct", "scored_candidates", "poisson", "charge",
+    "peptide_len", "missed_cleavages", "delta_rt_model")
+feat <- intersect(feat, names(R))
+X <- scale(as.matrix(R[, ..feat]))
+X[!is.finite(X)] <- 0
+rescore <- function(X, decoy, start, folds = 3, rounds = 5, cross = TRUE, seed = 1) {
+  set.seed(seed)
+  f <- sample(rep(seq_len(folds), length.out = nrow(X)))
+  out <- numeric(nrow(X))
+  D <- data.frame(X)
+  for (k in seq_len(folds)) {
+    tr <- if (cross) f != k else rep(TRUE, nrow(X))
+    s <- start
+    for (r in seq_len(rounds)) {
+      q <- rep(1, length(s))
+      q[tr] <- qval(s[tr], decoy[tr])
+      good <- tr & !decoy & q <= .01
+      use <- good | (tr & decoy)
+      m <- suppressWarnings(glm(y ~ ., binomial, cbind(y = as.numeric(good[use]), D[use, ])))
+      s <- predict(m, D)
+    }
+    te <- f == k
+    q <- qval(s[te], decoy[te])
+    d0 <- median(s[te][decoy[te]])
+    s1 <- min(s[te][q <= .01 & !decoy[te]])
+    out[te] <- (s[te] - s1) / (s1 - d0)
+  }
+  out
+}
+R[, own_score := rescore(X, label == -1, hyperscore)][, q_own := qval(own_score, label == -1)]
+knitr::kable(rbindlist(lapply(c("q_hyper", "q_own", "q_sage"),
+          function(q) cbind(score = c(q_hyper = "hyperscore alone", q_own = "our learned score",
+                  q_sage = "Sage, all features")[[q]], truth(R[[q]] <= .01)))), digits = 1)
+# the trap of learning on the same data: 60 features that mean nothing
+set.seed(3)
+N <- 1500
+small <- sample(nrow(R), N)
+junk <- matrix(rnorm(N * 60), N)
+Xs <- cbind(X[small, "hyperscore", drop = FALSE], junk)
+ds <- R$label[small] == -1
+for (cr in c(TRUE, FALSE)) {
+  s <- rescore(Xs, ds, R$hyperscore[small], cross = cr)
+  q <- qval(s, ds)
+  a <- q <= .01 & !ds
+  cat(if (cr) "learned on other spectra:" else "learned on the same spectra:", sum(a),
+      "accepted, traps", sum(R$kind[small][a] == "trap"), "\n")
+}
+```
+
+**What you see.**
+
+* Our learned score accepts 2,482 spectra, the hyperscore alone 2,366, with no more errors.
+* **The trap:** in the last lines we give the model 60 features that mean nothing (random numbers), and 1,500 spectra. If it is tested on the same spectra that it learned from, it accepts 1,026 and not 841, but 17 traps and not 2. It learned the decoys by heart. **So a spectrum must be scored by a model that has not seen it.** Our function does this with three parts.
+
+## Step 8. Amounts from the labels
+
+When the peptide breaks, the six labels give small ions near 126 to 131. We read their heights. But there is a detail. The labels 127 and 129 exist in two forms: the extra mass comes from a heavy nitrogen or from a heavy carbon. The two differ by 0.006.
+
+```{r tmt}
+C13 <- 13.0033548378 - 12
+N15 <- 15.0001088989 - 14.0030740044   # one heavy carbon, one heavy nitrogen
+cat("one heavy carbon adds", round(C13, 6), ", one heavy nitrogen", round(N15, 6), "\n")
+tagN <- c(`126` = 126.127726, `127` = 127.124761, `128` = 128.134436, `129` = 129.131471,
+    `130` = 130.141145, `131` = 131.138180)
+tagC <- replace(tagN, c("127", "129"), 126.127726 + c(1, 3) * C13)
+print(round(tagC, 6))
+every <- peaksData(cal)
+read_tags <- function(peaks, tag, width = .003) t(vapply(peaks,
+    function(p) vapply(tag,
+        function(m) {
+          j <- which(abs(p[, 1] - m) < width)
+          if (length(j)) max(p[j, 2]) else NA_real_
+        }, 0), numeric(6)))
+seen <- function(Q) round(100 * colMeans(!is.na(Q) & Q > 0), 1)
+invisible(sage("from100", f_cal, 10, from = 100))
+sage_tags <- function(d) as.matrix(fread(file.path(work, d, "tmt.tsv"))[, paste0("tmt_", 1:6), with = FALSE])
+found <- rbind(seen(read_tags(every, tagN)), seen(read_tags(every, tagC)),
+    seen(sage_tags("calibrated")), seen(sage_tags("from100")))
+colnames(found) <- names(tagN)
+knitr::kable(data.table(`spectra with a signal, %` = c("we read, 127 and 129 with heavy nitrogen",
+          "we read, 127 and 129 with heavy carbon", "Sage, fragments from 150",
+          "Sage, fragments from 100"), found))
+```
+
+**What you see.**
+
+* This sample has the form with **heavy carbon**. With the other masses the labels 127 and 129 seem to be missing.
+* Sage expects heavy nitrogen, so it finds nothing for 127 and 129. For 128 and 130 it also finds fewer than we do. And if the search ignores all pieces under 150, as ours did, every label is 0.
+* **None of this gave an error message.** Count how many spectra have a signal in each channel. A channel with 0 % is a wrong setting.
+
+Now the test: do we find the planted ratios? First we divide each channel by the middle of the *Erwinia* spectra, which should all be equal.
+
+```{r spikes}
+ok <- R[label == 1 & q_sage < .01 & kind == "real"]
+Q <- read_tags(every[match(ok$scan, scanIndex(all2))], tagC)
+full <- rowSums(is.na(Q)) == 0
+cat(sum(full), "of", nrow(ok), "spectra have all six channels\n")
+spike <- c(ENO1_YEAST = "P00924", ALBU_BOVIN = "P02769", PYGM_RABIT = "P00489",
+    CYC_BOVIN = "P62894")
+ok[, group := "Erwinia"]
+for (s in names(spike)) ok[grepl(spike[[s]], proteins) | grepl(s, proteins), group := s]
+want <- rbind(Erwinia = rep(1, 6), ENO1_YEAST = c(10, 5, 2.5, 1, 2.5, 10),
+    ALBU_BOVIN = c(1, 2.5, 5, 10, 5, 1), PYGM_RABIT = c(2, 2, 2, 2, 1, 1),
+    CYC_BOVIN = c(1, 1, 1, 1, 1, 2))
+rel <- log2(Q / rowMeans(Q))
+ref <- apply(rel[ok$group == "Erwinia", ], 2, median, na.rm = TRUE)
+cat("middle of the Erwinia spectra in each channel:", round(2^ref, 2), "\n")
+rel <- sweep(rel, 2, ref)
+out <- rbindlist(lapply(setdiff(rownames(want),
+        names(which(!sapply(rownames(want), function(g) any(ok$group == g & full))))),
+    function(g) {
+      m <- apply(rel[ok$group == g, , drop = FALSE], 2, median, na.rm = TRUE)
+      w <- log2(want[g, ])
+      data.table(group = g, spectra = sum(ok$group == g & full), channel = names(tagC),
+          planted = w - mean(w), measured = m - mean(m))
+    }))
+knitr::kable(dcast(out, group + spectra ~ channel, value.var = "measured"), digits = 2,
+    caption = "measured, log2")
+knitr::kable(dcast(out, group ~ channel, value.var = "planted"), digits = 2,
+    caption = "planted, log2")
+for (g in c("ENO1_YEAST", "ALBU_BOVIN", "PYGM_RABIT")) cat(g,
+    "slope measured against planted:",
+    round(coef(lm(measured ~ planted, out[group == g]))[2], 2), "\n")
+ggplot(out, aes(planted, measured, colour = group)) +
+  geom_abline(linetype = 3) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c(Erwinia = grey, ENO1_YEAST = blue, ALBU_BOVIN = orange,
+      PYGM_RABIT = green, CYC_BOVIN = "#8a5fbf")) +
+  labs(x = "planted, log2", y = "measured, log2")
+```
+
+**What you see.** The order is right for all proteins. But the differences are too small: the slope is about 0.7 and should be 1. Enolase should be 10 times higher in 126 than in 129. We measure $2^{1.05 + 1.18} = 4.7$ times.
+
+**Why?** The machine cuts out a small window around the peptide and breaks everything in it. If a peptide of *Erwinia* is in the same window, its labels (all equal) are added to ours. This pulls each ratio towards 1 (Ting *et al.*, 2011). If this is true, spectra with a clean window must be better. We look at the level 1 spectrum just before, and compute how much of the window is ours:
+
+```{r purity}
+# how much of the signal in the chosen window (1 to each side) belongs to our peptide?
+i1 <- findInterval(rtime(all2), rtime(ms1))
+w <- which(ok$group %in% c("ENO1_YEAST", "ALBU_BOVIN") & full)
+ii <- match(ok$scan[w], scanIndex(all2))
+before <- peaksData(ms1[i1[ii]])
+mz <- precursorMz(all2)[ii]
+z <- precursorCharge(all2)[ii]
+share <- vapply(seq_along(w),
+    function(k) {
+      p <- before[[k]]
+      p <- p[abs(p[, 1] - mz[k]) <= 1, , drop = FALSE]
+      ours <- vapply(p[, 1],
+          function(x) min(abs(x - mz[k] - (-1:4) * C13 / z[k])) < 15e-6 * mz[k], NA)
+      100 * sum(p[ours, 2]) / sum(p[, 2])
+    }, 0)
+slope <- vapply(w,
+    function(k) {
+      g <- log2(want[ok$group[k], ])
+      coef(lm(rel[k, ] ~ g))[[2]]
+    }, 0)
+pure <- data.table(group = ok$group[w], share, slope)[,
+    half := fifelse(share > median(share), "purer half", "other half")]
+cat("Spearman correlation:", round(cor(share, slope, method = "spearman"), 2), "; p =",
+    signif(cor.test(share, slope, method = "spearman", exact = FALSE)$p.value, 1), "\n")
+knitr::kable(pure[,
+        .(spectra = .N, `our peptide, % of the window` = median(share),
+            `slope (1 = as planted)` = median(slope)), half], digits = c(0, 0, 0, 2))
+ggplot(pure, aes(share, slope, colour = group)) +
+  geom_hline(yintercept = 1, linetype = 3) +
+  geom_point(size = 1.8) +
+  scale_colour_manual(values = c(ENO1_YEAST = blue, ALBU_BOVIN = orange)) +
+  labs(x = "signal of our peptide in the window, %", y = "slope against the planted ratios")
+```
+
+**What you see.** Yes. In the purer half of the spectra the slope is 0.82, in the other half 0.63. The cleanest ones are close to 1. Ting *et al.* solved the problem in the machine: they broke the pieces once more (MS3), so that the labels come from one peptide only.
+
+## Step 9. From peptides to proteins
+
+```{r protein}
+pp <- unique(ok[, .(seq = gsub("\\[[^]]*\\]|-", "", peptide), proteins)])
+pr <- pp[, .(protein = unlist(strsplit(proteins, ";"))), seq][!startsWith(protein, "TRAP_")]
+cat(uniqueN(pr$seq), "peptides,", uniqueN(pr$protein),
+    "proteins; peptides in more than one protein:", pr[, .N, seq][N > 1, .N], "\n")
+np <- pr[, .N, protein]
+print(table(peptides = pmin(np$N, 6)))
+# false proteins grow faster than false peptides
+two <- function(a) {
+  z <- a[, .(n = uniqueN(peptide), kind = kind[1]), proteins]
+  false <- function(k) 200 * mean(k == "trap")
+  data.table(spectra = nrow(a), `false, %` = false(a$kind), proteins = nrow(z),
+      `false proteins, %` = false(z$kind), `with two peptides` = sum(z$n > 1),
+      `false with two, %` = false(z[n > 1, kind]))
+}
+knitr::kable(rbindlist(lapply(c(.001, .01, .05),
+          function(l) cbind(`FDR of spectra` = paste(100 * l, "%"),
+              two(R[label == 1 & q_sage <= l])))), digits = 1)
+```
+
+**What you see.**
+
+* We see 1,962 peptides of 514 proteins. Nearly half of the proteins (239) have only one peptide.
+* **1 % errors among spectra are 5.2 % errors among proteins.** Right hits fall again and again on the same proteins. Wrong hits are spread, and each of them makes a new wrong protein. At 5 % it is one protein in four.
+* With two different peptides or more, no trap is left. But then we lose 224 proteins, and most of them are real. So good programs compute an FDR for proteins.
+
+## Pitfalls
+
+* **A narrow mass window without a look at the errors.** Here it cost half of the spectra (step 5).
+* **Wrong chemistry in the settings** (steps 4 and 8, exercise 3). You get fewer peptides and no error message.
+* **Reporting without an FDR.** The best hit of a bad spectrum is still wrong (step 6).
+* **Learning and testing on the same spectra** (step 7).
+* **Taking the FDR of spectra for the FDR of proteins** (step 9).
+* **Believing the size of TMT ratios.** They are too small (step 8).
+* **Reading "not found" as "not there".** The machine did not choose every peptide.
+
+## Checklist for your own data
+
+- [ ] I plotted the mass error against time.
+- [ ] Enzyme, labels and the block of cysteine are the ones of the experiment.
+- [ ] The database has the right species, and common contaminants such as trypsin and keratin.
+- [ ] The FDR is given for spectra, peptides and proteins.
+- [ ] Each label channel has a signal in most spectra.
+- [ ] The versions of the program and of the database are written down.
+
+## Exercises
+
+1. A peptide has the mass 1,500 and three charges. Where is it in the spectrum? How far apart are its isotope peaks?
+2. At a score of 40 there are 1,200 targets and 35 decoys above the limit. What is the FDR?
+3. What happens if you forget the TMT labels in the settings of Sage? And if you use +57.021 for cysteine?
+4. Enolase should give 10 : 1 between two channels, and we measure 4.7 : 1. How much foreign signal, equal in both channels, explains this?
+
+<details><summary>Solutions (3 from running it)</summary>
+
+1. $(1500 + 3 \cdot 1.00728)/3 = 501.007$. The peaks are $1.003/3 = 0.334$ apart.
+2. $36 / 1200 = 3\,\%$.
+3. Without the labels Sage accepts **0** spectra: every mass is wrong. With +57.021 it accepts 2,353 and not 2,525, so the result looks normal. But only 3 of them have a cysteine, and not 166. The second mistake is the dangerous one.
+4. $(10 + x)/(1 + x) = 4.7$ gives $x = 5.3/3.7 = 1.4$. So a foreign signal of 1.4 times the weakest channel is enough.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The data ‡ | Gatto and Christoforou 2014, [10.1016/j.bbapap.2013.04.032](https://doi.org/10.1016/j.bbapap.2013.04.032) |
+| Overview, Figures 1 and 2 | Dupree *et al.* 2020, [10.3390/proteomes8030014](https://doi.org/10.3390/proteomes8030014) |
+| Sage ‡ | Lazear 2023, [10.1021/acs.jproteome.3c00486](https://doi.org/10.1021/acs.jproteome.3c00486) |
+| Fast search | Kong *et al.* 2017, [10.1038/nmeth.4256](https://doi.org/10.1038/nmeth.4256) |
+| Decoys ‡ | Elias and Gygi 2007, [10.1038/nmeth1019](https://doi.org/10.1038/nmeth1019) |
+| Percolator | Käll *et al.* 2007, [10.1038/nmeth1113](https://doi.org/10.1038/nmeth1113) |
+| Ratios that shrink | Ting *et al.* 2011, [10.1038/nmeth.1714](https://doi.org/10.1038/nmeth.1714) |
+
+‡ Only the abstract was read. The steps were checked with our own code and with traps.
