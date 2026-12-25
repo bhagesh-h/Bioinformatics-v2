@@ -1,0 +1,492 @@
+---
+title: "28b · Which bacteria changed? Comparing samples without being fooled by shares"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** We have a table of bacteria for each sample. Which bacteria differ between two groups of samples? And why can a simple comparison of shares give the wrong answer?
+
+**What you need**
+
+* the image `goldstandard/m28-r:1.0`, the same as for lesson 28a;
+* about 3 minutes on four cores and 6 GB of memory;
+* no other files. The document uses the result of lesson 28a, or makes it again.
+
+```bash
+DATA_RW=1 tools/render.sh m28-r modules/28_amplicon_microbiome/28b_comparing_samples.Rmd
+```
+
+**How we check the answers**
+
+* we calculate diversity, distances and the test of the groups by hand and compare with the package `vegan`;
+* we plant changes into real samples. So we know which bacteria changed, and can count right and wrong hits of six methods.
+
+## The biology
+
+The bacteria in the gut live together and compete for food and space. If the food changes, some grow and others shrink. A young mouse changes from milk to solid food at **weaning**. Our samples come from one mouse, on days 0 to 9 after weaning ("early") and on days 141 to 150 ("late").
+
+The problem: **the machine gives a fixed number of reads.** If one kind of bacteria grows, it takes reads away from all others.
+
+![Shares and real numbers](figures/Gloor2017_fig1.jpg)
+
+**Figure 1. What the reads cannot tell us.** **A:** the way goes only from the bacteria to the reads. From the number of reads we cannot go back to the number of bacteria. **B, top:** three samples with the real numbers of bacteria A (red) and B (grey). Samples 2 and 3 are very different: 3 has twice as many of both. **B, below:** the shares. Samples 2 and 3 look the same. **C:** what changes in real numbers (black) and in shares (blue). From 1 to 2, A stays the same, but its share grows.
+
+**What to take from it:** a share can grow although nothing grew. **From shares alone we learn only the ratio between bacteria,** not their numbers.
+
+*Source: Fig. 1 of Gloor et al. (2017), Frontiers in Microbiology 8:2224, [10.3389/fmicb.2017.02224](https://doi.org/10.3389/fmicb.2017.02224). CC BY.*
+
+![One change, five different shares](figures/Lin2020_fig1.jpg)
+
+**Figure 2. One kind changes, and all shares change.** Left: two places with five kinds of bacteria. The only difference is the green kind: there are 10 in A and 3 in B. Right: the shares. The green share falls from 33 to 13 %, and all others rise, although their numbers are the same.
+
+**What to take from it:** a test on shares would report five changes. Only one is real. **In step 4 we see that this happens with real tests.**
+
+*Source: Fig. 1 of Lin and Peddada (2020), Nature Communications 11:3514, [10.1038/s41467-020-17041-7](https://doi.org/10.1038/s41467-020-17041-7). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 how many kinds | depth, rarefying, Shannon index | McMurdie and Holmes 2014 |
+| 2 how different | Bray-Curtis, Aitchison, UniFrac | Gloor *et al.* 2017; Lozupone and Knight 2005† |
+| 3 two groups | PERMANOVA, by hand | `vegan` |
+| 4 which method is right | planted changes in real samples | our own code; data: Davis *et al.* 2018 |
+| 5 which bacteria | ALDEx2 and ANCOM-BC | Nearing *et al.* 2022; Lin and Peddada 2020 |
+
+† We could not open this paper.
+
+**Why these methods?** Nearing *et al.* (2022) compared 14 methods on 38 data sets. The methods found very different numbers of bacteria. ALDEx2 and ANCOM-II agreed best with the consensus of all methods, and the authors advise to use several methods. ANCOM-BC is a later method of the ANCOM family (Lin and Peddada, 2020).
+
+## The mathematics
+
+**1. Shannon index.** With the shares $p_i$ of all kinds:
+
+$$H = -\sum_i p_i \ln p_i$$
+
+**Example:** four kinds with 25 % each give $H = \ln 4 = 1.39$. With 97, 1, 1 and 1 % we get $H = 0.17$. $e^H$ is the number of equally frequent kinds that would give the same $H$: 4 in the first case, 1.2 in the second.
+
+**2. The centered log-ratio (CLR).** We compare each kind with the average of all kinds in the same sample, on the log scale:
+
+$$\text{clr}(x_i) = \ln x_i - \frac{1}{D} \sum_{j=1}^{D} \ln x_j$$
+
+Zero has no logarithm, so we add 0.5 to all counts.
+
+**Example:** a sample has 100 A, 100 B and 200 C. In a second sample, only A has grown, to 500.
+
+| | A | B | C | B : C |
+|---|---|---|---|---|
+| shares, sample 1 | 25 % | 25 % | 50 % | 0.5 |
+| shares, sample 2 | 62.5 % | 12.5 % | 25 % | 0.5 |
+| CLR, sample 1 | −0.23 | −0.23 | 0.46 | |
+| CLR, sample 2 | 0.84 | −0.77 | −0.07 | |
+
+The shares of B and C fall by half, and their CLR values fall by 0.54, although nothing happened to them. **So the CLR does not repair everything.** The shift is $\ln(5)/D$. With 3 kinds it is large, with 100 kinds it is only 0.016. The ratio B : C never changes.
+
+**3. Distances between two samples.**
+
+* **Bray-Curtis**, on shares: $1 - \sum_i \min(p_i, q_i)$. 0 means equal, 1 means no common kind. Frequent kinds decide.
+* **Aitchison**: the usual straight distance, but on CLR values. Rare kinds count as much as frequent ones.
+* **UniFrac**: uses the family tree. It is the share of the length of all branches that leads to only one of the two samples. Two samples with different, but closely related bacteria are then similar. The weighted form also uses how frequent they are.
+
+**4. PERMANOVA.** Are the distances between groups larger than inside the groups? With $N$ samples in $a$ groups, and $d_{ij}$ the distance of two samples:
+
+$$SS_{total} = \frac{1}{N}\sum_{i<j} d_{ij}^2, \qquad SS_{within} = \sum_{groups} \frac{1}{n_g} \sum_{i<j \in g} d_{ij}^2, \qquad F = \frac{(SS_{total}-SS_{within})/(a-1)}{SS_{within}/(N-a)}$$
+
+To get a p-value, we shuffle the labels of the groups many times and count how often $F$ is at least as large. $R^2 = 1 - SS_{within}/SS_{total}$ is the share of the differences that the groups explain.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(dada2)
+  library(phyloseq)
+  library(vegan)
+  library(ALDEx2)
+  library(ANCOMBC)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+green <- "#1baf7a"
+grey <- "#a8a8a8"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+work <- "/work/28_amplicon_microbiome"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE))
+      stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    have <- unname(tools::sha256sum(part))
+    if (have != want) stop("checksum of ", name, " is ", have)
+    file.rename(part, file)
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+```
+
+## Get the data
+
+The table of lesson 28a: how often was each exact sequence (ASV) seen in each sample? If lesson 28a was run before, we read its result. If not, we repeat its steps here.
+
+```{r data}
+if (!all(file.exists(file.path(work, c("counts.rds", "taxa.rds"))))) {
+  reads_zip <- fetch("amplicon/Kozich2013_MiSeq-SOP_mothur", "miseqsopdata.zip",
+    "https://mothur.s3.us-east-2.amazonaws.com/wiki/miseqsopdata.zip",
+    "728f7544824f8ca0223618b18bb60fce6a5dc20ae3d476267dbd5cf5594a35d4")
+  silva <- fetch("amplicon/Quast2013_SILVA-138.1_zenodo-4587955", "silva_nr99_v138.1_train_set.fa.gz",
+    "https://zenodo.org/records/4587955/files/silva_nr99_v138.1_train_set.fa.gz",
+    "ffd4c12efdbef448ab410abe4287c25165dd282006a235fe5fdb0234dfda046a")
+  unzip(reads_zip, exdir = work)
+  raw_f <- sort(list.files(file.path(work, "MiSeq_SOP"), "_R1_", full.names = TRUE))
+  raw_r <- sub("_R1_", "_R2_", raw_f)
+  id <- sub("_.*", "", basename(raw_f))
+  file_f <- setNames(file.path(work, "filtered", paste0(id, "_f.fastq.gz")), id)
+  file_r <- setNames(file.path(work, "filtered", paste0(id, "_r.fastq.gz")), id)
+  filterAndTrim(raw_f, file_f, raw_r, file_r, truncLen = c(240, 160), maxEE = c(2, 2), rm.phix = TRUE, multithread = threads)
+  clean_f <- dada(file_f, learnErrors(file_f, multithread = threads, verbose = 0), multithread = threads, verbose = 0)
+  clean_r <- dada(file_r, learnErrors(file_r, multithread = threads, verbose = 0), multithread = threads, verbose = 0)
+  counts <- removeBimeraDenovo(makeSequenceTable(mergePairs(clean_f, file_f, clean_r, file_r)), multithread = threads)
+  set.seed(1)
+  saveRDS(counts, file.path(work, "counts.rds"))
+  saveRDS(assignTaxonomy(counts, silva, multithread = threads), file.path(work, "taxa.rds"))
+}
+counts <- readRDS(file.path(work, "counts.rds"))
+taxa <- readRDS(file.path(work, "taxa.rds"))
+foreign <- taxa[, "Order"] %in% "Chloroplast" | taxa[, "Family"] %in% "Mitochondria"
+counts <- counts[rownames(counts) != "Mock", !foreign]
+counts <- counts[, order(-colSums(counts))]
+counts <- counts[, colSums(counts) > 0]
+taxa <- taxa[colnames(counts), ]
+sequences <- colnames(counts)
+colnames(counts) <- rownames(taxa) <- paste0("ASV", seq_along(sequences))
+day <- as.integer(sub("F3D", "", rownames(counts)))
+counts <- counts[order(day), ]
+day <- sort(day)
+period <- ifelse(day < 100, "early", "late")
+cat(nrow(counts), "samples,", ncol(counts), "sequences,", round(100 * mean(counts == 0)), "% of the table is zero\n")
+cat("reads per sample:", min(rowSums(counts)), "to", max(rowSums(counts)), "\n")
+```
+
+## Step 1. How many kinds? The depth decides
+
+```{r depth, fig.width=7.5, fig.height=3}
+curves <- rbindlist(lapply(rownames(counts), \(s) {
+  n <- unique(round(seq(50, sum(counts[s, ]), length.out = 40)))
+  data.table(sample = s, period = period[rownames(counts) == s], n, kinds = as.vector(suppressWarnings(rarefy(counts[s, ], n))))
+}))
+a <- ggplot(curves, aes(n, kinds, group = sample, color = period)) +
+  geom_line() +
+  scale_color_manual(values = c(early = orange, late = blue)) +
+  labs(x = "reads that are used", y = "different sequences", color = NULL)
+summary_table <- data.table(sample = rownames(counts), period, reads = rowSums(counts), kinds = rowSums(counts > 0),
+  shannon = diversity(counts), effective = exp(diversity(counts)))
+b <- ggplot(summary_table, aes(reads, kinds, color = period)) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c(early = orange, late = blue)) +
+  labs(x = "reads of the sample", y = "different sequences", color = NULL)
+a + b + plot_layout(guides = "collect")
+cat("correlation of reads and number of sequences (Spearman):", round(cor(summary_table$reads, summary_table$kinds, method = "spearman"), 2), "\n")
+```
+
+**What you see.** Left: for each sample, how many different sequences do we expect if we use only a part of its reads? All curves become flat. This looks as if we had found everything, but it is not true. DADA2 removes sequences that are too rare to be sure (lesson 28a), and these are the ones that would make the curve rise. Right: samples with more reads have more kinds. **The number of kinds depends on the mouse, but also on the number of reads.**
+
+A better number is the Shannon index. It gives little weight to rare kinds:
+
+```{r shannon}
+p <- counts["F3D0", counts["F3D0", ] > 0] / sum(counts["F3D0", ])
+cat("day 0 by hand:", round(-sum(p * log(p)), 3), "  vegan:", round(diversity(counts["F3D0", ]), 3), "\n")
+least <- min(rowSums(counts))
+set.seed(1)
+equal <- rrarefy(counts, least)
+cat("correlation with the number of reads: kinds", round(cor(rowSums(counts), rowSums(counts > 0), method = "spearman"), 2),
+  "; Shannon", round(cor(rowSums(counts), diversity(counts), method = "spearman"), 2), "\n")
+summary_table[, `kinds in equal depth` := rowSums(equal > 0)]
+summary_table[, .(samples = .N, kinds = round(mean(kinds)), `kinds in equal depth` = round(mean(`kinds in equal depth`)),
+  shannon = round(mean(shannon), 2), `effective kinds` = round(mean(effective))), by = period]
+cat("Wilcoxon test, early against late: kinds in equal depth p =", signif(suppressWarnings(wilcox.test(rowSums(equal > 0) ~ period)$p.value), 2),
+  "; Shannon p =", signif(wilcox.test(diversity(counts) ~ period)$p.value, 2), "\n")
+```
+
+**What you see.** "Kinds in equal depth": we draw `r least` reads from each sample, as many as the smallest one has (**rarefying**). The early samples have more kinds on average (`r round(mean(rowSums(equal > 0)[period == "early"]))` against `r round(mean(rowSums(equal > 0)[period == "late"]))`), but the samples differ so much that this is not clear.
+
+Rarefying throws reads away. For the number of kinds this is acceptable, because the depth must be equal. For the search for changed bacteria, McMurdie and Holmes (2014) advise against it: it loses real differences.
+
+## Step 2. How different are two samples?
+
+```{r bray}
+x <- counts["F3D0", ] / sum(counts["F3D0", ])
+y <- counts["F3D150", ] / sum(counts["F3D150", ])
+shares <- counts / rowSums(counts)
+clr <- function(m) {
+  l <- log(m + 0.5)
+  l - rowMeans(l)
+}
+cat("Bray-Curtis, day 0 and day 150, by hand:", round(1 - sum(pmin(x, y)), 3), "  vegan:", round(as.matrix(vegdist(shares))["F3D0", "F3D150"], 3), "\n")
+cat("Aitchison distance by hand:", round(sqrt(sum((clr(counts)["F3D0", ] - clr(counts)["F3D150", ])^2)), 1), "\n")
+```
+
+UniFrac also needs a tree of the sequences. We align them and build one with the neighbour-joining method (module 10).
+
+```{r tree}
+aligned <- DECIPHER::AlignSeqs(Biostrings::DNAStringSet(setNames(sequences, colnames(counts))), verbose = FALSE)
+tree <- phangorn::NJ(phangorn::dist.ml(phangorn::phyDat(as(aligned, "matrix"), type = "DNA")))
+tree$edge.length <- pmax(tree$edge.length, 0)
+tree <- phangorn::midpoint(tree)
+object <- phyloseq(otu_table(counts, taxa_are_rows = FALSE), phy_tree(tree))
+distances <- list(`Bray-Curtis` = vegdist(shares), Aitchison = dist(clr(counts)),
+  `UniFrac (seen or not)` = UniFrac(object), `UniFrac (weighted)` = UniFrac(object, weighted = TRUE))
+```
+
+```{r ordination, fig.width=7.5, fig.height=5}
+maps <- lapply(names(distances), \(n) {
+  m <- cmdscale(distances[[n]], k = 2, eig = TRUE)
+  part <- round(100 * m$eig[1:2] / sum(m$eig[m$eig > 0]))
+  ggplot(data.table(m$points, day, period), aes(V1, V2, color = period)) +
+    geom_point(size = 2) +
+    geom_text(aes(label = day), size = 2.6, vjust = -0.8, show.legend = FALSE) +
+    scale_color_manual(values = c(early = orange, late = blue)) +
+    scale_y_continuous(expand = expansion(mult = 0.12)) +
+    labs(title = n, x = paste0("axis 1 (", part[1], " %)"), y = paste0("axis 2 (", part[2], " %)"), color = NULL)
+})
+wrap_plots(maps, ncol = 2, guides = "collect")
+```
+
+**What you see.** Each point is one sample, the number is the day. Points that are close have similar bacteria. This kind of map is called PCoA: it draws the distances in two dimensions as well as possible. With all four distances, the early samples (orange) and the late ones (blue) form separate groups.
+
+```{r spread}
+spread <- sapply(distances, \(d) {
+  m <- as.matrix(d)
+  c(`early to early` = mean(m[period == "early", period == "early"][upper.tri(diag(sum(period == "early")))]),
+    `late to late` = mean(m[period == "late", period == "late"][upper.tri(diag(sum(period == "late")))]),
+    `early to late` = mean(m[period == "early", period == "late"]))
+})
+round(as.data.frame(spread), 2)
+```
+
+The largest distances are between early and late. The early samples also differ more from each other than the late ones, with three of the four distances. This was our impression in lesson 28a.
+
+## Step 3. Is the difference more than chance? PERMANOVA
+
+```{r permanova}
+pseudo_f <- function(d, g) {
+  m <- as.matrix(d)^2
+  total <- sum(m) / 2 / length(g)
+  within <- sum(sapply(unique(g), \(k) sum(m[g == k, g == k]) / 2 / sum(g == k)))
+  groups <- length(unique(g))
+  c(f = ((total - within) / (groups - 1)) / (within / (length(g) - groups)), r2 = 1 - within / total)
+}
+ours <- pseudo_f(distances$`Bray-Curtis`, period)
+set.seed(1)
+shuffled <- replicate(999, pseudo_f(distances$`Bray-Curtis`, sample(period))["f"])
+cat("by hand: F =", round(ours["f"], 2), " R2 =", round(ours["r2"], 3), " p =", (sum(shuffled >= ours["f"]) + 1) / 1000,
+  "; largest F after shuffling:", round(max(shuffled), 2), "\n")
+set.seed(1)
+v <- adonis2(distances$`Bray-Curtis` ~ period)
+cat("vegan:   F =", round(v$F[1], 2), " R2 =", round(v$R2[1], 3), " p =", v$`Pr(>F)`[1], "\n")
+```
+
+**What you see.** The groups explain `r round(100 * ours["r2"])` % of all differences. In 999 random divisions, F was never as large. The smallest possible p-value is then $1/1000$.
+
+**But what did we prove?** Only that *this mouse* was different at two times. Look at the distance between two samples against the days between them:
+
+```{r neighbours}
+m <- as.matrix(distances$`Bray-Curtis`)
+near <- data.table(which(upper.tri(m), arr.ind = TRUE))
+near[, `:=`(distance = m[cbind(row, col)], gap = abs(day[row] - day[col]), a = period[row], b = period[col])]
+near[a == b, .(pairs = .N, `mean Bray-Curtis` = round(mean(distance), 2)),
+  keyby = .(period = a, `days between the samples` = cut(gap, c(0, 1, 4, 9), c("1", "2 to 4", "5 to 9")))]
+```
+
+**Samples from neighbouring days are more alike.** In the early period the mean distance grows from 0.28 (one day) to 0.38 (five to nine days). So each sample already tells us something about the next one. The test does not know this. It treats all samples as independent, and its p-value is too small.
+
+**There is only one mouse.** No test can say from these data what weaning does to mice. The 19 samples are not 19 independent observations. For a general answer we would need many mice, and the test must treat the samples of one mouse together.
+
+## Step 4. Which method finds the right bacteria? A test with a known answer
+
+To test single bacteria, we first need a method that we can trust. We take real samples and plant differences ourselves.
+
+* **The samples**: 171 swabs from the inside of the cheek, a part of the data that come with the package `decontam` (Davis *et al.*, 2018). We use sequences that occur in at least 20 % of them.
+* We draw 80 samples and divide them into two groups **by chance**. So there is no real difference.
+* **Nothing planted**: any hit is false.
+* **8 rarer sequences**: they become 5 times as frequent in group B.
+* **The 3 most frequent sequences**: they become 5 times as frequent in group B.
+* Then we draw new reads, as many as the sample had before. As in a real machine, the total is fixed.
+
+```{r planted_data}
+swabs <- readRDS(system.file("extdata", "MUClite.rds", package = "decontam"))
+cheek <- as(otu_table(swabs), "matrix")[grepl("Cheek", sample_data(swabs)$Habitat), ]
+cheek <- cheek[rowSums(cheek) > 3000, ]
+cheek <- cheek[, colMeans(cheek > 0) >= 0.2]
+common <- names(sort(colSums(cheek), decreasing = TRUE))
+cat(nrow(cheek), "samples,", ncol(cheek), "sequences; the three most frequent have",
+  round(100 * sum(cheek[, common[1:3]]) / sum(cheek)), "% of all reads\n")
+```
+
+Six results from five methods, always with a limit of 5 % false hits after the correction for many tests (Benjamini-Hochberg):
+
+```{r methods}
+wilcoxon <- function(m, g) {
+  p <- apply(m, 2, \(v) suppressWarnings(wilcox.test(v ~ g)$p.value))
+  colnames(m)[which(p.adjust(p, "BH") < 0.05)]
+}
+quiet <- function(x) suppressWarnings(suppressMessages(x))
+find_changes <- function(m, g) {
+  m <- m[, colMeans(m > 0) >= 0.1]
+  info <- data.frame(group = factor(g), number = seq_along(g), row.names = rownames(m))
+  flipped <- as.data.frame(t(m))
+  aldex_result <- quiet(aldex(flipped, as.character(g), mc.samples = 128, verbose = FALSE))
+  bc1 <- quiet(ancombc(flipped, meta_data = info, formula = "group", p_adj_method = "BH", prv_cut = 0.1))$res
+  bc2 <- quiet(ancombc2(flipped, meta_data = info, fix_formula = "group", p_adj_method = "BH", prv_cut = 0.1, verbose = FALSE))$res
+  last <- function(name) grep(paste0("^", name, "_group"), names(bc2), value = TRUE)
+  list(`shares, Wilcoxon` = wilcoxon(m / rowSums(m), g),
+    `CLR, Wilcoxon` = wilcoxon(clr(m), g),
+    ALDEx2 = rownames(aldex_result)[aldex_result$wi.eBH < 0.05],
+    `ANCOM-BC` = bc1$diff_abn$taxon[bc1$diff_abn[[ncol(bc1$diff_abn)]]],
+    `ANCOM-BC2, column diff` = bc2$taxon[bc2[[last("diff")[1]]]],
+    `ANCOM-BC2, column diff_robust` = bc2$taxon[bc2[[last("diff_robust")]]])
+}
+```
+
+```{r planted_test}
+set.seed(1)
+test <- rbindlist(lapply(1:10, \(i) rbindlist(lapply(c("nothing", "8 rarer ones", "the 3 most frequent"), \(kind) {
+  m <- cheek[sample(nrow(cheek), 80), ]
+  g <- rep(c("A", "B"), each = 40)
+  planted <- switch(kind, nothing = character(), `8 rarer ones` = sample(common[10:40], 8), common[1:3])
+  factor5 <- ifelse(colnames(m) %in% planted, 5, 1)
+  for (s in which(g == "B")) m[s, ] <- rmultinom(1, sum(m[s, ]), m[s, ] * factor5)
+  hits <- find_changes(m, g)
+  data.table(kind, method = names(hits), planted = length(planted), found = sapply(hits, \(h) sum(h %in% planted)),
+    false = sapply(hits, \(h) sum(!h %in% planted)))
+}))))
+wide <- test[, .(text = paste0(mean(found), " / ", mean(false))), by = .(method, kind)]
+wide <- dcast(wide, method ~ kind, value.var = "text")
+setcolorder(wide, c("method", "nothing", "8 rarer ones", "the 3 most frequent"))
+wide[match(unique(test$method), method)]
+```
+
+**What you see.** Each cell shows the mean of 10 repeats: **planted ones that were found / false hits**.
+
+* **Nothing planted:** four of the results are empty or nearly empty, as they should be. ANCOM-BC has one false hit on average. ANCOM-BC2 has a column `diff` with about 12 false hits. The help page of the program names a second column, `diff_robust`: the hit must also hold if small numbers are added to the zeros. **Use `diff_robust`.** It is easy to take the wrong column.
+* **8 rarer ones planted:** the first four methods find 3 to 5 of the 8, with few false hits. `diff_robust` finds almost none: it is very careful.
+* **The 3 most frequent ones planted:** this is Figure 2 in real life. These three have 59 % of all reads. They grow, so all others lose reads. **The test on shares now reports 27 false hits,** and the CLR alone helps only a little. ALDEx2 has 3.
+
+**So no method is perfect.** Among the methods that find the planted ones, ALDEx2 makes the fewest errors. If the very frequent bacteria change, be careful with everything else. This is one test with one kind of samples; the paper of Nearing *et al.* looks at many.
+
+## Step 5. Which bacteria changed in the mouse?
+
+We join the sequences by genus, and use the methods that had few false hits.
+
+```{r mouse_test}
+label <- ifelse(is.na(taxa[, "Genus"]), paste(taxa[, "Family"], "(no genus)"), taxa[, "Genus"])
+label[is.na(taxa[, "Family"])] <- "no name"
+by_genus <- t(rowsum(t(counts), label))
+hits <- find_changes(by_genus, period)
+data.table(method = names(hits), `genera found` = sapply(hits, length))
+```
+
+```{r mouse_both}
+both <- intersect(hits$ALDEx2, hits$`ANCOM-BC`)
+cat(ncol(by_genus), "genera; found by ALDEx2 and by ANCOM-BC:", paste(both, collapse = ", "), "\n")
+cat("only by one of the two:", paste(setdiff(union(hits$ALDEx2, hits$`ANCOM-BC`), both), collapse = ", "), "\n")
+```
+
+```{r mouse_plot, fig.width=7.5, fig.height=3.8}
+values <- melt(data.table(period, day, clr(by_genus)[, both]), id.vars = c("period", "day"), variable.name = "genus", value.name = "clr")
+values[, count := as.vector(by_genus[, both])]
+ggplot(values, aes(period, clr, color = period, shape = count > 0)) +
+  geom_jitter(width = 0.15, height = 0, size = 1.8) +
+  facet_wrap(~genus, nrow = 2, scales = "free_y") +
+  scale_color_manual(values = c(early = orange, late = blue), guide = "none") +
+  scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 1), labels = c(`TRUE` = "seen", `FALSE` = "no reads"), name = NULL) +
+  labs(x = NULL, y = "CLR value")
+```
+
+**What you see.** Each point is one sample. Open circles are samples without any read of this genus: their value comes only from the 0.5 that we added.
+
+* *Turicibacter*, *Lactobacillus*, *Bifidobacterium*, *Anaerotruncus* and the Muribaculaceae without a genus name are higher in the late samples;
+* Lachnospiraceae UCG-001 is higher in the early samples, and was not seen in most of the late ones.
+
+**All `r length(both)` genera of ALDEx2 were also found by ANCOM-BC.** The latter reports more, but in step 4 it also had more false hits. We would report the common ones, and say that this is one mouse.
+
+## Pitfalls
+
+* **To read a larger share as growth.** Something else may have become less. To know real numbers, measure the total too, for example with cell counts or added DNA of known amount.
+* **To compare the number of kinds at different depth.** More reads, more kinds.
+* **To use a test on shares.** It is wrong when frequent bacteria change.
+* **To take the wrong column of a result.** Read the help page. A test with shuffled groups shows quickly if a method gives false hits.
+* **To count samples of one animal as independent.** Also mice in one cage are not independent, because they share their bacteria.
+* **To try many methods and report the one with the nicest result.** Choose before you look, or report all.
+
+## Checklist
+
+* [ ] The unit of the study is clear (mouse, cage, patient), and there are enough of them.
+* [ ] Sequences from chloroplasts and mitochondria were removed, and it is written down.
+* [ ] Reads per sample are reported. The number of kinds is compared at equal depth.
+* [ ] The distance was chosen for a reason, and the result does not depend on it alone.
+* [ ] Very rare sequences were removed before the tests, without looking at the groups.
+* [ ] Two methods for changed bacteria were used, and both results are reported.
+* [ ] The text says "relative to the other bacteria", not "increased".
+
+## Exercises
+
+1. A sample has three kinds with 50, 25 and 25 %. Calculate the Shannon index and the effective number of kinds.
+2. Calculate the Bray-Curtis distance of the two samples in the table of the mathematics section (shares 25, 25, 50 and 62.5, 12.5, 25).
+3. In Figure 2, which two ratios between bacteria are the same in A and B? Which kind of statement is therefore safe?
+4. A study compares 20 samples of one patient before a therapy with 20 samples of the same patient after it, and finds p = 0.001. What does this prove?
+
+<details><summary>Solutions</summary>
+
+1. $H = -(0.5 \ln 0.5 + 2 \cdot 0.25 \ln 0.25) = 0.347 + 0.693 = 1.04$. The effective number is $e^{1.04} = 2.8$.
+
+2. The smaller shares are 25, 12.5 and 25 %, together 62.5 %. The distance is $1 - 0.625 = 0.375$.
+
+3. All ratios between two kinds that are not green, for example yellow to orange. "A changed relative to B" is safe, "A increased" is not.
+
+4. That this patient was different before and after. It does not prove that the therapy is the reason, because other things also changed with time. And it says nothing about other patients.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Shares and real numbers, CLR, Figure 1 | Gloor *et al.* 2017, [10.3389/fmicb.2017.02224](https://doi.org/10.3389/fmicb.2017.02224) |
+| ANCOM-BC, Figure 2 | Lin and Peddada 2020, [10.1038/s41467-020-17041-7](https://doi.org/10.1038/s41467-020-17041-7) |
+| Comparison of 14 methods | Nearing *et al.* 2022, [10.1038/s41467-022-28034-z](https://doi.org/10.1038/s41467-022-28034-z) |
+| Against rarefying | McMurdie and Holmes 2014, [10.1371/journal.pcbi.1003531](https://doi.org/10.1371/journal.pcbi.1003531) |
+| UniFrac | Lozupone and Knight 2005†, [10.1128/aem.71.12.8228-8235.2005](https://doi.org/10.1128/aem.71.12.8228-8235.2005) |
+| Object for tables, trees and names in R | McMurdie and Holmes 2013, [10.1371/journal.pone.0061217](https://doi.org/10.1371/journal.pone.0061217) |
+| The swabs of step 4 | Davis *et al.* 2018, [10.1186/s40168-018-0605-2](https://doi.org/10.1186/s40168-018-0605-2) |
+| The mouse data | Kozich *et al.* 2013†, [10.1128/aem.01043-13](https://doi.org/10.1128/aem.01043-13) |
+
+```{r session}
+cat(R.version.string, "|", paste(c("vegan", "ALDEx2", "ANCOMBC", "phyloseq"), sapply(c("vegan", "ALDEx2", "ANCOMBC", "phyloseq"), \(p) format(packageVersion(p)))), "\n")
+```
