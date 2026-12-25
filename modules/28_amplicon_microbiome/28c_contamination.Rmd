@@ -1,0 +1,310 @@
+---
+title: "28c · Is it in the sample or in the kit? Finding contamination"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** The chemicals of the laboratory contain traces of bacterial DNA. How do we know which bacteria come from the sample, and which from the kit?
+
+**What you need**
+
+* the image `goldstandard/m28-r:1.0`, the same as for lesson 28a;
+* less than one minute on one core and 2 GB of memory;
+* no download. The data are part of the R package `decontam`.
+
+```bash
+tools/render.sh m28-r modules/28_amplicon_microbiome/28c_contamination.Rmd
+```
+
+**How we check the answers**
+
+* we calculate both tests of `decontam` by hand;
+* Salter *et al.* (2014) published a list of genera that they found in empty samples. It comes from other laboratories, so it is an independent check.
+
+## The biology
+
+Bacteria are nearly everywhere, and so is their DNA: in water, on skin, in enzymes, and in the kits that take the DNA out of a sample. This foreign DNA is copied by the PCR together with the DNA of the sample.
+
+How much it matters depends on the sample. Stool holds so many bacteria that a trace of foreign DNA is lost in it. Blood, lung or a swab of the lip hold few, so the trace can become a large part of the reads.
+
+![Contamination in diluted samples](figures/Salter2014_fig1.jpg)
+
+**Figure 1. The fewer cells, the more contamination.** **a:** a pure culture of one bacterium, *Salmonella bongori* (black), was diluted again and again, each time 10-fold (0 to 5). Three laboratories (ICL, UB, WTSI) sequenced the same tubes. "con" is the empty control. In the undiluted sample nearly all reads are *S. bongori*. After five dilutions most reads belong to other bacteria. **b:** the same samples without *S. bongori*: the foreign genera.
+
+**What to take from it:** all colours except black are contamination. They grow when the sample gets poorer. **And the mixture is different in each laboratory.** Salter *et al.* found that it depends on the kit, and even on the batch of the kit. So each study needs its own controls.
+
+*Source: Fig. 1 of Salter et al. (2014), BMC Biology 12:87, [10.1186/s12915-014-0087-z](https://doi.org/10.1186/s12915-014-0087-z). CC BY.*
+
+![The idea of decontam](figures/Davis2018_fig1.jpg)
+
+**Figure 2. How contamination gives itself away.** Left: five tubes with more and more DNA of the sample (blue). The amount of foreign DNA (red dots) is the same in all. The same total amount of DNA is then sequenced from each tube. Right: the share of the reads against the DNA in the tube, both on a log scale. True bacteria (blue) have the same share everywhere. The share of the foreign ones (red) falls when the tube holds more DNA.
+
+**What to take from it:** twice the DNA, half the share. **This straight falling line is the sign of contamination.** We need only the DNA concentration of each sample, which is measured in most laboratories anyway.
+
+*Source: Fig. 1 of Davis et al. (2018), Microbiome 6:226, [10.1186/s40168-018-0605-2](https://doi.org/10.1186/s40168-018-0605-2). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 look at the controls | reads and DNA in samples and controls | our own code |
+| 2 the simple rule | remove all that was seen in a control | shown as a warning |
+| 3 frequency test | share against DNA, by hand | Davis *et al.* 2018 |
+| 4 prevalence test | more often in controls than in samples | Davis *et al.* 2018 |
+| 5 compare | both tests, and the list of known contaminants | Salter *et al.* 2014 |
+| 6 clean | how much changes, and in which samples | our own code |
+
+## The mathematics
+
+**1. Frequency.** Let $C$ be the foreign DNA, the same in each tube, and $T$ all DNA in the tube. The share of a contaminant is $f = C/T$. On the log scale:
+
+$$\ln f = \ln C - \ln T$$
+
+This is a line with slope $-1$. For a true bacterium, the share does not depend on $T$: a line with slope 0. We fit both lines, which have only their height as a free number, and compare the squares of the errors:
+
+$$F = \frac{SS_{slope\,-1}}{SS_{slope\,0}}$$
+
+If the falling line fits better, $F$ is small. The p-value comes from the F distribution with $n-1$ and $n-1$ degrees of freedom, where $n$ is the number of samples with this sequence.
+
+**2. Prevalence.** In how many controls and in how many samples was the sequence seen? A test for two proportions asks if the share is higher in the controls.
+
+**Example:** a sequence is seen in 29 of 30 controls (97 %), and in 260 of 539 samples (48 %). It is a clear contaminant, although it was seen in many more samples than controls.
+
+**Note:** in `decontam`, a **small** value means contamination. The usual limit is 0.1 for the frequency test. For the prevalence test, 0.5 means: seen more often in controls than in samples.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(decontam)
+  library(phyloseq)
+  library(data.table)
+  library(ggplot2)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+theme_set(theme_classic(base_size = 10))
+```
+
+## Step 1. Samples and controls
+
+The data: swabs from seven places in the mouth of three people, and 30 empty controls that went through the same steps. DNA was measured in each tube.
+
+```{r data}
+swabs <- readRDS(system.file("extdata", "MUClite.rds", package = "decontam"))
+counts <- as(otu_table(swabs), "matrix")
+taxa <- as(tax_table(swabs), "matrix")
+info <- as(sample_data(swabs), "data.frame")
+control <- info$Sample_or_Control == "Control Sample"
+dna <- info$quant_reading
+share <- counts / rowSums(counts)
+data.table(kind = c("samples", "empty controls"), tubes = c(sum(!control), sum(control)),
+  `DNA (median)` = c(median(dna[!control]), median(dna[control])),
+  `reads (median)` = c(median(rowSums(counts)[!control]), median(rowSums(counts)[control])),
+  `different sequences (median)` = c(median(rowSums(counts > 0)[!control]), median(rowSums(counts > 0)[control])))
+```
+
+**What you see.** The controls hold almost no DNA, and still give hundreds of reads. **An empty tube is never empty for the sequencer.** (The DNA values are readings of the instrument, without a unit.)
+
+## Step 2. The simple rule, and why it is wrong
+
+Why not remove everything that was seen in a control?
+
+```{r naive}
+seen <- colSums(counts[control, ] > 0) > 0
+cat(sum(seen), "of", ncol(counts), "sequences were seen in at least one control\n")
+cat("they have", round(100 * sum(counts[!control, seen]) / sum(counts[!control, ])), "% of all reads of the samples\n\n")
+largest <- names(sort(colSums(counts[!control, ]), decreasing = TRUE))[1:5]
+data.table(sequence = largest, genus = taxa[largest, "Genus"], `% of the reads in samples` = round(100 * colMeans(share[!control, largest]), 1),
+  `seen in samples (%)` = round(100 * colMeans(counts[!control, largest] > 0)), `seen in controls (%)` = round(100 * colMeans(counts[control, largest] > 0)))
+```
+
+**What you see.** We would lose most of the data, together with the most frequent bacteria of the mouth. They are also in the controls, because a little DNA goes **from the samples into the controls**: for example by a splash. Davis *et al.* call this cross-contamination. So "seen in a control" proves nothing. We must ask *how often* and *how much*.
+
+## Step 3. The frequency test, by hand
+
+```{r byhand}
+by_hand <- function(s) {
+  use <- share[, s] > 0
+  y <- log(share[use, s])
+  x <- log(dna[use])
+  falling <- mean(y + x)                    # best height of the line with slope -1
+  flat <- mean(y)                           # best height of the line with slope 0
+  ss <- c(sum((y - (falling - x))^2), sum((y - flat)^2))
+  data.table(sequence = s, genus = taxa[s, "Genus"], tubes = sum(use), `SS slope -1` = ss[1], `SS slope 0` = ss[2],
+    F = ss[1] / ss[2], p = pf(ss[1] / ss[2], sum(use) - 1, sum(use) - 1), falling, flat)
+}
+frequency <- isContaminant(counts, conc = dna, method = "frequency")
+show <- c("Seq1", "Seq2", "Seq30", "Seq53")
+hand <- rbindlist(lapply(show, by_hand))
+hand[, .(sequence, genus, tubes, `SS slope -1` = round(`SS slope -1`), `SS slope 0` = round(`SS slope 0`), F = round(F, 2),
+  `p by hand` = format(p, digits = 3), decontam = format(frequency[show, "p"], digits = 3))]
+```
+
+```{r lines, fig.width=7.5, fig.height=4.4}
+points <- rbindlist(lapply(show, \(s) data.table(sequence = s, dna, share = share[, s], kind = ifelse(control, "empty control", "sample"))))[share > 0]
+points[, panel := paste0(sequence, " (", taxa[sequence, "Genus"], ")")]
+grid <- hand[, .(dna = c(20, 7000)), by = .(sequence, genus, falling, flat)]
+grid[, panel := paste0(sequence, " (", genus, ")")]
+ggplot(points, aes(dna, share)) +
+  geom_point(aes(color = kind), size = 0.9, alpha = 0.6) +
+  geom_line(data = grid, aes(y = exp(falling - log(dna)), linetype = "slope -1: contaminant")) +
+  geom_line(data = grid, aes(y = exp(flat), linetype = "slope 0: true")) +
+  facet_wrap(~panel) +
+  scale_x_log10() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-5, 1)) +
+  scale_color_manual(values = c(`empty control` = orange, sample = blue)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(x = "DNA in the tube", y = "share of the reads", color = NULL, linetype = NULL)
+```
+
+**What you see.** Top: *Streptococcus* and *Haemophilus*, bacteria of the mouth. Their share does not fall when the tube holds more DNA. The dashed line fits better than the falling one. In the empty controls (orange) their share is low. Bottom: *Tumebacillus* and *Methylobacterium*. The points follow the falling line. In the controls they are frequent, in rich samples they are very rare.
+
+Our p-values are the same as those of `decontam`.
+
+## Step 4. The prevalence test
+
+```{r prevalence}
+prevalence <- isContaminant(counts, neg = control, method = "prevalence", threshold = 0.5)
+example <- "Seq30"
+in_control <- sum(counts[control, example] > 0)
+in_sample <- sum(counts[!control, example] > 0)
+hand2 <- prop.test(c(in_control, in_sample), c(sum(control), sum(!control)), alternative = "greater")$p.value
+cat(example, ": in", in_control, "of", sum(control), "controls and", in_sample, "of", sum(!control), "samples\n")
+cat("p by hand:", signif(hand2, 3), "  decontam:", signif(prevalence[example, "p"], 3), "\n")
+```
+
+## Step 5. Do the two tests agree?
+
+```{r compare}
+salter <- strsplit(paste(
+  "Afipia Aquabacterium Asticcacaulis Aurantimonas Beijerinckia Bosea Bradyrhizobium Brevundimonas Caulobacter Craurococcus Devosia Hoeflea",
+  "Mesorhizobium Methylobacterium Novosphingobium Ochrobactrum Paracoccus Pedomicrobium Phyllobacterium Rhizobium Roseomonas Sphingobium",
+  "Sphingomonas Sphingopyxis Acidovorax Azoarcus Azospira Burkholderia Comamonas Cupriavidus Curvibacter Delftia Duganella Herbaspirillum",
+  "Janthinobacterium Kingella Leptothrix Limnobacter Massilia Methylophilus Methyloversatilis Oxalobacter Pelomonas Polaromonas Ralstonia",
+  "Schlegelella Sulfuritalea Undibacterium Variovorax Acinetobacter Enhydrobacter Enterobacter Escherichia Nevskia Pseudomonas",
+  "Pseudoxanthomonas Psychrobacter Stenotrophomonas Xanthomonas Aeromicrobium Arthrobacter Beutenbergia Brevibacterium Corynebacterium",
+  "Curtobacterium Dietzia Geodermatophilus Janibacter Kocuria Microbacterium Micrococcus Microlunatus Patulibacter Propionibacterium",
+  "Rhodococcus Tsukamurella Abiotrophia Bacillus Brevibacillus Brochothrix Facklamia Paenibacillus Streptococcus Chryseobacterium",
+  "Dyadobacter Flavobacterium Hydrotalea Niastella Olivibacter Pedobacter Wautersiella Deinococcus"), " ")[[1]]
+listed <- sub("/.*", "", taxa[, "Genus"]) %in% salter
+group <- fifelse(frequency$contaminant & prevalence$contaminant, "both tests", fifelse(frequency$contaminant, "only frequency",
+  fifelse(prevalence$contaminant, "only prevalence", "none")))
+data.table(group, listed, tubes = colSums(counts > 0), reads = colSums(counts[!control, ]))[,
+  .(sequences = .N, `on the list of Salter (%)` = round(100 * mean(listed)), `seen in how many tubes (median)` = median(tubes),
+    `% of the reads of the samples` = round(100 * sum(reads) / sum(counts[!control, ]), 2)), by = group][order(match(group, c("both tests", "only frequency", "only prevalence", "none")))]
+```
+
+```{r list_only}
+on_list <- colSums(counts[!control, listed])
+cat("on the list, but not a contaminant in both tests:", round(100 * sum(counts[!control, listed & group == "none"]) / sum(counts[!control, ])), "% of the reads, mostly",
+  names(sort(rowsum(colSums(counts[!control, listed & group == "none"]), taxa[listed & group == "none", "Genus"])[, 1], decreasing = TRUE))[1], "\n")
+```
+
+**What you see.**
+
+* 50 sequences are contaminants in both tests. 76 % of them belong to a genus on the list of Salter *et al.*, against 20 % of the sequences without a sign of contamination. **Other laboratories found the same genera in their empty tubes.** This supports the tests.
+* 92 sequences were marked by the prevalence test only. Most were seen in very few tubes. With 1 of 30 controls and 1 of 539 samples, the share is higher in the controls, but this is weak evidence.
+* **The list alone would be a bad filter.** It holds *Streptococcus*, the main genus of the mouth. We would throw away 40 % of the true reads. If a genus is a contaminant depends on the sample.
+
+## Step 6. Clean, and look at what changes
+
+```{r clean}
+contaminant <- frequency$contaminant | prevalence$contaminant
+foreign <- rowSums(share[, contaminant])
+bins <- cut(dna, c(0, 100, 500, 2000, Inf), c("below 100", "100 to 500", "500 to 2,000", "above 2,000"))
+data.table(tube = ifelse(control, "empty control", "sample"), dna = bins, foreign)[,
+  .(tubes = .N, `contaminants, mean % of the reads` = round(100 * mean(foreign), 1), `highest %` = round(100 * max(foreign), 1)), keyby = .(tube, `DNA in the tube` = dna)]
+```
+
+```{r effect, fig.width=7.5, fig.height=3}
+ggplot(data.table(dna, foreign, tube = ifelse(control, "empty control", "sample")), aes(dna, 100 * foreign, color = tube)) +
+  geom_point(size = 1.2, alpha = 0.7) +
+  scale_x_log10() +
+  scale_color_manual(values = c(`empty control` = orange, sample = blue)) +
+  labs(x = "DNA in the tube", y = "contaminants, % of the reads", color = NULL)
+```
+
+**What you see.** This is Figure 1 again, now in our data. In samples with much DNA, contaminants have 0.3 % of the reads, and nearly nothing changes. In samples with less than 100 units, it is 30 % on average, and 95 % in the worst one. **Such a sample tells us about the kit, not about the mouth.** It should be excluded.
+
+One point does not fit: a sample with much DNA and 52 % contaminants, on the right. Look at it:
+
+```{r outlier}
+odd <- which(!control & dna > 2000 & foreign > 0.5)
+top <- sort(share[odd, contaminant], decreasing = TRUE)[1:3]
+cat("sample of the place", as.character(info$Habitat[odd]), "with DNA =", dna[odd], "\n")
+data.table(sequence = names(top), genus = taxa[names(top), "Genus"], `% of the reads` = round(100 * top, 1),
+  `mean % in the other samples` = signif(100 * colMeans(share[setdiff(which(!control), odd), names(top)]), 2))
+```
+
+One single sequence, Seq3, has half of the reads. In all other samples it behaves like a contaminant. A trace from the kit cannot become half of a tube that holds so much DNA. So this must have another reason, which the data do not tell us. **A test over all samples does not replace a look at each sample.**
+
+To clean the table, we remove all sequences of the frequency test, and those of the prevalence test with p below 0.1. The limit is our decision, so it must be written down:
+
+```{r final}
+remove <- frequency$contaminant | (prevalence$p < 0.1 & !is.na(prevalence$p))
+cat("removed:", sum(remove), "sequences,", round(100 * sum(counts[!control, remove]) / sum(counts[!control, ]), 2), "% of the reads of the samples\n")
+cat("most frequent genera among them:", paste(names(sort(table(taxa[remove & taxa[, "Genus"] != "unknown", "Genus"]), decreasing = TRUE))[1:6], collapse = ", "), "\n")
+```
+
+## Pitfalls
+
+* **No controls.** Without them and without DNA values, nobody can tell contamination from a discovery.
+* **To remove everything that is in a control.** True bacteria also reach the controls.
+* **To use only a list of known contaminants.** *Streptococcus* is on the list, and it is also the main genus of the mouth.
+* **To trust the frequency test in very poor samples.** It assumes that there is much more true DNA than foreign DNA. Davis *et al.* advise to use the prevalence test there.
+* **To test samples of one group with one kit, and the other group with another.** Then the kits differ, and it looks like biology. Mix the groups over all kits and days.
+* **To clean, and then believe that all is clean.** Rare contaminants are not found, because they are seen in too few tubes.
+
+## Checklist
+
+* [ ] Empty controls went through all steps, from the extraction on, in each batch.
+* [ ] The DNA concentration of each sample was measured and kept.
+* [ ] The histogram or table of the scores was looked at before choosing a limit.
+* [ ] The removed sequences are published in a table.
+* [ ] Samples with mostly foreign reads were excluded. Cleaning is not enough for them.
+* [ ] Numbers of the batches of all kits are written down.
+
+## Exercises
+
+1. A contaminant has a share of 10 % in a tube with 50 units of DNA. What share do you expect with 5,000 units?
+2. A sequence is seen in 2 of 10 controls and in 90 of 100 samples. Is it a contaminant according to the prevalence test?
+3. All your samples have nearly the same DNA concentration. Can you use the frequency test?
+4. A study finds *Methylobacterium* and *Phyllobacterium* in blood of patients, but not in blood of healthy people. What do you ask first?
+
+<details><summary>Solutions</summary>
+
+1. The DNA is 100 times more, so the share is 100 times smaller: 0.1 %.
+
+2. No. 20 % of the controls and 90 % of the samples have it. It probably came from the samples into the controls.
+
+3. No. If the DNA is the same everywhere, the falling and the flat line look the same. Use the prevalence test.
+
+4. If there were empty controls, and if patients and healthy people were treated with the same batch of the kit. Both genera are on the list of Salter *et al.*, and blood holds little bacterial DNA.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Contamination in kits, the list, Figure 1 | Salter *et al.* 2014, [10.1186/s12915-014-0087-z](https://doi.org/10.1186/s12915-014-0087-z) |
+| `decontam`, the data, Figure 2 | Davis *et al.* 2018, [10.1186/s40168-018-0605-2](https://doi.org/10.1186/s40168-018-0605-2) |
+
+```{r session}
+cat(R.version.string, "| decontam", format(packageVersion("decontam")), "\n")
+```

@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **29 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-24. **30 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-24. **29 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 661 | |
-| Papers stored as PDF | 556 (501 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 325 | |
+| Papers found and checked (title, first author, year) | 662 | |
+| Papers stored as PDF | 557 (502 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 326 | |
 | Figures chosen, licence and image checked | 265 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 11: assembly, crispr, epigenome, hic, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 29 | 20 |
+| Modules written | 30 | 19 |
 
 ## Rules for every module
 
@@ -204,7 +204,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
 | [26 DNA methylation](#26-dna-methylation) | 24 | 20 | 0 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
-| [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 16 | 12 | 2 of 2 on disk | r |
+| [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 2 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 14 | 14 | 0 of 2 on disk | metagenome (to build) |
 | [30 Pathogen genomics](#30-pathogen-genomics) | 11 | 11 | 1 of 1 on disk | pathogen (to build) |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
@@ -2112,6 +2112,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 |---|---|
 | Reads to sequence variants | [Callahan2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Callahan2016_DADA2-High-resolution-sample-inference-from-Illumina-amplicon-data.pdf), [Callahan2016wf](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Callahan2016wf_Bioconductor-Workflow-for-Microbiome-Data-Analysis-from-raw-reads-to-c.pdf), [Callahan2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Callahan2017_Exact-sequence-variants-should-replace-operational-taxonomic-units-in.pdf) |
 | Platform | [Bolyen2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Bolyen2019_Reproducible-interactive-scalable-and-extensible-microbiome-data-scien_from-PMC-XML.pdf), [McMurdie2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/McMurdie2013_phyloseq-an-R-package-for-reproducible-interactive-analysis-and-graphi.pdf) |
+| What the variable regions can tell | [Johnson2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Johnson2019_Evaluation-of-16S-rRNA-gene-sequencing-for-species-and-strain-level-mi.pdf) |
 | Taxonomy | [Wang2007](https://doi.org/10.1128/aem.00062-07)\*, [Quast2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Quast2013_The-SILVA-ribosomal-RNA-gene-database-project-improved-data-processing.pdf) |
 | Contaminants | [Salter2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Salter2014_Reagent-and-laboratory-contamination-can-critically-impact-sequence-ba.pdf), [Davis2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Davis2018_Simple-statistical-identification-and-removal-of-contaminant-sequences.pdf) |
 | Composition and depth | [Gloor2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Gloor2017_Microbiome-Datasets-Are-Compositional-And-This-Is-Not-Optional.pdf), [McMurdie2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/McMurdie2014_Waste-not-want-not-why-rarefying-microbiome-data-is-inadmissible.pdf) |
@@ -2126,12 +2127,12 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Figures to reuse**
 
+- Johnson2019, Figure 1 (CC BY): In-silico comparison of 16S rRNA variable regions. a Shannon entropy across the 16S gene based on the ...
 - Callahan2017, Figure 1 (CC BY): The extent of the validity of de novo OTUs, closed-reference OTUs and ASVs determined from a focal data set.
 - Gloor2017, Figure 1 (CC BY): High-throughput sequencing data are compositional. (A) illustrates that the data observed after sequencing a ...
-- Davis2018, Figure 1 (CC BY): Mixture model of contaminants and non-contaminants in MGS experiments. Contaminant DNA is expected to be ...
+- Lin2020, Figure 1 (CC BY): The distinction between absolute abundances and relative abundances.As shown in this figure, all taxa (in ...
 - Salter2014, Figure 1 (CC BY): Summary of 16S rRNA gene sequencing taxonomic assignment from ten-fold diluted pure cultures and controls. ...
-- Nearing2022, Figure 1 (CC BY): Variation in the proportion of significant features depending on the differential abundance method and ...
-- Lin2020, Figure 2 (CC BY): The bias introduced by cross-sample variations in sampling fractions.Sampling fraction is defined as the ...
+- Davis2018, Figure 1 (CC BY): Mixture model of contaminants and non-contaminants in MGS experiments. Contaminant DNA is expected to be ...
 
 **Data**
 
@@ -2141,13 +2142,13 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 **To do**
 
 - [ ] Fetch by hand: Kozich2013, Wang2007, Lozupone2005, Knight2018
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: MiSeq SOP with DADA2; the mock community as truth; early against late mice with three abundance methods.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `r`, module Dockerfile on top
+- [x] Analysis: 28a: MiSeq SOP with DADA2; the mock community as truth for raw reads, OTUs and ASVs; p-value and classifier by hand. 28b: diversity, distances and PERMANOVA by hand; planted changes in real samples show which abundance method can be trusted; early against late samples of one mouse. 28c: contamination in 569 mouth swabs and controls with decontam, both tests by hand.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 16 papers of module 28</summary>
+<details><summary>All 17 papers of module 28</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2167,6 +2168,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Lozupone2005](https://doi.org/10.1128/aem.71.12.8228-8235.2005)\* | [UniFrac: a new phylogenetic method for comparing microbial communities](https://doi.org/10.1128/aem.71.12.8228-8235.2005) | Applied and environmental microbiology, 2005 | original | no |
 | [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\* | [Best practices for analysing microbiomes](https://doi.org/10.1038/s41579-018-0029-9) | Nature reviews. Microbiology, 2018 | guideline | no |
 | [Salter2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Salter2014_Reagent-and-laboratory-contamination-can-critically-impact-sequence-ba.pdf) | [Reagent and laboratory contamination can critically impact sequence-based microbiome analyses](https://doi.org/10.1186/s12915-014-0087-z) | BMC biology, 2014 | benchmark | PDF, CC BY |
+| [Johnson2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Johnson2019_Evaluation-of-16S-rRNA-gene-sequencing-for-species-and-strain-level-mi.pdf) | [Evaluation of 16S rRNA gene sequencing for species and strain-level microbiome analysis](https://doi.org/10.1038/s41467-019-13036-1) | Nature communications, 2019 | benchmark | PDF, CC BY |
 
 </details>
 

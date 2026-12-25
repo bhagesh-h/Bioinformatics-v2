@@ -395,6 +395,7 @@ B 16S variable regions, chimeras, contamination, gene copy number.
 M Error model behind ASVs; Shannon and Simpson; UniFrac; PERMANOVA; centred log-ratio; bias correction for sampling fraction.
 S Reads to sequence variants|Callahan2016 Callahan2016wf Callahan2017
 S Platform|Bolyen2019 McMurdie2013
+S What the variable regions can tell|Johnson2019
 S Taxonomy|Wang2007 Quast2013
 S Contaminants|Salter2014 Davis2018
 S Composition and depth|Gloor2017 McMurdie2014
@@ -403,8 +404,8 @@ S Differential abundance|Lin2020 Nearing2022
 S Advice and data|Knight2018 Kozich2013
 R! Use exact sequence variants, not OTUs, as the unit|Callahan2017
 R! ALDEx2 and ANCOM-II agree best with the consensus of methods; run more than one|Nearing2022
-F Callahan2017:1 Gloor2017:1 Davis2018:1 Salter2014:1 Nearing2022:1 Lin2020:2
-X MiSeq SOP with DADA2; the mock community as truth; early against late mice with three abundance methods.
+F Johnson2019:1 Callahan2017:1 Gloor2017:1 Lin2020:1 Salter2014:1 Davis2018:1
+X 28a: MiSeq SOP with DADA2; the mock community as truth for raw reads, OTUs and ASVs; p-value and classifier by hand. 28b: diversity, distances and PERMANOVA by hand; planted changes in real samples show which abundance method can be trusted; early against late samples of one mouse. 28c: contamination in 569 mouth swabs and controls with decontam, both tests by hand.
 @29 Shotgun metagenomics|metagenome
 Q Who is there and what can they do, from all DNA?
 B Strains, genes and pathways, host DNA, unknown species, genome bins.

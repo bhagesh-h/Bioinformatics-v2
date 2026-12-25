@@ -22,7 +22,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 
 ## Lessons
 
-62 lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
+65 lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
 
 | Lesson | Module | Title | Language | HTML |
 |---|---|---|---|---|
@@ -82,6 +82,9 @@ To read a lesson without running it, download its HTML page and open it in a bro
 | 27a | Hi-C and the 3D genome | [Hi-C: from reads to a contact map](modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb) | Python | [page](modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.html) |
 | 27b | Hi-C and the 3D genome | [Reading a contact map: distance, compartments and domains](modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb) | Python | [page](modules/27_hic_3d_genome/27b_distance_compartments_domains.html) |
 | 27c | Hi-C and the 3D genome | [Loops, CTCF, and how the cell makes them](modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb) | Python | [page](modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.html) |
+| 28a | Amplicon microbiome (16S) | [Which bacteria are there? From 16S reads to exact sequences](modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd) | R | [page](modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.html) |
+| 28b | Amplicon microbiome (16S) | [Which bacteria changed? Comparing samples without being fooled by shares](modules/28_amplicon_microbiome/28b_comparing_samples.Rmd) | R | [page](modules/28_amplicon_microbiome/28b_comparing_samples.html) |
+| 28c | Amplicon microbiome (16S) | [Is it in the sample or in the kit? Finding contamination](modules/28_amplicon_microbiome/28c_contamination.Rmd) | R | [page](modules/28_amplicon_microbiome/28c_contamination.html) |
 | 31a | Proteomics | [From spectra to peptides](modules/31_proteomics/31a_spectra_to_peptides.Rmd) | R | [page](modules/31_proteomics/31a_spectra_to_peptides.html) |
 | 31b | Proteomics | [From peptides to proteins that change](modules/31_proteomics/31b_peptides_to_proteins.Rmd) | R | [page](modules/31_proteomics/31b_peptides_to_proteins.html) |
 | 31c | Proteomics | [DIA: break everything, sort it out later](modules/31_proteomics/31c_dia.Rmd) | R | [page](modules/31_proteomics/31c_dia.html) |
