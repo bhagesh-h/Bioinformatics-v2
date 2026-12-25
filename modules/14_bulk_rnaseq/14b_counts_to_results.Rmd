@@ -1,0 +1,419 @@
+---
+title: "14b · Bulk RNA-seq, part B: from counts to differentially expressed genes"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** You have a table of counts, genes in rows and samples in columns. Which genes differ between two conditions, by how much, and how far can you trust the list?
+
+**What you need**
+
+* the image `goldstandard/m14-r:1.0`, built from `modules/14_bulk_rnaseq/Dockerfile.r`;
+* a few minutes. This document downloads its own data (25 MB);
+* the matrix from `14a_reads_to_counts.ipynb`, for the last test only.
+
+```bash
+env/build.sh r                                                                                         # Bioconductor, once
+docker build -f modules/14_bulk_rnaseq/Dockerfile.r -t goldstandard/m14-r:1.0 modules/14_bulk_rnaseq   # this module
+DATA_RW=1 tools/render.sh m14-r modules/14_bulk_rnaseq/14b_counts_to_results.Rmd                       # run it, write the HTML
+```
+
+**How we check the answer.** Three tests, each with an outcome we know in advance: genes that the original study confirmed by qRT-PCR, a comparison in which there is nothing to find, and the spike-ins of part A.
+
+## The biology
+
+Dexamethasone is a synthetic glucocorticoid, used against asthma. It crosses the cell membrane and binds the **glucocorticoid receptor**, which moves into the nucleus and binds DNA. Some genes go up as a direct result, for example `FKBP5` and `TSC22D3`. Many inflammatory genes go down.
+
+![How the glucocorticoid receptor switches genes on and off](figures/EscoterTorres2019_fig3.jpg)
+
+**Figure 1. How dexamethasone changes gene activity.** Top left: the drug (GCs, Dex) passes through the cell membrane and binds its receptor (GR), which until then is held in the cytoplasm by heat shock proteins (Hsp). GR then enters the nucleus. The five small scenes on the DNA show how it can act there: by binding its own sites (GRE) as a pair, by binding next to other factors (composite GRE), by binding negative sites (nGRE), by holding on to factors that already sit on the DNA (tethering), or by taking their place (competition). A bent arrow means that the gene is switched on, a blocked line that it is switched off. Top right: bacterial LPS starts inflammation through NF-κB and AP-1, the two factors that GR interferes with. **Our cells were not given LPS**, so that branch is background here.
+
+**What to take from it:** one drug, one receptor, but some genes go up and others go down. That is why we test in both directions.
+
+*Source: Fig. 3 of Escoter-Torres et al. (2019), Frontiers in Immunology 10:1859, [10.3389/fimmu.2019.01859](https://doi.org/10.3389/fimmu.2019.01859). CC BY.*
+
+Himes *et al.* (2014) took airway smooth muscle cells from **four donors** and treated one dish of each donor with 1 µM dexamethasone for 18 hours, and another with the control. That gives eight samples in four pairs.
+
+The pairing matters. People differ in their baseline expression, often by more than the drug changes it. Comparing treated with untreated **within** each donor removes that difference. The model must be told about it, and below we measure what is lost when it is not.
+
+Unlike part A, these are **biological** replicates, so the p-values say something about people in general, though only as much as four donors can.
+
+## The workflow and its sources
+
+| Step | Tool | Why this one | Setting that matters | Source |
+|---|---|---|---|---|
+| Filter | base R | untestable genes cost power | blind to the groups | Chen 2016, Love 2015 |
+| Normalise | DESeq2 size factors, TMM | robust to a few huge genes | assumes that most genes do not change | Love 2014, Robinson & Oshlack 2010 |
+| Test | DESeq2, edgeR, limma-voom | made for few replicates | `~ donor + treatment` | Love 2014, Chen 2016, Law 2014 |
+| Multiple testing | Benjamini-Hochberg | controls the share of false hits | FDR 5 % | Benjamini & Hochberg 1995 |
+| Effect size | apeglm | tames noisy fold changes | for ranking and plots | Zhu 2019 |
+
+## The mathematics
+
+**1. Normalisation.** Counts depend on sequencing depth, and a few very active genes can take reads away from all others.
+
+![Log-ratios between replicates and between two tissues](figures/Robinson2010tmm_fig1.jpg)
+
+**Figure 2. Why dividing by library size is not enough.** (a) The same kidney sample measured twice: the log-ratios centre on zero, as they should. (b) Liver against kidney, after dividing by library size: the whole distribution, and the housekeeping genes (green), are shifted to the left. (c) The same comparison gene by gene, strong genes on the right. The green cloud lies below zero. The black arrow marks a small group of very active liver genes that cause the shift, and the red line is the correction the authors propose (TMM).
+
+**What to take from it:** a few very active genes use up reads, so all others look lower than they are. Normalisation has to remove this shift.
+
+*Source: Fig. 1 of Robinson & Oshlack (2010), Genome Biology 11:R25, [10.1186/gb-2010-11-3-r25](https://doi.org/10.1186/gb-2010-11-3-r25). CC BY.*
+
+DESeq2 assumes that **most genes do not change**. It compares every sample $j$ with a reference sample (the geometric mean over all samples) and takes the median ratio as the size factor:
+
+$$s_j = \operatorname*{median}_{g}\; \frac{K_{gj}}{\left(\prod_{v=1}^{m} K_{gv}\right)^{1/m}}$$
+
+**2. The count model.** Sampling alone would give a Poisson distribution, with variance equal to the mean. Biological replicates vary more, so a second term is added, the negative binomial:
+
+$$K_{gj} \sim \mathrm{NB}(\mu_{gj}, \alpha_g), \qquad \operatorname{Var}(K_{gj}) = \mu_{gj} + \alpha_g\,\mu_{gj}^2$$
+
+The dispersion $\alpha_g$ is the squared biological coefficient of variation: $\alpha = 0.04$ means that replicates differ by about 20 %.
+
+**3. Borrowing strength.** Four pairs are far too few to estimate a variance for each gene alone. DESeq2 fits a trend across all genes and pulls each estimate towards it.
+
+![Dispersion estimates pulled towards a trend](figures/Love2014_fig1.jpg)
+
+**Figure 3. Borrowing strength between genes.** Each black dot is the dispersion of one gene, estimated from that gene alone; the mean count grows from left to right. The red curve is the trend over all genes. The blue arrows show how far each estimate is pulled towards the curve. Points in blue circles vary so much that they are treated as outliers and left where they are. (A) Six samples; (B) five samples from another study.
+
+**What to take from it:** with few samples, single-gene estimates scatter widely. Genes of similar strength tell us what is plausible. The same plot for our own data follows in step 4.
+
+*Source: Fig. 1 of Love et al. (2014), Genome Biology 15:550, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8). CC BY.*
+
+**4. The linear model.** With a log link, donor and treatment simply add up:
+
+$$\log_2 \mu_{gj} = \log_2 s_j + \beta_{g,\text{donor}(j)} + \beta_{g,\text{dex}}\,x_j$$
+
+$\beta_{g,\text{dex}}$ is the log2 fold change. The Wald test divides it by its standard error and compares the result with a normal distribution.
+
+**5. Many tests.** At p < 0.05, testing 16 000 genes gives 800 hits when nothing is going on. Benjamini & Hochberg (1995) control the **false discovery rate**, the expected share of false hits in the list. Sort the $m$ p-values, and
+
+$$q_{(i)} = \min_{k \ge i} \frac{m\,p_{(k)}}{k}$$
+
+```{r setup}
+suppressPackageStartupMessages({ library(DESeq2); library(edgeR); library(limma); library(apeglm)
+                                 library(AnnotationDbi); library(org.Hs.eg.db) })
+data_root <- Sys.getenv("GOLDSTANDARD_DATA", "/data")
+folder <- file.path(data_root, "bulk_rnaseq/Himes2014_airway_GSE52778")
+work   <- file.path(Sys.getenv("GOLDSTANDARD_WORK", "/work"), "14_bulk_rnaseq")
+dir.create(file.path(work, "results"), recursive = TRUE, showWarnings = FALSE)
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+sapply(c("DESeq2", "edgeR", "limma", "apeglm", "org.Hs.eg.db"), function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+The counts are published as the Bioconductor data package `airway`, made from the reads of GEO series [GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778). It is the data set of the standard gene-level protocol (Love *et al.*, 2015). The cell downloads the package from Bioconductor, checks it, and writes the counts and the sample table as plain files. Module 35 uses the same files.
+
+```{r download}
+# This document downloads its own data. No external script.
+url  <- "https://bioconductor.org/packages/3.24/data/experiment/src/contrib/airway_1.34.0.tar.gz"
+want <- "e317068add8ee4e27089712e4c131dbee21452622781700fb08ce2a946e189bd"
+dir  <- file.path(folder, "data")
+tgz  <- file.path(dir, basename(url)); f_counts <- file.path(dir, "counts.csv.gz"); f_samples <- file.path(dir, "samples.csv")
+
+if (!file.exists(tgz)) {
+  if (!dir.exists(dir) && !dir.create(dir, recursive = TRUE, showWarnings = FALSE))
+    stop("cannot write to ", dir, ". Start the container with DATA_RW=1.")
+  options(timeout = 600)
+  part <- paste0(tgz, ".part"); download.file(url, part, mode = "wb", quiet = TRUE)
+  file.rename(part, tgz); cat("downloaded", url, "\n")
+} else cat("have", basename(tgz), "\n")
+have <- unname(tools::sha256sum(tgz))
+if (have != want) stop("checksum of ", tgz, " is ", have, ", expected ", want)
+
+if (!all(file.exists(f_counts, f_samples))) {
+  tmp <- tempfile(); untar(tgz, files = "airway/data/airway.RData", exdir = tmp)
+  e <- new.env(); load(file.path(tmp, "airway/data/airway.RData"), envir = e)
+  con <- gzfile(f_counts, "w"); write.csv(assay(e$airway), con); close(con)
+  write.csv(as.data.frame(colData(e$airway))[, c("cell", "dex", "Run", "BioSample")], f_samples)
+  write.table(data.frame(file = basename(tgz), bytes = file.size(tgz), sha256 = have, url = url, retrieved = Sys.Date()),
+              file.path(folder, "provenance.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+}
+counts  <- as.matrix(read.csv(f_counts, row.names = 1))
+samples <- read.csv(f_samples, row.names = 1, stringsAsFactors = TRUE)
+samples$dex <- relevel(samples$dex, "untrt")           # the control is the reference: positive = higher with the drug
+stopifnot(identical(colnames(counts), rownames(samples)), all(table(samples$cell, samples$dex) == 1))
+cat(nrow(counts), "genes x", ncol(counts), "samples\n")
+cbind(samples[, c("cell", "dex")], million = round(colSums(counts) / 1e6, 1))
+```
+
+## Step 1: drop genes that cannot be tested
+
+A gene with almost no reads can never reach significance, and it only adds to the number of tests. We keep genes with at least 10 counts in at least 4 samples, 4 being the size of the smaller group. The filter does not look at which samples are treated, so it does not bias the test.
+
+```{r filter}
+dds <- DESeqDataSetFromMatrix(counts, samples, design = ~ cell + dex)
+keep <- rowSums(counts(dds) >= 10) >= 4
+dds <- dds[keep, ]
+cat("kept", sum(keep), "of", length(keep), "genes, which hold", round(100 * sum(counts[keep, ]) / sum(counts), 2), "% of all counts\n")
+```
+
+## Step 2: normalise, by hand and with the package
+
+The formula above takes four lines. If our numbers equal those of DESeq2, we know what the function does.
+
+```{r size-factors}
+K   <- counts(dds)
+ref <- rowMeans(log(K))                                   # log of the geometric mean; -Inf if any count is 0
+ok  <- is.finite(ref)
+by_hand <- apply(K, 2, function(k) exp(median((log(k) - ref)[ok])))
+dds <- estimateSizeFactors(dds)
+stopifnot(all.equal(by_hand, sizeFactors(dds)))
+round(rbind(by_hand, DESeq2 = sizeFactors(dds), library_size_only = colSums(K) / exp(mean(log(colSums(K))))), 3)
+```
+
+## Step 3: look at the samples before testing anything
+
+For plots, the counts are transformed so that the variance no longer depends on the mean (`vst`). The test itself always uses the raw counts. In the PCA, ask two questions: does any sample sit apart from its group, and what is the largest source of variation?
+
+```{r pca, fig.width=5.8, fig.height=4.4}
+v  <- vst(dds, blind = TRUE)
+p  <- suppressMessages(plotPCA(v, intgroup = c("cell", "dex"), returnData = TRUE)); pv <- round(100 * attr(p, "percentVar"))
+par0()
+col <- ifelse(p$dex == "trt", orange, blue)
+plot(p$PC1, p$PC2, pch = 19, col = col, cex = 1.5, xlab = sprintf("PC1, %d %% of variance", pv[1]),
+     ylab = sprintf("PC2, %d %% of variance", pv[2]), main = "Eight samples, 500 most variable genes", asp = 1,
+     xlim = range(p$PC1) * 1.25, ylim = range(p$PC2) + c(-9, 4))
+for (d in levels(p$cell)) { i <- p$cell == d; lines(p$PC1[i], p$PC2[i], col = grey) }
+text(p$PC1, p$PC2, p$cell, pos = 3, cex = .7, col = "#666666")
+legend("bottomright", c("untreated", "dexamethasone"), pch = 19, col = c(blue, orange), bty = "n", cex = .8, y.intersp = 1.6)
+```
+
+**What you see.** Lines join the two samples of one donor. All four lines run from left to right: the drug is the largest source of variation (PC1). The donors are spread from top to bottom (PC2), with N080611 far from the others. Within a donor the shift is similar, and this is what the donor term makes use of.
+
+## Step 4: fit the model
+
+```{r dispersion, fig.width=5.8, fig.height=4.4}
+dds <- DESeq(dds, quiet = TRUE)
+par0()
+plotDispEsts(dds, genecol = grey, fitcol = orange, finalcol = blue, main = "Dispersion", cex = .35, legend = FALSE, ylab = "",
+             ymin = 1e-4)
+mtext("dispersion", side = 2, line = 3.8, las = 0)
+legend("bottomleft", c("gene alone", "trend", "final"), pch = 19, col = c(grey, orange, blue), bty = "n", cex = .8, y.intersp = 1.6)
+cat("median biological coefficient of variation:", round(100 * sqrt(median(dispersions(dds), na.rm = TRUE))), "%\n")
+```
+
+**What you see.** This is Figure 3 for our own data. Weakly expressed genes on the left vary more, and the final estimates (blue) lie closer to the trend than the single-gene estimates (grey). The circled genes on top are outliers and keep their high value. The grey row at the bottom holds genes whose estimate is practically zero, which only happens because there are so few samples.
+
+```{r test, fig.width=5.8, fig.height=3.7}
+res <- results(dds, contrast = c("dex", "trt", "untrt"), alpha = 0.05)
+res$symbol <- suppressMessages(mapIds(org.Hs.eg.db, rownames(res), "SYMBOL", "ENSEMBL", multiVals = "first"))
+
+# Benjamini-Hochberg by hand, on the genes that DESeq2 passed on to the correction
+tested <- !is.na(res$padj); pval <- res$pvalue[tested]; m <- length(pval)
+o <- order(pval, decreasing = TRUE); q <- numeric(m)
+q[o] <- pmin(1, cummin(pval[o] * m / (m:1)))
+stopifnot(all.equal(q, res$padj[tested]))
+
+cat(m, "genes tested;", sum(res$padj < .05, na.rm = TRUE), "with FDR < 5 %:",
+    sum(res$padj < .05 & res$log2FoldChange > 0, na.rm = TRUE), "up,", sum(res$padj < .05 & res$log2FoldChange < 0, na.rm = TRUE), "down\n")
+par0()
+hist(res$pvalue[tested], breaks = 40, col = blue, border = "white", main = "All p-values", xlab = "p-value", ylab = "")
+mtext("genes", side = 2, line = 3.8, las = 0)
+```
+
+**Always look at this histogram.** Genes without a difference give p-values spread evenly from 0 to 1, the flat floor. Genes with a difference pile up at 0. A slope towards 1, or a hump in the middle, means that the model does not fit, and then the FDR is not valid either.
+
+## Step 5: how large is the change?
+
+A weakly expressed gene can show an eightfold change by chance. Shrinkage pulls such estimates towards zero and leaves well-measured ones alone (Zhu *et al.*, 2019).
+
+![Fold changes before and after shrinkage](figures/Love2014_fig2.jpg)
+
+**Figure 4. What shrinkage does to fold changes.** (A) Before shrinkage, weak genes on the left spread out like a fan: large fold changes, but mostly noise. (B) After shrinkage the fan is gone, while strong genes on the right hardly move. (C) Two genes with the same mean and the same fold change: the counts of the green gene agree within each group, those of the purple gene are scattered. (D) As a result, the estimate for green stays (tall, narrow curve), while purple is pulled towards zero (wide curve).
+
+**What to take from it:** shrinkage does not punish weak genes as such, it punishes **uncertain** ones. Rank genes by shrunken fold changes. (This figure uses the original DESeq2 prior; we use the newer apeglm, which works on the same principle.)
+
+*Source: Fig. 2 of Love et al. (2014), Genome Biology 15:550, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8). CC BY.*
+
+If you only care about changes above a certain size, **put the size into the test** (`lfcThreshold`). Testing against zero and then deleting small changes from the list no longer controls the false discovery rate for the claim you make.
+
+```{r shrink, fig.width=9, fig.height=4}
+shr <- suppressMessages(lfcShrink(dds, coef = "dex_trt_vs_untrt", type = "apeglm", quiet = TRUE))
+par(mfrow = c(1, 2)); par0()
+for (x in list(list(res, "as estimated"), list(shr, "after shrinkage"))) {
+  r <- x[[1]]; s <- !is.na(res$padj) & res$padj < .05
+  plot(r$baseMean, r$log2FoldChange, log = "x", pch = 20, cex = .35, col = ifelse(s, blue, grey), ylim = c(-6, 6),
+       xlab = "mean normalised count", ylab = "log2 fold change", main = x[[2]]); abline(h = 0, col = ink)
+}
+legend("topright", c("FDR < 5 %", "not significant"), pch = 19, col = c(blue, grey), bty = "n", cex = .75, y.intersp = 1.6)
+r1 <- results(dds, contrast = c("dex", "trt", "untrt"), alpha = .05, lfcThreshold = 1)
+cat("FDR < 5 % for 'changed at all':                 ", sum(res$padj < .05, na.rm = TRUE), "\n")
+cat("  of these, estimated change above twofold:     ", sum(res$padj < .05 & abs(res$log2FoldChange) > 1, na.rm = TRUE), "\n")
+cat("FDR < 5 % for 'changed by more than twofold':   ", sum(r1$padj < .05, na.rm = TRUE), "\n")
+```
+
+**What you see.** Compare the left edge of the two plots with Figure 4, A and B: the noisy fold changes of weak genes shrink, the strong genes stay where they are.
+
+## Check 1: genes confirmed by another method
+
+Himes *et al.* took ten genes from their RNA-seq result and measured them again by qRT-PCR: five known glucocorticoid targets and five less studied ones. All ten changed in the same direction as in the RNA-seq. If our analysis is sound, they should be in the list.
+
+```{r qpcr}
+qpcr <- c("DUSP1", "FKBP5", "KLF15", "PER1", "TSC22D3", "CRISPLD2", "RGCC", "KCTD12", "SERPINA3", "PTX3")  # RGCC was called C13orf15
+i <- match(qpcr, res$symbol)
+data.frame(gene = qpcr, known_target = rep(c("yes", "no"), c(5, 5)), mean_count = round(res$baseMean[i]), log2FC = round(res$log2FoldChange[i], 2),
+           shrunken = round(shr$log2FoldChange[i], 2), FDR = formatC(res$padj[i], format = "e", digits = 1), rank = rank(res$pvalue)[i])
+```
+
+## Check 2: a comparison with nothing to find
+
+Swap the labels "treated" and "untreated" in **two of the four donors**. Each fake group now holds two treated and two untreated samples, so the drug effect cancels out. There are three ways to do this. A sound method should report almost nothing.
+
+```{r null}
+donors <- levels(samples$cell)
+fake <- sapply(2:4, function(k) {
+  s <- samples; flip <- s$cell %in% donors[c(1, k)]
+  s$dex[flip] <- ifelse(samples$dex[flip] == "trt", "untrt", "trt")
+  d <- DESeq(DESeqDataSetFromMatrix(counts[keep, ], s, ~ cell + dex), quiet = TRUE)
+  f <- results(d, contrast = c("dex", "trt", "untrt"), alpha = .05)
+  c(FDR = sum(f$padj < .05, na.rm = TRUE), raw = sum(f$pvalue < .05, na.rm = TRUE), tests = sum(!is.na(f$pvalue)))
+})
+cat("genes with FDR < 5 %, true labels:   ", sum(res$padj < .05, na.rm = TRUE), "\n")
+cat("genes with FDR < 5 %, swapped labels:", fake["FDR", ], "\n")
+cat("raw p < 0.05, swapped labels:        ", fake["raw", ], " expected by chance:", round(.05 * fake["tests", 1]), "\n")
+```
+
+**Do not read too much into the zeros.** By chance alone, 5 % of the raw p-values should be below 0.05. Here there are far fewer. The real drug effect is still in the data, but the model with swapped labels can only see it as noise, so it overestimates the variation and becomes too cautious. The check would expose a method that invents hits. It does **not** prove that the true FDR of our list is 5 %.
+
+## What the design is worth, and whether the tool matters
+
+First the same test without the donor term. Then the same question put to the two other standard methods: edgeR with quasi-likelihood (Chen *et al.*, 2016) and limma-voom (Law *et al.*, 2014), here through `voomLmFit`, which the package now recommends over `voom`.
+
+```{r compare}
+sig <- function(p, ids) ids[!is.na(p) & p < .05]
+nodonor <- DESeq(DESeqDataSetFromMatrix(counts[keep, ], samples, ~ dex), quiet = TRUE)
+nd <- results(nodonor, contrast = c("dex", "trt", "untrt"), alpha = .05)
+
+design <- model.matrix(~ cell + dex, samples)
+y  <- normLibSizes(DGEList(counts[keep, ]))
+qf <- glmQLFTest(glmQLFit(y, design), coef = "dextrt")$table
+vf <- topTable(eBayes(voomLmFit(y, design)), coef = "dextrt", number = Inf, sort.by = "none")
+
+sets <- list(DESeq2 = sig(res$padj, rownames(res)), edgeR = sig(p.adjust(qf$PValue, "BH"), rownames(qf)), limma = sig(vf$adj.P.Val, rownames(vf)))
+cat("DESeq2 with the donor term:   ", length(sets$DESeq2), "genes\n")
+cat("DESeq2 without the donor term:", sum(nd$padj < .05, na.rm = TRUE), "genes\n\n")
+cat("found by all three:", length(Reduce(intersect, sets)), " found by at least one:", length(Reduce(union, sets)), "\n")
+cat("correlation of log2 fold changes, DESeq2 with edgeR:", round(cor(res$log2FoldChange, qf$logFC), 4),
+    " with limma:", round(cor(res$log2FoldChange, vf$logFC), 4), "\n")
+data.frame(genes = lengths(sets), in_all_three = sapply(names(sets), function(n) length(Reduce(intersect, sets))),
+           only_this_method = sapply(names(sets), function(n) length(setdiff(sets[[n]], unlist(sets[names(sets) != n])))))
+```
+
+## Check 3: the matrix from part A, where the true fold changes are known
+
+The same model, applied to the counts you made in `14a`. The spike-ins of subgroup B set the size factors, and we ask how often the 95 % confidence interval of A, C and D contains the true value.
+
+```{r spike-ins}
+fa <- file.path(work, "counts/gene_counts.tsv")
+fe <- file.path(data_root, "bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata/data/ERCC_Controls_Analysis.txt")
+if (!all(file.exists(fa, fe))) { cat("Run 14a_reads_to_counts.ipynb first; skipping this check.\n") } else {
+  A <- as.matrix(read.delim(fa, row.names = 1)); g <- factor(sub("_.*", "", colnames(A)), levels = c("HBR", "UHR"))
+  truth <- read.delim(fe, check.names = FALSE); rownames(truth) <- truth[["ERCC ID"]]
+  d <- DESeqDataSetFromMatrix(A, data.frame(g), ~ g); d <- d[rowSums(counts(d) >= 10) >= 3, ]
+  B <- rownames(d) %in% rownames(truth)[truth$subgroup == "B"]
+  d <- estimateSizeFactors(d, controlGenes = B)
+  d <- nbinomWaldTest(estimateDispersions(d, quiet = TRUE), quiet = TRUE)
+  r <- as.data.frame(results(d, contrast = c("g", "UHR", "HBR"))); r <- r[rownames(r) %in% rownames(truth), ]
+  r$true <- truth[rownames(r), "log2(Mix 1/Mix 2)"]; r$subgroup <- truth[rownames(r), "subgroup"]
+  r$covered <- abs(r$log2FoldChange - r$true) <= 1.96 * r$lfcSE
+  t <- r[r$subgroup != "B", ]
+  cat(sprintf("A, C, D: %d spike-ins, r = %.3f, interval contains the truth for %d (%.0f %%)\n",
+              nrow(t), cor(t$log2FoldChange, t$true), sum(t$covered), 100 * mean(t$covered)))
+  print(aggregate(cbind(log2FoldChange, true, lfcSE, covered) ~ subgroup, r, function(x) round(mean(x), 2)))
+}
+```
+
+```{r save}
+out <- data.frame(gene_id = rownames(res), symbol = res$symbol, baseMean = res$baseMean, log2FC = res$log2FoldChange, lfcSE = res$lfcSE,
+                  log2FC_shrunken = shr$log2FoldChange, pvalue = res$pvalue, FDR = res$padj)
+out <- out[order(out$pvalue), ]
+write.table(out, file.path(work, "results/airway_dex_vs_untreated.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+writeLines(capture.output(sessionInfo()), file.path(work, "results/sessionInfo.txt"))
+transform(head(out[, c("symbol", "baseMean", "log2FC", "log2FC_shrunken", "FDR")], 12), baseMean = round(baseMean), log2FC = round(log2FC, 2),
+          log2FC_shrunken = round(log2FC_shrunken, 2), FDR = formatC(FDR, format = "e", digits = 1))
+```
+
+## What the results show
+
+* **The drug changes many genes.** Of 15 826 tested, 4081 pass at FDR 5 %, but only 241 show convincing evidence for a change of more than twofold. Filtering the first list by its estimated fold change would have given 951. Those are different claims.
+* **Nine of the ten qRT-PCR genes are found**, eight of them with an FDR below 10⁻¹⁰. The tenth, `SERPINA3`, just misses (FDR 0.056). With 18 counts on average, there is too little to go on. "Not significant" does not mean "not changed".
+* **The original study reported 316 genes, we find 4081.** Same experiment, but another aligner, another annotation and another test (TopHat, Cufflinks and Cuffdiff). A gene list belongs to its pipeline, so always report the pipeline.
+* **Forgetting the donors costs a third of the result**: 2773 genes instead of 4081. No error message appears.
+* **The three methods largely agree.** 4016 genes are found by all three, and the fold changes correlate above 0.99. edgeR and limma report about 900 more than DESeq2. Choose one method before you look, and do not pick the longest list afterwards.
+* **The intervals are somewhat too narrow.** In part A's data, 28 of 33 intervals (85 %) contain the true value, where 95 % is promised. An interval covers random variation between libraries. It cannot cover an error in the zero point or in the spike-in mix, and we cannot tell which of these is to blame.
+
+## How many replicates?
+
+![Share of true differences found, by number of replicates](figures/Schurch2016_fig1.jpg)
+
+**Figure 5. What more replicates buy.** The horizontal axis nr is the number of replicates per group, and T is the smallest log2 fold change of interest. (A) The share of genes called significant keeps rising up to 40 replicates. (B) The share of true differences found (solid lines): changes above fourfold (T = 2, turquoise) are mostly found with three replicates, small changes (T = 0, blue) need many more. The dashed line at the bottom is the false positive rate. (C) The same, with T on the horizontal axis. (D) Numbers of right and wrong calls: missed genes (FN, purple) fall as replicates are added, false hits (FP, red) stay low throughout.
+
+**What to take from it:** too few replicates mainly make you **miss** genes. Large changes survive a small study, small ones do not.
+
+*Source: Fig. 1 of Schurch et al. (2016), RNA 22:839, [10.1261/rna.053959.115](https://doi.org/10.1261/rna.053959.115). CC BY.*
+
+Schurch *et al.* sequenced 48 replicates per group and kept 42 clean ones. With three replicates, nine of eleven tools found only 20 to 40 % of the genes that the full set finds. They recommend **at least six per group, and at least twelve** when small changes matter. Our four pairs are below that, so genes are certainly missing from this list.
+
+**The opposite case, large cohorts.** In population studies with dozens of samples or more, the negative binomial model may not fit, probably because of outliers.
+
+![False hits after shuffling the group labels of a patient study](figures/Li2022_fig1.jpg)
+
+**Figure 6. False hits in a large patient study.** The authors shuffled the group labels of a cancer study 1000 times, so every hit is false. (A) The bars show the average number of false hits, the red dots the hits with the real labels. For DESeq2 and edgeR, the shuffled data give **more** hits than the real data; limma-voom and the Wilcoxon test give almost none. (B) How often each gene is wrongly called. (C, D) Many hits from the real data turn up again in shuffled data, above all those with the largest fold changes. (E) The false hits even look meaningful, for example "acute inflammatory response". (F) The reason: genes that are often wrong fit the negative binomial model badly.
+
+**What to take from it:** a convincing gene list is no proof. In a large study, shuffle the labels and see what remains.
+
+*Source: Fig. 1 of Li et al. (2022), Genome Biology 23:79, [10.1186/s13059-022-02648-4](https://doi.org/10.1186/s13059-022-02648-4). CC BY.*
+
+There the real FDR of DESeq2 and edgeR sometimes exceeded 20 % at a target of 5 %. The Wilcoxon rank-sum test held its target, but it needs many samples and cannot be used with four pairs.
+
+## Checklist for your own data
+
+- [ ] Design written down **before** the analysis, with pairing and batches in the model.
+- [ ] Treatment not mixed up with batch. No software can repair that.
+- [ ] Raw counts go into the test, never TPM or batch-corrected values.
+- [ ] PCA and p-value histogram looked at.
+- [ ] Minimum effect size tested with a threshold, not filtered afterwards.
+- [ ] FDR reported with fold change and interval, not p-values alone.
+- [ ] One method chosen in advance. Versions, filter and design formula reported.
+
+## Exercises
+
+1. Leave out one donor. How many genes remain? What about two donors?
+2. Skip the filter in step 1. Does the number of significant genes change much? Why not?
+3. Why can the donor term help, although it uses up three degrees of freedom?
+
+<details><summary>Solutions (from running them)</summary>
+
+1. With three donors, 2369 to 3224 genes, depending on who is left out. With two, 1123 to 2162. Between 92 and 99 % of them are also in the full list: fewer replicates mainly mean that you **miss** more.
+2. Hardly: 4028 instead of 4081. DESeq2 filters weakly expressed genes by itself before the correction for multiple testing.
+3. In the PCA, the donors are spread along PC2, which holds 25 % of the variance. Without the donor term this ends up in the dispersion. Removing it is worth more than the three degrees of freedom.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Data and qRT-PCR | Himes *et al.* 2014, [10.1371/journal.pone.0099625](https://doi.org/10.1371/journal.pone.0099625) |
+| How the drug works | Escoter-Torres *et al.* 2019, [10.3389/fimmu.2019.01859](https://doi.org/10.3389/fimmu.2019.01859) |
+| Protocols | DESeq2, same data: Love *et al.* 2015, [10.12688/f1000research.7035.1](https://doi.org/10.12688/f1000research.7035.1). edgeR: Chen *et al.* 2016, [10.12688/f1000research.8987.2](https://doi.org/10.12688/f1000research.8987.2). limma: Law *et al.* 2016, [10.12688/f1000research.9005.3](https://doi.org/10.12688/f1000research.9005.3) |
+| Methods | DESeq2: Love *et al.* 2014, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8). voom: Law *et al.* 2014, [10.1186/gb-2014-15-2-r29](https://doi.org/10.1186/gb-2014-15-2-r29) |
+| Normalisation | Robinson & Oshlack 2010, [10.1186/gb-2010-11-3-r25](https://doi.org/10.1186/gb-2010-11-3-r25) |
+| Shrinkage | apeglm: Zhu *et al.* 2019, [10.1093/bioinformatics/bty895](https://doi.org/10.1093/bioinformatics/bty895) |
+| Multiple testing | Benjamini & Hochberg 1995, [10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) |
+| Replicates, large cohorts | Schurch *et al.* 2016, Li *et al.* 2022, linked above |
