@@ -22,7 +22,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 
 ## Lessons
 
-60 lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
+61 lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
 
 | Lesson | Module | Title | Language | HTML |
 |---|---|---|---|---|
@@ -39,6 +39,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 | 08a | Genome assembly | [Genome assembly: why is it hard?](modules/08_genome_assembly/08a_why_assembly_is_hard.ipynb) | Python | [page](modules/08_genome_assembly/08a_why_assembly_is_hard.html) |
 | 08b | Genome assembly | [Three real assemblies, and how to judge them](modules/08_genome_assembly/08b_three_assemblies.ipynb) | Python | [page](modules/08_genome_assembly/08b_three_assemblies.html) |
 | 09a | Genome annotation | [Where are the genes? A gene finder for bacteria](modules/09_genome_annotation/09a_finding_genes_in_bacteria.ipynb) | Python | [page](modules/09_genome_annotation/09a_finding_genes_in_bacteria.html) |
+| 09b | Genome annotation | [What do the genes do? Names from relatives](modules/09_genome_annotation/09b_names_for_genes.ipynb) | Python | [page](modules/09_genome_annotation/09b_names_for_genes.html) |
 | 10a | Phylogenetics | [From sequences to a tree](modules/10_phylogenetics/10a_from_sequences_to_a_tree.ipynb) | Python | [page](modules/10_phylogenetics/10a_from_sequences_to_a_tree.html) |
 | 10b | Phylogenetics | [Which tree is right, and how sure are we?](modules/10_phylogenetics/10b_which_tree_is_right.ipynb) | Python | [page](modules/10_phylogenetics/10b_which_tree_is_right.html) |
 | 11a | Population genetics | [Diversity: what chance and history do to genomes](modules/11_population_genetics/11a_diversity_and_the_coalescent.ipynb) | Python | [page](modules/11_population_genetics/11a_diversity_and_the_coalescent.html) |

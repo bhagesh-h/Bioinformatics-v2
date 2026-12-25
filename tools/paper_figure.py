@@ -46,7 +46,7 @@ def main():
     lic, figs = figures(key)
     if lic not in OK:
         sys.exit(f"{key}: licence {lic} does not allow reuse here")
-    f = next((f for f in figs if re.search(rf"(?<![\dS]){number}\b", f["label"])), None)
+    f = next((f for f in figs if re.search(rf"(?<![A-Z\d]){number}\b", f["label"])), None)
     if not f or not f["url"]:
         sys.exit(f"{key}: no image for figure {number}")
     folder = next(ROOT.glob(f"modules/{module}_*")) / "figures"
