@@ -1,0 +1,597 @@
+---
+title: "16c · Can you trust the counts? Small RNA measured with a known answer"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** One microRNA has 10,000 reads, another one has 100. Is there really 100 times more of the first? And if a microRNA has twice as many reads in sample B as in sample A, is *that* true?
+
+**What you need**
+
+* the image `goldstandard/m16-r:1.0`, built from `modules/16_small_rna/Dockerfile.r`;
+* less than 1 minute on one core and 2 GB of memory;
+* no other files. The lesson downloads its own data (4 MB, and 6 MB for miRBase).
+
+```bash
+env/build.sh r                                                                                  # the tools, once
+docker build -f modules/16_small_rna/Dockerfile.r -t goldstandard/m16-r:1.0 modules/16_small_rna # settings for this module
+DATA_RW=1 tools/render.sh m16-r modules/16_small_rna/16c_counts_with_a_known_answer.Rmd
+```
+
+**How we check the answers**
+
+Here the truth is known. Giraldez *et al.* (2018) mixed synthetic RNAs in known amounts and sent them to nine laboratories. There are three tubes:
+
+* the **equal pool**: 1,152 RNAs, all in the same amount;
+* **pool A** and **pool B**: 334 RNAs, each with a known ratio between the two pools, from 10 times less to 10 times more.
+
+So for each number that we calculate, we can look up the right answer.
+
+## The biology and the chemistry
+
+A messenger RNA is long, and it can be copied from random starting points. A microRNA with 22 letters is too short for that. So one adapter is glued to each of its ends. The glue is an enzyme, a **ligase**.
+
+![How a small RNA library is made](figures/Fuchs2015_fig1.jpg)
+
+**Figure 1. From a small RNA to something the machine can read.** Top to bottom: a ligase joins an adapter to the 3' end of the RNA (wavy line). A primer binds to this adapter. A second ligase joins another adapter to the 5' end. Then the RNA is copied to DNA, and the DNA is multiplied and sequenced.
+
+**What to take from it:** each RNA has to pass **two** gluing steps. If one of them works badly for a certain sequence, this RNA is nearly invisible, even if there is a lot of it.
+
+*Source: Fig. 1 of Fuchs et al. (2015), PLoS ONE 10:e0126049, [10.1371/journal.pone.0126049](https://doi.org/10.1371/journal.pone.0126049). CC BY.*
+
+**Why does it work better for some RNAs?** The adapter and the RNA can fold together. Some of these shapes are good for the enzyme, others are bad. The result depends on both, RNA and adapter (Fuchs *et al.*, 2015).
+
+**An idea that helps:** give the adapters **random letters** at their ends. Then each RNA meets many different adapters, and some of them will fit. Protocols of this kind are called 4N, because they have four random letters.
+
+![Fixed and random adapters](figures/Fuchs2015_fig6.jpg)
+
+**Figure 2. 962 microRNAs in equal amounts.** Each cross is one microRNA. At height 1 are those with exactly the expected number of reads. The scale goes in steps of 10. Light blue: adapters with a fixed sequence. Dark blue: adapters with random letters. The green part of the bars is the share within 2-fold of the truth, the red part is the share below a tenth.
+
+**What to take from it:** with fixed adapters, only 22 to 23 % of the microRNAs are within 2-fold of the truth, and 34 % are below a tenth. With random letters it is 51 to 59 %, and 3 to 7 %. **We make this figure again in step 1, with data from other laboratories.**
+
+*Source: Fig. 6 of Fuchs et al. (2015), PLoS ONE 10:e0126049, [10.1371/journal.pone.0126049](https://doi.org/10.1371/journal.pone.0126049). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 equal pool | how far are the counts from the truth? | Fuchs *et al.* 2015; Giraldez *et al.* 2018 |
+| 2 repeat | is the error always the same? | Giraldez *et al.* 2018 |
+| 3 ratios | does the error cancel out? | Giraldez *et al.* 2018 |
+| 4 twins | RNAs that share letters | our own check |
+| 5 normalise | what if a few RNAs dominate? | Robinson and Oshlack 2010 |
+| 6 test | edgeR against the truth | Robinson *et al.* 2010; Chen *et al.* 2016 |
+| 7 mix protocols | what must not be done, and what can be done | Giraldez *et al.* 2018 |
+
+## The mathematics
+
+**1. Why ratios can be right when counts are wrong.** Let $a_g$ be the true amount of RNA $g$, and $e_g$ how well it is glued. The count is about
+
+$$n_g \approx N \cdot \frac{a_g\, e_g}{\sum_k a_k\, e_k}$$
+
+where $N$ is the number of reads. The factor $e_g$ is unknown and can be 1,000 times larger for one RNA than for another. But if we compare the **same** RNA in two samples, made with the **same** protocol, it cancels:
+
+$$\frac{n_{gB}}{n_{gA}} \approx \frac{a_{gB}\, e_g}{a_{gA}\, e_g}\cdot c = \frac{a_{gB}}{a_{gA}}\cdot c$$
+
+**Example:** an RNA has 100 units in A and 200 in B, and only 1 % is glued. We read 1 and 2. The counts are wrong, the ratio is right.
+
+**2. The number $c$ is the same for all RNAs.** It contains the number of reads and the two sums. If a few RNAs go up strongly, they take reads away from all others. Then $c$ is less than 1, and RNAs that did not change seem to go down. **Example:** in A, ten RNAs have 100 reads each. In B, one of them is 11 times higher, and we read 1,000 in total again. The amounts are now $11 + 9 = 20$ parts, so each unchanged RNA gets 50 reads instead of 100. It looks like half.
+
+**3. TMM finds $c$.** It calculates the log ratio of each RNA, throws away the highest and the lowest ones, and takes a weighted mean of the rest. This works when **most RNAs do not change** (Robinson and Oshlack, 2010).
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(edgeR)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+sapply(c("edgeR", "limma", "data.table"), function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| equal pool, GEO GSE94584 | counts of 25 sets (one laboratory with one protocol), mostly 4 repeats each | Giraldez *et al.* 2018 |
+| pools A and B, GEO GSE94585 | the same sets | the same |
+| miRBase | the sequences of the microRNAs, for step 4 | Kozomara *et al.* 2019 |
+
+```{r data}
+folder <- "small_rna/Giraldez2018_known-pools_GSE94586"
+geo <- "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE94nnn/"
+tars <- c(fetch(folder, "GSE94584_RAW.tar", paste0(geo, "GSE94584/suppl/GSE94584_RAW.tar"),
+        "a12d22a334eae58e655a7152a37c7fa37208f75c788da7342230b2845109c4d5"),
+      fetch(folder, "GSE94585_RAW.tar", paste0(geo, "GSE94585/suppl/GSE94585_RAW.tar"),
+          "a80d013271d69a247b7f992abe075638c7169384f94b3fa0575f982c7910518c"))
+sums <- c(
+    "GSE94584-GPL19424" = "9e1156d24f7050b9eb136c9b643ff4d3211b54e300c428a526dc283dd58e3f52",
+    "GSE94584-GPL19604" = "ee4de399a24212a13971c264f8050a78cc654245579e242c7f0cad447e54c3d5",
+    "GSE94584-GPL21440" = "0a695b40dcfeeab9c40a18358a43c46bc17ca47611ded9f452d1184d0910c48d",
+    "GSE94584-GPL21616" = "158ed96035b1f083a34f00e4f289dedfa5bccaf92c965ed1d67cdbcc556c785a",
+    "GSE94585-GPL19424" = "012b943dfdc52eb9f904cc1631be25fc9fcb45ba39c0c41023bfb358f3890436",
+    "GSE94585-GPL19604" = "df1fb70698e408b9f2519caba845cd099d9f02fd3c9131bc8b4e24f2e1e237cc",
+    "GSE94585-GPL21440" = "14c54e0b23a7c49b4a32f74c3daa1290390d8a6144beb08ce90469c74c3f8af3",
+    "GSE94585-GPL21616" = "8f13924569f049db2d930f69282e60089868df4bf9e45193afb0cc551865841b")
+notes <- sapply(names(sums),
+    function(n) {
+      file <- paste0(n, "_series_matrix.txt.gz")
+      fetch(folder, file, paste0(geo, substr(n, 1, 8), "/matrix/", file), sums[[n]])
+    })
+```
+
+```{r read}
+box <- file.path(tempdir(), "pools")
+for (t in tars) untar(t, exdir = box)
+title <- rbindlist(lapply(notes,
+    function(f) {
+      l <- readLines(f)
+      row <- function(key) gsub('"', "", strsplit(l[startsWith(l, key)][1], "\t")[[1]][-1])
+      data.table(gsm = row("!Sample_geo_accession"), title = row("!Sample_title"))
+    }))
+title[, c("protocol", "lab", "pool") := tstrsplit(title, ".", fixed = TRUE)]
+files <- list.files(box, pattern = "calibratormapped", full.names = TRUE)
+long <- rbindlist(lapply(files,
+    function(f) {
+      x <- readLines(f)
+      data.table(n = as.numeric(sub("^ *([0-9]+) .*", "\\1", x)),
+          id = sub("^ *[0-9]+ ", "", x), file = sub("_fastq.*", "", basename(f)))
+    }))
+long[, gsm := sub("_.*", "", file)]
+long[, lib := sub("_L[0-9]{3}.*|_R1.*", "", file)]   # the parts of one library (lanes) belong together
+long <- title[long, on = "gsm"][, .(n = sum(n)), by = .(pool, protocol, lab, lib, id)]
+long[, set := paste(protocol, lab)]
+cat(length(files), "files,", uniqueN(long$lib), "libraries,", uniqueN(long$set),
+    "sets of lab and protocol\n")
+print(head(long[pool == "SynthA", .(id, n)], 5))
+dcast(unique(long[, .(protocol, lab, pool)]), protocol ~ pool, fun.aggregate = length,
+    value.var = "lab")
+```
+
+**What you see.** The truth is written in the names. `MIR156a|1.5x|1x` means: 1.5 parts in pool A, 1 part in pool B. The protocols TruSeq, NEBNext and CleanTag have adapters with fixed ends. All names with 4N have random ends. TruSeq was used by eight laboratories, NEBNext by six.
+
+## Step 1. Equal amounts, unequal counts
+
+We take the 860 microRNAs of the equal pool. If all were read equally well, each one would have the same number of reads.
+
+```{r equal}
+wide <- function(d) {
+  w <- dcast(d, id ~ lib, value.var = "n", fill = 0)
+  m <- as.matrix(w[, -1])
+  rownames(m) <- w$id
+  m
+}
+eq <- wide(long[pool == "SynthEQ" & !startsWith(id, "NA;")])
+eq <- eq[grepl("^(MIR|LET)-", rownames(eq)), ]
+info <- unique(long[, .(lib, protocol, lab, set, pool)])
+setkey(info, lib)
+kind <- function(p) ifelse(startsWith(p, "4N"), "random ends", "fixed ends")
+rel <- t(t(eq) / colMeans(eq))   # 1 = the expected number of reads
+e <- info[colnames(eq)][,
+    `:=`(within2 = 100 * colMeans(rel >= 0.5 & rel <= 2), low = 100 * colMeans(rel < 0.1),
+        none = colSums(eq == 0),
+        spread = apply(rel, 2, function(x) quantile(x, 0.9) / quantile(x, 0.1)),
+        reads = colSums(eq) / 1e6)]
+cat(nrow(eq), "microRNAs in equal amounts,", ncol(eq), "libraries\n")
+e[,
+    .(libraries = .N, `reads, millions` = round(median(reads), 1),
+        `within 2-fold, %` = round(mean(within2)), `below a tenth, %` = round(mean(low)),
+        `10 to 90 %, times` = round(median(spread)), `without a read` = round(mean(none), 1)),
+    by = .(protocol, adapters = kind(protocol))][order(adapters, protocol)]
+```
+
+```{r plot_equal, fig.width=8, fig.height=3.6}
+show <- c("TruSeq Lab5", "NEBNext Lab5", "CleanTag Lab5", "4N_A Lab5", "4N_B Lab5",
+    "4N_Xu Lab5")
+d <- rbindlist(lapply(show,
+      function(s) data.table(set = s, rel = rowMeans(rel[, info[colnames(rel)]$set == s]))))
+d[, set := factor(set, show)]
+set.seed(1)
+ggplot(d, aes(set, pmax(rel, 1e-4), colour = kind(as.character(set)))) +
+  annotate("rect", xmin = 0.4, xmax = 6.6, ymin = 0.5, ymax = 2, fill = "#e8f4e8") +
+  geom_jitter(width = 0.25, size = 0.5, alpha = 0.6) +
+  geom_hline(yintercept = 1, colour = ink) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("fixed ends" = blue, "random ends" = orange), name = NULL) +
+  labs(x = NULL, y = "reads / expected reads") +
+  theme(legend.position = "top")
+```
+
+**What you see.**
+
+* **With fixed adapters, only 13 to 18 % of the microRNAs are within 2-fold of the truth** (green band). About half are below a tenth.
+* **With random adapters it is 32 to 63 %.** The best is 4N_B. This is the same picture as in Figure 2, from other laboratories.
+* Leave out the highest and the lowest 10 % of the microRNAs. The rest still differ by a factor of 232 (TruSeq) to 1,330 (NEBNext), but only by 8 with 4N_B.
+* Some microRNAs have no read at all with NEBNext, although there are about 10 million reads.
+* In 4N_NEXTflex some are missing for another reason: the libraries of laboratory 8 have only about 0.6 million reads.
+
+**So never say "microRNA X is more frequent than microRNA Y" from the counts alone.**
+
+## Step 2. Is the error always the same?
+
+```{r same_bias, fig.width=7, fig.height=6}
+r <- cor(eq, method = "spearman")
+pair <- as.data.table(as.table(r))[as.character(V1) < as.character(V2)]
+a <- info[as.character(pair$V1)]
+b <- info[as.character(pair$V2)]
+pair[,
+    group := fcase(a$set == b$set, "1 same lab, same protocol", a$protocol == b$protocol,
+        "2 other lab, same protocol", kind(a$protocol) == kind(b$protocol),
+        "3 other protocol, same kind of adapter", default = "4 fixed against random ends")]
+print(pair[, .(pairs = .N, median = round(median(N), 2), lowest = round(min(N), 2)), by = group][order(group)])
+m <- sapply(split(colnames(eq), info[colnames(eq)]$set), function(l) rowMeans(rel[, l]))
+rs <- cor(m, method = "spearman")
+o <- rownames(rs)[hclust(as.dist(1 - rs), "average")$order]
+q <- as.data.table(as.table(rs))
+q[, `:=`(V1 = factor(V1, o), V2 = factor(V2, rev(o)))]
+ggplot(q, aes(V1, V2, fill = N)) +
+  geom_tile() +
+  scale_fill_gradient(low = "white", high = blue, name = "Spearman") +
+  coord_equal() +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1), axis.line = element_blank(),
+      axis.ticks = element_blank())
+```
+
+**What you see.**
+
+* Two repeats from one laboratory agree perfectly (correlation 1.00). **This says nothing about the truth:** they make the same mistake.
+* Other laboratories with the same protocol find nearly the same (0.97).
+* Between protocols it is only 0.5 to 0.6.
+* The map shows blocks. NEBNext is one, TruSeq another one. **The protocol matters more than the laboratory.**
+* One pair with the same protocol has only 0.26. It is 4N_NEXTflex in laboratory 7 and 8.
+
+## Step 3. Do ratios come out right?
+
+Now pools A and B. We calculate B / A for each RNA, within the same laboratory and protocol.
+
+```{r ratios, fig.width=8, fig.height=3.6}
+pools <- wide(long[pool != "SynthEQ" & grepl("\\|[0-9.]+x\\|[0-9.]+x$", id)])
+amount <- function(id, k) as.numeric(sub("x$", "", sapply(strsplit(id, "|", fixed = TRUE), function(s) rev(s)[k])))
+truth <- log2(amount(rownames(pools), 1) / amount(rownames(pools), 2))   # log2 of pool B / pool A
+names(truth) <- rownames(pools)
+cat(nrow(pools), "RNAs in both pools; true ratios B / A:",
+    paste(sort(unique(round(2^truth, 2))), collapse = ", "), "\n")
+pinfo <- info[colnames(pools)]
+one <- function(s, p) pools[, pinfo$set == s & pinfo$pool == p]
+lfc <- function(A, B) {
+  k <- rowSums(cbind(A, B)) >= 10 * (ncol(A) + ncol(B))
+  x <- log2(rowMeans(t(t(B) / colSums(B)))) - log2(rowMeans(t(t(A) / colSums(A))))
+  x[!k | !is.finite(x)] <- NA
+  x
+}
+L <- sapply(unique(pinfo$set), function(s) lfc(one(s, "SynthA"), one(s, "SynthB")))
+good <- function(x) c(used = sum(!is.na(x)), slope = coef(lm(x ~ truth))[[2]],
+    error = median(abs(x - truth), na.rm = TRUE),
+    within = 100 * mean(abs(x - truth) < log2(1.5), na.rm = TRUE))
+g <- as.data.table(t(apply(L, 2, good)), keep.rownames = "set")
+g[, protocol := sub(" .*", "", set)]
+print(g[,
+      .(sets = .N, used = round(mean(used)), slope = round(mean(slope), 2),
+          `middle error, log2` = round(mean(error), 2),
+          `within 1.5-fold, %` = round(mean(within))), by = protocol][order(protocol)])
+d <- data.table(truth, `TruSeq Lab5` = L[, "TruSeq Lab5"], `4N_B Lab5` = L[, "4N_B Lab5"])
+d <- melt(d, id.vars = "truth")
+ggplot(d, aes(factor(round(2^truth, 2)), value)) +
+  geom_boxplot(fill = "#cfe2f8", outlier.size = 0.5) +
+  geom_point(aes(y = truth), colour = orange, shape = 95, size = 8) +
+  facet_wrap(~variable) +
+  labs(x = "true ratio, pool B / pool A", y = "measured, log2") +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1))
+```
+
+**What you see.**
+
+* **Yes.** The boxes lie on the orange lines, for all ratios from 0.1 to 10.
+* The slope is 0.96 to 0.99, where 1 would be perfect. So changes are hardly made smaller.
+* **TruSeq has a large error in the counts, but 92 % of its ratios are within 1.5-fold of the truth.** The error cancels out, as the formula says.
+* Some single points are far away. For example, one RNA should be 3 times higher, but is measured lower. Step 4 looks at them.
+
+## Step 4. The outliers have twins
+
+```{r twins}
+mirbase <- fetch("small_rna/Kozomara2019_miRBase", "mature.fa",
+    "https://www.mirbase.org/download/mature.fa",
+    "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff")
+l <- readLines(mirbase)
+h <- startsWith(l, ">")
+mature <- setNames(gsub("U", "T", l[!h]), sub("^>([^ ]+).*", "\\1", l[h]))
+error <- apply(L - truth, 1, median, na.rm = TRUE)
+rna <- data.table(id = rownames(pools),
+    name = sub("\\|.*", "", sub("^[^;]*;", "", rownames(pools))), truth, error)
+human <- mature[startsWith(names(mature), "hsa-")]
+plain <- function(x) sub("-([0-9]+)(-[35]p)$", "\\2", x)   # hsa-miR-103a-1-3p is hsa-miR-103a-3p in older versions
+bare <- function(x) sub("-[35]p$", "", plain(x))
+rna[,
+    seq := fcoalesce(mature[name], human[match(name, plain(names(human)))],
+        human[match(name, bare(names(human)))])]
+flip <- function(s) chartr("ACGT", "TGCA",
+    sapply(strsplit(s, ""), function(x) paste(rev(x), collapse = "")))
+words <- function(s, k = 12) if (nchar(s) < k) character() else unique(substring(s, 1:(nchar(s) - k + 1), k:nchar(s)))
+known <- rna[!is.na(seq)]
+W <- lapply(known$seq, words)
+V <- lapply(flip(known$seq), words)
+near <- rbindlist(lapply(seq_len(nrow(known)),
+    function(i) {
+      same <- sapply(W, function(w) any(W[[i]] %in% w))
+      same[i] <- FALSE
+      back <- sapply(V, function(w) any(W[[i]] %in% w))
+      k <- which(same | back)
+      if (length(k)) data.table(name = known$name[i], partner = known$name[k],
+          strand = ifelse(same[k], "same", "opposite"), true = truth[known$id[i]],
+          measured = truth[known$id[i]] + error[known$id[i]],
+          `true for the partner` = truth[known$id[k]])
+    }))
+cat(nrow(known), "RNAs have a sequence in miRBase,", uniqueN(near$name),
+    "of them share 12 letters with another one in the pool\n")
+print(unique(near[order(-abs(true - measured))], by = "name")[1:10][,
+      lapply(.SD, function(x) if (is.numeric(x)) round(x, 1) else x)])
+known[, twin := name %in% near$name]
+known[,
+    .(RNAs = .N, `middle error, log2` = round(median(abs(error)), 2),
+        `error above 0.58 (1.5-fold), %` = round(100 * mean(abs(error) > log2(1.5)))),
+    by = twin]
+```
+
+**What you see.**
+
+* **miR-103a should go up 3-fold (+1.6), but it seems to go down 3-fold.** Another RNA in the pool, miR-103b, has the same letters on the opposite strand. It really goes down.
+* miR-423-5p and miR-3184-3p fit to each other in the same way. One is 1:1, the other one 1:10. **Both are measured with +0.8,** as if their reads were mixed.
+* RNAs that share letters with another one are wrong by more than 1.5-fold in 9 % of the cases. For the others it is 0 %.
+* The files contain only counts, so we cannot see the reason. Two RNAs with opposite strands can stick together in the tube. Or the reads of both strands were counted together.
+* **In your own data:** if a microRNA has a strange result, look for relatives with nearly the same sequence, and check if your program counts only the right strand.
+
+From here on we leave these RNAs out.
+
+## Step 5. When a few RNAs change a lot
+
+We look at the RNAs **whose true change we know**, and ask how far the measured changes are shifted. 0 is right. To make harder cases, we take only some of the RNAs.
+
+```{r normalise}
+clean <- !rownames(pools) %in% known[twin == TRUE]$id
+pools <- pools[clean, ]
+truth <- truth[clean]
+ways <- function(A, B, tr) {
+  cnt <- cbind(A, B)
+  cnt <- cnt[rowSums(cnt) >= 10 * ncol(cnt), ]
+  tr <- tr[rownames(cnt)]
+  grp <- rep(c("A", "B"), c(ncol(A), ncol(B)))
+  sapply(c("none", "TMM", "RLE"),
+      function(w) {
+        y <- calcNormFactors(DGEList(cnt), method = w)
+        x <- cpm(y, log = TRUE, prior.count = 1)
+        median(rowMeans(x[, grp == "B"]) - rowMeans(x[, grp == "A"]) - tr)
+      })
+}
+sets <- unique(pinfo$set)
+shift <- function(keep) t(sapply(sets, function(s) ways(one(s, "SynthA")[keep, ], one(s, "SynthB")[keep, ], truth)))
+up <- truth > 0
+few <- which(truth == 0 | truth %in% log2(c(8, 10)))
+half <- which(truth >= 0)
+tab <- function(keep) data.table(RNAs = length(keep),
+    `share of RNAs that go up, %` = round(100 * mean(truth[keep] > 0)),
+    t(round(apply(shift(keep), 2, median), 2)))
+rbind(cbind(case = "all RNAs, as many up as down", tab(seq_along(truth))),
+    cbind(case = "only the equal ones and the 8- and 10-fold ones", tab(few)),
+    cbind(case = "nothing goes down", tab(half)),
+      cbind(case = "nothing goes down, only 10 go up",
+          tab(c(which(truth == 0), which(truth == log2(10))[1:10]))))
+```
+
+**What you see.** (`none`: only the number of reads is used. RLE is the method of DESeq2.)
+
+* All RNAs: as many go up as down. Each method is fine.
+* **Last line: 10 of 39 RNAs go up 10-fold, the others stay equal.** Without normalisation, everything is shifted by $-1.6$: an unchanged RNA seems to fall to a third. TMM repairs it ($-0.1$).
+* **Lines 2 and 3: more than half of the RNAs go up. Now TMM fails too** ($-1.5$ to $-1.6$). It needs a majority that does not change, and there is none.
+* In small RNA data this is a real danger. There are few microRNAs, and some of them take a large part of the reads. Then only RNAs that you add yourself in a known amount (spike-ins) can help.
+
+## Step 6. Does a test find the right RNAs?
+
+edgeR, four repeats of pool A against four of pool B, in each of the 25 sets. The results of all sets are put together.
+
+```{r test}
+run <- function(A, B, lfc = 0) {
+  y <- DGEList(cbind(A, B), group = rep(c("A", "B"), c(ncol(A), ncol(B))))
+  y <- y[filterByExpr(y), , keep.lib.sizes = FALSE]
+  y <- calcNormFactors(y)
+  X <- model.matrix(~ y$samples$group)
+  fit <- glmQLFit(estimateDisp(y, X), X, robust = TRUE)
+  t <- if (lfc) glmTreat(fit, coef = 2, lfc = lfc) else glmQLFTest(fit, coef = 2)
+  tt <- topTags(t, n = Inf, sort.by = "none")$table
+  data.table(id = rownames(tt), logFC = tt$logFC, FDR = tt$FDR, truth = truth[rownames(tt)],
+      disp = sqrt(fit$dispersion))
+}
+res <- rbindlist(lapply(sets, function(s) cbind(set = s, run(one(s, "SynthA"), one(s, "SynthB")))))
+res[, fold := round(2^abs(truth), 1)]
+found <- res[,
+    .(tests = .N, `found, %` = round(100 * mean(FDR < 0.05), 1),
+        `right direction, %` = round(
+            100 * mean(sign(logFC[FDR < 0.05]) == sign(truth[FDR < 0.05])), 1),
+        `middle size of the measured change` = round(2^median(abs(logFC)), 2)), by = fold][order(fold)]
+found[fold == 1, `right direction, %` := NA]
+found
+strict <- rbindlist(lapply(sets,
+      function(s) cbind(set = s, run(one(s, "SynthA"), one(s, "SynthB"), lfc = log2(1.2)))))
+strict[, fold := round(2^abs(truth), 1)]
+strict[, .(tests = .N, `found, %` = round(100 * mean(FDR < 0.05), 1)), by = fold][order(fold)]
+```
+
+**What you see.**
+
+* RNAs that differ 3-fold or more are found in at least 98 % of the tests, nearly always in the right direction. A 1.5-fold change is found in 84 %.
+* **But 32 % of the equal RNAs are called different too.** Their measured change is tiny: 1.12-fold in the middle.
+* The reason: the four repeats come from the **same tube**. They differ very little, so the test takes each small error of mixing for real. The test answers "is it exactly equal?", and the answer is no.
+* The second table uses `glmTreat`. It asks: is the change larger than 1.2-fold? **Now only 9 % of the equal ones are found**, and at least 93 % of the changes of 2-fold or more stay.
+* **Repeats from one tube are not biological repeats.** For a statement about patients or animals, you need several patients or animals.
+
+## Step 7. Two protocols in one comparison
+
+What if pool A was made with TruSeq, and pool B with 4N_B?
+
+```{r mix, fig.width=8, fig.height=3.4}
+A <- one("TruSeq Lab5", "SynthA")
+B <- one("4N_B Lab5", "SynthB")
+bad <- run(A, B)
+eqall <- wide(long[pool == "SynthEQ"])
+cat("pool A with TruSeq against pool B with 4N_B, both from Lab5\n")
+print(bad[,
+      .(RNAs = .N, `found, %` = round(100 * mean(FDR < 0.05)),
+          r = round(cor(logFC, truth), 2)),
+      by = .(truly = ifelse(truth == 0, "equal", "different"))])
+both <- intersect(bad$id, rownames(eqall))
+level <- function(s) log2(rowMeans(cpm(eqall[both, info[colnames(eqall)]$set == s])) + 1)
+f <- level("4N_B Lab5") - level("TruSeq Lab5")                 # the known difference of the two protocols
+bad[, fixed := logFC - f[id]]
+bad[, fixed := fixed - median(fixed, na.rm = TRUE)]
+same <- run(one("TruSeq Lab5", "SynthA"), one("TruSeq Lab5", "SynthB"))
+size <- function(x, t) c(r = round(cor(x, t, use = "complete"), 2),
+    `middle error, log2` = round(median(abs(x - t), na.rm = TRUE), 2))
+print(rbind(`same protocol` = size(same$logFC, same$truth),
+      `two protocols` = size(bad$logFC, bad$truth),
+      `two protocols, corrected with the equal pool` = size(bad$fixed, bad$truth)))
+d <- rbind(same[, .(truth, y = logFC, w = "same protocol")],
+    bad[, .(truth, y = logFC, w = "two protocols")],
+    bad[, .(truth, y = fixed, w = "two protocols, corrected")])
+ggplot(d, aes(truth, y)) +
+  geom_abline(colour = grey) +
+  geom_point(size = 0.7, alpha = 0.6, colour = blue) +
+  facet_wrap(~w) +
+  labs(x = "true change, log2", y = "measured change, log2")
+```
+
+**What you see.**
+
+* **Disaster:** all 29 equal RNAs are called different. The middle error is 2.05 in $\log_2$, so 4-fold.
+* No normalisation can repair this, because the error is different for each RNA.
+* **The equal pool can help.** It shows for each RNA how the two protocols differ. After subtracting this, the error falls to 0.52. Giraldez *et al.* (2018) tried the same idea. But it is still four times larger than with one protocol (0.12).
+
+And if you must use several protocols? Then make **both** groups with **each** protocol:
+
+```{r blocks}
+use <- c("TruSeq Lab5", "4N_B Lab5", "NEBNext Lab5")
+k <- pinfo$set %in% use
+y <- DGEList(pools[, k])
+X <- model.matrix(~ set + pool, pinfo[k])
+y <- calcNormFactors(y[filterByExpr(y, X), , keep.lib.sizes = FALSE])
+fit <- glmQLFit(estimateDisp(y, X), X, robust = TRUE)
+tt <- topTags(glmQLFTest(fit, coef = "poolSynthB"), n = Inf, sort.by = "none")$table
+z <- data.table(tt, truth = truth[rownames(tt)])
+size(z$logFC, z$truth)
+```
+
+**What you see.** Three protocols, each with pool A and pool B. The model gets one term for the set and one for the pool. The error is 0.13, as good as with one protocol. **The design of the experiment decides, not the correction afterwards.**
+
+## Pitfalls
+
+* **To compare different microRNAs by their counts.** The gluing step can change them 1,000-fold.
+* **To trust a result because the repeats agree.** They share the same error.
+* **To add samples from another study that used another kit.**
+* **To use TMM without thinking.** Look at the plot of the changes first: is there a large group in the middle that does not change?
+* **To count repeats of one tube as biological repeats.**
+* **To forget relatives:** let-7a, let-7b and let-7c differ by one or two letters.
+
+## Checklist
+
+* [ ] The library kit and its adapters are named.
+* [ ] All samples were made with the same kit, or each group has all kits.
+* [ ] Only ratios of the same microRNA between samples are reported.
+* [ ] The share of reads of the ten most frequent microRNAs is known.
+* [ ] The size of the change is reported, not only the p value.
+* [ ] Surprising microRNAs were checked for twins.
+
+## Exercises
+
+1. In the equal pool, how many reads do the first ten microRNAs take with TruSeq, and how many with 4N_B?
+2. How many of the 860 microRNAs would you find with 10,000, 100,000 and 1 million reads? Take "at least 5 reads" as found.
+3. In GEO, one sample called pool A (NEBNext, laboratory 1) contains a file with the name "B_2", and pool B has a file called "A_1". Which is right, the label or the file name?
+
+<details><summary>Solutions (from running them)</summary>
+
+```{r ex1}
+top <- sort(rowMeans(rel[, info[colnames(rel)]$set == "TruSeq Lab5"]), decreasing = TRUE)
+top4 <- sort(rowMeans(rel[, info[colnames(rel)]$set == "4N_B Lab5"]), decreasing = TRUE)
+cat("the first 10 of", length(top), "microRNAs take", round(100 * sum(top[1:10]) / sum(top)),
+    "% of the reads with TruSeq and", round(100 * sum(top4[1:10]) / sum(top4)),
+    "% with 4N_B; fair would be", round(1000 / length(top), 1), "%\n")
+```
+
+1. Fair would be 1.2 %.
+
+```{r ex2}
+set.seed(1)
+depth <- c(1e4, 1e5, 1e6)
+seen <- function(x, n) mean(rbinom(length(x), n, x / sum(x)) >= 5)
+sapply(c("TruSeq Lab5", "4N_B Lab5"),
+    function(s) {
+      x <- rowSums(eq[, info[colnames(eq)]$set == s])
+      round(100 * setNames(sapply(depth, function(n) seen(x, n)),
+            format(depth, big.mark = ",", scientific = FALSE, trim = TRUE)))
+    })
+```
+
+2. With 10,000 reads, 4N_B finds 82 % of them, TruSeq only 31 %. TruSeq needs 1 million reads to reach 93 %. **A kit with a smaller error also saves money.**
+
+```{r ex3}
+w <- pools[, pinfo$set == "NEBNext Lab1"]
+x <- log2(t(t(w) / colSums(w)) * 1e6 + 1)
+x <- x - rowMeans(x)
+s <- apply(x, 2, function(v) coef(lm(v ~ truth))[[2]])
+data.table(`name of the file` = sub("^[^_]*_sample_", "", names(s)),
+    `label in GEO` = info[names(s)]$pool, slope = round(s, 2),
+    `the data say` = ifelse(s > 0, "pool B", "pool A"))[order(`name of the file`)]
+```
+
+3. The label in GEO is right. The slope shows it: for a library of pool B, RNAs with a high ratio B / A are high. File A_1 behaves like pool B, and file B_2 like pool A. **So the names of two files are swapped, and only the known mixture shows it.** In real studies, the sex of the donors or known genetic variants can do the same job.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The data, the comparison of protocols | Giraldez *et al.* 2018, [10.1038/nbt.4183](https://doi.org/10.1038/nbt.4183) |
+| Why the gluing step has an error, Figures 1 and 2 | Fuchs *et al.* 2015, [10.1371/journal.pone.0126049](https://doi.org/10.1371/journal.pone.0126049) |
+| TMM | Robinson and Oshlack 2010, [10.1186/gb-2010-11-3-r25](https://doi.org/10.1186/gb-2010-11-3-r25) |
+| edgeR | Robinson *et al.* 2010, [10.1093/bioinformatics/btp616](https://doi.org/10.1093/bioinformatics/btp616) |
+| The test used here, and glmTreat | Chen *et al.* 2016, [10.12688/f1000research.8987.2](https://doi.org/10.12688/f1000research.8987.2) |
+| miRBase | Kozomara *et al.* 2019, [10.1093/nar/gky1141](https://doi.org/10.1093/nar/gky1141) |
