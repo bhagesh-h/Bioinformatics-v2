@@ -1,0 +1,549 @@
+---
+title: "26d · DNA methylation: mixed cells and the epigenetic clock"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Blood is a mixture of cells. Can methylation tell us how much of each kind is in it, and what goes wrong if we ignore this? And how can methylation tell a person's age?
+
+**What you need**
+
+* the image `goldstandard/m26-r:1.0`, built from `modules/26_dna_methylation/Dockerfile.r`;
+* about 2 minutes and 10 GB of memory;
+* 265 MB of data. The lesson downloads them.
+
+```bash
+env/build.sh r                                                     # the packages, once
+docker build -t goldstandard/m26-r:1.0 -f modules/26_dna_methylation/Dockerfile.r modules/26_dna_methylation
+DATA_RW=1 tools/render.sh m26-r modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd
+```
+
+**How we check the answers**
+
+* 24 samples were mixed in the lab from known amounts, and in 6 blood samples the cells were counted. So we know the true shares;
+* our own calculation is compared with the function in the package minfi;
+* we build a study in the computer, in which we know which CpGs changed;
+* the clock is tested on people whose age is known.
+
+## The biology
+
+**Each kind of cell has its own methylation.** All cells of a person carry the same DNA, but they use different genes, and their methylation differs. When a cell divides, it passes the pattern on. So the pattern works like a name tag.
+
+**Blood is a mixture.** It holds neutrophils, T cells (CD4 and CD8), B cells, NK cells and monocytes. If we measure the DNA of whole blood, each CpG shows the average over all cells. This average changes in two ways: the methylation in the cells changes, or **the mixture changes**.
+
+![How the mixture drives a difference with age](figures/Jaffe2014_fig1.jpg)
+
+**Figure 1. A change of the mixture looks like a change with age.** Red is methylated, blue is not. (A) 600 CpGs (rows) in sorted blood cells (columns). Each kind of cell has its own pattern. (B) A part of it, with only CD4 T cells and granulocytes: where one is red, the other is blue. (C) The same CpGs in the whole blood of 30 people from three age groups. They are sorted by their share of granulocytes (Gran, grey rows below), and by this the age groups fall roughly into order, too. (D) Two people. The observed column (Obs) is a sum of the six cell types. In the person of 2 years the granulocytes count 0.23, in the person of 84 years 0.83.
+
+**What to take from it:** the cells of old people need not differ from those of young people. A different mixture is enough to change the average at many CpGs.
+
+*Source: Fig. 1 of Jaffe and Irizarry (2014), Genome Biology 15:R31, [10.1186/gb-2014-15-2-r31](https://doi.org/10.1186/gb-2014-15-2-r31). CC BY.*
+
+**The clock.** At some CpGs the methylation goes up or down with age, in many tissues. Horvath (2013) collected about 8,000 samples and let a regression choose the CpGs in a part of them. It took 353. Their weighted sum gives the **DNA methylation age**.
+
+![The clock in new data](figures/Horvath2013_fig2.jpg)
+
+**Figure 2. The clock in data that were not used to build it.** Horizontal: age from the clock. Vertical: true age. Black line: both are equal. Red dashes: the line that fits the points best. (A) All test samples together: correlation 0.96, half of the samples are closer than 3.6 years. The other panels show single tissues, for example (E) whole blood, (F) cerebellum, (M) kidney, (Q) saliva.
+
+**What to take from it:** one formula works in many tissues. But look at the single panels: in breast (H) or muscle (P) the red line is far from the black one. The clock can be shifted in a tissue by 10 years or more, and still follow age.
+
+*Source: Fig. 2 of Horvath (2013), Genome Biology 14:R115, [10.1186/gb-2013-14-10-r115](https://doi.org/10.1186/gb-2013-14-10-r115). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 reference | sorted cells, and how they differ | Salas *et al.* 2018 |
+| 2 marker CpGs | choose those that separate the cell types | Salas *et al.* 2018, Koestler *et al.* 2016 |
+| 3 estimate the shares | regression with limits | Houseman *et al.* 2012 |
+| 4 compare with the truth | mixtures and counted blood | Salas *et al.* 2018, Koestler *et al.* 2016 |
+| 5 break it | a missing cell type, fewer CpGs | Teschendorff *et al.* 2017 |
+| 6 compare groups | with and without the shares | Jaffe and Irizarry 2014 |
+| 7, 8 the clock | 353 CpGs, by hand | Horvath 2013 |
+
+## The mathematics
+
+**A mixture is a weighted sum.** At one CpG, let the methylation be 0.90 in T cells and 0.10 in neutrophils. A blood sample with 30 % T cells and 70 % neutrophils then shows $0.3 \cdot 0.90 + 0.7 \cdot 0.10 = 0.34$. With $K$ cell types and the shares $w_k$:
+
+$$y_i = \sum_{k=1}^{K} w_k R_{ik} + \text{error}$$
+
+$y_i$ is what we measure at CpG $i$, and $R_{ik}$ is the mean of cell type $k$ from sorted cells.
+
+**Turn it around.** We know $y$ and $R$ and look for $w$. From the one CpG above: $w_T = (0.34 - 0.10)/(0.90 - 0.10) = 0.30$. With hundreds of CpGs we take the $w$ that fits best to all of them. Two limits make sense: a share is not negative, and the sum is not above 1.
+
+$$\min_w \sum_i \Big(y_i - \sum_k w_k R_{ik}\Big)^2 \qquad \text{with } w_k \ge 0, \;\; \sum_k w_k \le 1$$
+
+This kind of problem is called quadratic programming. Houseman *et al.* (2012) proposed it for methylation.
+
+![Known mixtures and their estimates](figures/Houseman2012_fig3.jpg)
+
+**Figure 3. The first test of the method.** Each column is one of 12 mixtures made in the lab. Top: what was put in, in percent. Bottom: what the method finds. The left half mixes monocytes and B cells, the right half granulocytes and T cells.
+
+**What to take from it:** the estimates follow the truth, for example 90 becomes 86. But there are small shares of cells that were never put in, like 10 % granulocytes in a mixture of monocytes and B cells. The authors report a typical error of 8.2 points. We will see how much better this is today.
+
+*Source: Fig. 3 of Houseman et al. (2012), BMC Bioinformatics 13:86, [10.1186/1471-2105-13-86](https://doi.org/10.1186/1471-2105-13-86). CC BY.*
+
+**The clock** is also a weighted sum. With the 353 weights $b_i$ and the start value $b_0 = 0.6955$:
+
+$$s = b_0 + \sum_{i=1}^{353} b_i \beta_i \qquad\qquad \text{age} = \begin{cases} 21\, e^{s} - 1 & \text{if } s < 0 \\ 21\, s + 20 & \text{if } s \ge 0 \end{cases}$$
+
+Why two cases? Methylation changes fast in children and slowly in adults. Below 20 years the scale is logarithmic, above it is a straight line. **Example:** $s = 0$ is 20 years, $s = 1$ is 41 years, and $s = -1$ is $21 \cdot 0.368 - 1 = 6.7$ years. The paper describes this in words and gives the formula in an additional file. We could not open that file, so we took the formula from the [source code of the program methylclock](https://github.com/isglobal-brge/methylclock/blob/HEAD/R/transforms.R).
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(minfi)
+  library(limma)
+  library(quadprog)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+six <- c(CD4T = "#257de0", CD8T = "#8ab8ef", Bcell = "#1baf7a", NK = "#eda100",
+    Mono = "#e87ba4", Neu = "#f47230")
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+sapply(c("minfi", "limma", "quadprog"), function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| sorted cells and mixtures | 37 sorted samples of 6 cell types, 12 mixtures, EPIC array | Salas *et al.* 2018, GEO GSE110554 |
+| a second test | 12 mixtures and 6 blood samples with counted cells, 450k array | Koestler *et al.* 2016, GEO GSE77797 |
+| the clock | 353 CpGs and their weights | Horvath 2013, additional file 3 |
+| young and old | whole blood of 19 newborns and 19 very old people, 450k array | Heyn *et al.* 2012 ‡, in the R package `methylationArrayAnalysis` |
+
+‡ We could only read the abstract of this paper.
+
+```{r data}
+geo <- function(g) sprintf(
+    "https://ftp.ncbi.nlm.nih.gov/geo/series/%snnn/%s/matrix/%s_series_matrix.txt.gz",
+    substr(g, 1, nchar(g) - 3), g, g)
+f_epic <- fetch("dna_methylation/Salas2018_blood-cells-mixtures_GSE110554",
+    "GSE110554_series_matrix.txt.gz", geo("GSE110554"),
+    "bf2c1cde2629dfcbe841c8b071120f1daf1c2abeb7448e7d453881b3f50d2872")
+f_mix <- fetch("dna_methylation/Koestler2016_blood-mixtures_GSE77797",
+    "GSE77797_series_matrix.txt.gz", geo("GSE77797"),
+    "6fdb9f887a73024b12dd41c9bc812e7279be085f55646841d078a3eedabca309")
+f_clock <- fetch("dna_methylation/Horvath2013_clock", "353_CpGs.csv",
+    "https://static-content.springer.com/esm/art%3A10.1186%2Fgb-2013-14-10-r115/MediaObjects/13059_2013_3156_MOESM23_ESM.csv",
+    "14caeca93a4e44fcc5ccc53b888e08f684cf862c34e3ffae1ab4c96487e98c2f")
+matrix_of <- function(file) {
+  head <- character()
+  con <- gzfile(file, "r")
+  while (!startsWith(l <- readLines(con, 1), "!series_matrix_table_begin")) head <- c(head, l)
+  close(con)
+  b <- fread(cmd = paste("gzip -dc", file, "| grep -v '^!'"), header = TRUE)
+  m <- as.matrix(b[, -1])
+  rownames(m) <- b[[1]]
+  field <- function(x) gsub('"', "", strsplit(x, "\t")[[1]][-1])
+  ch <- do.call(rbind, lapply(head[startsWith(head, "!Sample_characteristics")], field))
+  info <- rbindlist(lapply(seq_len(ncol(ch)),
+          function(j) {
+            v <- ch[ch[, j] != "", j]
+            as.data.table(as.list(setNames(sub("^[^:]*: ", "", v), sub(": .*", "", v))))
+          }), fill = TRUE)
+  list(beta = m, info = info, title = field(head[startsWith(head, "!Sample_title")]))
+}
+A <- matrix_of(f_epic)
+B <- matrix_of(f_mix)
+dim(A$beta)
+dim(B$beta)
+table(A$info[["cell type"]])
+```
+
+**What you see.** The newer EPIC array has 866,091 rows, the older 450k array 485,512. The values are already beta values.
+
+## Step 1. The sorted cells
+
+```{r cells}
+type <- A$info[["cell type"]]
+pure <- type != "MIX"
+kinds <- names(six)
+ok <- rowSums(is.na(A$beta)) == 0
+beta <- A$beta[ok, ]
+common <- intersect(rownames(beta), rownames(B$beta)[rowSums(is.na(B$beta)) == 0])
+c(all = nrow(A$beta), complete = nrow(beta), on_both_arrays = length(common))
+sp <- beta[common, pure]
+tp <- factor(type[pure], levels = kinds)
+v <- order(apply(sp, 1, var), decreasing = TRUE)[1:5000]
+pc <- prcomp(t(sp[v, ]))
+sh <- round(100 * pc$sdev^2 / sum(pc$sdev^2))
+w <- data.table(pc$x[, 1:2], cell = tp)
+ggplot(w, aes(PC1, PC2, colour = cell)) +
+  geom_point(size = 2.5) +
+  scale_colour_manual(values = six) +
+  labs(x = sprintf("PC1 (%d %%)", sh[1]), y = sprintf("PC2 (%d %%)", sh[2]))
+means <- sapply(kinds, function(k) rowMeans(sp[, tp == k]))
+```
+
+**What you see.** 452,567 CpGs are on both arrays and complete. We use only these. Each point is one sorted sample.
+
+* **The samples of one cell type lie close together,** although they come from different people.
+* The first direction separates the myeloid cells (neutrophils, monocytes) from the lymphoid ones (T, B and NK cells). It holds 66 % of the differences.
+* **CD4 and CD8 T cells overlap** in this picture. They will be the hardest to tell apart.
+
+## Step 2. Choose the marker CpGs
+
+For each cell type we take the 50 CpGs that are most clearly higher than in all other cells, and the 50 that are most clearly lower. The difference must be above 20 points. Salas *et al.* (2018) describe the same rule for the package minfi.
+
+```{r marks}
+pick <- function(s, t, n) {
+  unique(unlist(lapply(levels(t),
+      function(k) {
+        a <- t == k
+        d <- rowMeans(s[, a]) - rowMeans(s[, !a])
+        va <- (rowSums((s[, a] - rowMeans(s[, a]))^2) + rowSums((s[, !a] - rowMeans(s[, !a]))^2)) / (ncol(s) - 2)
+        st <- d / sqrt(va * (1 / sum(a) + 1 / sum(!a)))
+        good <- abs(d) > .2
+        o <- order(st * good)
+        rownames(s)[c(head(o, n), tail(o, n))]
+      })))
+}
+cp <- pick(sp, tp, 50)
+length(cp)
+R <- means[cp, ]
+round(R[c(1, 60, 101, 201, 301, 401, 501), ], 2)
+solve_mix <- function(y, R) {
+  k <- ncol(R)
+  s <- solve.QP(crossprod(R), crossprod(R, y), cbind(diag(k), -1), c(rep(0, k), -1))$solution
+  setNames(pmax(s, 0), colnames(R))
+}
+one <- beta[cp, which(!pure)[1]]
+rbind(free_least_squares = round(100 * coef(lm(one ~ 0 + R)), 1),
+    with_limits = round(100 * solve_mix(one, R), 1),
+    true = as.numeric(unlist(A$info[which(!pure)[1], c("cd4t", "cd8t", "bcell", "nk", "mono", "neu")])))
+max(abs(t(minfi:::projectCellType(beta[cp, !pure], R, lessThanOne = TRUE)) - apply(
+        beta[cp, !pure], 2, solve_mix, R = R)))
+```
+
+**What you see.**
+
+* 585 different CpGs. The first table shows seven of them. Each has one cell type that stands out, for example 0.21 in B cells and about 0.95 in all others.
+* The second table is the first mixture. **The estimate is close to the truth for five cell types. CD4 T cells are too low: 1.9 instead of 7 %.**
+* The limits change nothing here, because the free solution already respects them.
+* The last number is the largest difference between our solution and the function in minfi. **It is zero, up to rounding by the computer.**
+
+## Step 3 and 4. Estimate the shares and compare with the truth
+
+```{r mixtures, fig.width=9, fig.height=3.8}
+truth_of <- function(info, cols) {
+  t <- apply(as.matrix(info[, ..cols]), 2, as.numeric)
+  colnames(t) <- kinds
+  t
+}
+T1 <- truth_of(A$info[!pure], c("cd4t", "cd8t", "bcell", "nk", "mono", "neu"))
+E1 <- 100 * t(apply(beta[cp, !pure], 2, solve_mix, R = R))
+nb <- names(B$info)
+T2 <- truth_of(B$info,
+    c("cd4+ t cell (%)", "cd8+ t cell (%)", "b cell (%)", "natural killer cell (%)",
+        "monocyte (%)", "granulocyte (%)"))
+E2 <- 100 * t(apply(B$beta[cp, ], 2, solve_mix, R = R))
+real <- grepl("whole blood", B$title, ignore.case = TRUE) & !grepl("reconstr", B$title,
+    ignore.case = TRUE)
+long <- function(e, t, nm) data.table(set = nm, cell = rep(kinds, each = nrow(e)), est = c(e),
+    true = c(t))
+L <- rbind(long(E1, T1, "12 mixtures, EPIC array"),
+    long(E2[!real, ], T2[!real, ], "12 mixtures, 450k array"),
+    long(E2[real, ], T2[real, ], "6 blood samples, cells counted"))
+L[, `:=`(set = factor(set, unique(set)), cell = factor(cell, kinds))]
+ggplot(L, aes(true, est, colour = cell)) +
+  geom_abline(colour = grey) +
+  geom_point(size = 1.6) +
+  facet_wrap(~set) +
+  scale_colour_manual(values = six) +
+  labs(x = "true share, %", y = "estimated share, %", colour = NULL)
+L[,
+    .(r = round(cor(est, true), 3), typical_error = round(sqrt(mean((est - true)^2)), 1),
+        largest_error = round(max(abs(est - true)), 1)), by = set]
+dcast(L[, .(error = round(mean(est - true), 1)), by = .(set, cell)], set ~ cell,
+    value.var = "error")
+```
+
+**What you see.** Each point is one cell type in one sample. On the grey line the estimate is right.
+
+* **The typical error is 1.6 points on the same array, and 1.7 on the older array.** The paper of 2012 had 8.2, with other cells and another array.
+* In real blood it is 2.4 points. There, the "truth" is a cell count, which has its own errors.
+* **The lower table shows the errors that go in one direction.** In real blood, CD8 T cells come out 4.2 points too high. So compare the shares between samples, and do not rely on one single value.
+
+## Step 5. What breaks it?
+
+```{r missing}
+who <- function(drop) {
+  r <- R[, colnames(R) != drop]
+  e <- 100 * t(apply(beta[cp, !pure], 2, solve_mix, R = r))
+  t <- T1[, colnames(r)]
+  c(true_share_of_missing = mean(T1[, drop]), sum_of_estimates = mean(rowSums(e)),
+      setNames(round(colMeans(e - t), 1)[kinds], kinds))
+}
+round(t(sapply(kinds, who)), 1)
+size <- function(n) {
+  p <- pick(sp, tp, n)
+  e <- 100 * t(apply(beta[p, !pure], 2, solve_mix, R = means[p, ]))
+  c(CpGs = length(p), error = round(sqrt(mean((e - T1)^2)), 2))
+}
+set.seed(1)
+rnd <- sapply(1:20,
+    function(i) {
+      p <- sample(common, 565)
+      sqrt(mean((100 * t(apply(beta[p, !pure], 2, solve_mix, R = means[p, ])) - T1)^2))
+    })
+rbind(t(sapply(c(1, 3, 10, 50, 200), size)), c(565, round(mean(rnd), 2)))
+```
+
+**What you see.** In the first table, each row leaves out one cell type from the reference. The columns show how much too high the others become.
+
+* **Without neutrophils, which make up 43 % on average, their share is given to the others:** 14 points to the monocytes, their closest relatives, and 3 to 9 points to each of the rest.
+* **The sum gives no warning.** It still is 96 %. So the method cannot tell you that a cell type is missing. You must know which cells are in your tissue.
+* The second table: 7 CpGs give an error of 5.1 points, 105 give 2.3, 585 give 1.6, and 2,385 give 1.4.
+* **The last row: 565 CpGs by chance give 6.6 points.** The choice matters more than the number.
+
+## Step 6. A study that goes wrong
+
+We build 40 people in the computer. For each one we mix sorted cells with random shares. The cases have more neutrophils than the controls (64 against 58 %). In addition we raise 500 chosen CpGs by 8 points in the cases. **Only these 500 are truly changed inside the cells.** Then we test each CpG.
+
+```{r ewas}
+set.seed(2)
+n <- 40
+grp <- rep(0:1, each = n / 2)
+base <- c(CD4T = 15, CD8T = 9, Bcell = 5, NK = 5, Mono = 8, Neu = 58)
+sick <- c(CD4T = 12, CD8T = 7, Bcell = 4, NK = 4, Mono = 8, Neu = 65)
+share <- t(sapply(grp,
+    function(g) {
+      x <- rgamma(6, (if (g) sick else base) * 1.5)
+      x / sum(x)
+    }))
+colnames(share) <- kinds
+persons <- sapply(1:n,
+    function(i) {
+      b <- sapply(kinds, function(k) sp[, sample(which(tp == k), 1)])
+      drop(b %*% share[i, ])
+    })
+hit <- sample(which(rowMeans(means) > .3 & rowMeans(means) < .7), 500)
+persons[hit, grp == 1] <- persons[hit, grp == 1] + .08
+persons <- pmin(pmax(persons + rnorm(length(persons), 0, .015), .005), .995)
+M <- log2(persons / (1 - persons))
+est <- t(apply(persons[cp, ], 2, solve_mix, R = R))
+test <- function(d) {
+  p <- topTable(eBayes(lmFit(M, d)), coef = 2, number = Inf, sort.by = "none")$adj.P.Val < .05
+  c(found = sum(p), planted_found = sum(p[hit]), false_ones = sum(p[-hit]))
+}
+rbind(without_cells = test(model.matrix(~grp)),
+    with_estimated_cells = test(model.matrix(~ grp + est[, -6])),
+    with_true_cells = test(model.matrix(~ grp + share[, -6])))
+round(100 * rbind(control = colMeans(share[grp == 0, ]), case = colMeans(share[grp == 1, ])),
+    1)
+```
+
+**What you see.**
+
+* **Without the cell shares: 3,068 CpGs are found, and 2,602 of them are false.** They differ only because the mixture differs.
+* **With the estimated shares in the model: 464 are found, and only 20 are false.** At 5 % FDR, about 23 false ones are allowed.
+* We lose 22 of the true ones. This is the price of a model with more parameters.
+* The true shares are not better than the estimated ones.
+* This test is kind to the method: reference and mixtures come from the same sorted samples. In real data expect less.
+
+```{r ewasplot, fig.width=8, fig.height=3.4}
+score <- function(d) topTable(eBayes(lmFit(M, d)), coef = 2, number = Inf, sort.by = "none")$t
+tt <- data.table(cells = means[, "Neu"] - rowMeans(means[, -6]),
+    without = score(model.matrix(~grp)), with = score(model.matrix(~ grp + est[, -6])))
+tt <- melt(tt[-hit][sample(.N, 40000)], id.vars = "cells", variable.name = "model")
+tt[,
+    model := factor(model, c("without", "with"),
+        c("groups only", "groups and estimated shares"))]
+ggplot(tt, aes(cells, value)) +
+  geom_point(size = .3, alpha = .25, colour = blue) +
+  geom_hline(yintercept = 0, colour = grey) +
+  facet_wrap(~model) +
+  labs(x = "methylation in neutrophils minus the other five cell types",
+      y = "t value, cases against controls")
+tt[, .(r = round(cor(cells, value), 2)), by = model]
+```
+
+**What you see.** The same data as a picture, without the 500 planted CpGs. So all t-values should be scattered around 0.
+
+* **Left: the t-value follows the difference between neutrophils and the other cells** (correlation 0.58). This is how you recognise the problem in your own data.
+* Right: with the shares in the model it is gone (0.05).
+
+## Step 7. The clock, by hand
+
+```{r clock}
+clock <- fread(f_clock)
+b0 <- clock$CoefficientTraining[1]
+clock <- clock[-1]
+c(CpGs = nrow(clock), rise_with_age = sum(clock$CoefficientTraining > 0),
+    fall_with_age = sum(clock$CoefficientTraining < 0), intercept = round(b0, 4))
+to_years <- function(x) ifelse(x < 0, 21 * exp(x) - 1, 21 * x + 20)
+age_of <- function(b, leave_out = NULL) {
+  x <- matrix(clock$medianByCpG, nrow(clock), ncol(b),
+      dimnames = list(clock$CpGmarker, colnames(b)))
+  have <- setdiff(intersect(clock$CpGmarker, rownames(b)), leave_out)
+  x[have, ] <- b[have, ]
+  to_years(b0 + colSums(x * clock$CoefficientTraining))
+}
+round(to_years(c(-3, -1, 0, 1, 2)), 1)
+```
+
+**What you see.** 157 CpGs gain methylation with age and 196 lose it. The last line shows the change from $s$ to years, for $s$ = -3, -1, 0, 1 and 2.
+
+```{r clock450}
+load(system.file("extdata", "ageData.RData", package = "methylationArrayAnalysis"))
+young_old <- getBeta(preprocessNoob(age.rgSet, verbose = FALSE))
+w <- data.table(group = age.targets$Sample_Group, clock = age_of(young_old))
+c(clock_CpGs_on_array = sum(clock$CpGmarker %in% rownames(young_old)))
+w[,
+    .(people = .N, lowest = round(min(clock), 1), median = round(median(clock), 1),
+        highest = round(max(clock), 1)), by = group]
+```
+
+**What you see.**
+
+* **The newborns get an age between 0 and 0.9 years.**
+* The old people get 75 to 104 years, with the middle at 84.5. The abstract of Heyn *et al.* (2012) ‡ calls the old group nonagenarians, people between 90 and 99. So the clock reads too low at a very high age.
+
+## Step 8. The clock on sorted cells
+
+```{r clockepic, fig.width=8, fig.height=3.6}
+gone <- setdiff(clock$CpGmarker, rownames(A$beta))
+d <- data.table(cell = tp, age = as.numeric(A$info$age[pure]), clock = age_of(A$beta[, pure]))
+length(gone)
+d[,
+    .(samples = .N, r = round(cor(age, clock), 2),
+        median_error = round(median(abs(clock - age)), 1),
+        mean_shift = round(mean(clock - age), 1))]
+d[, .(samples = .N, mean_age = round(mean(age), 1), mean_shift = round(mean(clock - age), 1)),
+    by = cell]
+c(anova_p_cell_type = signif(anova(lm(clock - age ~ age + cell, d))["cell", "Pr(>F)"], 1))
+w[, without_them := age_of(young_old, gone)]
+w[, .(all_353 = round(median(clock), 1), with_334 = round(median(without_them), 1)),
+    by = group]
+p1 <- ggplot(w, aes(group, clock)) +
+  geom_jitter(width = .1, height = 0, size = 2, colour = blue) +
+  labs(x = NULL, y = "clock, years", title = "450k array, whole blood")
+p2 <- ggplot(d, aes(age, clock, colour = cell)) +
+  geom_abline(colour = grey) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = six) +
+  coord_equal(xlim = c(15, 80), ylim = c(15, 80)) +
+  labs(x = "true age, years", y = "clock, years", colour = NULL,
+      title = "EPIC array, sorted cells")
+p1 + p2 + plot_layout(widths = c(1, 1.6))
+```
+
+**What you see.**
+
+* 19 of the 353 CpGs do not exist on the EPIC array. We fill them with the middle value from Horvath's table.
+* **The clock follows the true age (correlation 0.90), but it runs 6.9 years ahead.**
+* **The shift depends on the cell type:** 1.7 years in B cells, 11.1 in monocytes. The test, which also takes age into account, gives p = 0.002. So a change in the mixture can shift the clock of whole blood, too.
+* Are the 19 missing CpGs the reason? We remove the same 19 from the 450k data. The newborns change by 0.2 years and the old by 1.5 years, and downwards. **So they do not explain the shift.** The other array and another normalisation are possible reasons. These data cannot decide it.
+* Rule: compare the clock only between samples that were measured and processed in the same way.
+
+## Pitfalls
+
+* **To compare whole blood between groups without the cell shares.** Step 6 shows the result.
+* **To use a reference from the wrong tissue.** The method finds an answer for any tissue. Cells that are not in the reference are given to others without a warning.
+* **To adjust without thinking.** If the disease acts by changing the mixture, the shares are a result, not a disturbance. Then report both models.
+* **To read the clock as health.** It gives an age. A difference of a few years can come from the array, the normalisation or the cells.
+* **To expect that all programs agree.** Teschendorff *et al.* (2017) compared this method with others and found that one without limits (robust partial correlations) is more stable across tissues.
+
+## Checklist
+
+* [ ] The reference contains all important cell types of the tissue, measured on a similar array.
+* [ ] The cell shares were estimated and compared between the groups.
+* [ ] The model for each CpG contains the shares.
+* [ ] The t-values do not follow the difference between cell types.
+* [ ] For a clock: how many of its CpGs are missing, and how were they filled?
+* [ ] Clock ages are compared only inside one data set.
+
+## Exercises
+
+1. The estimated shares add up to 98.4 %. Is it better to force them to 100 %?
+2. CD4 and CD8 T cells are hard to separate. Is the total of T cells more exact if we use one common T cell profile, or if we add up the two estimates?
+3. An error of 0.1 in $s$: how many years is this in a newborn and in an adult?
+
+<details><summary>Solutions, from running them</summary>
+
+```{r ex1}
+exact <- function(y, R) {
+  k <- ncol(R)
+  solve.QP(crossprod(R), crossprod(R, y), cbind(1, diag(k)), c(1, rep(0, k)), meq = 1)$solution
+}
+E3 <- 100 * t(apply(beta[cp, !pure], 2, exact, R = R))
+err <- function(e, t) round(sqrt(mean((e - t)^2)), 2)
+rbind(at_most_100 = c(sum = mean(rowSums(E1)), error = err(E1, T1)),
+    exactly_100 = c(mean(rowSums(E3)), err(E3, T1)))
+```
+
+1. No. The error grows a little, from 1.62 to 1.74 points.
+
+```{r ex2}
+RT <- cbind(T = rowMeans(sp[cp, tp %in% c("CD4T", "CD8T")]), R[, 3:6])
+ET <- 100 * t(apply(beta[cp, !pure], 2, solve_mix, R = RT))
+rbind(added_afterwards = c(error_T_cells = err(E1[, 1] + E1[, 2], T1[, 1] + T1[, 2])),
+    one_T_profile = err(ET[, 1], T1[, 1] + T1[, 2]))
+```
+
+2. Both are equal (4.1 points). So the total of T cells is too low as well, and the problem is not only the choice between CD4 and CD8.
+
+```{r ex3}
+raw <- c(newborn = log(1 / 21), child = -1, adult = 1, old = 3)
+round(rbind(age = to_years(raw), raw_plus_0.1 = to_years(raw + .1),
+        difference = to_years(raw + .1) - to_years(raw)), 1)
+```
+
+3. 0.1 years in a newborn, but 2.1 years in every adult. So the clock is far more exact in small children, as panels B and I of Figure 2 show.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The method, Figure 3 | Houseman *et al.* 2012, [10.1186/1471-2105-13-86](https://doi.org/10.1186/1471-2105-13-86) |
+| Sorted cells and mixtures (EPIC), choice of CpGs | Salas *et al.* 2018, [10.1186/s13059-018-1448-7](https://doi.org/10.1186/s13059-018-1448-7) |
+| Mixtures and counted blood (450k), choice of CpGs | Koestler *et al.* 2016, [10.1186/s12859-016-0943-7](https://doi.org/10.1186/s12859-016-0943-7) |
+| Mixtures and age, Figure 1 | Jaffe and Irizarry 2014, [10.1186/gb-2014-15-2-r31](https://doi.org/10.1186/gb-2014-15-2-r31) |
+| Comparison of methods | Teschendorff *et al.* 2017, [10.1186/s12859-017-1511-5](https://doi.org/10.1186/s12859-017-1511-5) |
+| The clock, Figure 2 | Horvath 2013, [10.1186/gb-2013-14-10-r115](https://doi.org/10.1186/gb-2013-14-10-r115) |
+| Newborns and very old people ‡ | Heyn *et al.* 2012, [10.1073/pnas.1120658109](https://doi.org/10.1073/pnas.1120658109) |
+
+A larger reference with 12 cell types exists: Salas *et al.* 2022, [10.1038/s41467-021-27864-7](https://doi.org/10.1038/s41467-021-27864-7).
