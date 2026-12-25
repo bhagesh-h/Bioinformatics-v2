@@ -56,7 +56,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 
 ## Lessons
 
-{len(rows)} lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
+{len(rows)} lessons are written. All work happens on the branch `dev`, which always holds every finished lesson. `main` is updated from `dev` from time to time.
 
 | Lesson | Module | Title | Language | HTML |
 |---|---|---|---|---|

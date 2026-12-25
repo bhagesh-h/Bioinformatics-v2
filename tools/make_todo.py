@@ -118,7 +118,7 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 7. Copy the figures: `python3 tools/paper_figure.py get NN <paper> <figure number>`.
 8. Check, then tick the boxes.
 9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
-10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** Work in progress goes to the branch `dev`: `tools/push_dev.sh "what is new"`. Each finished lesson becomes its own feature branch with a pull request to `main`: `tools/push_lesson.sh <lesson>`. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
+10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** All work goes to the branch `dev`: `tools/push_dev.sh "what is new"`. No other branches. One single pull request from `dev` to `main` is made only when the user asks for it. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
 
 `tools/fetch_data.py`, `tools/slice_data.sh` and `tools/export_bioc_data.R` are not used by any lesson. They only keep addresses and cutting commands that move into the notebooks one by one, and they go when the last one has moved.
 

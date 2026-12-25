@@ -39,7 +39,7 @@ State of 2026-12-24. **30 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 | Figures chosen, licence and image checked | 265 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 11: assembly, crispr, epigenome, hic, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Software images built | 12: assembly, crispr, epigenome, hic, metagenome, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 30 | 19 |
 
 ## Rules for every module
@@ -55,7 +55,7 @@ State of 2026-12-24. **30 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 7. Copy the figures: `python3 tools/paper_figure.py get NN <paper> <figure number>`.
 8. Check, then tick the boxes.
 9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
-10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** Work in progress goes to the branch `dev`: `tools/push_dev.sh "what is new"`. Each finished lesson becomes its own feature branch with a pull request to `main`: `tools/push_lesson.sh <lesson>`. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
+10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** All work goes to the branch `dev`: `tools/push_dev.sh "what is new"`. No other branches. One single pull request from `dev` to `main` is made only when the user asks for it. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
 
 `tools/fetch_data.py`, `tools/slice_data.sh` and `tools/export_bioc_data.R` are not used by any lesson. They only keep addresses and cutting commands that move into the notebooks one by one, and they go when the last one has moved.
 
@@ -204,8 +204,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
 | [26 DNA methylation](#26-dna-methylation) | 24 | 20 | 0 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
-| [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 2 of 2 on disk | r |
-| [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 14 | 14 | 0 of 2 on disk | metagenome (to build) |
+| [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
+| [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 14 | 14 | 0 of 2 on disk | metagenome |
 | [30 Pathogen genomics](#30-pathogen-genomics) | 11 | 11 | 1 of 1 on disk | pathogen (to build) |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
@@ -2136,8 +2136,8 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Data**
 
-- `amplicon/Kozich2013_MiSeq-SOP_mothur`: 16S V4 reads, stool of mice early and late after weaning, and a mock community. Source: mothur MiSeq SOP. *on disk (36.9 MB)*
-- `amplicon/Quast2013_SILVA-138.1_zenodo-4587955`: SILVA training set for DADA2. Source: Zenodo 4587955. *on disk (137.3 MB)*
+- `amplicon/Kozich2013_MiSeq-SOP_mothur`: 16S V4 reads, stool of mice early and late after weaning, and a mock community. Source: mothur MiSeq SOP. *not fetched*
+- `amplicon/Quast2013_SILVA-138.1_zenodo-4587955`: SILVA training set for DADA2. Source: Zenodo 4587955. *not fetched*
 
 **To do**
 
@@ -2205,13 +2205,13 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Data**
 
-- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (21 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
+- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (527 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
 - `metagenomics/Kraken2-standard-8GB_20250402`: Kraken 2 and Bracken index, standard collection capped at 8 GB. Source: genome-idx (Ben Langmead). *not fetched*
 
 **To do**
 
 - [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `metagenome`, module Dockerfile on top
+- [ ] Test the image `metagenome`, module Dockerfile on top
 - [ ] Analysis: Zymo mock: Kraken 2 and Bracken against the known mixture; MEGAHIT, MetaBAT 2 and CheckM2. Needs a 6 GB index: ask before downloading.
 - [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start

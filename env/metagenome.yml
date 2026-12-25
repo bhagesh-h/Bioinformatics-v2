@@ -11,3 +11,5 @@ dependencies:
   - fastp
   - seqkit
   - krakentools
+  - prodigal
+  - diamond
