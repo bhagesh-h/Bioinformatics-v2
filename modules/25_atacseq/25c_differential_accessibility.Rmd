@@ -1,0 +1,620 @@
+---
+title: "25c · ATAC-seq: what opens and closes? Comparing conditions"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** We have ATAC-seq from cells with and without a treatment. Which places open or close? Which proteins are behind it? And how much does the answer depend on the way we scale the samples?
+
+**What you need**
+
+* the image `goldstandard/m25-r:1.0`, built from `modules/25_atacseq/Dockerfile.r`;
+* about 4 minutes on four cores and 6 GB of memory;
+* no other files. The lesson downloads its own data (51 MB).
+
+```bash
+env/build.sh r                                       # Bioconductor, once
+docker build -f modules/25_atacseq/Dockerfile.r -t goldstandard/m25-r:1.0 modules/25_atacseq
+DATA_RW=1 tools/render.sh m25-r modules/25_atacseq/25c_differential_accessibility.Rmd
+```
+
+**How we check the answers**
+
+* we find changes in 6 donors, and look for them in 35 *other* donors;
+* we plant changes ourselves, so that we know the truth, and see which scaling finds it;
+* we calculate the TMM factors and the motif activity by hand, and compare with `edgeR` and `chromVAR`;
+* the treatment is interferon gamma. It is known which proteins it switches on. They must come out.
+
+Part a shows where peaks come from. Module 14 explains the test for counts.
+
+## The biology
+
+**Macrophages** are immune cells that eat bacteria. **Interferon gamma** (IFNg, also called IFN-II) is a signal from other immune cells. It tells them to get ready. Alasoo *et al.* (2018) grew macrophages from stem cells of many donors and treated them with IFNg for 18 hours.
+
+![How interferon switches on genes](figures/Michalska2018_fig3.jpg)
+
+**Figure 1. From interferon to genes, in two waves.** Left: a cell without interferon. Right: with interferon. On the far right IFN-II (yellow ball) binds to its receptor. Two copies of the protein STAT1 (green) join and go into the nucleus. They bind to a DNA sequence called GAS. One of the genes with a GAS sequence is *IRF1*. The new protein IRF1 (yellow) then binds to another sequence, called ISRE, and switches on more genes (orange arrows). ISGs are the genes that interferon switches on.
+
+**What to take from it:** there is a first wave (STAT1 at GAS) and a second wave (IRF1 at ISRE). After 18 hours we expect both. So places with an IRF motif should open. This is our test at the end.
+
+*Source: Figure 3 of Michalska et al. (2018), Frontiers in Immunology 9:1135, [10.3389/fimmu.2018.01135](https://doi.org/10.3389/fimmu.2018.01135). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 data and quality | reads in peaks, mitochondria, map of the samples | Alasoo *et al.* 2018 |
+| 2 TMM by hand | one number per sample | Robinson and Oshlack 2010 |
+| 3 four ways to scale | what changes in the result? | Reske *et al.* 2020 |
+| 4 check in other donors | do the changes come again? | |
+| 5 planted changes | which way is right, and when? | idea from Reske *et al.* 2020 |
+| 6 genes | what is near the places that open? | |
+| 7 motif activity | which proteins are behind it? | Schep *et al.* 2017 |
+
+## The mathematics
+
+**The problem.** Sample B has 20 million reads, sample A has 10 million. So we must divide by something. But by what?
+
+| divide by | this assumes that |
+|---|---|
+| all reads of the sample | the share of reads in peaks can really differ between conditions |
+| reads in peaks | the sum over all peaks is the same in both |
+| TMM factor | most peaks do not change |
+| loess curve | most peaks do not change, *at every signal strength* |
+
+**TMM** (trimmed mean of M-values) compares each sample with a reference sample. For each peak it takes the change $M$ and the mean signal $A$:
+
+$$M = \log_2 \frac{x / n_x}{y / n_y}, \qquad A = \frac{1}{2} \log_2 \left( \frac{x}{n_x} \cdot \frac{y}{n_y} \right)$$
+
+Here $x, y$ are the counts of the peak and $n_x, n_y$ the sums of all peaks. The highest and lowest 30 % of $M$ and 5 % of $A$ are thrown away. The factor is $2$ to the power of the weighted mean of the remaining $M$.
+
+**Example.** Four peaks have the counts 100, 100, 100, 900 in A and 200, 200, 200, 900 in B. Is B just sequenced deeper, and the last peak closes? Or do the first three really open? The numbers cannot tell. Exercise 1 shows both answers.
+
+**A loess curve** goes one step further. It draws a smooth line through the plot of $M$ against $A$ and subtracts it. Each signal strength gets its own factor.
+
+![Eight analyses of the same data](figures/Reske2020_fig1.jpg)
+
+**Figure 2. The same data, eight answers.** Each panel shows the same ATAC-seq experiment: mouse cells in which a protein that moves nucleosomes (ARID1A) was damaged, together with a cancer gene. Each dot is a place. Across: signal strength. Up: change. Red: significant. Look at III and IV. The test is the same, only the scaling is different: TMM in III, loess in IV.
+
+**What to take from it:** in III the whole cloud sits above zero, in IV it is flat. Is the upward shift biology or a technical fault? The picture does not say.
+
+*Source: Fig. 1 of Reske et al. (2020), Epigenetics & Chromatin 13:22, [10.1186/s13072-020-00342-y](https://doi.org/10.1186/s13072-020-00342-y). CC BY.*
+
+![Numbers for the eight analyses](figures/Reske2020_fig2.jpg)
+
+**Figure 3. How different the lists are.** (a) Number of places that open (red) or close (blue) in the eight analyses, on a logarithmic scale. (b) Share near gene starts (purple) and far away (yellow). (c) Near gene starts: share that opens or closes. (d) How many genes are found by how many of the analyses. (e) Groups of genes that come out.
+
+**What to take from it:** approach III finds 20,094 opening places, IV finds 210. No gene was found by all eight, see (d).
+
+*Source: Fig. 2 of Reske et al. (2020), Epigenetics & Chromatin 13:22, [10.1186/s13072-020-00342-y](https://doi.org/10.1186/s13072-020-00342-y). CC BY.*
+
+**Motif activity** (`chromVAR`, Schep *et al.*, 2017). A single peak has few reads. But all peaks with the same motif together have many. For sample $j$ and the peaks $i$ with motif $m$:
+
+$$\text{raw}_{mj} = \frac{\text{reads in these peaks} - \text{expected reads}}{\text{expected reads}}$$
+
+"Expected" means: this sample has the same share of its reads in these peaks as all samples together. Samples also differ in how well they read GC-rich or very open places. So the same is done for 50 sets of *other* peaks with the same GC content and the same mean signal. Their mean is subtracted. The result is the **corrected deviation**.
+
+**Example** from step 7: in one treated sample the peaks with an IRF1 motif have 4.0 % more reads than expected. The background sets have 2.4 % fewer. The corrected value is $0.040 - (-0.024) = 0.064$ (0.065 without rounding).
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(edgeR)
+  library(csaw)
+  library(chromVAR)
+  library(motifmatchr)
+  library(TFBSTools)
+  library(SummarizedExperiment)
+  library(BSgenome.Hsapiens.UCSC.hg38)
+  library(TxDb.Hsapiens.UCSC.hg38.knownGene)
+  library(org.Hs.eg.db)
+  library(AnnotationDbi)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+sapply(c("edgeR", "csaw", "chromVAR", "motifmatchr"),
+    function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| counts | read pairs in 296,220 peaks, 145 samples | Alasoo *et al.* 2018, Zenodo 1188300, CC BY 4.0 |
+| peaks and samples | places, quality numbers | the same |
+| motifs | all motifs of vertebrates | JASPAR 2024, Rauluseviciute *et al.* 2024 |
+
+All peaks were found in all conditions together, and then every sample was counted at the same list. This is the right way. It gives no advantage to one condition.
+
+```{r data}
+set <- "atacseq/Alasoo2018_macrophages-IFNg-Salmonella_zenodo-1188300"
+zen <- function(f) sprintf("https://zenodo.org/api/records/1188300/files/%s/content", f)
+f_count <- fetch(set, "ATAC_count_matrix.txt.gz", zen("ATAC_count_matrix.txt.gz"),
+    "30e6d099267863253d4a6f81e6241ff1239650da092f5ea1399a0b228d681a33")
+f_peak <- fetch(set, "ATAC_peak_metadata.txt.gz", zen("ATAC_peak_metadata.txt.gz"),
+    "53287ffa4058271ffe932b1377d5468f935b30524f55098b11d0a35a3259955a")
+f_samp <- fetch(set, "ATAC_sample_metadata.txt.gz", zen("ATAC_sample_metadata.txt.gz"),
+    "affcf6fb0582a04cb14045dfbdfb39fb7f82a760ee4c291cdf0a1e60b8e36285")
+f_motif <- fetch("reference/GRCh38_chr20-chr22", "JASPAR2024_CORE_vertebrates.jaspar",
+                     paste0("https://jaspar.elixir.no/download/data/2024/CORE/",
+                         "JASPAR2024_CORE_vertebrates_non-redundant_pfms_jaspar.txt"),
+    "2a6c7c24afb0614ed418c9f02b68845adebf38f80f6cebabbcd5de804eaacb59")
+```
+
+## Step 1. The samples
+
+We take the first 6 donors (in alphabetical order) that have both conditions. The other 35 are kept for the check.
+
+```{r read}
+all <- fread(f_count)
+K <- as.matrix(all[, -1])
+rownames(K) <- all[[1]]
+rm(all)
+peak <- fread(f_peak)
+samp <- fread(f_samp)
+stopifnot(identical(rownames(K), peak$gene_id))
+two <- samp[condition_name %in% c("naive", "IFNg")]
+donors <- sort(two[, .N, by = donor][N == 2, donor])
+pick <- function(d) {
+  s <- two[donor %in% d]
+  s[, condition := factor(condition_name, c("naive", "IFNg"))]
+  s[order(donor, condition)]
+}
+cat(format(nrow(K), big.mark = ","), "peaks,", ncol(K), "samples,", length(donors),
+    "donors with both conditions\n")
+s <- pick(donors[1:6])
+knitr::kable(s[,
+        .(donor, condition, `pairs in peaks, million` = assigned / 1e6,
+            `in peaks, %` = 100 * assigned_frac, `mitochondrial, %` = 100 * mt_frac,
+            `duplicates, %` = 100 * percent_duplication, peaks = peak_count)], digits = 1)
+```
+
+```{r filter}
+X <- K[, s$sample_id]
+keep <- peak$chr %in% 1:22 & rowSums(cpm(X) > 1) >= 6
+X <- X[keep, ]
+P <- peak[keep]
+cat("peaks kept:", format(nrow(X), big.mark = ","), "with",
+    round(100 * sum(X) / sum(K[, s$sample_id])), "% of all counts\n")
+L <- cpm(X, log = TRUE)
+pca <- prcomp(t(L))
+pct <- round(100 * pca$sdev^2 / sum(pca$sdev^2))
+d <- data.frame(s, pca$x[, 1:2])
+g1 <- ggplot(d, aes(PC1, PC2, colour = condition)) +
+  geom_line(aes(group = donor), colour = grey) +
+  geom_point(size = 3) +
+  geom_text(aes(label = donor), vjust = -1, size = 2.8, show.legend = FALSE) +
+  scale_colour_manual(values = c(blue, orange)) +
+  scale_x_continuous(expand = expansion(.12)) +
+  labs(x = sprintf("PC1, %d %%", pct[1]), y = sprintf("PC2, %d %%", pct[2]))
+g2 <- ggplot(two, aes(100 * mt_frac, 100 * assigned_frac, colour = condition_name)) +
+  geom_point(size = 1.6) +
+  scale_colour_manual(values = c(naive = blue, IFNg = orange), guide = "none") +
+  labs(x = "mitochondrial reads, %", y = "reads in peaks, %", title = "all 83 samples")
+g1 + g2
+```
+
+**What you see.**
+
+* **Left: the treatment is the largest difference (first axis, 50 %).** The donors differ along the second axis.
+* **Right: the share of mitochondrial reads goes from below 10 % to almost 80 %, the share of reads in peaks from 29 to 76 %.** This is one laboratory with one protocol. ATAC-seq samples vary a lot. The authors removed samples with extreme values.
+* Donor *babk* has the lowest share in peaks among our six (48 and 51 %). We keep it, as the authors did.
+* We use only chromosomes 1 to 22, and peaks with more than 1 count per million in at least 6 samples.
+
+## Step 2. TMM by hand
+
+```{r tmm}
+tmm <- function(obs, ref, cut_m = .3, cut_a = .05) {
+  n <- sum(obs)
+  r <- sum(ref)
+  ok <- obs > 0 & ref > 0
+  o <- obs[ok]
+  f <- ref[ok]
+  M <- log2((o / n) / (f / r))
+  A <- log2(sqrt((o / n) * (f / r)))
+  v <- (n - o) / n / o + (r - f) / r / f
+  k <- length(M)
+  low_m <- floor(k * cut_m) + 1
+  low_a <- floor(k * cut_a) + 1
+  use <- rank(M) >= low_m & rank(M) <= k + 1 - low_m &     rank(A) >= low_a & rank(A) <= k + 1 - low_a
+  2^(sum(M[use] / v[use]) / sum(1 / v[use]))
+}
+q75 <- apply(X, 2, quantile, .75) / colSums(X)
+ref <- which.min(abs(q75 - mean(q75)))
+mine <- sapply(seq_len(ncol(X)), function(j) tmm(X[, j], X[, ref]))
+mine <- mine / exp(mean(log(mine)))
+theirs <- calcNormFactors(X)
+cat("reference sample:", colnames(X)[ref], "\n")
+cat("largest difference between my factors and edgeR:", signif(max(abs(mine - theirs)), 2),
+    "\n")
+print(round(setNames(mine, colnames(X)), 3))
+```
+
+**What you see.** Our factors and those of `edgeR` are the same. All lie between 0.93 and 1.07, so the samples do not differ much in this respect.
+
+## Step 3. Four ways to scale
+
+The model is `~ donor + condition`: each donor is compared with itself.
+
+```{r methods}
+size_of <- function(v) v / exp(mean(log(v)))
+loess_off <- function(X) {
+  se <- SummarizedExperiment(list(counts = X), colData = DataFrame(totals = colSums(X)))
+  normOffsets(se, se.out = FALSE)
+}
+run <- function(X, design, size = NULL, offset = NULL) {
+  y <- DGEList(X, lib.size = if (is.null(size)) colSums(X) else size * mean(colSums(X)))
+  if (!is.null(offset)) y <- scaleOffset(y, offset)
+  y <- estimateDisp(y, design)
+  r <- glmQLFTest(glmQLFit(y, design, robust = TRUE), coef = ncol(design))
+  data.table(topTags(r, n = Inf, sort.by = "none")$table)
+}
+four <- function(X, design, reads) {
+  list("all reads" = run(X, design, size_of(reads)),
+      "reads in peaks" = run(X, design, size_of(colSums(X))),
+      "TMM" = run(X, design, size_of(calcNormFactors(X) * colSums(X))),
+      "loess" = run(X, design, offset = loess_off(X)))
+}
+design <- model.matrix(~ donor + condition, s)
+reads <- s$assigned / s$assigned_frac
+R <- four(X, design, reads)
+tab <- rbindlist(lapply(R,
+        function(r) r[,
+            .(more = sum(FDR < .05 & logFC > 0), less = sum(FDR < .05 & logFC < 0),
+                `more, twofold` = sum(FDR < .05 & logFC > 1),
+                `less, twofold` = sum(FDR < .05 & logFC < -1),
+                `median change` = round(median(logFC), 3))]), idcol = "scaled by")
+knitr::kable(tab, format.args = list(big.mark = ","))
+```
+
+**What you see.**
+
+* **All four agree: about 40,000 places open and 40,000 close.** The numbers differ by a few percent only.
+* This is the lucky case. The changes go in both directions in equal numbers, and the samples have similar quality.
+* Over half of all peaks "change significantly". With pairs of samples from the same donor even small changes are found. So we also ask for a change of at least twofold. This leaves about 14,000 in each direction.
+
+## Step 4. Do the changes come again in other people?
+
+```{r check}
+r <- R$TMM
+s2 <- pick(donors[-(1:6)])
+L2 <- cpm(
+    DGEList(K[keep, s2$sample_id], norm.factors = calcNormFactors(K[keep, s2$sample_id])),
+    log = TRUE)
+D <- L2[, s2$condition == "IFNg"] - L2[, s2$condition == "naive"]
+r[, other := rowMeans(D)]
+r[, p2 := 2 * pt(-abs(other / (apply(D, 1, sd) / sqrt(ncol(D)))), ncol(D) - 1)]
+r[,
+    group := fcase(FDR >= .05, "not found", abs(logFC) <= 1, "found, less than twofold",
+        default = "found, twofold or more")]
+knitr::kable(r[,
+        .(peaks = .N,
+            `same direction in the other donors, %` = 100 * mean(sign(other) == sign(logFC)),
+            `also p < 0.01 there, %` = 100 * mean(p2 < .01 & sign(other) == sign(logFC))),
+        by = group][order(-peaks)], digits = 1)
+cat("other donors:", ncol(D), "| correlation of the changes:",
+    round(cor(r$logFC, r$other), 3), "\n")
+set.seed(1)
+v <- r[sample(.N, 40000)]
+ma <- ggplot(v, aes(logCPM, logFC, colour = FDR < .05)) +
+  geom_point(size = .2, alpha = .4) +
+  geom_hline(yintercept = 0, colour = ink, linewidth = .3) +
+  scale_colour_manual(values = c(`FALSE` = grey, `TRUE` = orange), guide = "none") +
+  labs(x = "mean signal, log2 counts per million", y = "change with IFNg, log2")
+cc <- ggplot(v, aes(logFC, other)) +
+  geom_abline(colour = grey) +
+  geom_point(size = .2, alpha = .3, colour = blue) +
+  labs(x = "change in the first 6 donors",
+      y = sprintf("change in the other %d donors", ncol(D)))
+ma + cc
+```
+
+**What you see.**
+
+* **Of the places with at least twofold change, practically all go in the same direction in the 35 other donors, and are clear there too (p below 0.01).** Of the smaller ones it is 99.6 %.
+* Even among the "not found" peaks 80 % go in the same direction. Many small changes are real, but 6 donors are not enough to show it. **"Not significant" does not mean "no change".**
+* Right: the dots lie a bit below the line for large changes. The largest values in a small study are often a bit too large.
+
+## Step 5. When the scaling decides
+
+Here we make our own experiments. We take 12 samples *without* treatment from 12 donors, split them by chance into A and B, and change the counts of B:
+
+* **experiment 0:** nothing. Every place that is found is false;
+* **experiment 1:** 70 % of the *weak* peaks really become twice as open;
+* **experiment 2:** nothing really changes, but the signal of B is "flatter": strong peaks are a bit lower, weak ones a bit higher. This happens when a sample has more background.
+
+```{r plant}
+set.seed(2)
+base <- pick(donors)[condition == "naive"]
+base <- base[sample(.N, 12)]
+base[, group := rep(c("A", "B"), each = 6)]
+rows <- sample(which(keep), 30000)
+N0 <- K[rows, base$sample_id]
+inB <- base$group == "B"
+strength <- rowMeans(cpm(N0, log = TRUE))
+weak <- strength < median(strength)
+gain <- weak & runif(length(weak)) < .7
+thin <- function(X, p) matrix(rbinom(length(X), X, p), nrow(X), dimnames = dimnames(X))
+one <- N0
+one[, inB] <- thin(N0[, inB], ifelse(gain, 1, 1 / 2))
+z <- pmin(pmax(strength - median(strength), -3), 3)
+tilt <- 2^(-.35 * z)
+two_b <- N0
+two_b[, inB] <- thin(N0[, inB], tilt / max(tilt))
+all_reads <- base$assigned / base$assigned_frac
+reads0 <- all_reads
+reads1 <- all_reads * ifelse(inB, 1 / 2, 1)
+reads2 <- all_reads * colSums(two_b) / colSums(N0)
+cat("experiment 1:", sum(gain), "of", length(gain), "peaks really twice as open in B\n")
+cat("experiment 2: no peak changed, the signal of B is flatter\n")
+```
+
+```{r planted}
+D2 <- model.matrix(~ group, base)
+E1 <- four(one, D2, reads1)
+E2 <- four(two_b, D2, reads2)
+E0 <- four(N0, D2, reads0)
+judge <- function(E, truth) rbindlist(lapply(E,
+        function(r) r[,
+            .(more = sum(FDR < .05 & logFC > 0), less = sum(FDR < .05 & logFC < 0),
+                `right, % of the true ones` = 100 * sum(FDR < .05 & logFC > 0 & truth) / max(
+                    sum(truth), 1),
+                  `wrong, % of the list` = 100 * sum(FDR < .05 & !(truth & logFC > 0)) / max(
+                      sum(FDR < .05), 1))]), idcol = "scaled by")
+none <- rep(FALSE, nrow(N0))
+J <- rbind(cbind(experiment = "0: nothing changed", judge(E0, none)),
+    cbind(experiment = "1: weak peaks open up", judge(E1, gain)),
+    cbind(experiment = "2: flatter signal", judge(E2, none)))
+J[experiment != "1: weak peaks open up", `right, % of the true ones` := NA]
+knitr::kable(J, digits = 1, format.args = list(big.mark = ","))
+pl <- rbind(data.table(E1$TMM, what = "1: weak peaks really open up", m = "TMM"),
+    data.table(E2$TMM, what = "2: only the signal is flatter", m = "TMM"),
+    data.table(E1$loess, what = "1: weak peaks really open up", m = "loess"),
+    data.table(E2$loess, what = "2: only the signal is flatter", m = "loess"))
+pl[, m := factor(m, c("TMM", "loess"))]
+ggplot(pl, aes(logCPM, logFC, colour = FDR < .05)) +
+  geom_point(size = .2, alpha = .4) +
+  geom_hline(yintercept = 0, linewidth = .3) +
+  facet_grid(m ~ what) +
+  scale_colour_manual(values = c(`FALSE` = grey, `TRUE` = orange), guide = "none") +
+  labs(x = "mean signal, log2 counts per million", y = "change, B against A, log2")
+```
+
+**What you see.**
+
+* **Experiment 0:** all four methods find nothing. This is right.
+* **Experiment 1 (left): only "all reads" and "reads in peaks" give a clean list** (1.6 % and 5.5 % wrong, 5 % was allowed). With TMM 16 % are wrong. Loess finds 9 % of the true places, and 43 % of its list is wrong. It takes the real change for a technical one and removes it.
+* **Experiment 2 (right): now loess is the only right one.** It finds nothing. The other three report thousands of changes, and every one is false.
+* **Look at the upper row. In both, weak peaks go up. One is real, the other is not. The plot alone does not tell you which one you have.** No method is right in both cases.
+
+**What can you do?**
+
+1. Make the plot of change against signal. If the cloud is flat, as in step 4, all methods agree and you are fine.
+2. If it is bent, run several methods and show all (this is the advice of Reske *et al.*, 2020).
+3. Look at the quality. Do the samples of one group have a lower TSS enrichment, or fewer reads in peaks? Then a technical reason is likely.
+4. Ask for a second kind of evidence: expression of the genes, or a spike-in as in module 24c.
+
+## Step 6. Which genes are near?
+
+```{r genes}
+tss <- promoters(genes(TxDb.Hsapiens.UCSC.hg38.knownGene, single.strand.genes.only = TRUE), 0,
+    1)
+gr <- GRanges(paste0("chr", P$chr), IRanges(P$start, P$end))
+near <- distanceToNearest(gr, tss)
+r[, distance := NA_integer_][queryHits(near), distance := mcols(near)$distance]
+r[queryHits(near),
+    gene := mapIds(org.Hs.eg.db, names(tss)[subjectHits(near)], "SYMBOL", "ENTREZID")]
+r[, place := paste0("chr", P$chr, ":", P$start, "-", P$end)]
+r[,
+    class := fcase(FDR < .05 & logFC > 1, "opens", FDR < .05 & logFC < -1, "closes",
+        default = "rest")]
+knitr::kable(r[,
+        .(peaks = .N,
+            `within 1,000 bases of a gene start, %` = 100 * mean(distance < 1000,
+                na.rm = TRUE),
+            `median distance to a gene start` = as.double(median(distance, na.rm = TRUE))),
+        by = class], digits = 1, format.args = list(big.mark = ","))
+top <- r[logCPM > 3][order(-logFC)][1:12]
+knitr::kable(top[,
+        .(place, `nearest gene` = gene, distance, `change, log2` = logFC,
+            FDR = format(signif(FDR, 1)))], digits = 1)
+```
+
+**What you see.**
+
+* **Places that change lie farther from gene starts than the rest.** Gene starts are mostly open in both conditions.
+* Three of the twelve strongest places are at *CXCL10*, a gene that is known to be switched on by interferon gamma (Zhao *et al.*, 2021).
+* Some neighbours look strange, for example *STRC*. "Nearest gene" is only a guess, and *LRBA* is 187,000 bases away.
+
+## Step 7. Which proteins are behind it?
+
+```{r motifs}
+se <- SummarizedExperiment(list(counts = X), rowRanges = gr,
+    colData = DataFrame(depth = colSums(X), condition = s$condition))
+set.seed(3)
+some <- sort(sample(nrow(se), 50000))
+se <- addGCBias(se[some, ], genome = BSgenome.Hsapiens.UCSC.hg38)
+pfm <- readJASPARMatrix(f_motif, matrixClass = "PFM")
+names(pfm) <- sapply(pfm, function(m) paste(name(m), ID(m)))
+BiocParallel::register(BiocParallel::MulticoreParam(4))
+hit <- matchMotifs(pfm, se, genome = BSgenome.Hsapiens.UCSC.hg38)
+bg <- getBackgroundPeaks(se)
+dev <- computeDeviations(se, annotations = hit, background_peaks = bg)
+cat(length(pfm), "motifs in", format(nrow(se), big.mark = ","), "peaks\n")
+```
+
+First one motif by hand.
+
+```{r byhand}
+one_m <- grep("^IRF1 ", colnames(hit), value = TRUE, ignore.case = TRUE)[1]
+Y <- assay(se)
+m <- motifMatches(hit)[, one_m]
+expect <- rowSums(Y) / sum(Y)
+raw <- function(idx) {
+  e <- sum(expect[idx]) * colSums(Y)
+  (colSums(Y[idx, ]) - e) / e
+}
+raw_own <- raw(which(m))
+raw_bg <- sapply(seq_len(ncol(bg)), function(i) raw(bg[which(m), i]))
+own <- data.table(sample = s$sample_id, condition = s$condition, raw = raw_own,
+    background = rowMeans(raw_bg), corrected = raw_own - rowMeans(raw_bg),
+    z = (raw_own - rowMeans(raw_bg)) / apply(raw_bg, 1, sd))
+cat(one_m, "in", sum(m), "of", length(m), "peaks | largest difference to chromVAR: deviation",
+    signif(max(abs(own$corrected - deviations(dev)[one_m, ])), 2), ", z",
+    signif(max(abs(own$z - deviationScores(dev)[one_m, ])), 2), "\n")
+knitr::kable(own, digits = 3)
+```
+
+**What you see.**
+
+* Our numbers and those of `chromVAR` are the same (difference below $10^{-11}$).
+* **All six untreated samples are below zero, all six treated ones above.**
+* Look at the raw values of donor *bima*: with IFNg it is negative (-0.016). The background sets are even lower (-0.092). Only after the correction this sample fits to the others. **Here you see what the correction is good for.**
+
+Now all 879 motifs.
+
+```{r activity}
+A <- deviations(dev)
+A <- A[rowSums(is.na(A)) == 0, ]
+d <- A[, s$condition == "IFNg"] - A[, s$condition == "naive"]
+act <- data.table(motif = rownames(d), change = rowMeans(d),
+    t = rowMeans(d) / (apply(d, 1, sd) / sqrt(ncol(d))),
+    peaks = colSums(motifMatches(hit))[rownames(d)])
+act[, FDR := p.adjust(2 * pt(-abs(t), ncol(d) - 1), "BH")]
+setorder(act, -change)
+cat("motifs with FDR below 0.05:", sum(act$FDR < .05), "of", nrow(act), "\n")
+knitr::kable(rbind(act[1:10], act[(.N - 4):.N]), digits = 3)
+fam <- function(m) fcase(grepl("^IRF|^STAT1::STAT2|^STAT2", m, ignore.case = TRUE),
+    "IRF and STAT2", grepl("^FOS|^JUN|^BATF|^JDP2", m), "FOS and JUN", grepl("^REL|^NFKB", m),
+    "NF-kB", default = "other")
+act[, family := factor(fam(motif), c("other", "IRF and STAT2", "NF-kB", "FOS and JUN"))]
+g1 <- ggplot(act[order(family)], aes(change, -log10(FDR), colour = family)) +
+  geom_point(size = 1.3) +
+  scale_colour_manual(values = c(grey, orange, "#2a9d4a", blue)) +
+  labs(x = "change of the motif activity with IFNg", y = "-log10 of the FDR", colour = NULL)
+show <- c(one_m, grep("^FOS::JUN MA0099|^CTCF MA0139", rownames(A), value = TRUE))
+long <- data.table(motif = rep(sub(" .*", "", show), ncol(A)),
+    donor = rep(s$donor, each = length(show)),
+    condition = rep(s$condition, each = length(show)), v = c(A[show, ]))
+g2 <- ggplot(long, aes(condition, v, group = donor)) +
+  geom_line(colour = grey) +
+  geom_point(aes(colour = condition), size = 2) +
+  facet_wrap(~ motif) +
+  scale_colour_manual(values = c(blue, orange), guide = "none") +
+  labs(x = NULL, y = "corrected deviation")
+g1 + g2 + plot_layout(widths = c(1, 1.3))
+```
+
+**What you see.**
+
+* **At the top are only motifs of the IRF family, and STAT1 with STAT2. This is what Figure 1 told us to expect.** Nobody told the program about interferon.
+* **It cannot say which IRF it is.** IRF4 and IRF8 are first, but all IRF motifs look nearly the same. That it is IRF1 we know from the biology, not from these data.
+* NF-kB motifs (green) also go up a little, most FOS and JUN motifs (blue) go down.
+* CTCF hardly changes. This is a good control.
+* 569 of 879 motifs have an FDR below 0.05. As in part b: use the size of the change, not the p-value.
+
+## Pitfalls
+
+* **To compare peak lists** ("only in A"). Count all samples at one common list.
+* **To use one scaling without looking at the plot.**
+* **To forget the pairs.** With samples from the same donors, put the donor into the model (exercise 2).
+* **To correct a real effect away.** Loess and quantile normalisation are strong tools. They can remove biology (experiment 1).
+* **To name one protein from a motif.** Look at which gene of the family is expressed.
+* **Technical groups.** If all treated samples were made on another day, no method can help.
+
+## Checklist
+
+* [ ] One list of peaks for all samples.
+* [ ] Reads in peaks, mitochondrial share and a map of the samples were looked at.
+* [ ] The plot of change against signal was made.
+* [ ] At least two ways of scaling were compared, and the choice is explained.
+* [ ] Donor or batch is in the model.
+* [ ] The size of the change is reported, not only the FDR.
+* [ ] Motif results name families, not single proteins.
+
+## Exercises
+
+1. Take the example with four peaks: 100, 100, 100, 900 and 200, 200, 200, 900. Calculate the changes once with the sum as scale, and once with the middle ratio as scale.
+2. How many places are found with 2, 3 or 4 donors? And what happens if we forget that the samples are pairs?
+
+<details><summary>Solutions (from running them)</summary>
+
+```{r exercises}
+x <- c(A = 100, B = 100, C = 100, D = 900)
+y <- c(A = 200, B = 200, C = 200, D = 900)
+cat("Exercise 1. scaled by the sum:", round(log2((y / sum(y)) / (x / sum(x))), 2),
+    "| by the middle ratio:", round(log2(y / x) - median(log2(y / x)), 2), "\n")
+rows <- list()
+for (n in c(2, 3, 4, 6)) {
+  z <- s[donor %in% donors[1:n]]
+  M <- X[, z$sample_id]
+  e <- run(M, model.matrix(~ donor + condition, z), size_of(calcNormFactors(M) * colSums(M)))
+  rows[[paste(n, "donors, paired")]] <- data.table(found = sum(e$FDR < .05),
+      again = 100 * mean((sign(e$logFC) == sign(r$other))[e$FDR < .05]))
+}
+e <- run(X, model.matrix(~ condition, s), size_of(calcNormFactors(X) * colSums(X)))
+rows[["6 donors, pairs ignored"]] <- data.table(found = sum(e$FDR < .05),
+    again = 100 * mean((sign(e$logFC) == sign(r$other))[e$FDR < .05]))
+W <- rbindlist(rows, idcol = "design")
+setnames(W, c("design", "peaks found", "same direction in the other donors, %"))
+knitr::kable(W, digits = 1, format.args = list(big.mark = ","))
+```
+
+1. With the sum: the first three open (+0.68), the last one closes a little (-0.32). With the middle ratio: the first three do not change, and the last one is halved (-1). Both are possible. Only knowledge from outside the table can decide.
+2. With 2 donors about half as many as with 6. But nearly all of them are right, so few donors mean missing places and not wrong ones. (This treatment has a very strong effect. Do not plan with 2 donors for a weak one.) If we ignore the pairs, we lose over a third of the places.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The data | Alasoo *et al.* 2018, [10.1038/s41588-018-0046-7](https://doi.org/10.1038/s41588-018-0046-7) |
+| Interferon, Figure 1 | Michalska *et al.* 2018, [10.3389/fimmu.2018.01135](https://doi.org/10.3389/fimmu.2018.01135) |
+| Scaling, Figures 2 and 3 | Reske *et al.* 2020, [10.1186/s13072-020-00342-y](https://doi.org/10.1186/s13072-020-00342-y) |
+| TMM | Robinson and Oshlack 2010, [10.1186/gb-2010-11-3-r25](https://doi.org/10.1186/gb-2010-11-3-r25) |
+| `edgeR` | Robinson *et al.* 2010, [10.1093/bioinformatics/btp616](https://doi.org/10.1093/bioinformatics/btp616) |
+| Loess scaling, `csaw` | Lun and Smyth 2016, [10.1093/nar/gkv1191](https://doi.org/10.1093/nar/gkv1191) |
+| `chromVAR` | Schep *et al.* 2017, [10.1038/nmeth.4401](https://doi.org/10.1038/nmeth.4401) |
+| Motifs | Rauluseviciute *et al.* 2024, [10.1093/nar/gkad1059](https://doi.org/10.1093/nar/gkad1059) |
+| *CXCL10* and interferon | Zhao *et al.* 2021, [10.1038/s41587-021-00935-2](https://doi.org/10.1038/s41587-021-00935-2) |
