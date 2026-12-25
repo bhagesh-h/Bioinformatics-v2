@@ -1,0 +1,590 @@
+---
+title: "13c · Mendelian randomisation: does LDL cause heart disease?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** People with high LDL cholesterol have more heart attacks. Does LDL cause them? Or do both come from something else, such as food or age? Genes can help to answer this, without an experiment.
+
+**What you need**
+
+* the image `goldstandard/m13-r:1.0`, built from `modules/13_post_gwas/Dockerfile`;
+* about 5 minutes on four cores and 8 GB of memory;
+* no other files. This document downloads its own data (0.5 GB, partly shared with parts a and b).
+
+```bash
+env/build.sh r                                                # Bioconductor, once
+docker build -t goldstandard/m13-r:1.0 modules/13_post_gwas   # this module
+DATA_RW=1 tools/render.sh m13-r modules/13_post_gwas/13c_mendelian_randomisation.Rmd
+```
+
+**How we check the answers**
+
+* LDL and heart disease were studied in the same way by Hemani *et al.* (2018). They found an odds ratio of 1.45 (1.30 to 1.62) with older data. We should find about the same;
+* we write the methods ourselves and compare them with the package `MendelianRandomization`;
+* we plant a known effect and known side effects, and see which method notices.
+
+## The biology
+
+**Genes as a lottery.** A child gets one of the two copies of each gene from each parent, by chance. So some people are born with letters that raise their LDL a little, for life. This is like a clinical trial, in which chance decides who gets the drug. Chance does not know who smokes or eats badly. If people with LDL-raising letters also have more heart disease, this speaks for LDL as a cause. This is called **Mendelian randomisation (MR)**.
+
+![Principles of Mendelian randomisation](figures/Hemani2018_fig1.jpg)
+
+**Figure 1. The idea and what can go wrong.** A: the comparison with a trial. B: the three conditions. **IV1:** the variant changes the exposure (LDL). **IV2:** it acts on the outcome (disease) only through the exposure. **IV3:** nothing confounds the variant and the outcome. C to F: each point is a variant, with its effect on the exposure (x) and on the outcome (y). The slope is the causal effect. Red points are variants that break condition IV2. The black line is the method in the title, the grey line shows what a simple fit through zero would give.
+
+**What to take from it:** condition IV2 is the weak point. A variant can have a second effect on the disease by another way (**horizontal pleiotropy**). If these side effects cancel out (C), the simple method still works. If they all push in one direction (D), or if some variants are far off (E, F), we need other methods. Each one works only for its own kind of problem.
+
+*Source: Fig. 1 of Hemani et al. (2018), eLife 7:e34408, [10.7554/eLife.34408](https://doi.org/10.7554/eLife.34408). CC BY.*
+
+![Which ways are allowed](figures/Burgess2019_fig4.jpg)
+
+**Figure 2. Which paths are a problem?** In a, b and c every path from the variant to the outcome goes through the exposure, so MR is valid. In d the variant acts on something else, and this changes both the exposure and the outcome. In e the variant has two separate effects. In f the variant causes the outcome, and the outcome changes the exposure.
+
+**What to take from it:** a variant that is linked to many traits is not always bad (a to c). It is bad if there is a way around the exposure (d and e), or if cause and effect are turned round (f). We look at e in steps 3 to 5 and at f in step 6.
+
+*Source: Fig. 4 of Burgess et al. (2019), Wellcome Open Research 4:186, [10.12688/wellcomeopenres.15555.3](https://doi.org/10.12688/wellcomeopenres.15555.3). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 choose the variants | strong, independent, letters compared | Hemani *et al.* 2018 |
+| 2 estimate | IVW, Egger, weighted median | Hemani *et al.* 2018; Bowden *et al.* 2015 |
+| 3 test the methods | planted side effects | |
+| 4 look for trouble | outliers, leave one out, single genes | Hemani *et al.* 2018; Burgess *et al.* 2019 |
+| 5 three lipids together | multivariable MR | Burgess *et al.* 2019 |
+| 6 the other direction | does the disease change LDL? | Burgess *et al.* 2019 |
+| 7 the same people twice | weak instruments and overlap | Burgess *et al.* 2019 |
+
+## The mathematics
+
+For variant $j$: $b_j$ is its effect on LDL, $y_j$ its effect on the disease (log odds), $s_j$ the standard error of $y_j$.
+
+**One variant** gives the ratio
+
+$$ \theta_j = \frac{y_j}{b_j} $$
+
+**Example:** rs6511720 near *LDLR* has $b = 0.2209$ and $y = 0.1134$. The ratio is 0.513. This is a log odds, so the odds ratio is $e^{0.513} = 1.67$ for each standard deviation of LDL.
+
+**All variants together (IVW,** inverse-variance weighted). This is a line through zero, with the weights $1/s_j^2$:
+
+$$ \hat\theta = \frac{\sum_j b_j y_j / s_j^2}{\sum_j b_j^2 / s_j^2} $$
+
+**Example** with *LDLR* ($s = 0.0091$) and *HMGCR* ($b = 0.0727$, $y = 0.0184$, $s = 0.0052$): the sum on top is $302.5 + 49.5 = 352.0$, below it is $589.3 + 195.5 = 784.8$. So $\hat\theta = 0.449$ and the odds ratio is 1.57. *LDLR* has more weight, because its effect is larger.
+
+**Do the variants agree?** Cochran's $Q = \sum_j (y_j - \hat\theta b_j)^2 / s_j^2$. If all variants tell the same story, $Q$ is about the number of variants minus 1. $I^2 = 1 - (J-1)/Q$ is the part of the disagreement that is more than chance. If $Q$ is too large, we make the standard error larger by $\sqrt{Q/(J-1)}$.
+
+**MR-Egger** (Bowden *et al.*, 2015) allows an intercept: $y_j = \alpha + \theta b_j$. The intercept $\alpha$ is the mean side effect. The method is right only if the size of the side effects has nothing to do with the strength of the variants (the InSIDE condition).
+
+**Weighted median:** sort the ratios $\theta_j$ and take the one in the middle, where each variant counts by its weight. It is right if at least half of the weight comes from good variants.
+
+**Strength of a variant:** $F = (b_j / \mathrm{se}_j)^2$. A small $F$ means a weak instrument, and this gives wrong results (step 7).
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+  library(MendelianRandomization)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE))
+    stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    have <- unname(tools::sha256sum(part))
+    if (have != want) stop("checksum of ", name, " is ", have)
+    file.rename(part, file)
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| LDL, HDL, triglycerides | up to 189,000 people | Willer *et al.* 2013 |
+| coronary artery disease | 122,733 patients and 424,528 others | van der Harst and Verweij 2018, GWAS Catalog GCST005194 |
+| genes | their positions, to give each variant the name of the nearest gene | UCSC, `ncbiRefSeqSelect` |
+
+The disease data come from the UK Biobank and from CARDIoGRAMplusC4D. The lipid data are from a third consortium. Some people may be in both, because the large consortia share studies. Step 7 shows what this does.
+
+```{r data}
+lip <- "gwas/Willer2013_LDL-GLGC"
+url <- "https://csg.sph.umich.edu/willer/public/lipids2013/"
+files <- c(LDL = fetch(lip, "jointGwasMc_LDL.txt.gz", paste0(url, "jointGwasMc_LDL.txt.gz"),
+        "ddf75ed591ffcce8c3e81ae2f4c77f4428cd7dbf4628b24467aa8cf6e85e3dce"),
+                   HDL = fetch(lip, "jointGwasMc_HDL.txt.gz",
+                       paste0(url, "jointGwasMc_HDL.txt.gz"),
+                       "7d03f9691db53ddd78d8545f85ebd11bf8a4d6686e334e44509b1ec447355278"),
+                   TG  = fetch(lip, "jointGwasMc_TG.txt.gz",
+                       paste0(url, "jointGwasMc_TG.txt.gz"),
+                       "37087a0015c3211f5696616ad276eb4b5fae7219e0b8a2f37a5ed86b626c5f0b"))
+f_gene <- fetch(lip, "ncbiRefSeqSelect_hg19.txt.gz",
+    "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqSelect.txt.gz",
+    "efe060c0c623c9f9286120e251158b9cabf47e3ae91220f1ad77d6c7654a65c9")
+f_cad  <- fetch("gwas/VanDerHarst2018_CAD_GCST005194", "CAD_META.gz",
+        "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST005001-GCST006000/GCST005194/CAD_META.gz",
+    "cdbc8e3f82968fbd15074c13259a7c300a516d2705e7c5f742614bf6bcaa38e2")
+read_lipid <- function(f) {
+  x <- fread(f)
+  setnames(x, c("hg18", "hg19", "snp", "a1", "a2", "beta", "se", "n", "p", "freq"))
+  x[, p := as.numeric(p)]
+  x[, c("chr", "pos") := tstrsplit(sub("chr", "", hg19), ":", type.convert = TRUE)]
+  x[chr %in% 1:22,
+      .(snp, chr = as.integer(chr), pos, a1 = toupper(a1), a2 = toupper(a2), beta, se, n, p)]
+}
+lipid <- lapply(files, read_lipid)
+cad <- fread(f_cad,
+        select = c("oldID", "Allele1", "Allele2", "Freq1", "Effect", "StdErr", "P-value",
+            "CHR", "BP"))
+setnames(cad, c("snp", "a1", "a2", "freq", "beta", "se", "p", "chr", "pos"))
+cad[, `:=`(a1 = toupper(a1), a2 = toupper(a2), chr = as.integer(chr))]
+cad <- cad[nchar(a1) == 1 & nchar(a2) == 1 & !is.na(chr)]
+cat(sapply(lipid, nrow), "variants for LDL, HDL, TG;", nrow(cad),
+    "for coronary artery disease\n")
+gene <- fread(f_gene, header = FALSE)[V3 %in% paste0("chr", 1:22),
+    .(name = V13, chr = as.integer(sub("chr", "", V3)), start = V5, end = V6)]
+near_gene <- function(ch, p) {
+  g <- gene[chr == ch]
+  g$name[which.min(pmax(g$start - p, p - g$end, 0))]
+}
+```
+
+## Step 1. Choose the variants and compare the letters
+
+We take the strongest variant of each region with $p < 5 \cdot 10^{-8}$. The regions are at least 1 million letters apart, so the variants are almost independent. Both studies must speak about the same letter.
+
+```{r step1}
+loci <- function(x, limit = 5e-8, apart = 1e6) {
+  s <- x[p < limit][order(-abs(beta / se))]
+  keep <- integer(0)
+  for (i in seq_len(nrow(s))) if (!any(s$chr[keep] == s$chr[i] & abs(s$pos[keep] - s$pos[i]) < apart)) keep <- c(
+      keep, i)
+  s[keep]
+}
+palin <- function(a, b) paste0(a, b) %in% c("AT", "TA", "CG", "GC")
+harmonise <- function(x, y) {
+  m <- merge(x, y, by = c("chr", "pos"), suffixes = c("", ".y"))
+  same <- m$a1 == m$a1.y & m$a2 == m$a2.y
+  turn <- m$a1 == m$a2.y & m$a2 == m$a1.y
+  amb <- palin(m$a1, m$a2) & pmin(m$freq, 1 - m$freq) > .42
+  m[, by := fifelse(turn, -beta.y, beta.y)]
+  m[,
+            `:=`(fate = fcase(!(same | turn), "letters do not fit", amb, "A/T or C/G near 0.5",
+                  turn, "turned", default = "same"))]
+  m
+}
+usable <- lipid$LDL[paste(chr, pos) %in% cad[, paste(chr, pos)]]
+inst <- loci(usable)
+H <- harmonise(inst, cad)
+print(table(H$fate))
+H <- H[fate %in% c("same", "turned")]
+H[, name := mapply(near_gene, chr, pos)]
+H[, `:=`(ratio = by / beta, ratio_se = se.y / beta)]
+cat(nrow(inst), "regions,", nrow(H), "used; F of the weakest and of the median instrument:",
+    round(min((H$beta / H$se)^2)), round(median((H$beta / H$se)^2)), "\n")
+print(H[order(-abs(beta / se))][1:12,
+            .(snp, name, `effect on LDL` = beta, `effect on CAD` = by, se.y, p.y,
+                ratio = round(ratio, 2))])
+```
+
+**What you see.**
+
+* 71 regions. For 33 of them the two studies counted different letters, so we had to turn the sign. **If you forget this, half of your variants point in the wrong direction** (exercise 2).
+* One variant was removed. It is an A/T or C/G variant with a frequency near 0.5. A and T are partners on the two strands, so we cannot tell which letter was counted.
+* All variants are strong: the weakest has an $F$ of 28.
+* The last column shows the ratio of each variant. They are all positive here, but not equal.
+* The names are only the nearest genes. rs12740374 is called *CELSR2* here, but part b showed that it changes *SORT1*.
+
+## Step 2. The estimate
+
+```{r step2}
+ivw <- function(b, by, sy) {
+  w <- 1 / sy^2
+  e <- sum(w * b * by) / sum(w * b^2)
+  q <- sum(w * (by - e * b)^2)
+  phi <- max(1, q / (length(b) - 1))
+  c(est = e, se = sqrt(phi / sum(w * b^2)), Q = q)
+}
+egger <- function(b, by, sy) {
+  s <- sign(b)
+  b <- abs(b)
+  by <- by * s
+  f <- summary(lm(by ~ b, weights = 1 / sy^2))
+  k <- f$coefficients
+  r <- max(1, 1 / f$sigma)
+  c(est = k[2, 1], se = k[2, 2] * r, intercept = k[1, 1], se_i = k[1, 2] * r)
+}
+wmedian_est <- function(b, by, sy) {
+  r <- by / b
+  w <- (b / sy)^2
+  o <- order(r)
+  r <- r[o]
+  w <- w[o] / sum(w)
+  p <- cumsum(w) - w / 2
+  approx(p, r, .5, rule = 2)$y
+}
+wmedian <- function(b, by, sb, sy, B = 500) {
+  e <- wmedian_est(b, by, sy)
+  c(est = e,
+      se = sd(replicate(B, wmedian_est(rnorm(length(b), b, sb), rnorm(length(b), by, sy), sy))))
+}
+set.seed(1)
+three <- function(h) {
+  a <- ivw(h$beta, h$by, h$se.y)
+  e <- egger(h$beta, h$by, h$se.y)
+  m <- wmedian(h$beta, h$by, h$se, h$se.y)
+  list(tab = data.table(method = c("IVW", "Egger", "weighted median"),
+          est = c(a[["est"]], e[["est"]], m[["est"]]),
+          se = c(a[["se"]], e[["se"]], m[["se"]])), Q = a[["Q"]],
+      intercept = e[["intercept"]], ip = 2 * pnorm(-abs(e[["intercept"]] / e[["se_i"]])))
+}
+res <- three(H)
+x <- res$tab
+x[, `:=`(`odds ratio` = exp(est), low = exp(est - 1.96 * se), high = exp(est + 1.96 * se))]
+inp <- mr_input(bx = H$beta, bxse = H$se, by = H$by, byse = H$se.y)
+a <- mr_ivw(inp)
+e <- mr_egger(inp)
+m <- mr_median(inp, weighting = "weighted", seed = 1)
+x[, `package, est` := c(a@Estimate, e@Estimate, m@Estimate)]
+x[, `package, se` := c(a@StdError, e@StdError.Est, m@StdError)]
+knitr::kable(x, digits = 3)
+cat("Q =", round(res$Q), "for", nrow(H), "variants, I2 =",
+    round(100 * (1 - (nrow(H) - 1) / res$Q)), "%; Egger intercept", round(res$intercept, 4),
+    "p =", signif(res$ip, 2), "\n")
+H[,
+    lab := fifelse(rank(-abs(beta / se)) <= 9 | (by - res$tab$est[1] * beta)^2 / se.y^2 > 20,
+        name, "")]
+w <- H$beta^2 / H$se.y^2
+cat("share of the total weight:",
+        paste(H$name[order(-w)][1:4],
+            paste0(round(100 * sort(w, decreasing = TRUE)[1:4] / sum(w)), " %"),
+            collapse = ", "), "\n")
+p1 <- ggplot(H, aes(beta, by)) +
+  geom_hline(yintercept = 0, linewidth = .2) +
+  geom_errorbar(aes(ymin = by - 1.96 * se.y, ymax = by + 1.96 * se.y), colour = grey,
+      width = 0) +
+  geom_point(size = 1) +
+  geom_abline(slope = res$tab$est[1], colour = blue) +
+  geom_abline(slope = res$tab$est[2], intercept = res$intercept, colour = orange) +
+  geom_text_repel(aes(label = lab), size = 2.6, max.overlaps = 30) +
+  labs(x = "effect on LDL, standard deviations", y = "effect on disease, log odds")
+p1
+```
+
+**What you see.**
+
+* **IVW: 1.42 (1.33 to 1.51).** One standard deviation more LDL for life raises the odds of coronary artery disease by about 42 %. Hemani *et al.* found 1.45 (1.30 to 1.62).
+* Our three methods give the same numbers as the package.
+* Egger gives the same slope, and its intercept is zero ($p = 0.83$). So there is no sign that side effects push in one direction. In the plot both lines lie on top of each other.
+* The weighted median is lower, 1.27. The reason is *APOE*. This one variant has more than a third of the whole weight, and its own ratio is low.
+* The variants do **not** agree well: $Q$ is 584 for 70 variants, and $I^2$ is 88 %. We must look at this (step 4).
+
+## Step 3. Which method notices which problem?
+
+We plant an effect of 0.3 (and in a second round 0) and give 30 % of the variants a side effect.
+
+```{r step3}
+one_run <- function(J, theta, world) {
+  bx <- abs(rnorm(J, 0, .05)) + .02
+  sx <- .005
+  sy <- .01
+  bad <- runif(J) < .3
+  al <- numeric(J)
+  if (world == "balanced side effects") al[bad] <- rnorm(sum(bad), 0, .03)
+  if (world == "one-sided side effects") al[bad] <- abs(rnorm(sum(bad), 0, .03))
+  if (world == "side effects grow with strength") al[bad] <- .4 * bx[bad]
+  if (world == "most are bad") {
+    bad <- runif(J) < .7
+    al[bad] <- abs(rnorm(sum(bad), 0, .03))
+  }
+  x <- rnorm(J, bx, sx)
+  y <- rnorm(J, theta * bx + al, sy)
+  a <- ivw(x, y, rep(sy, J))
+  e <- egger(x, y, rep(sy, J))
+  m <- wmedian(x, y, rep(sx, J), rep(sy, J), 60)
+  f <- function(k) 2 * pnorm(-abs(k[["est"]] / k[["se"]])) < .05
+  c(a[["est"]], e[["est"]], m[["est"]], f(a), f(e), f(m),
+      2 * pnorm(-abs(e[["intercept"]] / e[["se_i"]])) < .05)
+}
+set.seed(3)
+worlds <- c("all variants valid", "balanced side effects", "one-sided side effects",
+    "side effects grow with strength", "most are bad")
+t0 <- Sys.time()
+S3 <- rbindlist(lapply(worlds,
+        function(w) {
+          a <- rowMeans(replicate(400, one_run(60, .3, w)))
+          b <- rowMeans(replicate(400, one_run(60, 0, w)))
+          data.table(world = w, IVW = a[1], Egger = a[2], median = a[3],
+              `IVW power, %` = 100 * a[4], `Egger power, %` = 100 * a[5],
+              `median power, %` = 100 * a[6], `IVW false, %` = 100 * b[4],
+              `Egger false, %` = 100 * b[5], `median false, %` = 100 * b[6],
+              `intercept alarm, %` = 100 * b[7])
+        }))
+knitr::kable(S3, digits = c(0, 2, 2, 2, rep(0, 7)))
+cat(round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
+```
+
+**What you see.** "Power" is how often a real effect is found. "False" is how often an effect is reported although there is none. It should be 5 %.
+
+* **All valid, or balanced side effects:** all methods work.
+* **One-sided side effects:** IVW gives 0.39 instead of 0.30. With no real effect it still reports one in 78 % of the runs. Egger stays correct (5 %). The median is in between.
+* **Side effects that grow with the strength of the variant:** now Egger fails as well (40 % false). Its condition is broken. And its intercept, which should warn us, does so in only 8 % of the runs.
+* **Most variants are bad:** the median fails, because it needs a good half.
+* The alarm of the Egger intercept is weak: 29 % in the one-sided world. **A quiet intercept is no proof that all is well.**
+
+No method is right in all worlds. If several methods with different conditions agree, we can trust the result more.
+
+## Step 4. Look for trouble in the real data
+
+```{r step4}
+loo <- sapply(seq_len(nrow(H)), function(i) ivw(H$beta[-i], H$by[-i], H$se.y[-i])[["est"]])
+cat("leave one out: odds ratio from", round(exp(min(loo)), 2), "without",
+    H$name[which.min(loo)], "to", round(exp(max(loo)), 2), "without", H$name[which.max(loo)],
+    "\n")
+H[, q := (by - res$tab$est[1] * beta)^2 / se.y^2]
+print(H[order(-q)][1:8, .(snp, name, ratio = round(ratio, 2), q = round(q), p.y)])
+clean <- H[q < qchisq(1 - .05 / nrow(H), 1)]
+k <- three(clean)
+cat(nrow(H) - nrow(clean), "outliers removed:",
+        paste(k$tab$method,
+                    sprintf("%.2f (%.2f to %.2f)", exp(k$tab$est),
+                        exp(k$tab$est - 1.96 * k$tab$se), exp(k$tab$est + 1.96 * k$tab$se)),
+            collapse = "; "), "; Q =", round(k$Q), "\n")
+drug <- H[name %in% c("LDLR", "PCSK9", "HMGCR", "APOB", "CELSR2", "ABCG8", "APOE", "NPC1L1", "SORT1",
+      "ABCG5")]
+drug[,
+    `:=`(OR = exp(ratio), low = exp(ratio - 1.96 * ratio_se),
+        high = exp(ratio + 1.96 * ratio_se))]
+print(drug[order(name),
+      .(name, snp, OR = round(OR, 2), low = round(low, 2), high = round(high, 2))])
+ggplot(drug, aes(OR, reorder(name, OR))) +
+  geom_vline(xintercept = 1, linewidth = .3) +
+  geom_vline(xintercept = exp(res$tab$est[1]), colour = blue, linetype = 2) +
+  geom_errorbar(aes(xmin = low, xmax = high), width = .15, orientation = "y") +
+  geom_point(size = 2) +
+  labs(x = "odds ratio of coronary artery disease per standard deviation of LDL", y = NULL)
+```
+
+**What you see.**
+
+* No single variant decides the result. If we leave out one at a time, the odds ratio stays between 1.38 and 1.52.
+* The worst outliers are the variants near *BRAP*, *FN1* and *CSNK1G3* (rs11065987, rs1250229, rs4530754). They raise LDL but lower the risk. **The same three were marked as outliers by Hemani *et al.*** They probably act on the disease in another way too.
+* Without the 12 outliers IVW gives 1.43, and now the three methods agree (1.43 to 1.46).
+* The lower plot shows single genes. *HMGCR* makes the protein that statins block, and *PCSK9* is the target of another group of drugs (Burgess *et al.*, 2019). All eight genes raise the risk. This is strong support, because they change LDL in different ways.
+* But the size differs, from 1.26 (*APOE*, *APOB*) to 1.88 (*NPC1L1*).
+
+## Step 5. HDL and triglycerides
+
+LDL, HDL ("good cholesterol") and triglycerides share many variants. So we ask first one by one, and then all three together. "Together" means: the effect of one lipid while the other two are held constant.
+
+```{r step5}
+all3 <- Reduce(function(a, b) merge(a, b, by = c("chr", "pos")),
+        list(lipid$LDL[, .(chr, pos, snp, a1, a2, LDL = beta, LDLse = se, pL = p)],
+            lipid$HDL[, .(chr, pos, h1 = a1, HDL = beta, HDLse = se, pH = p)],
+            lipid$TG[, .(chr, pos, t1 = a1, TG = beta, TGse = se, pT = p)]))
+all3[h1 != a1, HDL := -HDL]
+all3[t1 != a1, TG := -TG]
+U <- merge(all3, cad, by = c("chr", "pos"), suffixes = c("", ".y"))
+U <- U[(a1 == a1.y & a2 == a2.y) | (a1 == a2.y & a2 == a1.y)]
+U[, by := fifelse(a1 == a1.y, beta, -beta)]
+U <- U[!(palin(a1, a2) & pmin(freq, 1 - freq) > .42)]
+rows <- list()
+for (k in c("LDL", "HDL", "TG")) {
+  x <- copy(U)
+  x[,
+            `:=`(beta = get(k), se = get(paste0(k, "se")),
+                p = get(c(LDL = "pL", HDL = "pH", TG = "pT")[[k]]), sy = U$se)]
+  x <- loci(x)
+  a <- ivw(x$beta, x$by, x$sy)
+  e <- egger(x$beta, x$by, x$sy)
+  m <- wmedian(x$beta, x$by, x$se, x$sy)
+  rows[[k]] <- data.table(exposure = k, variants = nrow(x),
+      method = c("IVW", "Egger", "weighted median"), est = c(a[1], e[1], m[1]),
+      se = c(a[2], e[2], m[2]))
+}
+one <- rbindlist(rows)
+one[,
+    text := sprintf("%.2f (%.2f to %.2f)", exp(est), exp(est - 1.96 * se),
+        exp(est + 1.96 * se))]
+knitr::kable(dcast(one, exposure + variants ~ factor(method, unique(method)), value.var = "text"))
+x <- copy(U)
+x[,
+    `:=`(zmax = pmax(abs(LDL / LDLse), abs(HDL / HDLse), abs(TG / TGse)),
+        p = pmin(pL, pH, pT), sy = se)]
+x[, `:=`(beta = zmax, se = 1)]
+x <- loci(x)
+f <- lm(by ~ 0 + LDL + HDL + TG, data = x, weights = 1 / sy^2)
+s <- summary(f)
+se <- s$coefficients[, 2] * max(1, 1 / s$sigma)
+knitr::kable(data.table(exposure = names(coef(f)),
+                `odds ratio, together` = sprintf("%.2f (%.2f to %.2f)", exp(coef(f)),
+                    exp(coef(f) - 1.96 * se), exp(coef(f) + 1.96 * se)),
+        p = sprintf("%.1e", 2 * pnorm(-abs(coef(f) / se)))))
+mv <- mr_mvivw(mr_mvinput(bx = as.matrix(x[, .(LDL, HDL, TG)]),
+      bxse = as.matrix(x[, .(LDLse, HDLse, TGse)]), by = x$by, byse = x$sy))
+cat(nrow(x), "variants; package:", round(exp(mv@Estimate), 3), "ours:",
+    round(exp(coef(f)), 3), "\ncorrelation of the effects, HDL with TG:",
+    round(cor(x$HDL, x$TG), 2), " HDL with LDL:", round(cor(x$HDL, x$LDL), 2), "\n")
+```
+
+**What you see.**
+
+* **HDL alone:** IVW says that HDL protects (0.81). But Egger says 0.96, which includes 1. The methods disagree, and this is a warning.
+* Variants that raise HDL often lower triglycerides (correlation −0.46). So HDL gets credit for the work of another lipid.
+* **Together:** LDL stays at 1.39. HDL shrinks to 0.90 and is only just significant. Triglycerides stay at 1.23.
+* So the evidence for LDL is strong: it survives every test here. For HDL it is not clear. The answer depends on the method (see also exercise 3).
+
+## Step 6. The other direction
+
+Could the disease change LDL? We take the variants of the disease and look at their effect on LDL.
+
+```{r step6}
+cu <- merge(cad, lipid$LDL[, .(chr, pos, l1 = a1, l2 = a2, bl = beta, sl = se, pl = p)],
+    by = c("chr", "pos"))
+cu <- cu[(a1 == l1 & a2 == l2) | (a1 == l2 & a2 == l1)]
+cu[l1 != a1, bl := -bl]
+rv <- loci(cu)
+a <- ivw(rv$beta, rv$bl, rv$sl)
+e <- egger(rv$beta, rv$bl, rv$sl)
+m <- wmedian(rv$beta, rv$bl, rv$se, rv$sl)
+cat(nrow(rv), "disease regions as instruments. Effect of the disease on LDL: IVW",
+    round(a[1], 3), "+-", round(a[2], 3), "p =", signif(2 * pnorm(-abs(a[1] / a[2])), 2),
+    "; median", round(m[1], 3), "p =", signif(2 * pnorm(-abs(m[1] / m[2])), 2), "\n")
+r2x <- function(b, se, n) {
+  z2 <- (b / se)^2
+  z2 / (z2 + n)
+}
+rv[, `:=`(r_cad = r2x(beta, se, 4 * 122733 * 424528 / 547261), r_ldl = r2x(bl, sl, 173000))]
+ok <- rv[r_cad > r_ldl]
+a <- ivw(ok$beta, ok$bl, ok$sl)
+m <- wmedian(ok$beta, ok$bl, ok$se, ok$sl)
+cat("after removing", nrow(rv) - nrow(ok),
+    "variants that say more about LDL than about the disease: IVW", round(a[1], 3), "+-",
+    round(a[2], 3), "p =", signif(2 * pnorm(-abs(a[1] / a[2])), 2), "; median",
+    round(m[1], 3), "p =", signif(2 * pnorm(-abs(m[1] / m[2])), 2), "\n")
+```
+
+**What you see.**
+
+* IVW says yes ($p = 0.0002$), the median says no.
+* The reason: many variants are found for the disease **because** they change LDL (*LDLR*, *PCSK9* and others). They are no fair test for the other direction.
+* If we remove 19 variants that say more about LDL than about the disease, the IVW effect is gone ($-0.003$, $p = 0.86$). The median gives a very small negative effect.
+* So the data fit "LDL causes disease", and not the reverse. For each instrument, ask what it changes first (Figure 2, f).
+
+## Step 7. Weak instruments and the same people
+
+Now we simulate a trait and a disease with a common confounder. In one case the two GWAS use different people, in the other the same ones.
+
+```{r step7}
+set.seed(7)
+sim <- function(limit_p, overlap, n = 20000, J = 300, theta = 0, conf = .5) {
+  b <- rnorm(J, 0, sqrt(.1 / J))
+  s <- 1 / sqrt(n)
+  ex <- rnorm(J, 0, s)
+  ey <- overlap * conf * ex + sqrt(1 - (overlap * conf)^2) * rnorm(J, 0, s)
+  x <- b + ex
+  y <- theta * b + ey
+  k <- 2 * pnorm(-abs(x / s)) < limit_p
+  if (sum(k) < 5) return(c(NA, NA, NA))
+  a <- ivw(x[k], y[k], rep(s, sum(k)))
+  c(a[["est"]], 2 * pnorm(-abs(a[["est"]] / a[["se"]])) < .05, mean((x[k] / s)^2))
+}
+rows <- list()
+for (th in c(0, .3)) for (ov in c(0, 1)) for (lim in c(5e-8, 1e-3, .05)) {
+  r <- replicate(500, sim(lim, ov, theta = th))
+  rows[[length(rows) + 1]] <- data.table(`true effect` = th,
+      `same people` = c("no", "yes")[ov + 1], limit = format(lim, scientific = TRUE),
+      `mean F` = mean(r[3, ], na.rm = TRUE), estimate = mean(r[1, ], na.rm = TRUE),
+      `p under 0.05, %` = 100 * mean(r[2, ], na.rm = TRUE))
+}
+knitr::kable(rbindlist(rows), digits = 2)
+```
+
+**What you see.**
+
+* **Different people:** if there is no effect, we find none (3 to 5 %). If there is one, it is a little too small (0.26 instead of 0.30). The error goes towards zero, which is the safe side.
+* **The same people:** with no real effect we report one in 33 % of the runs, although all variants passed the strict limit. With weaker limits it is 67 and 86 %.
+* The estimates are too large, because the confounder enters through the noise that both studies share.
+* Here the overlap is complete. With partial overlap the error is smaller. It grows in a straight line with the overlap (Burgess *et al.*, 2019).
+
+## Pitfalls
+
+* **Not comparing the letters** (step 1).
+* **Reporting only IVW** (step 3).
+* **Reading a quiet Egger intercept as proof** (step 3).
+* **Using variants of a related trait without noticing** (step 5).
+* **Using variants of the outcome as instruments** (step 6).
+* **The same people in both studies with weak variants** (step 7).
+* **Reading the result as the effect of a drug.** The variants act for a whole life, a drug for some years.
+
+## Checklist for your own data
+
+- [ ] Variants are strong ($F$ is reported) and independent.
+- [ ] Letters were compared, unclear A/T and C/G variants removed, and the numbers are given.
+- [ ] Both studies are from people of similar ancestry.
+- [ ] The overlap of people is known and reported.
+- [ ] IVW, Egger and median are all shown, with $Q$ and the Egger intercept.
+- [ ] A scatter plot is shown, and outliers were looked at one by one.
+- [ ] Leave one out was done.
+- [ ] The other direction was tested.
+- [ ] If there are genes with a known function, they are shown alone.
+
+## Exercises
+
+1. A variant raises LDL by 0.10 and the log odds of the disease by 0.04, with a standard error of 0.01. What is the odds ratio for LDL, with its 95 % interval?
+2. In step 2, forget to turn the letters (use `beta.y` instead of `by`). What does IVW say?
+3. In step 5, use only HDL variants that have no effect on LDL and triglycerides ($p > 0.05$ for both). What happens to HDL?
+
+<details><summary>Solutions (2 and 3 from running them)</summary>
+
+1. The ratio is 0.4 with a standard error of $0.01/0.10 = 0.1$. So the odds ratio is $e^{0.4} = 1.49$, from $e^{0.204} = 1.23$ to $e^{0.596} = 1.81$.
+2. The odds ratio becomes 0.83 (0.76 to 0.91). LDL now seems to protect from heart disease, and the result is "significant". Nothing in the output warns you.
+3. Only 19 of 92 variants are left. The odds ratio is 0.80 (0.65 to 0.98), about the same as before, but the interval is wide and almost reaches 1. So the effect on LDL and triglycerides does not explain everything. The 19 variants may still have other side effects that we cannot see here. We leave this question open.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Steps, letters, comparison values, Figure 1 | Hemani *et al.* 2018, [10.7554/eLife.34408](https://doi.org/10.7554/eLife.34408) |
+| Rules for MR, Figure 2 | Burgess *et al.* 2019, [10.12688/wellcomeopenres.15555.3](https://doi.org/10.12688/wellcomeopenres.15555.3) |
+| MR-Egger | Bowden *et al.* 2015, [10.1093/ije/dyv080](https://doi.org/10.1093/ije/dyv080) |
+| Lipid results | Willer *et al.* 2013, [10.1038/ng.2797](https://doi.org/10.1038/ng.2797) |
+| Coronary artery disease results | van der Harst and Verweij 2018, [10.1161/circresaha.117.312086](https://doi.org/10.1161/circresaha.117.312086) |
