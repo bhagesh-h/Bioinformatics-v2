@@ -33,10 +33,10 @@ State of 2026-12-24. **29 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 662 | |
-| Papers stored as PDF | 557 (502 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 326 | |
-| Figures chosen, licence and image checked | 261 | placing them |
+| Papers found and checked (title, first author, year) | 661 | |
+| Papers stored as PDF | 556 (501 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 325 | |
+| Figures chosen, licence and image checked | 265 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 11: assembly, crispr, epigenome, hic, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
@@ -158,12 +158,12 @@ One folder on disk serves all modules in the row.
 
 | Data set | Modules |
 |---|---|
+| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 09, 17, 24, 25, 47, 49 |
 | `reference/Ecoli-K12-MG1655_GCF_000005845.2` | 02, 03, 04, 08, 09, 39, 40, 41 |
-| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 17, 24, 25, 47, 49 |
 | `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217` | 01, 02, 03, 04, 08, 41 |
+| `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata` | 03, 09, 14, 42 |
 | `chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN` | 24, 25, 38, 47 |
 | `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019` | 02, 08, 41 |
-| `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata` | 03, 14, 42 |
 | `somatic_variants/Fang2021_HCC1395-SEQC2_v1.2.1` | 06, 07 |
 | `population_genetics/Auton2015_1000G-phase3-chr22` | 11, 12 |
 | `gwas/Willer2013_LDL-GLGC` | 12, 13 |
@@ -185,7 +185,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
 | [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 3 of 3 on disk | assembly |
-| [09 Genome annotation](#09-genome-annotation) | 13 | 9 | 1 of 1 on disk | assembly |
+| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 3 of 3 on disk | assembly |
 | [10 Phylogenetics](#10-phylogenetics) | 16 | 10 | 0 of 1 on disk | popgen |
 | [11 Population genetics](#11-population-genetics) | 13 | 7 | 0 of 1 on disk | popgen |
 | [12 Genome-wide association studies](#12-genome-wide-association-studies) | 16 | 13 | 0 of 3 on disk | popgen |
@@ -763,32 +763,39 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 | Step | Papers |
 |---|---|
-| Bacteria: gene finding | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf) |
+| Bacteria: gene finding | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf), [Nakagawa2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Nakagawa2017_Comparative-genomic-analysis-of-translation-initiation-mechanisms-for.pdf) |
 | Bacteria: full annotation | [Seemann2014](https://doi.org/10.1093/bioinformatics/btu153)\*, [Schwengers2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Schwengers2021_Bakta-rapid-and-standardized-annotation-of-bacterial-genomes-via-align.pdf), [Tatusova2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Tatusova2016_NCBI-prokaryotic-genome-annotation-pipeline.pdf) |
-| Eukaryotes: models | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\*, [Stanke2003](https://doi.org/10.1093/bioinformatics/btg1080)\* |
+| Names from relatives, and how they go wrong | [Zallot2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Zallot2016_Functional-Annotations-of-Paralogs-A-Blessing-and-a-Curse.pdf) |
+| Eukaryotes: models | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\*, [Stanke2003](https://doi.org/10.1093/bioinformatics/btg1080)\*, [Scalzitti2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Scalzitti2020_A-benchmark-study-of-ab-initio-gene-prediction-methods-in-diverse-euka.pdf) |
 | Eukaryotes: RNA and protein evidence | [Gabriel2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Gabriel2024_BRAKER3-Fully-automated-genome-annotation-using-RNA-seq-and-protein-ev.pdf), [Yandell2012](https://doi.org/10.1038/nrg3174)\* |
 | Reference annotation | [Frankish2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Frankish2021_GENCODE-2021.pdf) |
 
 **Figures to reuse**
 
 - Hyatt2010, Figure 2 (CC BY): Illustration of the dynamic programming connections in Prodigal. The red arrows represent gene connections, ...
+- Nakagawa2017, Figure 3 (CC BY): Average Gibbs energy changes of SD and non-SD genes in bacteria and archaea. The Gibbs energy changes, ΔG, of ...
+- Zallot2016, Figure 2 (CC BY): Differential gene loss can obscure the identification of paralogous genes. (A) A hypothetical example showing ...
 - Schwengers2021, Figure 1 (CC BY): Overview of the Bakta annotation workflow.
 - Gabriel2024, Figure 1 (CC BY-NC): Schematic view of the BRAKER3 pipeline. Required inputs are genomic sequences, short-read RNA-seq data, and a ...
+- Scalzitti2020, Figure 5 (CC BY): Overall performance of the five gene prediction programs, using the 889 Confirmed sequences with 150 bp ...
+- Griffith2015rnaseq, Figure 1 (CC BY): An overview of the central dogma of molecular biology.The flow of genetic information from double-stranded ...
 
 **Data**
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
 
 **To do**
 
 - [ ] Fetch by hand: Seemann2014, Stanke2003, Yandell2012, Burge1997
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `assembly`, module Dockerfile on top
-- [x] Analysis: Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
+- [x] Analysis: 09a: an own gene finder for E. coli and Prodigal, both compared with RefSeq. 09b: Prokka, the E-value by hand, and how good a name is when only distant relatives are known. 09c: human genes with introns; an own hidden Markov model learned on chr20 and tested on chr22, without and with introns seen in RNA reads. BRAKER3 is explained, not run.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 13 papers of module 09</summary>
+<details><summary>All 12 papers of module 09</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -801,7 +808,6 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | [Frankish2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Frankish2021_GENCODE-2021.pdf) | [GENCODE 2021](https://doi.org/10.1093/nar/gkaa1087) | Nucleic acids research, 2021 | resource | PDF |
 | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\* | [Prediction of complete gene structures in human genomic DNA](https://doi.org/10.1006/jmbi.1997.0951) | Journal of molecular biology, 1997 | statistics | no |
 | [Tatusova2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Tatusova2016_NCBI-prokaryotic-genome-annotation-pipeline.pdf) | [NCBI prokaryotic genome annotation pipeline](https://doi.org/10.1093/nar/gkw569) | Nucleic acids research, 2016 | original | PDF |
-| [Huang2016features](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Huang2016features_Well-characterized-sequence-features-of-eukaryote-genomes-and-implicat.pdf) | [Well-characterized sequence features of eukaryote genomes and implications for ab initio gene prediction](https://doi.org/10.1016/j.csbj.2016.07.002) | Computational and structural biotechnology journal, 2016 | review | PDF, CC BY |
 | [Scalzitti2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Scalzitti2020_A-benchmark-study-of-ab-initio-gene-prediction-methods-in-diverse-euka.pdf) | [A benchmark study of ab initio gene prediction methods in diverse eukaryotic organisms](https://doi.org/10.1186/s12864-020-6707-9) | BMC genomics, 2020 | benchmark | PDF, CC BY |
 | [Nakagawa2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Nakagawa2017_Comparative-genomic-analysis-of-translation-initiation-mechanisms-for.pdf) | [Comparative genomic analysis of translation initiation mechanisms for genes lacking the Shine-Dalgarno sequence in prokaryotes](https://doi.org/10.1093/nar/gkx124) | Nucleic acids research, 2017 | original | PDF, CC BY |
 | [Zallot2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Zallot2016_Functional-Annotations-of-Paralogs-A-Blessing-and-a-Curse.pdf) | [Functional Annotations of Paralogs: A Blessing and a Curse](https://doi.org/10.3390/life6030039) | Life (Basel, Switzerland), 2016 | review | PDF, CC BY |

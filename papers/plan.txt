@@ -115,13 +115,14 @@ X 08a: words, graph, genome size and the best possible assembly of E. coli K-12.
 Q Where are the genes in a new genome?
 B Open reading frames, start sites, operons; exons and introns, splice sites, UTRs.
 M Hidden Markov models, Viterbi path, codon usage as log-likelihood ratio; sensitivity and precision for genes.
-S Bacteria: gene finding|Hyatt2010
+S Bacteria: gene finding|Hyatt2010 Nakagawa2017
 S Bacteria: full annotation|Seemann2014 Schwengers2021 Tatusova2016
-S Eukaryotes: models|Burge1997 Stanke2003
+S Names from relatives, and how they go wrong|Zallot2016
+S Eukaryotes: models|Burge1997 Stanke2003 Scalzitti2020
 S Eukaryotes: RNA and protein evidence|Gabriel2024 Yandell2012
 S Reference annotation|Frankish2021
-F Hyatt2010:2 Schwengers2021:1 Gabriel2024:1
-X Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
+F Hyatt2010:2 Nakagawa2017:3 Zallot2016:2 Schwengers2021:1 Gabriel2024:1 Scalzitti2020:5 Griffith2015rnaseq:1
+X 09a: an own gene finder for E. coli and Prodigal, both compared with RefSeq. 09b: Prokka, the E-value by hand, and how good a name is when only distant relatives are known. 09c: human genes with introns; an own hidden Markov model learned on chr20 and tested on chr22, without and with introns seen in RNA reads. BRAKER3 is explained, not run.
 @10 Phylogenetics|popgen
 Q Who is related to whom, and how sure is each branch?
 B Homology, orthologues, substitution, long-branch attraction, gene trees against species trees.

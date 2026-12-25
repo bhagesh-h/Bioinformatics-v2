@@ -2,7 +2,7 @@ folder	modules	paper	accession	licence	what
 long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019	02,08,41	Wenger2019	SRA SRR10971019 (PRJNA603343)	INSDC open data	E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514
 long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217	01,02,03,04,08,41	-	SRA DRR171217	INSDC open data	E. coli K-12, Illumina MiSeq paired reads, complete run
 reference/Ecoli-K12-MG1655_GCF_000005845.2	02,03,04,08,09,39,40,41	-	RefSeq GCF_000005845.2	public domain (NCBI)	Reference genome, proteins and annotation of E. coli K-12 MG1655
-reference/GRCh38_chr20-chr22	05,06,07,17,24,25,47,49	-	UCSC hg38	public domain (UCSC)	Single chromosomes of GRCh38 for the region-sized human examples
+reference/GRCh38_chr20-chr22	05,06,07,09,17,24,25,47,49	-	UCSC hg38	public domain (UCSC)	Single chromosomes of GRCh38 for the region-sized human examples
 germline_variants/Zook2019_GIAB-trio_chr20-10-13Mb	05	Wagner2022	GIAB NIST HiSeq 60x, NISTv4.2.1, stratifications v3.6; ClinVar; gnomAD v4.1	public domain (NIST, NCBI); gnomAD open	HG002, HG003, HG004: Illumina reads, truth sets and difficult regions for chr20:10-13 Mb, cut out of the remote files by the lesson
 structural_variants/Zook2020_HG002-HiFi_T2TQ100-v1.1	07	Zook2020	GIAB defrabb V0.020	public domain (NIST)	HG002, both ends of chr20: PacBio HiFi Revio (48x), Illumina NovaSeq (30x), the draft T2T-Q100 structural variant benchmark, and the gnomAD-SV v4.1 list of chr20
 somatic_variants/Fang2021_HCC1395-SEQC2_v1.2.1	06,07	Fang2021	SEQC2 (PRJNA489865)	public domain (NCBI)	Tumour line HCC1395 and matched normal HCC1395BL, WGS, region chr20:31.5-50 Mb, with the consensus truth set
@@ -16,7 +16,7 @@ gwas/VanDerHarst2018_CAD_GCST005194	13	VanderHarst2018	GWAS Catalog GCST005194	o
 gwas/LDscores_1000G-EUR_zenodo-8182036	13	BulikSullivan2015	Zenodo 8182036	open, see source	LD scores of European 1000 Genomes samples
 gwas/SORT1-region_1000G-GTEx	13	Auton2015; Kerimov2021	1000 Genomes; eQTL Catalogue QTD000266	open, see source	Genotypes of chromosome 1, 109.3 to 110.5 Mb, and the liver eQTL results of the same region
 bulk_rnaseq/Himes2014_airway_GSE52778	14,35	Himes2014	GEO GSE52778, Bioconductor airway	open (GEO)	Gene counts, airway smooth muscle cells of four donors, with and without dexamethasone
-bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata	03,14,42	-	genomedata.org rnaseq-tutorial	open, see source	Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22
+bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata	03,09,14,42	-	genomedata.org rnaseq-tutorial	open, see source	Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22
 isoforms/Chen2025_SG-NEx-sequins	15	Chen2025sgnex	SG-NEx, AWS open data sg-nex-data	open (AWS open data)	Sequin spike-ins with known isoforms and amounts (mixtures V1 and V2), nanopore and Illumina reads, 40 % and 10 % of the reads. The pasilla exon counts of part B come with the Bioconductor package
 small_rna/Friedlander2012_miRDeep2-tutorial_github	16	Friedlander2012	github rajewsky-lab/mirdeep2	GPL-3	C. elegans small RNA reads and one genome cluster, the miRDeep2 tutorial
 ribosome_profiling/Lauria2018_riboWaltz-example_bioconductor	17	Lauria2018	riboWaltz package	MIT	Mouse ribosome footprints in transcript coordinates
