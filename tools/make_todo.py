@@ -167,7 +167,7 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
 - [ ] **Paywalled papers.** {c['manual']} papers need your login at the university library.
-- [ ] **Large downloads.** Module 29 needs a 6 GB index, module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
+- [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
 ## Order of work

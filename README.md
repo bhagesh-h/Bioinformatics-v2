@@ -22,7 +22,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 
 ## Lessons
 
-65 lessons are written. All work happens on the branch `dev`, which always holds every finished lesson. `main` is updated from `dev` from time to time.
+66 lessons are written. All work happens on the branch `dev`, which always holds every finished lesson. `main` is updated from `dev` from time to time.
 
 | Lesson | Module | Title | Language | HTML |
 |---|---|---|---|---|
@@ -85,6 +85,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 | 28a | Amplicon microbiome (16S) | [Which bacteria are there? From 16S reads to exact sequences](modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd) | R | [page](modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.html) |
 | 28b | Amplicon microbiome (16S) | [Which bacteria changed? Comparing samples without being fooled by shares](modules/28_amplicon_microbiome/28b_comparing_samples.Rmd) | R | [page](modules/28_amplicon_microbiome/28b_comparing_samples.html) |
 | 28c | Amplicon microbiome (16S) | [Is it in the sample or in the kit? Finding contamination](modules/28_amplicon_microbiome/28c_contamination.Rmd) | R | [page](modules/28_amplicon_microbiome/28c_contamination.html) |
+| 29a | Shotgun metagenomics | [Who is there? Naming the reads of a mixture](modules/29_shotgun_metagenomics/29a_who_is_there.ipynb) | Python | [page](modules/29_shotgun_metagenomics/29a_who_is_there.html) |
 | 31a | Proteomics | [From spectra to peptides](modules/31_proteomics/31a_spectra_to_peptides.Rmd) | R | [page](modules/31_proteomics/31a_spectra_to_peptides.html) |
 | 31b | Proteomics | [From peptides to proteins that change](modules/31_proteomics/31b_peptides_to_proteins.Rmd) | R | [page](modules/31_proteomics/31b_peptides_to_proteins.html) |
 | 31c | Proteomics | [DIA: break everything, sort it out later](modules/31_proteomics/31c_dia.Rmd) | R | [page](modules/31_proteomics/31c_dia.html) |

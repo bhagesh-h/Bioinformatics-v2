@@ -35,7 +35,6 @@ hic/Krietenstein2020_HFF-MicroC_osf-3h9js	27	Krietenstein2020	OSF 3h9js (cooltoo
 amplicon/Kozich2013_MiSeq-SOP_mothur	28	Kozich2013	mothur MiSeq SOP	open, see source	16S V4 reads, stool of mice early and late after weaning, and a mock community
 amplicon/Quast2013_SILVA-138.1_zenodo-4587955	28	Quast2013	Zenodo 4587955	CC BY 4.0	SILVA training set for DADA2
 metagenomics/Nicholls2019_Zymo-mock_ERR2984773	29	Nicholls2019	ENA ERR2984773 (PRJEB29504)	INSDC open data	Mock community of ten microbes in known amounts, Illumina
-metagenomics/Kraken2-standard-8GB_20250402	29	Wood2019	genome-idx (Ben Langmead)	open, see source	Kraken 2 and Bracken index, standard collection capped at 8 GB
 pathogen/SARS-CoV-2_reference_NC_045512.2	30	Wu2020sars	RefSeq NC_045512.2	public domain (NCBI)	Reference genome Wuhan-Hu-1
 metabolomics/Saghatelian2004_faahKO_bioconductor	32	Saghatelian2004	Bioconductor faahKO	open, see package	LC-MS of spinal cord, FAAH knock-out and wild-type mice
 cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Nowicka2017	Bioconductor HDCytoData	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation

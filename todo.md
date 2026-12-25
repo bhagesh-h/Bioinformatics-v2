@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **30 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-24. **30 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 662 | |
-| Papers stored as PDF | 557 (502 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 326 | |
-| Figures chosen, licence and image checked | 265 | placing them |
+| Papers found and checked (title, first author, year) | 664 | |
+| Papers stored as PDF | 559 (504 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 328 | |
+| Figures chosen, licence and image checked | 264 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
-| Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 12: assembly, crispr, epigenome, hic, metagenome, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 30 | 19 |
+| Modules written | 31 | 18 |
 
 ## Rules for every module
 
@@ -104,7 +104,7 @@ State of 2026-12-24. **30 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
 - [ ] **Paywalled papers.** 105 papers need your login at the university library.
-- [ ] **Large downloads.** Module 29 needs a 6 GB index, module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
+- [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
 ## Order of work
@@ -205,7 +205,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [26 DNA methylation](#26-dna-methylation) | 24 | 20 | 0 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
-| [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 14 | 14 | 0 of 2 on disk | metagenome |
+| [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
 | [30 Pathogen genomics](#30-pathogen-genomics) | 11 | 11 | 1 of 1 on disk | pathogen (to build) |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
@@ -2184,8 +2184,8 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 | Step | Papers |
 |---|---|
-| Overview | [Quince2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Quince2017_Shotgun-metagenomics-from-sampling-to-analysis.pdf), [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\* |
-| Classify reads | [Wood2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2019_Improved-metagenomic-analysis-with-Kraken-2.pdf), [Lu2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2017_Bracken-estimating-species-abundance-in-metagenomics-data.pdf), [Lu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2022_Metagenome-analysis-using-the-Kraken-software-suite_from-PMC-XML.pdf) |
+| Overview | [Quince2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Quince2017_Shotgun-metagenomics-from-sampling-to-analysis.pdf), [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\*, [Sharpton2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Sharpton2014_An-introduction-to-the-analysis-of-shotgun-metagenomic-data.pdf) |
+| Classify reads | [Wood2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2014_Kraken-ultrafast-metagenomic-sequence-classification-using-exact-align.pdf), [Wood2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2019_Improved-metagenomic-analysis-with-Kraken-2.pdf), [Lu2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2017_Bracken-estimating-species-abundance-in-metagenomics-data.pdf), [Lu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2022_Metagenome-analysis-using-the-Kraken-software-suite_from-PMC-XML.pdf) |
 | Marker genes and function | [BlancoMiguez2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/BlancoMiguez2023_Extending-and-improving-metagenomic-taxonomic-profiling-with-uncharact.pdf), [Beghini2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Beghini2021_Integrating-taxonomic-functional-and-strain-level-profiling-of-diverse.pdf) |
 | Assemble and bin | [Li2015megahit](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Li2015megahit_MEGAHIT-an-ultra-fast-single-node-solution-for-large-and-complex-metag.pdf), [Kang2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Kang2019_MetaBAT-2-an-adaptive-binning-algorithm-for-robust-and-efficient-genom.pdf) |
 | Judge and name bins | [Parks2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Parks2015_CheckM-assessing-the-quality-of-microbial-genomes-recovered-from-isola.pdf), [Chklovski2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Chklovski2023_CheckM2-a-rapid-scalable-and-accurate-tool-for-assessing-microbial-gen.pdf), [Chaumeil2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Chaumeil2020_GTDB-Tk-a-toolkit-to-classify-genomes-with-the-Genome-Taxonomy-Databas.pdf), [Bowers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Bowers2017_Minimum-information-about-a-single-amplified-genome-MISAG-and-a-metage.pdf) |
@@ -2197,26 +2197,24 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Figures to reuse**
 
-- Wood2019, Figure 1 (CC BY): Differences in operation between the two versions of Kraken. a Both versions of Kraken begin classifying a ...
+- Sharpton2014, Figure 1 (CC BY): Common metagenomic analytical strategies. This methodological workflow illustrates a typical metagenomic ...
+- Wood2014, Figure 1 (CC BY): The Kraken sequence classification algorithm. To classify a sequence, each k-mer in the sequence is mapped to ...
 - Lu2017, Figure 1 (CC BY): Schematic showing a partial taxonomic tree for the Mycobacteriaceae family.
 - Bowers2017, Figure 2 (CC BY): Generation of SAGs and MAGs.Flow diagram outlining the typical pipeline for the production of both SAGs and ...
-- Parks2015, Figure 2 (CC BY-NC): CheckM consists of a workflow for precomputing lineage-specific marker genes for each branch within a ...
-- Nicholls2019, Figure 2 (CC BY): Proportion of sequenced bases assigned by minimap2 to each of the 10 organisms that were sequenced (x-axis), ...
 
 **Data**
 
 - `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (527 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
-- `metagenomics/Kraken2-standard-8GB_20250402`: Kraken 2 and Bracken index, standard collection capped at 8 GB. Source: genome-idx (Ben Langmead). *not fetched*
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `metagenome`, module Dockerfile on top
-- [ ] Analysis: Zymo mock: Kraken 2 and Bracken against the known mixture; MEGAHIT, MetaBAT 2 and CheckM2. Needs a 6 GB index: ask before downloading.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `metagenome`, module Dockerfile on top
+- [x] Analysis: Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 14 papers of module 29</summary>
+<details><summary>All 16 papers of module 29</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2234,6 +2232,8 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Bowers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Bowers2017_Minimum-information-about-a-single-amplified-genome-MISAG-and-a-metage.pdf) | [Minimum information about a single amplified genome (MISAG) and a metagenome-assembled genome (MIMAG) of bacteria and archaea](https://doi.org/10.1038/nbt.3893) | Nature biotechnology, 2017 | guideline | PDF, CC BY |
 | [Meyer2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Meyer2022_Critical-Assessment-of-Metagenome-Interpretation-the-second-round-of-c.pdf) | [Critical Assessment of Metagenome Interpretation: the second round of challenges](https://doi.org/10.1038/s41592-022-01431-4) | Nature methods, 2022 | benchmark | PDF, CC BY |
 | [Nicholls2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Nicholls2019_Ultra-deep-long-read-nanopore-sequencing-of-mock-microbial-community-s.pdf) | [Ultra-deep, long-read nanopore sequencing of mock microbial community standards](https://doi.org/10.1093/gigascience/giz043) | GigaScience, 2019 | data | PDF, CC BY |
+| [Wood2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2014_Kraken-ultrafast-metagenomic-sequence-classification-using-exact-align.pdf) | [Kraken: ultrafast metagenomic sequence classification using exact alignments](https://doi.org/10.1186/gb-2014-15-3-r46) | Genome biology, 2014 | method | PDF, CC BY |
+| [Sharpton2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Sharpton2014_An-introduction-to-the-analysis-of-shotgun-metagenomic-data.pdf) | [An introduction to the analysis of shotgun metagenomic data](https://doi.org/10.3389/fpls.2014.00209) | Frontiers in plant science, 2014 | review | PDF, CC BY |
 
 Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\*
 
