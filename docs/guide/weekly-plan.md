@@ -17,9 +17,9 @@ pace: some lessons are much longer than others.
 | 9 | 12a, 12b, 12c | Genome-wide association studies |
 | 10 | 13a, 13b, 13c | After a GWAS |
 | 11 | 28a, 28b, 28c | Amplicon microbiome (16S) |
-| 12 | 29a, 14a, 14b | Shotgun metagenomics, Bulk RNA-seq |
-| 13 | 35, 18 | Functional enrichment, Microarrays |
-| 14 | 15a, 15b | Isoforms, splicing and long-read RNA |
+| 12 | 29a, 29b | Shotgun metagenomics |
+| 13 | 14a, 14b, 35 | Bulk RNA-seq, Functional enrichment |
+| 14 | 18, 15a, 15b | Microarrays, Isoforms, splicing and long-read RNA |
 | 15 | 16a, 16b, 16c | Small RNA |
 | 16 | 17a, 17b, 17c | Translation and RNA-binding proteins |
 | 17 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |

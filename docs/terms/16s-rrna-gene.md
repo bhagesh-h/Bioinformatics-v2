@@ -7,5 +7,5 @@
 **Example.** Two species can have the same sequence in the part that was read. Then the reads cannot tell them apart.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 4: Sequence alignment](../topics/topic-4-sequence-alignment.md), lesson `04`; [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lesson `09a`; [Topic 28: Amplicon microbiome (16S)](../topics/topic-28-amplicon-microbiome-16s.md), lesson `28a`; [Topic 29: Shotgun metagenomics](../topics/topic-29-shotgun-metagenomics.md), lesson `29a`.
+**Where it appears.** [Topic 4: Sequence alignment](../topics/topic-4-sequence-alignment.md), lesson `04`; [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lesson `09a`; [Topic 28: Amplicon microbiome (16S)](../topics/topic-28-amplicon-microbiome-16s.md), lesson `28a`; [Topic 29: Shotgun metagenomics](../topics/topic-29-shotgun-metagenomics.md), lessons `29a`, `29b`.
 <!-- END crossref:where -->

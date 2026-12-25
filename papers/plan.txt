@@ -417,8 +417,8 @@ S Assemble and bin|Li2015megahit Kang2019
 S Judge and name bins|Parks2015 Chklovski2023 Chaumeil2020 Bowers2017
 S Benchmark and data|Meyer2022 Nicholls2019
 R! High-quality draft: above 90% complete, below 5% contamination, with 5S, 16S, 23S and at least 18 tRNAs|Bowers2017
-F Sharpton2014:1 Wood2014:1 Lu2017:1 Bowers2017:2
-X Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes.
+F Sharpton2014:2 Wood2014:1 Lu2017:1 Bowers2017:2 Parks2015:2
+X Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes; what a second sample adds (made from the first one).
 @30 Pathogen genomics|pathogen
 Q Which variant is this, who infected whom, will the drug work?
 B Tiled amplicons, consensus genomes, lineages, within-host variants, resistance genes, recombination.

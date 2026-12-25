@@ -36,7 +36,7 @@ State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 | Papers found and checked (title, first author, year) | 664 | |
 | Papers stored as PDF | 559 (504 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
 | Papers whose figures may be reused | 328 | |
-| Figures chosen, licence and image checked | 264 | placing them |
+| Figures chosen, licence and image checked | 265 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 12: assembly, crispr, epigenome, hic, metagenome, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
@@ -54,7 +54,7 @@ State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 6. Write the lesson around the results that were really obtained. **Go easy on the computer:** `tools/run.sh` allows 4 cores and 12 GB, gives way to other programs, and runs at most two course jobs at the same time. Look at the free memory before a larger job, and choose data that fits.
 7. Copy the figures: `python3 tools/paper_figure.py get NN <paper> <figure number>`.
 8. Check, then tick the boxes.
-9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
+9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. It also clears the test results of finished modules in `work/`. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
 10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** All work goes to the branch `dev`: `tools/push_dev.sh "what is new"`. No other branches. One single pull request from `dev` to `main` is made only when the user asks for it. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
 11. **README, `docs/` and the web site follow [the statistics course](../learn/README.md) exactly**: README as contents page, topic pages, term pages, guide pages, home page and lesson bar in the same design. After each lesson: `python3 tools/build_docs.py` (topic pages, tables, README lists), new words get a page in `docs/terms/`, `python3 tools/check_docs.py`, and `python3 tools/build_html.py` to look at the site in `html/`. `tools/push_dev.sh` runs the first and the check by itself.
 
@@ -2189,10 +2189,11 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Figures to reuse**
 
-- Sharpton2014, Figure 1 (CC BY): Common metagenomic analytical strategies. This methodological workflow illustrates a typical metagenomic ...
+- Sharpton2014, Figure 2 (CC BY): Analytical strategies to determine which taxa are present in a metagenome. A metagenome (colored lines, left) ...
 - Wood2014, Figure 1 (CC BY): The Kraken sequence classification algorithm. To classify a sequence, each k-mer in the sequence is mapped to ...
 - Lu2017, Figure 1 (CC BY): Schematic showing a partial taxonomic tree for the Mycobacteriaceae family.
 - Bowers2017, Figure 2 (CC BY): Generation of SAGs and MAGs.Flow diagram outlining the typical pipeline for the production of both SAGs and ...
+- Parks2015, Figure 2 (CC BY-NC): CheckM consists of a workflow for precomputing lineage-specific marker genes for each branch within a ...
 
 **Data**
 
@@ -2202,7 +2203,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `metagenome`, module Dockerfile on top
-- [x] Analysis: Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes.
+- [x] Analysis: Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes; what a second sample adds (made from the first one).
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 

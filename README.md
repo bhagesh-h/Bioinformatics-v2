@@ -134,6 +134,7 @@ something that is known, and names the paper behind each step.
 - [Compositional data](docs/terms/compositional-data.md)
 - [Confounder](docs/terms/confounder.md)
 - [Contact map](docs/terms/contact-map.md)
+- [Contig](docs/terms/contig.md)
 - [Copy number](docs/terms/copy-number.md)
 - [Coverage](docs/terms/coverage.md)
 - [CpG](docs/terms/cpg.md)
@@ -224,6 +225,7 @@ something that is known, and names the paper behind each step.
 - [Mendelian randomisation](docs/terms/mendelian-randomisation.md)
 - [Meta-analysis](docs/terms/meta-analysis.md)
 - [Metagenome](docs/terms/metagenome.md)
+- [Metagenome-assembled genome (MAG)](docs/terms/metagenome-assembled-genome.md)
 - [Methylation](docs/terms/methylation.md)
 - [MicroRNA](docs/terms/microrna.md)
 - [Minimizer](docs/terms/minimizer.md)
@@ -248,6 +250,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>O</b></summary>
 
 - [Open reading frame](docs/terms/open-reading-frame.md)
+- [Origin of replication](docs/terms/origin-of-replication.md)
 - [Orthologue and paralogue](docs/terms/orthologue-and-paralogue.md)
 
 </details>

@@ -11,6 +11,9 @@ A data set may go only if ALL of this is true:
   * a finished lesson names the folder, so running that lesson again brings the data back;
   * it is a real folder inside the open data folder, not a link, and holds no file that is unknown to the lesson.
 The folders "cytometry" and "Olink" are never touched, whatever the lists say.
+
+It also clears the results in work/ of finished modules: work/<module folder> and the test runs in
+work/try/<module>*. A lesson makes them again when it runs. KEEP_RESULTS lists the small results that a second lesson reads.
 """
 import csv, json, os, re, shutil, sys
 from pathlib import Path
@@ -18,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("GOLDSTANDARD_DATA", "/home/bhagesh/Documents/data/OpenAccess")).resolve()
 PROTECTED = [DATA / "cytometry", DATA / "Olink"]
 DONE = {l.split("#")[0].strip() for l in open(ROOT / "data/finished_modules.txt")} - {""}
+
+KEEP_RESULTS = {"14_bulk_rnaseq/counts", "15_isoforms_and_splicing"}  # read by 14b and 15b
 
 def lessons(module):
     return [p for d in (ROOT / "modules").glob(f"{module}_*") for p in d.iterdir() if p.suffix in (".ipynb", ".Rmd")]
@@ -74,4 +79,15 @@ for row in csv.DictReader(open(ROOT / "data/datasets.tsv"), delimiter="\t"):
         shutil.rmtree(folder)
         with open(ROOT / "data/removed.tsv", "a") as log: log.write(f"{row['folder']}\t{size}\t{row['modules']}\n")
         if not any(folder.parent.iterdir()): folder.parent.rmdir()
+
+def bytes_in(p): return sum(f.stat().st_size for f in p.rglob("*") if f.is_file() and not f.is_symlink())
+
+for m in sorted(DONE):
+    for p in [*(ROOT / "work").glob(f"{m}_*"), *(ROOT / "work/try").glob(f"{m}*")]:
+        if p.is_symlink() or not p.is_dir() or str(p.relative_to(ROOT / "work")) in KEEP_RESULTS: continue
+        kept = [ROOT / "work" / k for k in KEEP_RESULTS]
+        for q in [p] if not any(k.is_relative_to(p) for k in kept) else [x for x in p.iterdir() if x not in kept]:
+            size = bytes_in(q) if q.is_dir() else q.stat().st_size
+            print(f"remove {size/1e6:8.1f} MB  {q.relative_to(ROOT)}   (results of a finished module)"); freed += size
+            if "--delete" in sys.argv: shutil.rmtree(q) if q.is_dir() else q.unlink()
 print(f"\n{'freed' if '--delete' in sys.argv else 'could free'} {freed/1e6:.1f} MB")

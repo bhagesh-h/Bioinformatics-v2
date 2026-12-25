@@ -115,7 +115,7 @@ The lessons download these open data themselves.
 - Fang G, Bhardwaj N, Robilotto R, Gerstein MB (2010). Getting started in gene orthology and functional analysis. *PLoS computational biology* 6:e1000703. [doi](https://doi.org/10.1371/journal.pcbi.1000703)
 - Henikoff S, Henikoff JG (1992). Amino acid substitution matrices from protein blocks. *Proceedings of the National Academy of Sciences of the United States of America* 89:10915-10919. [doi](https://doi.org/10.1073/pnas.89.22.10915)
 - Langmead B, Salzberg SL (2012). Fast gapped-read alignment with Bowtie 2. *Nature methods* 9:357-359. [doi](https://doi.org/10.1038/nmeth.1923)
-- Li, Heng (2013). Aligning sequence reads, clone sequences and [assembly](../terms/assembly.md) contigs with BWA-MEM. *arXiv*. [doi](https://doi.org/10.48550/arXiv.1303.3997)
+- Li, Heng (2013). Aligning sequence reads, clone sequences and [assembly](../terms/assembly.md) [contigs](../terms/contig.md) with BWA-MEM. *arXiv*. [doi](https://doi.org/10.48550/arXiv.1303.3997)
 - Li H (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics (Oxford, England)* 34:3094-3100. [doi](https://doi.org/10.1093/bioinformatics/bty191)
 - Li H, Durbin R (2009). Fast and accurate short read alignment with Burrows-Wheeler transform. *Bioinformatics (Oxford, England)* 25:1754-1760. [doi](https://doi.org/10.1093/bioinformatics/btp324)
 - Li H, et al. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics (Oxford, England)* 25:2078-2079. [doi](https://doi.org/10.1093/bioinformatics/btp352)
