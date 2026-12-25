@@ -1,0 +1,465 @@
+---
+title: "24c · Does a protein bind differently? Differential binding"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** We have peaks from several samples. At which places does the protein bind more strongly in one condition than in the other?
+
+**What you need**
+
+* the image `goldstandard/m24-r:1.0`, built from `modules/24_chipseq_cutandrun_cutandtag/Dockerfile.r`;
+* about 2 minutes on four cores;
+* no files and no download. The counts come with the package `DiffBind`.
+
+```bash
+env/build.sh r                                       # Bioconductor, once
+docker build -f modules/24_chipseq_cutandrun_cutandtag/Dockerfile.r \
+  -t goldstandard/m24-r:1.0 modules/24_chipseq_cutandrun_cutandtag
+tools/render.sh m24-r modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd
+```
+
+**How we check the answers**
+
+* the guide of `DiffBind` prints its results for these data: 246, 783 and 871 places. We must get the same numbers;
+* we do the test ourselves with `DESeq2` and compare;
+* in the second experiment the answer is known: a drug removes the protein, so binding must go down.
+
+Part a (`24a_chipseq_from_reads_to_peaks`) shows where peaks come from. Module 14 explains the test for counts.
+
+## The biology
+
+**The oestrogen receptor (ER)** is a protein that binds to DNA and switches genes on when the hormone oestrogen is there. It drives most breast cancers (Ross-Innes *et al.*, 2012). Two drugs act on it:
+
+* **tamoxifen** is a treatment for these cancers. Some tumours stop responding: they are resistant;
+* **fulvestrant** binds to the receptor, and the cell then loses the protein. So binding goes down everywhere (Guertin *et al.*, 2018).
+
+**The first experiment** (Ross-Innes *et al.*, 2012). ER was mapped in five kinds of breast cancer cells. Three respond to tamoxifen (MCF7, T47D, ZR75) and two are resistant: BT474, and a resistant form that was grown from MCF7.
+
+**The second experiment** (Guertin *et al.*, 2018). MCF7 cells with and without fulvestrant, four times each. The same amount of fly chromatin was added to each sample. The drug does not touch the fly chromatin, so it can serve as a ruler.
+
+![Binding of ER and CTCF at one place](figures/Guertin2018_fig2.jpg)
+
+**Figure 1. One protein goes away, the other stays.** A piece of chromosome 17. Top (red): cells with fulvestrant. Middle (blue): cells without it. In both, two antibodies were used together, one for ER and one for CTCF. Bottom (purple): CTCF alone. The drug removes the ER peak at the gene *RARA* (left grey box). The three CTCF peaks (right box) stay the same.
+
+**What to take from it:** how do we know that the red sample was not just a worse experiment? Because the CTCF peaks are equally high. To say "less", you need something that did not change.
+
+*Source: Figure 2 of Guertin et al. (2018), Nucleic Acids Research 46:e75, [10.1093/nar/gky252](https://doi.org/10.1093/nar/gky252). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 one list of places | peaks of all samples are joined, reads are counted | `DiffBind`, Ross-Innes *et al.* 2012 |
+| 2 look at the samples | what makes them different? | |
+| 3 the test | one factor, two factors, by hand and with `DiffBind` | `DiffBind` guide, Love *et al.* 2014 |
+| 4 which samples decide? | mixed labels | |
+| 5 the ruler | how a wrong normalisation turns the result around | Lun and Smyth 2016 |
+| 6 a known answer | fulvestrant and fly chromatin | Guertin *et al.* 2018 |
+| 7 where are these places? | distance to genes | Yu *et al.* 2015 † |
+
+† We could not open this paper. We use the program that belongs to it.
+
+## The mathematics
+
+**The model.** The count $K_{ij}$ at place $i$ in sample $j$ follows a negative binomial distribution (module 14):
+
+$$K_{ij} \sim \mathrm{NB}(s_j\, q_{ij}, \alpha_i), \qquad \log_2 q_{ij} = \beta_0 + \beta_\text{cell line} + \beta_\text{condition}$$
+
+$s_j$ is the **size factor** of the sample. It says what "the same amount" means. This small number decides more than the test.
+
+**Two ways to get it:**
+
+* **all reads:** $s_j$ is the total number of reads. Most reads lie outside the peaks, so the binding hardly changes this number;
+* **median of ratios:** for each place, divide the count by the mean of this place. $s_j$ is the median of these ratios. This is the usual way for RNA-seq. It assumes that **most places do not change**.
+
+**Example.** Four places have 100 reads each in sample A. In sample B, three of them lose half of their binding: 50, 50, 50, 100. Both samples have 10 million reads in total.
+
+| | place 1 | place 2 | place 3 | place 4 |
+|---|---:|---:|---:|---:|
+| B / A, all reads | 0.5 | 0.5 | 0.5 | 1 |
+| median of the ratios | 0.5 | | | |
+| B / A, after the median | 1 | 1 | 1 | **2** |
+
+After the second way, the three places that lose binding look unchanged, and the one that did not change looks twice as strong. **The result is turned around.**
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(DiffBind)
+  library(DESeq2)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ChIPseeker)
+  library(GenomeInfoDb)
+  library(TxDb.Hsapiens.UCSC.hg19.knownGene)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+sapply(c("DiffBind", "DESeq2", "ChIPseeker"), function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `tamoxifen_counts` | reads at 2,845 places on chromosome 18, in 11 samples | Ross-Innes *et al.* 2012, in the package `DiffBind` |
+| `spikes.rda` | reads at 53 places in 8 samples, and the fly reads | Guertin *et al.* 2018, in the package `DiffBind` |
+
+## Step 1. One list of places
+
+Each sample has its own peaks. `DiffBind` joined them into one list of places, each about 400 bases wide. Then it counted the reads of every sample at every place. A place is in the list if it was a peak in at least two samples.
+
+```{r data}
+data(tamoxifen_counts, package = "DiffBind")
+er <- tamoxifen
+rm(tamoxifen)
+s <- dba.show(er)
+s$Condition <- factor(s$Condition, c("Responsive", "Resistant"))
+knitr::kable(s[, c("ID", "Tissue", "Condition", "Replicate", "Reads", "FRiP")])
+knitr::kable(unclass(table(s$Tissue, s$Condition)))
+cat(length(er$peaks[[1]]$Reads), "places on chromosome 18\n")
+```
+
+**What you see.**
+
+* `Reads` is the number of all reads (here from chromosome 18). It goes from 346,429 to 2,575,408, so the counts must be made comparable.
+* `FRiP` is the share of reads in peaks. It goes from 0.06 to 0.33. Some experiments worked much better than others.
+* **Look at the second table. Only MCF7 has both conditions.** For the other cell lines we cannot separate the cell line from the condition. Remember this for step 4.
+
+## Step 2. What makes the samples different?
+
+```{r counts}
+K <- sapply(er$peaks, function(p) p$Reads)
+colnames(K) <- s$ID
+at <- er$peaks[[1]][, 1:3]
+sites <- GRanges(at[[1]], IRanges(at[[2]], at[[3]]))
+lib <- setNames(s$Reads, s$ID)
+L <- log2(t(t(K + .5) / lib) * mean(lib))
+pca <- prcomp(t(L[rowSums(K) > 50, ]))
+pct <- round(100 * pca$sdev^2 / sum(pca$sdev^2))
+d <- data.frame(s, pca$x[, 1:2])
+a <- ggplot(d, aes(PC1, PC2, colour = Condition, shape = Tissue)) +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c(blue, orange)) +
+  labs(x = sprintf("PC1, %d %%", pct[1]), y = sprintf("PC2, %d %%", pct[2]),
+      title = "The samples")
+o <- order(s$Tissue, s$Condition)
+m <- cor(L)[o, o]
+h <- as.data.table(as.table(m))
+b <- ggplot(h, aes(V1, V2, fill = N)) +
+  geom_tile() +
+  scale_fill_gradient(low = "white", high = blue) +
+  labs(x = NULL, y = NULL, fill = "correlation", title = "Each sample against each other") +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1))
+a + b
+```
+
+**What you see.**
+
+* **Left:** the samples group by cell line (shape), and not by condition (colour).
+* **Right:** repeats of the same cells are most similar. MCF7 and its resistant form come next. BT474 is resistant too, but it is not close to the resistant MCF7 cells.
+* So the cell line is a strong effect, and it belongs in the model.
+
+## Step 3. The test
+
+We test with `DESeq2` ourselves and with `DiffBind`: only the condition, then cell line and condition. The third row uses the other normalisation. The last column is what the guide of `DiffBind` prints.
+
+```{r model}
+test <- function(K, design, info, sf, name) {
+  x <- DESeqDataSetFromMatrix(K, info, design)
+  if (is.null(sf)) x <- estimateSizeFactors(x) else sizeFactors(x) <- sf
+  x <- DESeq(x, quiet = TRUE, fitType = "local")
+  r <- results(x, name = name, alpha = .05)
+  data.table(place = seq_len(nrow(K)), mean = r$baseMean, change = r$log2FoldChange,
+      p = r$pvalue, fdr = p.adjust(r$pvalue, "BH"))
+}
+info <- data.frame(Tissue = factor(s$Tissue), Condition = s$Condition, row.names = s$ID)
+by_lib <- lib / mean(lib)
+term <- "Condition_Resistant_vs_Responsive"
+one <- test(K, ~ Condition, info, by_lib, term)
+two <- test(K, ~ Tissue + Condition, info, by_lib, term)
+rle <- test(K, ~ Tissue + Condition, info, NULL, term)
+er1 <- dba.analyze(dba.contrast(dba.normalize(er), design = "~Condition",
+        reorderMeta = list(Condition = "Responsive")), bBlacklist = FALSE, bGreylist = FALSE)
+er2 <- dba.analyze(dba.contrast(dba.normalize(er), design = "~Tissue + Condition",
+        reorderMeta = list(Condition = "Responsive")), bBlacklist = FALSE, bGreylist = FALSE)
+er3 <- dba.analyze(dba.contrast(dba.normalize(er, normalize = DBA_NORM_NATIVE),
+        design = "~Tissue + Condition", reorderMeta = list(Condition = "Responsive")),
+    bBlacklist = FALSE, bGreylist = FALSE)
+row <- function(n, own, x, pub) {
+  r <- dba.report(x)
+  data.frame(analysis = n, "own, up" = own[fdr < .05 & change > 0, .N],
+      "own, down" = own[fdr < .05 & change < 0, .N], "DiffBind, up" = sum(r$Fold > 0),
+      "DiffBind, down" = sum(r$Fold < 0), "guide" = pub, check.names = FALSE)
+}
+knitr::kable(rbind(row("condition only", one, er1, "246"), row("cell line + condition", two, er2, "783"),
+      row("the same, other normalisation", rle, er3, "871")))
+```
+
+**What you see.**
+
+* **`DiffBind` finds 246, 783 and 871 places, exactly as in its guide.**
+* Our own test finds 243, 777 and 871. To get so close we had to use the same curve for the variances (`fitType = "local"`). With the standard curve of `DESeq2` the second number is 678. Such a small setting can matter more than you think, so write it down.
+* **With the cell line in the model we find three times more.** Differences between the cell lines are no longer counted as noise.
+* **The normalisation changes the answer, not only the number.** In row 2 three quarters of the places go down in resistant cells. In row 3 more go up than down. The data are the same!
+
+```{r ma, fig.width=9, fig.height=3.2}
+ma <- function(x, title) ggplot(x, aes(log2(mean + 1), change, colour = fdr < .05)) +
+  geom_point(size = .5) + geom_hline(yintercept = 0) +
+  geom_hline(yintercept = median(x$change, na.rm = TRUE), colour = blue, linetype = 2) +
+  scale_colour_manual(values = c(grey, orange), na.value = grey, guide = "none") +
+  coord_cartesian(ylim = c(-7, 7)) +
+  labs(x = "log2 mean count", y = "log2 change", title = title)
+ma(one, "condition only") + ma(two, "cell line + condition") + ma(rle, "other normalisation")
+cat("median change:",
+    round(sapply(list(one, two, rle), function(x) median(x$change, na.rm = TRUE)), 2),
+    "\nfound by both normalisations:", sum(two$fdr < .05 & rle$fdr < .05, na.rm = TRUE), "\n")
+x <- estimateSizeFactorsForMatrix(K)
+print(round(rbind("all reads" = by_lib / exp(mean(log(by_lib))),
+          "median of ratios" = x / exp(mean(log(x)))), 2))
+print(round(rbind("share of reads in peaks, %" = 100 * colSums(K) / lib), 1))
+```
+
+**What you see.** Each point is a place. Orange has an FDR under 5 %. The dashed blue line is the median change.
+
+* Left and middle (all reads): the cloud lies under zero, the median change is about -0.4.
+* Right (median of ratios): the cloud was moved up, so that its middle is close to zero.
+* 589 places are found with both. These are the safer ones.
+* T47D2 shows why the two ways differ. It has many reads (2.24 times the average) but only 6 % of them lie in peaks. So by peaks it is an average sample (0.99).
+
+Which one is right? These data alone cannot tell us. Step 6 shows a case where we know.
+
+## Step 4. Which samples decide?
+
+```{r null}
+mcf <- s$Tissue != "MCF7"
+cat("samples left without MCF7:", sum(mcf), "\n")
+print(tryCatch({
+      test(K[, mcf], ~ Tissue + Condition, droplevels(info[mcf, ]), by_lib[mcf], term)
+      "worked"
+    }, error = function(e) substr(conditionMessage(e), 1, 160)))
+j <- which(s$Tissue == "MCF7")
+im <- droplevels(info[j, ])
+only <- test(K[, j], ~ Condition, im, by_lib[j], term)
+cat("MCF7 only: up", sum(only$fdr < .05 & only$change > 0, na.rm = TRUE), "down",
+    sum(only$fdr < .05 & only$change < 0, na.rm = TRUE), "together",
+    sum(only$fdr < .05, na.rm = TRUE), "; correlation with the full model:",
+    round(cor(only$change, two$change, use = "complete"), 4), "\n")
+combos <- combn(5, 2)
+fake <- apply(combos, 2,
+    function(q) {
+      im$fake <- factor(ifelse(seq_len(5) %in% q, "b", "a"))
+      r <- test(K[, j], ~ fake, im, by_lib[j], "fake_b_vs_a")
+      sum(r$fdr < .05, na.rm = TRUE)
+    })
+print(data.frame(pair = apply(combos, 2, function(q) paste(s$ID[j][q], collapse = "+")),
+      found = fake))
+```
+
+**What you see.**
+
+* **Without MCF7 the model cannot be computed**, because each cell line has only one condition.
+* **With MCF7 alone we get the same changes** (the correlation is 1). The other six samples help to estimate the noise, but they say nothing about the condition. So the result is about one pair of cell lines: MCF7 and its resistant form. It is not about "resistant breast cancer" in general.
+* We tried all ten ways to choose two of the five MCF7 samples. Eight of the nine wrong pairs give 0 places and one gives 3. The real pair gives 813. **So the difference is real, and not made by the test.**
+
+## Step 5. The ruler
+
+We make data with a known answer: 3,000 places, three samples in each group. A part of the places loses three quarters of its binding, the rest does not change.
+
+```{r sim}
+set.seed(1)
+n <- 3000
+mu <- exp(rnorm(n, log(100), 1))
+run <- function(share) {
+  lost <- runif(n) < share
+  bg <- 2e6
+  M <- sapply(1:6, function(j) rnbinom(n, mu = mu * ifelse(lost & j > 3, .25, 1), size = 20))
+  total <- colSums(M) + bg
+  i <- data.frame(g = factor(rep(c("a", "b"), each = 3)))
+  f <- function(sf) {
+    r <- test(M, ~ g, i, sf, "g_b_vs_a")
+    h <- which(r$fdr < .05)
+    c(found = sum(lost[h] & r$change[h] < 0), wrong = sum(!lost[h] | r$change[h] > 0))
+  }
+  A <- f(total / mean(total))
+  B <- f(NULL)
+  data.frame("places that lose binding, %" = 100 * share, "real" = sum(lost),
+      "all reads: found" = A[1], "all reads: wrong" = A[2], "median of ratios: found" = B[1],
+      "median of ratios: wrong" = B[2], check.names = FALSE, row.names = NULL)
+}
+knitr::kable(do.call(rbind, lapply(c(0, .1, .3, .6, .9), run)))
+```
+
+**What you see.**
+
+* **If 10 % of the places change, both ways work.**
+* **If 60 % change, the median of ratios is wrong more often than right:** 741 right and 1,139 wrong. The wrong ones are places that did not change and now look stronger.
+* If 90 % change, it finds almost nothing.
+* All reads work in every row, but only because here the background is equally good in all samples. If one experiment works worse than the other (a lower FRiP for technical reasons), the total number of reads is a bad ruler too. A third way is to count the reads in large pieces of 10,000 bases, which hold mostly background, and to take the median of ratios there (Lun and Smyth, 2016).
+
+## Step 6. A case with a known answer
+
+Fulvestrant takes the receptor away. The added fly chromatin is the ruler.
+
+```{r spike}
+load(system.file("extra/spikes.rda", package = "DiffBind"))
+sp <- dba.show(spikes)
+Ks <- sapply(spikes$peaks, function(p) p$Reads)
+colnames(Ks) <- sp$ID
+fly <- colSums(assay(spikes.spikeins$binned))
+names(fly) <- sp$ID
+i <- data.frame(drug = factor(sp$Condition, c("none", "Fulvestrant")),
+    rep = factor(sp$Replicate))
+knitr::kable(data.frame(sample = sp$ID, drug = sp$Condition, "human reads" = sp$Reads,
+      "in 53 places" = colSums(Ks), "fly reads" = fly,
+      "places / fly" = round(colSums(Ks) / fly, 3), check.names = FALSE, row.names = NULL))
+nm <- "drug_Fulvestrant_vs_none"
+ways <- list("all human reads" = sp$Reads / mean(sp$Reads),
+    "median of ratios in the places" = NULL, "fly reads" = fly / mean(fly))
+R <- lapply(names(ways), function(w) test(Ks, ~ drug, i, ways[[w]], nm))
+names(R) <- names(ways)
+knitr::kable(rbindlist(lapply(names(R),
+        function(w) R[[w]][,
+            .(normalisation = w, up = sum(fdr < .05 & change > 0, na.rm = TRUE),
+                down = sum(fdr < .05 & change < 0, na.rm = TRUE),
+                "median change" = round(median(change, na.rm = TRUE), 2))])))
+ggplot(rbindlist(R, idcol = "way"), aes(log2(mean + 1), change, colour = fdr < .05)) +
+  geom_point(size = 1) +
+  geom_hline(yintercept = 0) +
+  facet_wrap(~ factor(way, names(ways))) +
+  scale_colour_manual(values = c(grey, orange), guide = "none") +
+  labs(x = "log2 mean count", y = "log2 change with the drug")
+```
+
+**What you see.**
+
+* Look at the last column of the table. In each pair the sample with the drug (a) has 3.5 to 18 times fewer reads at the 53 places, measured with the ruler.
+* **Fly reads: 50 places go down, none goes up.** The median change is -2.46, that is 5.5 times less binding. This is what the drug should do.
+* All human reads: nearly the same answer, a little weaker (-1.98).
+* **Median of ratios: 14 down and 9 up.** This is wrong, and nothing in the output warns us.
+
+The same picture from the authors, for all places in the genome:
+
+![Three ways to look at the same data](figures/Guertin2018_fig1.jpg)
+
+**Figure 2. The fly chromatin shows where zero is.** Each black point is a place where ER binds in human cells: how strong (left to right) and how much it changes with fulvestrant (up and down). A: made comparable with all reads. The red triangle marks a group of places that seem to get stronger. B: the same, with the fly places in blue. They should not change, but they lie a little above zero (red line). C: now the fly places are used as the ruler, and they lie at zero.
+
+**What to take from it:** in A one could think that some places gain binding. B shows that the fly places have the same "gain", so it is an error of the ruler. In C the group lies around zero.
+
+*Source: Figure 1 of Guertin et al. (2018), Nucleic Acids Research 46:e75, [10.1093/nar/gky252](https://doi.org/10.1093/nar/gky252). CC BY.*
+
+## Step 7. Where are these places?
+
+```{r where}
+tx <- TxDb.Hsapiens.UCSC.hg19.knownGene
+tss <- unique(resize(keepStandardChromosomes(genes(tx, single.strand.genes.only = TRUE),
+          pruning.mode = "coarse"), 1))
+to_tss <- mcols(distanceToNearest(sites, tss, ignore.strand = TRUE))$distance
+set.seed(2)
+size <- 78077248
+rnd <- GRanges("chr18", IRanges(sample(size - 1e5, 20000) + 5e4, width = 400))
+dr <- mcols(distanceToNearest(rnd, tss, ignore.strand = TRUE))$distance
+grp <- list("all places" = to_tss,
+    "stronger in resistant" = to_tss[which(two$fdr < .05 & two$change > 0)],
+    "weaker in resistant" = to_tss[which(two$fdr < .05 & two$change < 0)],
+    "random places" = dr)
+knitr::kable(t(sapply(grp,
+        function(d) c(places = length(d), "under 1 kb, %" = round(100 * mean(d < 1000), 1),
+            "1 to 10 kb, %" = round(100 * mean(d >= 1000 & d < 10000), 1),
+            "10 to 100 kb, %" = round(100 * mean(d >= 1e4 & d < 1e5), 1),
+            "over 100 kb, %" = round(100 * mean(d >= 1e5), 1)))))
+quiet <- capture.output(an <- annotatePeak(sites, TxDb = tx, tssRegion = c(-1000, 1000), verbose = FALSE))
+quiet <- capture.output(ar <- annotatePeak(rnd, TxDb = tx, tssRegion = c(-1000, 1000), verbose = FALSE))
+w <- merge(an@annoStat, ar@annoStat, by = "Feature", all = TRUE)
+names(w) <- c("part of the genome", "places, %", "random, %")
+knitr::kable(w[order(-w[[2]]), ], digits = 1, row.names = FALSE)
+```
+
+**What you see.**
+
+* Only 3.4 % of the places lie within 1,000 bases of the start of a gene. **ER binds mostly far away from genes**, and half of the places are 10,000 to 100,000 bases away.
+* Compare with random places: starts of genes are 3 times enriched, but in absolute numbers they are few. **Always show the random places next to it.** "57 % lie in introns" sounds like a result, but for random places it is 53 %.
+* To link a place to the nearest gene is a guess. Modules 27 and 38 use contacts and expression to do better.
+
+## Windows instead of peaks
+
+`DiffBind` needs a list of peaks first. `csaw` (Lun and Smyth, 2016) does without: it slides a small window over the genome, tests each window, and joins neighbours.
+
+![Changes that a list of peaks can miss](figures/Lun2016csaw_fig5.jpg)
+
+**Figure 3. A change in one part of a region.** Reads for the histone mark H3K4me3 at two places, before (top) and after (bottom) a treatment. A: at the gene *Polr2b* the signal reaches further to the right after the treatment. B: in the gene *Myadm* a small new peak appears near position 3,297, between larger ones that stay the same.
+
+**What to take from it:** if we count all reads of the whole region, the small change disappears in the sum. `csaw` found these two, `DiffBind` did not. For a protein such as ER with sharp peaks, a list of peaks is fine. For wide histone marks, look at windows too.
+
+*Source: Figure 5 of Lun and Smyth (2016), Nucleic Acids Research 44:e45, [10.1093/nar/gkv1191](https://doi.org/10.1093/nar/gkv1191). CC BY.*
+
+## Pitfalls
+
+* **To compare two lists of peaks** ("in A but not in B"). A place just above and just below the limit looks like a difference. Count and test instead.
+* **To take the normalisation from RNA-seq without thinking.** If a drug or a mutation can change the binding everywhere, plan a spike-in before the experiment.
+* **To forget that all samples of one group come from one cell line.** Then the result is about that cell line.
+* **Peaks found with the same samples as the test.** Use one list for all samples, which was made without looking at the groups.
+
+## Checklist
+
+* [ ] All samples were counted at the same list of places.
+* [ ] Reads, FRiP and a map of the samples were looked at.
+* [ ] Known groups (cell line, batch, patient) are in the model, and the table of groups was checked.
+* [ ] The normalisation is written down, and a second one was tried.
+* [ ] If binding can change everywhere: a spike-in or a protein that does not change.
+* [ ] Positions are compared with random places.
+
+## Exercises
+
+1. The median change with the fly reads is -2.46 on the log2 scale. How much of the binding is left?
+2. Compute the change for the pairs 1 and 4 from the table in step 6 by hand (places / fly reads). Why are they so different?
+3. How many of the places in step 3 change by at least 2 times? And by 4 times?
+
+<details><summary>Solutions (2 and 3 from running them)</summary>
+
+1. $2^{-2.46} = 0.18$, so 18 % is left.
+
+```{r ex}
+cat("2. pair 1:", round(log2((620 / 65441) / (2487 / 72499)), 2), " pair 4:",
+    round(log2((373 / 130939) / (3444 / 68514)), 2), "\n")
+cat("3. places with FDR < 5 %:", sum(two$fdr < .05, na.rm = TRUE),
+    "; of these with a change of at least 2 times:",
+    sum(two$fdr < .05 & abs(two$change) >= 1, na.rm = TRUE), "; at least 4 times:",
+    sum(two$fdr < .05 & abs(two$change) >= 2, na.rm = TRUE), "\n")
+```
+
+2. -1.86 and -4.14. Sample 4a has twice as many fly reads as the others (130,939), so its ruler says "very little". One pair alone is not reliable, and this is why there are four.
+3. See the output. With so few samples, only large changes can be found.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Tamoxifen data, `DiffBind` | Ross-Innes *et al.* 2012, [10.1038/nature10730](https://doi.org/10.1038/nature10730) |
+| Fulvestrant and fly chromatin, Figures 1 and 2 | Guertin *et al.* 2018, [10.1093/nar/gky252](https://doi.org/10.1093/nar/gky252) |
+| Windows, `csaw`, Figure 3 | Lun and Smyth 2016, [10.1093/nar/gkv1191](https://doi.org/10.1093/nar/gkv1191) |
+| The test | Love *et al.* 2014, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8) |
+| `ChIPseeker` † | Yu *et al.* 2015, [10.1093/bioinformatics/btv145](https://doi.org/10.1093/bioinformatics/btv145) |
+| The comparison values | Guide of `DiffBind` 3.24.0, [Bioconductor](https://bioconductor.org/packages/DiffBind) |
+
+† We could not open this paper.
