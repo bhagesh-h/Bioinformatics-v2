@@ -282,7 +282,7 @@ docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </
 </tr>
 </tbody>
 </table>
-<p><strong>Another way: DeepVariant.</strong> It turns the reads around a possible variant into an image, and a neural network that was trained on known genotypes reads the genotype from it (Poplin <em>et al.</em>, 2018b). We do not run it here. In the comparison of Olson <em>et al.</em> (2022), a majority of the submissions used deep learning, while the best ones that used only short reads were statistical methods with a graph as reference.</p>
+<p><strong>Another way: DeepVariant.</strong> It turns the reads around a possible variant into an image, and a neural network that was trained on known genotypes reads the genotype from it (Poplin <em>et al.</em>, 2018b). We do not run it here. In the comparison of Olson <em>et al.</em> (2022), most of the submitted programs used deep learning. Among those that used only short reads, the best were statistical methods with a graph as reference.</p>
 <p>† We could not open this paper. We cite it as the origin of the method and take no detail from it.</p>
 <h2 id="The-mathematics">The mathematics<a class="anchor-link" href="#The-mathematics">¶</a></h2><p><strong>The probability of the reads.</strong> Take one position. The reference has the letter R there, some reads say A. Each letter has an error probability $\varepsilon$, given by its quality $q$: $\varepsilon = 10^{-q/10}$. Let $g$ be the number of reference copies in a person with two copies. A read comes from either copy with the same chance, so for a read $j$:</p>
 <p>$$P(\text{read } j \text{ says R} \mid g) = \frac{g(1-\varepsilon_j) + (2-g)\,\varepsilon_j}{2} \qquad P(\text{read } j \text{ says A} \mid g) = \frac{(2-g)(1-\varepsilon_j) + g\,\varepsilon_j}{2}$$</p>
@@ -889,7 +889,7 @@ called by our formula:                     4,506  (2,852 times 0/1, 1,654 times 
 <li><strong>The last three rows</strong> are close to a coin toss. The honest answer is a low QUAL, not a yes or no.</li>
 </ul>
 <p>Our small caller is ready. It finds 4,506 SNVs. A rule like "three or more reads" would give 5,303 positions, about 800 more.</p>
-<h2 id="Step-3:-a-real-caller">Step 3: a real caller<a class="anchor-link" href="#Step-3:-a-real-caller">¶</a></h2><p><strong>HaplotypeCaller</strong> works in four steps (Poplin <em>et al.</em>, 2018a): it finds regions where something is going on, cuts the reads there into short words and puts them together to possible sequences (<strong>haplotypes</strong>), compares each read with each haplotype by a pair hidden Markov model, and then calculates genotypes with the formula from above. So it does not trust the first alignment of the reads. As a second caller we use <strong>bcftools</strong> (Danecek <em>et al.</em>, 2021), which goes position by position like ours.</p>
+<h2 id="Step-3:-a-real-caller">Step 3: a real caller<a class="anchor-link" href="#Step-3:-a-real-caller">¶</a></h2><p><strong>HaplotypeCaller</strong> works in four steps (Poplin <em>et al.</em>, 2018a). First it finds regions where something is going on. Then it cuts the reads there into short words and puts them together to possible sequences (<strong>haplotypes</strong>). Next it compares each read with each haplotype by a pair hidden Markov model. Last, it calculates genotypes with the formula from above. So it does not trust the first alignment of the reads. As a second caller we use <strong>bcftools</strong> (Danecek <em>et al.</em>, 2021), which goes position by position like ours.</p>
 </div>
 </div>
 </div>
@@ -1070,7 +1070,7 @@ $ cp $DATA/germline_variants/Zook2019_GIAB-trio_chr20-10-13Mb/data/HG002.truth.v
 <p><strong>What you see</strong></p>
 <ul>
 <li><strong>For SNVs even our own few lines of code are good:</strong> 99.3 % recall and 97.7 % precision. The formula carries most of the work.</li>
-<li><strong>HaplotypeCaller is best</strong>, with 19 missed and 20 wrong of about 4,050. Koboldt (2020) says that a robust pipeline should reach an $F_1$ above 0.99. It does.</li>
+<li><strong>HaplotypeCaller is best</strong>, with 19 missed and 20 wrong of about 4,050. Koboldt (2020) says that a reliable pipeline should reach an $F_1$ above 0.99. It does.</li>
 <li><strong>Indels separate the callers.</strong> HaplotypeCaller misses 3 of 659, bcftools 43. This is the gain from rebuilding the sequence.</li>
 </ul>
 <p>Where do the wrong calls of our caller come from? We draw the reads at four places.</p>
