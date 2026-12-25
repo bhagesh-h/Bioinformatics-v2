@@ -1,0 +1,27 @@
+name: variants
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - gatk4
+  - samtools
+  - bcftools
+  - bwa
+  - rtg-tools
+  - delly
+  - sniffles
+  - truvari
+  - cnvkit
+  - vcftools
+  - mosdepth
+  - minimap2
+  - bedtools
+  - pysam
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - scikit-learn
+  - jinja2
+  - jupyterlab
+  - nbconvert
+  - ipykernel

@@ -1,0 +1,84 @@
+folder	modules	paper	accession	licence	what
+long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019	02,08,41	Wenger2019	SRA SRR10971019 (PRJNA603343)	INSDC open data	E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514
+long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217	01,02,03,04,08,41	-	SRA DRR171217	INSDC open data	E. coli K-12, Illumina MiSeq paired reads, complete run
+reference/Ecoli-K12-MG1655_GCF_000005845.2	02,03,04,08,09,39,40,41	-	RefSeq GCF_000005845.2	public domain (NCBI)	Reference genome, proteins and annotation of E. coli K-12 MG1655
+reference/GRCh38_chr20-chr22	05,06,07,17,24,25,47,49	-	UCSC hg38	public domain (UCSC)	Single chromosomes of GRCh38 for the region-sized human examples
+germline_variants/Zook2019_GIAB-trio_chr20-10-13Mb	05	Wagner2022	GIAB NIST HiSeq 60x, NISTv4.2.1, stratifications v3.6; ClinVar; gnomAD v4.1	public domain (NIST, NCBI); gnomAD open	HG002, HG003, HG004: Illumina reads, truth sets and difficult regions for chr20:10-13 Mb, cut out of the remote files by the lesson
+structural_variants/Zook2020_HG002-HiFi_T2TQ100-v1.1	07	Zook2020	GIAB defrabb V0.020	public domain (NIST)	HG002, both ends of chr20: PacBio HiFi Revio (48x), Illumina NovaSeq (30x), the draft T2T-Q100 structural variant benchmark, and the gnomAD-SV v4.1 list of chr20
+somatic_variants/Fang2021_HCC1395-SEQC2_v1.2.1	06,07	Fang2021	SEQC2 (PRJNA489865)	public domain (NCBI)	Tumour line HCC1395 and matched normal HCC1395BL, WGS, region chr20:31.5-50 Mb, with the consensus truth set
+somatic_variants/Alexandrov2013_mutation-catalogues	06	Alexandrov2013	Sanger Institute FTP; COSMIC v3.4	free download, see source	Counts of 96 mutation types for 507 cancer genomes, and the COSMIC signatures
+somatic_variants/Mayakonda2018_TCGA-LAML	06	Mayakonda2018	maftools example file	open (MIT package)	Mutations of 193 patients with acute myeloid leukaemia
+phylogenetics/Chiari2012_turtle-29genes_iqtree-workshop	10	Chiari2012	IQ-TREE workshop	open, see source	Alignment of 29 genes from 16 vertebrates: where do turtles belong?
+population_genetics/Auton2015_1000G-phase3-chr22	11,12	Auton2015	1000 Genomes 20130502	open (IGSR)	Chromosome 22 genotypes of 2,504 people from 26 populations
+gwas/Marees2018_HapMap3-tutorial_github	12	Marees2018	github MareesAT/GWA_tutorial	open, see repository	HapMap 3 genotypes with a simulated phenotype, the data of the GWAS tutorial
+gwas/Willer2013_LDL-GLGC	12,13	Willer2013	GLGC 2013 joint GWAS	open for research	Summary statistics for LDL cholesterol, HDL cholesterol and triglycerides, and the gene positions of RefSeq Select on hg19 (UCSC)
+gwas/VanDerHarst2018_CAD_GCST005194	13	VanderHarst2018	GWAS Catalog GCST005194	open, see source	Summary statistics for coronary artery disease, 122,733 patients and 424,528 others
+gwas/LDscores_1000G-EUR_zenodo-8182036	13	BulikSullivan2015	Zenodo 8182036	open, see source	LD scores of European 1000 Genomes samples
+gwas/SORT1-region_1000G-GTEx	13	Auton2015; Kerimov2021	1000 Genomes; eQTL Catalogue QTD000266	open, see source	Genotypes of chromosome 1, 109.3 to 110.5 Mb, and the liver eQTL results of the same region
+bulk_rnaseq/Himes2014_airway_GSE52778	14,35	Himes2014	GEO GSE52778, Bioconductor airway	open (GEO)	Gene counts, airway smooth muscle cells of four donors, with and without dexamethasone
+bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata	03,14,42	-	genomedata.org rnaseq-tutorial	open, see source	Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22
+isoforms/Chen2025_SG-NEx-sequins	15	Chen2025sgnex	SG-NEx, AWS open data sg-nex-data	open (AWS open data)	Sequin spike-ins with known isoforms and amounts (mixtures V1 and V2), nanopore and Illumina reads, 40 % and 10 % of the reads. The pasilla exon counts of part B come with the Bioconductor package
+small_rna/Friedlander2012_miRDeep2-tutorial_github	16	Friedlander2012	github rajewsky-lab/mirdeep2	GPL-3	C. elegans small RNA reads and one genome cluster, the miRDeep2 tutorial
+ribosome_profiling/Lauria2018_riboWaltz-example_bioconductor	17	Lauria2018	riboWaltz package	MIT	Mouse ribosome footprints in transcript coordinates
+microarray/Klaus2018_Palmieri-IBD_E-MTAB-2967	18	Klaus2018	ArrayExpress E-MTAB-2967	open (EBI)	Affymetrix arrays, inflamed and non-inflamed colon of the same patients
+single_cell/Zheng2017_PBMC3k_10x	19	Zheng2017	10x Genomics pbmc3k	CC BY 4.0 (10x)	2,700 blood cells of one donor
+single_cell/Kang2018_lupus-IFNb_GSE96583	19	Kang2018	GEO GSE96583, Bioconductor muscData	open (GEO)	Blood cells of eight patients with and without interferon beta
+single_cell/BastidasPonce2019_pancreas-E15.5_GSE132188	20	BastidasPonce2019	GEO GSE132188 (scVelo notebooks)	open (GEO)	Mouse pancreas development with spliced and unspliced counts
+single_cell/10x_PBMC5k-CITEseq_v3	21	-	10x Genomics 5k_pbmc_protein_v3	CC BY 4.0 (10x)	RNA and 32 surface proteins in the same blood cells
+spatial/Maynard2021_DLPFC-151673_spatialLIBD	22	Maynard2021	spatialLIBD 151673	open, see source	Visium section of human prefrontal cortex with hand-drawn layers
+immune_repertoire/Wu2020_scTCR-3k_GSE139555	23	Wu2020	GEO GSE139555 (scirpy example)	open (GEO)	T cells from tumour, normal tissue and blood with receptor sequences
+chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN	24,25,38,47	ENCODE2020	ENCODE ENCSR000DZN, control ENCSR000EYX	open (ENCODE)	CTCF ChIP-seq, two replicates and input, chr20-22
+atacseq/Buenrostro2013_GM12878-chr22_zenodo-3862793	25	Buenrostro2013	SRA SRR891268, Zenodo 3862793	CC BY 4.0 (Zenodo)	ATAC-seq of 50,000 GM12878 cells, enriched for chr22
+dna_methylation/Zhang2013_sorted-T-cells-450k_GSE49667	26	Maksimovic2016	GEO GSE49667, Bioconductor methylationArrayAnalysis	open (GEO)	450k arrays of sorted T cells of three donors
+dna_methylation/Bismark-test_github	26	Krueger2011	github FelixKrueger/Bismark	GPL-3	10,000 bisulfite reads for a quick alignment test
+hic/Krietenstein2020_HFF-MicroC_osf-3h9js	27	Krietenstein2020	OSF 3h9js (cooltools examples)	open, see source	Micro-C contact map of human fibroblasts, chr2 and chr17
+amplicon/Kozich2013_MiSeq-SOP_mothur	28	Kozich2013	mothur MiSeq SOP	open, see source	16S V4 reads, stool of mice early and late after weaning, and a mock community
+amplicon/Quast2013_SILVA-138.1_zenodo-4587955	28	Quast2013	Zenodo 4587955	CC BY 4.0	SILVA training set for DADA2
+metagenomics/Nicholls2019_Zymo-mock_ERR2984773	29	Nicholls2019	ENA ERR2984773 (PRJEB29504)	INSDC open data	Mock community of ten microbes in known amounts, Illumina
+metagenomics/Kraken2-standard-8GB_20250402	29	Wood2019	genome-idx (Ben Langmead)	open, see source	Kraken 2 and Bracken index, standard collection capped at 8 GB
+pathogen/SARS-CoV-2_reference_NC_045512.2	30	Wu2020sars	RefSeq NC_045512.2	public domain (NCBI)	Reference genome Wuhan-Hu-1
+metabolomics/Saghatelian2004_faahKO_bioconductor	32	Saghatelian2004	Bioconductor faahKO	open, see package	LC-MS of spinal cord, FAAH knock-out and wild-type mice
+cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Nowicka2017	Bioconductor HDCytoData	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation
+protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Sequences, crystal structures and predicted models
+networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression and body weight of an F2 mouse cross
+multiomics/Dietrich2018_CLL_MOFAdata	36	Dietrich2018	Bioconductor MOFAdata	open, see package	200 leukaemia patients: drugs, methylation, RNA and mutations
+crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	Counts of guide RNAs in two leukaemia cell lines, start and end
+viral/Ecoli-prophages-and-RefSeq-phages	39	Camargo2024	RefSeq, reuses the E. coli genome of module 04	public domain (NCBI)	Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls
+viral/geNomad-database-v1.9_zenodo-14886553	39	Camargo2024	Zenodo 14886553	CC BY 4.0	Marker and classifier database that geNomad needs. 842 MB: ask first
+nanopore/Ecoli-K12-ONT_ERR14686181	02,40	Wick2019	ENA ERR14686181 (PRJEB86481)	INSDC open data	E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb
+nanopore/modified-base-example	40	Simpson2017	still to be chosen	-	A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built
+imaging/BBBC039_nuclei-U2OS_broad	43	Caicedo2017	Broad Bioimage Benchmark Collection BBBC039	CC0 / open, see source	200 fields of stained nuclei with hand-drawn masks: the truth for segmentation
+imaging/BBBC021_MCF7-compounds_broad	44	Bray2017	BBBC021 week 1, plate 22123, with the mechanism table	CC0 / open, see source	Breast cancer cells after compound treatment, three channels, with known mechanisms of action. 839 MB: ask first
+multiplexed_imaging/IMC-example	45	Windhager2023	still to be chosen (steinbock tutorial or MCMICRO exemplar)	-	A small imaging-mass-cytometry or CODEX example. Picked when the module is built
+crispr_editing/CRISPResso2-test-amplicons_github	46	Clement2019	github pinellolab/CRISPResso2	AGPL-3 (test data of the package)	Amplicon reads of edited and unedited cells, the package's own test set
+epigenomics/Roadmap-GM12878-chromatin-states_E116	47	Roadmap2015	Roadmap Epigenomics, segmentation E116	open, see source	The 15-state ChromHMM segmentation of GM12878, to compare your own against
+epigenomics/ENCODE-cCRE-registry-V4	47	Moore2026	SCREEN registry V4, GRCh38	open (ENCODE)	Candidate regulatory elements of the human genome
+genesets/MSigDB_CollecTRI	35	Liberzon2015; MullerDott2023	MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath)	see the licence pages of MSigDB and OmniPath	Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs
+single_cell/10x_PBMC3k-multiome_arc2	21	-	10x Genomics pbmc_granulocyte_sorted_3k (Cell Ranger ARC 2.0.0)	CC BY 4.0 (10x)	RNA and open chromatin in the same blood cell nuclei, 2711 cells
+single_cell/Lake2018_frontal-cortex-nuclei_GSE97930	22	Lake2018	GEO GSE97930	open, see source	Counts of 10,319 nuclei from human frontal cortex with cell types
+proteomics/Filbin2021_COVID-plasma-Olink-SomaScan_mendeley-nf853r8xsj	48	Filbin2021	Mendeley Data nf853r8xsj	CC BY 4.0	Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan
+proteomics/Goeminne2016_CPTAC-study6_msqrob2data	31	Goeminne2016	github statOmics/msqrob2data 6338dcf	CC BY-NC-SA 4.0	48 human proteins (UPS1) spiked into yeast in five known amounts, 45 runs in three labs, peptide table of MaxQuant
+proteomics/Gatto2014_TMT-spikes_PXD000001	31	Gatto2014	PRIDE PXD000001	open, see source	Erwinia carotovora with six TMT labels and four spiked proteins in planted ratios, one run of 60 minutes
+proteomics/Staes2024_DIA-spikein_msqrob2data	31	Staes2024	github statOmics/msqrob2data 6338dcf	CC BY-NC-SA 4.0	UPS2 in yeast in the amounts 2, 4 and 8, nine DIA runs, reports of DIA-NN 2.2.0 and Spectronaut
+chipseq/Meers2019_SEACR-test_CUTnRUN-CTCF	24	Meers2019	GitHub FredHutch/SEACR 5172210	GPL-2	CUT&RUN of CTCF and IgG, chr1 to 100 Mb, and the peaks written by SEACR
+reference/hg19_chr1	24	-	UCSC hg19	public domain (UCSC)	Chromosome 1 of hg19 for the motif check
+reference/hg38_chr1	24	-	UCSC hg38	public domain (UCSC)	Chromosome 1 of hg38 for the motif check
+atacseq/ENCODE_GM12878-K562_ENCSR637XSC-ENCSR868FGK	25	ENCODE2020	ENCODE ENCSR637XSC, ENCSR868FGK	open (ENCODE)	Deep ATAC-seq of GM12878 and K562, first replicate, chr20, and the GM12878 peak list
+atacseq/Alasoo2018_macrophages-IFNg-Salmonella_zenodo-1188300	25	Alasoo2018	Zenodo 1188300	CC BY 4.0	ATAC-seq counts of 145 macrophage samples in four conditions
+dna_methylation/ENCODE_GM12878-WGBS_ENCSR890UQO	26		ENCODE ENCSR890UQO	open (ENCODE)	Whole genome bisulfite sequencing of GM12878: reads and calls of parts of chr20
+dna_methylation/Hansen2011_colon-cancer-WGBS_bsseqData	26	Hansen2011	Bioconductor bsseqData	Artistic-2.0 (package)	Bisulfite sequencing of colon tumours and normal tissue, chr21 and chr22
+dna_methylation/Salas2018_blood-cells-mixtures_GSE110554	26	Salas2018	GEO GSE110554	open (GEO)	EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares
+dna_methylation/Koestler2016_blood-mixtures_GSE77797	26	Koestler2016	GEO GSE77797	open (GEO)	450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells
+dna_methylation/Horvath2013_clock	26	Horvath2013	Additional file 3 of the paper	CC BY	353 CpGs and weights of the epigenetic clock
+reference/GRCh37	26		UCSC hg19	open (UCSC)	CpG islands and RefSeq genes of hg19
+hic/Belton2015_yeast-mating-types_GSE73890	27	Belton2015	GSE73890, SRR2601842 and SRR2601851	open, see source	Hi-C reads of baker's yeast, mating types alpha (one run) and a (first 1.84 million pairs)
+hic/Hsieh2022_mESC-degrons_osf	27	Hsieh2022	OSF u75pd, 5xaut, xwy9j	open, see source	Micro-C maps of mouse stem cells: untreated, without RAD21, without CTCF
+reference/sacCer3	27	Duan2010	UCSC sacCer3 (SGD)	open, see source	Genome of baker's yeast and the places of its centromeres
+small_rna/Kozomara2019_miRBase	16	Kozomara2019	miRBase 23.1	CC0	hairpins and mature sequences of all described microRNAs
+small_rna/Fromm2022_MirGeneDB	16	Fromm2022	MirGeneDB	CC0	hand-checked hairpins of worm and human, mature sequences of human
+small_rna/McGeary2019_HeLa-transfections_GSE140217	16	McGeary2019	GEO GSE140217, NCBI nuccore	open (GEO)	messengers of HeLa cells after 17 microRNA transfections, with annotation and sequences
+small_rna/Giraldez2018_known-pools_GSE94586	16	Giraldez2018	GEO GSE94584 and GSE94585	open (GEO)	counts of synthetic small RNA pools with known amounts, 25 sets of laboratory and protocol
+translation/Ingolia2009_yeast-footprints_GSE13750	17	Ingolia2009	GEO GSE13750, UCSC sacCer2	open (GEO)	yeast ribosome footprints and mRNA pieces, fed and starved; genome and genes of 2008
+translation/Chothani2019_deltaTE-fibroblasts_github	17	Chothani2019	GitHub SGDDNB/translational_regulation	no licence stated	counts of footprints and RNA of fibroblasts of 4 donors, with the published results
+translation/VanNostrand2020_eCLIP-peaks_ENCODE	17	VanNostrand2020	ENCODE	open (ENCODE)	eCLIP peaks of RBFOX2, TARDBP, HNRNPC, U2AF2 and PUM2
+translation/Linder2015_miCLIP-m6A_GSE63753	17	Linder2015	GEO GSE63753	open (GEO)	m6A sites of HEK293 cells at single letters

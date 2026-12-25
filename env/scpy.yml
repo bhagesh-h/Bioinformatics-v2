@@ -1,0 +1,20 @@
+name: scpy
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - scanpy
+  - python-igraph
+  - leidenalg
+  - scvelo
+  - squidpy
+  - scirpy
+  - muon
+  - celltypist
+  - harmonypy
+  - scrublet
+  - cellrank
+  - decoupler-py
+  - pydeseq2
+  - scikit-learn
+  - scikit-misc
+  - pyarrow

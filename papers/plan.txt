@@ -1,0 +1,695 @@
+# fields: @NN Title | image ; Q question ; B biology ; M maths ; S step ; R! rule checked in the paper text ; R? rule still to check ; F figures ; X run and check
+@01 Reproducible workflows|workflow
+Q How can somebody else, or you in two years, get the same result?
+B None. This module is the frame for all others: project folders, metadata, software versions, workflow managers.
+M A workflow as a directed acyclic graph; which jobs must run again when one input changes.
+S Project layout and naming|Noble2009 Wilson2017
+S Metadata and data sharing|Wilkinson2016
+S Software: packages, then containers|Gruning2018 daVeigaLeprevost2017 Kurtzer2017
+S Workflow manager: Snakemake or Nextflow|Molder2021 DiTommaso2017
+S Community pipelines|Ewels2020
+S R/Bioconductor data containers|Huber2015
+R? Record versions, seeds and every manual step|Sandve2013
+F Noble2009:1 Molder2021:3 Kurtzer2017:1
+X The same three-step workflow in Snakemake and Nextflow; change one input and show that only the dependent jobs run again.
+@02 Sequencing technologies|reads
+Q What does a sequencer really measure, and which errors does each machine make?
+B DNA as a double strand, polymerase, reversible terminators, zero-mode waveguides, nanopore current; library, fragment, read, UMI.
+M Lander-Waterman: coverage $c = NL/G$, share of the genome without a read $e^{-c}$, expected contigs $N e^{-c}$; UMI collisions $K(1-e^{-n/K})$.
+S Short reads by reversible terminators|Bentley2008
+S Single-molecule real-time reads, then circular consensus (HiFi)|Eid2009 Wenger2019
+S Nanopore reads|Jain2018
+S How the machines work, in pictures|Heather2016
+S Comparing platforms|Goodwin2016 Logsdon2020
+S Coverage theory and how deep to sequence|Lander1988 Sims2014
+S Reads along a bacterial genome|Skovgaard2011
+S Counting molecules with UMIs|Kivioja2012 Smith2017umi
+S Newer chemistries|Simmons2023 Carroll2025
+F Jain2018:1 Smith2017umi:1
+N Modules 40 (nanopore), 41 (PacBio) and 42 (multiplexing) go deeper into single platforms.
+X Subsample real E. coli reads to 1x, 2x, 5x, 10x and compare uncovered bases with $e^{-c}$.
+@03 Read quality control|reads
+Q Can these reads be trusted, and should they be trimmed?
+B Adapters, read-through of short fragments, falling quality along the read, duplicates, contamination.
+M Phred score $Q = -10\log_{10} p$; expected errors per read $\sum 10^{-Q_i/10}$; Solexa against Sanger scale.
+S FASTQ format and quality scale|Cock2010 Ewing1998
+S Adapter and quality trimming|Bolger2014 Chen2018
+S One report for all samples|Ewels2016
+S Long reads|DeCoster2018
+R! Trimming is not required for gene-level RNA-seq counts|Liao2020
+R! Aggressive trimming changes expression estimates; a minimum length after trimming removes most of the effect|Williams2016
+F Cock2010:1 Bolger2014:2 Chen2018:1 Ewels2016:1 Williams2016:5
+X fastp and FastQC on the HBR/UHR reads; count genes with and without trimming and compare.
+@04 Sequence alignment|reads
+Q Where in the genome does a read come from, and how sure are we?
+B Homology, mutation, insertion and deletion; repeats and why some reads cannot be placed.
+M Dynamic programming recurrences (global, local, affine gaps); log-odds scores; E-value $E = Kmn e^{-\lambda S}$; Burrows-Wheeler transform and backward search; minimizers and chaining; mapping quality.
+S Related genes, in pictures|Fang2010
+S How read aligners work|Alser2021
+S Global and local alignment|Needleman1970 Smith1981
+S Substitution scores|Henikoff1992
+S Database search|Altschul1990 Altschul1997
+S Short reads: FM-index|Li2009bwa Li2013 Langmead2012 Vasimuddin2019
+S Long reads: minimizers|Li2018
+S SAM/BAM, sorting, statistics, viewing|Li2009sam Danecek2021 Robinson2011
+S Interval arithmetic|Quinlan2010
+F Fang2010:2 Alser2021:1 Li2009bwa:2 Li2009sam:1
+X Write Needleman-Wunsch, Smith-Waterman and a small BWT search by hand (human and mouse TP53); then BWA-MEM and minimap2 on E. coli, with simulated reads of known origin to test mapping quality.
+@05 Germline small variants|variants
+Q Which positions differ from the reference in this person, and which calls are real?
+B SNVs, indels, zygosity, ploidy, segmental duplications; what a variant does to a protein.
+M Genotype likelihood $P(D\mid G)=\prod_i\left[\tfrac12 P(d_i\mid A_1)+\tfrac12 P(d_i\mid A_2)\right]$; Bayes' theorem with a population prior; precision, recall, F1.
+S Align, mark duplicates, recalibrate|VanderAuwera2013 DePristo2011 McKenna2010
+S Call: HaplotypeCaller with GVCF, or DeepVariant|Poplin2018gatk Poplin2018dv
+S Genotype theory|Li2011
+S VCF handling|Danecek2011
+S Compare with a truth set|Krusche2019 Zook2019 Wagner2022 Olson2022
+S Annotate and interpret|Danecek2017csq McLaren2016 Cingolani2012 Karczewski2020 Richards2015
+R! Report performance separately by variant type and genome context|Krusche2019
+R! Benchmark v4.2.1 covers 92.2% of GRCh38 autosomes: results say nothing about the rest|Wagner2022
+R! Typical depth: genome about 30-60x, exome above 100x|Koboldt2020
+R! "Likely pathogenic" means more than 90% certainty, in a five-tier system|Richards2015
+F Koboldt2020:1 Koboldt2020:2 Danecek2011:1 Olson2022:3 Danecek2017csq:1 Karczewski2020:3
+X HG002, chr20:10-13 Mb: reads to VCF with our own genotype caller, bcftools and HaplotypeCaller, then vcfeval against v4.2.1 by type and region; filters, duplicates, depth. Then the trio: GVCF, joint calling, inheritance, new variants, protein effect, gnomAD, ClinVar, ACMG rules.
+@06 Somatic variants and cancer genomes|variants
+Q Which mutations belong to the tumour only?
+B Tumour purity, ploidy, clones and subclones, driver and passenger, mutational processes, germline contamination.
+M Expected allele fraction $f = \frac{p\,m}{p\,C_T + 2(1-p)}$ (purity $p$, multiplicity $m$, tumour copies $C_T$); tumour against error log-odds; signatures as non-negative matrix factorisation $V\approx WH$.
+S Matched tumour and normal calling|Cibulskis2013 Benjamin2019 Kim2018
+S Best practice and reference samples|Xiao2021 Fang2021 Koboldt2020
+S Purity, ploidy and clones|Carter2012 Roth2014
+S Copy number from the index of a BAM file|Pedersen2017
+S Mutational signatures|Alexandrov2013 Alexandrov2020 NikZainal2012
+S Summaries for a cohort|Mayakonda2018
+S Clinical reporting|Li2017amp
+R! The SEQC2 truth set rests on 21 repeated genomes at 50x to 100x|Fang2021
+F Alexandrov2020:1 Koboldt2020:4 NikZainal2012:2 Alexandrov2020:3 NikZainal2012:3 Mayakonda2018:2
+X HCC1395 against HCC1395BL, chr20:31.5-50 Mb: own caller, then Mutect2 with and without the matched normal, compared with the SEQC2 truth; copy number, purity and subclones. Part b: signatures of 119 breast tumours, and 193 patients of TCGA-LAML.
+@07 Structural and copy-number variants|variants
+Q How do we find changes that are longer than a read?
+B Deletion, duplication, inversion, translocation, mobile elements, dosage.
+M Depth as Poisson counts; discordant pairs under a fragment-length distribution; circular binary segmentation; reciprocal overlap.
+S Short reads: pairs, split reads, depth|Rausch2012 Chen2016 Talevich2016
+S Segmentation of copy ratios|Olshen2004
+S Long reads|Sedlazeck2018 Smolka2024
+S Benchmark and comparison|Zook2020 English2022
+S Population frequency|Collins2020
+S Copy number of a tumour from the index of a BAM file|Pedersen2017 Fang2021
+S Overview|Mahmoud2019
+F Collins2020:1 Mahmoud2019:1 Collins2020:4 English2022:1
+X Two lessons. 07a: HG002 on both ends of chr20, own callers for read pairs and for gaps, DELLY, Sniffles2 at a depth of 48 down to 3, a 33 kb deletion counted by depth. 07b: own similarity measures against Truvari, four ways to score one list, gnomAD-SV v4.1 on chr20, own segmentation of the tumour HCC1395 against CNVkit.
+@08 Genome assembly|assembly
+Q How do we build a genome without a reference?
+B Repeats, haplotypes, heterozygosity, centromeres and telomeres; bacterial against human genomes.
+M de Bruijn graph and Eulerian path; string graph; k-mer spectrum, genome size = k-mers / peak depth; N50; $QV=-10\log_{10}\left(1-(k_{shared}/k_{total})^{1/k}\right)$.
+S Look at the k-mers first|Marcais2011 Ranallo2020
+S Short reads|Pevzner2001 Bankevich2012
+S Hybrid, for bacteria|Wick2017
+S Long reads|Kolmogorov2019 Cheng2021
+S Quality: contiguity, completeness, correctness|Gurevich2013 Simao2015 Manni2021 Rhie2020
+S Standards and complete genomes|Rhie2021 Nurk2022 Liao2023
+F Wick2017:1 Rhie2020:2 Nurk2022:2 Rhie2021:2
+X E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
+@09 Genome annotation|assembly
+Q Where are the genes in a new genome?
+B Open reading frames, start sites, operons; exons and introns, splice sites, UTRs.
+M Hidden Markov models, Viterbi path, codon usage as log-likelihood ratio; sensitivity and precision for genes.
+S Bacteria: gene finding|Hyatt2010
+S Bacteria: full annotation|Seemann2014 Schwengers2021 Tatusova2016
+S Eukaryotes: models|Burge1997 Stanke2003
+S Eukaryotes: RNA and protein evidence|Gabriel2024 Yandell2012
+S Reference annotation|Frankish2021
+F Hyatt2010:2 Schwengers2021:1 Gabriel2024:1
+X Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
+@10 Phylogenetics|popgen
+Q Who is related to whom, and how sure is each branch?
+B Homology, orthologues, substitution, long-branch attraction, gene trees against species trees.
+M Jukes-Cantor $d=-\tfrac34\ln(1-\tfrac43 p)$; GTR rate matrix, $P(t)=e^{Qt}$; Felsenstein's pruning; AIC and BIC; bootstrap.
+S Align and trim|Katoh2013 Capella2009
+S Distance tree|Saitou1987
+S Likelihood tree and model choice|Felsenstein1981 Minh2020 Kalyaanamoorthy2017 Kozlov2019
+S Support|Felsenstein1985 Hoang2018
+S Bayesian and dated trees|Bouckaert2019
+S Overview and data|Kapli2020 Chiari2012
+S Test data with a known tree|LyTrong2022
+S Single genes that decide the tree, paralogues|Brown2017
+S Compare trees, concordance factors|Shimodaira2002 Minh2020b
+F Chiari2012:1 Chiari2012:2 Hoang2018:1 Bouckaert2019:4
+X The turtle data: one model against a partitioned model, ultrafast bootstrap, comparison of competing trees.
+@11 Population genetics|popgen
+Q How do history and migration shape genomes?
+B Drift, mutation, selection, recombination, admixture; ancestry is not a fixed group.
+M Hardy-Weinberg; $F_{ST}$ (Weir-Cockerham, Hudson); linkage disequilibrium $r^2$; $\theta_W$, $\pi$, Tajima's $D$; PCA of genotypes; admixture likelihood; the coalescent.
+S Reference panel|Auton2015
+S Structure by PCA|Patterson2006 Price2006
+S Ancestry proportions and tests for mixture|Pritchard2000 Alexander2009 Lawson2018 Patterson2012
+S Differentiation|Weir1984 Bhatia2013
+S Neutrality|Tajima1989
+S Low-coverage data|Korneliussen2014
+S Simulation as a check|Kelleher2016 Baumdicker2022
+R? Different histories can give the same ADMIXTURE bar plot|Lawson2018
+F Baumdicker2022:1 Lawson2018:2 Lawson2018:5 Bhatia2013:1
+X 1000 Genomes chr22: LD pruning, PCA, ADMIXTURE for K = 3 to 7, $F_{ST}$ between populations; msprime simulation with a known answer.
+@12 Genome-wide association studies|popgen
+Q Which common variants go together with a trait?
+B Tag SNPs and linkage, polygenic traits, population stratification, relatedness.
+M Linear and logistic regression per variant; genomic control $\lambda=\mathrm{median}(\chi^2)/0.4549$; mixed models; threshold $5\times10^{-8}$; inverse-variance meta-analysis.
+S Quality control|Anderson2010 Marees2018
+S Tools|Purcell2007 Chang2015
+S Stratification|Price2006 Devlin1999
+S Large cohorts and unbalanced traits|Zhou2018 Mbatchou2021
+S Imputation|Howie2009 Das2016 Browning2018
+S Meta-analysis|Willer2010 Winkler2014
+S Overview and data|Bush2012 Uffelmann2021 Bycroft2018 Willer2013
+R! Filter missingness in two rounds, 0.2 and then 0.02, and SNPs before individuals|Marees2018
+F Bycroft2018:2 Bycroft2018:3 Bush2012:1 Bush2012:2 Bush2012:3 Howie2009:1 Bycroft2018:4
+X Three lessons. 12a: the HapMap tutorial data, each quality step written by hand and compared with PLINK, families and sequenced people as judges. 12b: planted causes on real genotypes of 1000 Genomes: fine location, limits per population, ancestry, families with mixed models and REGENIE, few cases with the saddlepoint. 12c: own mosaic model against Beagle, reference panels, claimed against real quality, meta-analysis, the LDL result of 2013.
+@13 After a GWAS|r
+Q From an associated region to a gene, a mechanism and a cause.
+B eQTL, credible sets, pleiotropy, causal against correlated.
+M LD score regression $E[\chi^2_j]=\frac{Nh^2}{M}\ell_j+Na+1$; SuSiE and posterior inclusion probability; colocalisation $H_0$ to $H_4$; polygenic scores; inverse-variance MR, Egger intercept.
+S Confounding or polygenic?|BulikSullivan2015
+S Fine-mapping|Wang2020 Zou2022
+S Shared signal with expression|Giambartolomei2014 GTEx2020 Kerimov2021 Vosa2021
+S Annotation|Watanabe2017
+S Polygenic scores|Choi2020 Prive2020 Wand2021
+S Mendelian randomisation|Hemani2018 Bowden2015 Burgess2019 Skrivankova2021
+S Example trait and region|VanderHarst2018 Willer2013 Musunuru2010
+R! Overlap between base and target samples inflates a polygenic score|Choi2020
+R? LD from another population breaks fine-mapping; check for allele flips|Zou2022
+F Marees2018:4 Prive2020:4 Giambartolomei2014:1 Giambartolomei2014:2 Zou2022:1 Hemani2018:1 Burgess2019:4
+X Done in three lessons. 13a: LD scores by hand, LD score regression on planted and real results, polygenic scores in five ancestry groups. 13b: SORT1 region with credible sets, SuSiE and coloc by hand, liver eQTL; the result is checked against the variant proven in the laboratory. 13c: Mendelian randomisation of LDL cholesterol on coronary disease, compared with Hemani2018.
+@14 Bulk RNA-seq|r
+Q Which genes change, by how much, and how sure are we?
+B Transcription, mRNA, poly-A selection, library composition, biological against technical replicates.
+M TPM; median-of-ratios and TMM; negative binomial $\mathrm{Var}=\mu+\alpha\mu^2$; shrinkage of dispersion and fold change; GLM with design matrix, Wald and likelihood-ratio tests; Benjamini-Hochberg.
+S Origin and overall plan|Mortazavi2008 Conesa2016
+S Align and count|Dobin2013 Kim2019 Liao2014
+S Or quantify transcripts directly|Patro2017 Bray2016 Soneson2015
+S Normalise|Robinson2010tmm
+S Test|Love2014 Robinson2010 Law2014 Ritchie2015 Smyth2004
+S Shrink fold changes|Zhu2019
+S Multiple testing|Benjamini1995
+S Complete protocols|Love2015 Chen2016edger Law2016
+S Biology, in pictures|Griffith2015rnaseq EscoterTorres2019
+S Example data|Himes2014 Griffith2015rnaseq
+R! Three replicates are the minimum for any inference|Conesa2016
+R! At least six per group, and twelve when small changes matter|Schurch2016
+R! In large population samples the real FDR of DESeq2 and edgeR can exceed 20% at a target of 5%; the Wilcoxon test held|Li2022
+F Conesa2016:1 Griffith2015rnaseq:1 Griffith2015rnaseq:2 Griffith2015rnaseq:4 Griffith2015rnaseq:6 EscoterTorres2019:3 Robinson2010tmm:1 Love2014:1 Love2014:2 Schurch2016:1 Li2022:1
+X HBR/UHR from FASTQ to counts with the spike-ins as truth; airway with DESeq2, edgeR and limma-voom, design ~ cell + dex; forgetting the pairing as a counter-example.
+@15 Isoforms, splicing and long-read RNA|r
+Q Does the gene change, or the mixture of its transcripts?
+B Alternative splicing, exon usage, isoform switches, full-length reads.
+M Percent spliced in; exon-by-condition interaction in a GLM; Dirichlet-multinomial proportions; two-stage FDR; assembly as network flow.
+S Exon usage|Anders2012
+S Splicing events|Shen2014 Li2018leafcutter
+S Transcript usage|Love2018 Nowicka2016 VandenBerge2017
+S Assembly|Pertea2015 Pertea2016 Kovaka2019 Pertea2020 Haas2013
+S Long reads|Chen2023bambu Tardaguila2018 PardoPalacios2024 ZareJousheghani2025 Chen2025sgnex
+S Spike-ins with known isoforms|Hardwick2016 Chen2025sgnex
+S Biology|Liu2022splicing
+F Liu2022splicing:1 Liu2022splicing:2 Liu2022splicing:4 Chen2025sgnex:1 Tardaguila2018:1 Anders2012:1 Anders2012:3 Love2018:1
+X Sequins from SG-NEx (known isoforms, known amounts): tails, introns, EM, assembly, hidden isoforms, long against short reads; DEXSeq on pasilla with Ten-m and a mock comparison; DRIMSeq and stageR on sequins with known changes.
+@16 Small RNA|proteins
+Q Which microRNAs are present, what do they regulate, and can the counts be trusted?
+B Biogenesis (Drosha, Dicer), hairpin, star strand, seed, isomiRs, target repression, ligation of adapters.
+M Folding as counting pairs; log-odds score of a hairpin; seed-match search with a second reason; r2 of a prediction; why ratios can be right when counts are wrong; TMM.
+S Biology|Bartel2018 OBrien2018
+S Discover and count|Friedlander2012
+S Folding|Lorenz2011
+S Reference collections|Kozomara2019 Fromm2022
+S Targets|Agarwal2015
+S Seventeen microRNAs put into cells (data)|McGeary2019
+S Ligation bias|Fuchs2015
+S Pools of known content (data)|Giraldez2018
+S Workflow advice|Potla2021
+F OBrien2018:1 Friedlander2012:2 Agarwal2015:7 Agarwal2015:1 Fuchs2015:1 Fuchs2015:6
+X Done, three lessons. 16a (Python): worm reads to microRNAs, own steps against mapper.pl, bowtie, RNAfold and miRDeep2; one hidden microRNA must be found; the score rebuilt by hand. 16b (Python): a blind word search finds the seed of 17 given microRNAs; site types, places and a prediction for unseen microRNAs. 16c (R): synthetic pools of known content; wrong counts, right ratios, twins, TMM and its limit, edgeR against the truth, mixed protocols.
+@17 Translation and RNA-binding proteins|r
+Q Which mRNAs are translated, and which proteins sit on them?
+B Ribosome footprints, reading frame, uORFs, translation efficiency, crosslinking, m6A.
+M P-site offset, 3-nt periodicity; translation efficiency as an interaction term in a GLM; enrichment over size-matched input.
+S Ribosome profiling|Ingolia2009 Ingolia2012
+S P-sites and frame|Lauria2018
+S Change in translation|Xiao2016 Chothani2019
+S CLIP|VanNostrand2016 VanNostrand2020
+S RNA methylation|Dominissini2012 Linder2015
+F Lauria2018:1 Lauria2018:3 Chothani2019:1 VanNostrand2020:1 VanNostrand2020:6
+N The package riboWaltz is not in Bioconductor 3.24. It is installed from its own source at a fixed commit, in the Dockerfile of this module.
+X Done in three lessons in R. (a) Yeast footprints of Ingolia 2009: genome version, length, offset by hand and with riboWaltz, reading frame, codons, the small frames of GCN4, a blind search for genes that change the frame. (b) Translation efficiency: GCN4 in starved yeast; the published fibroblast analysis repeated with the same 1,009 genes; four methods on simulated counts with known truth. (c) eCLIP peaks of five proteins: input control, repeats, blind search for words, exact position, splice sites; m6A sites from miCLIP, moved from hg19 to hg38, DRACH and the stop codon.
+@18 Microarrays|r
+Q How do we read the largest archive of expression data?
+B Hybridisation, probe sets, background, batch.
+M Quantile normalisation; median polish (RMA); moderated $t$ with $\tilde s_g^2=\frac{d_0s_0^2+d_gs_g^2}{d_0+d_g}$; ComBat.
+S Normalise and summarise|Irizarry2003 Bolstad2003
+S Test|Smyth2004 Ritchie2015
+S Batch effects|Leek2010 Johnson2007
+S Full protocol|Klaus2018 Palmieri2015
+S Biology and review|Jaksik2015 Guan2019
+F Jaksik2015:1 Jaksik2015:2 Ritchie2015:1
+X E-MTAB-2967 with the published workflow, inflamed against non-inflamed tissue of the same patient; RMA and moderated t by hand; mixed labels; three batch designs with a planted shift.
+@19 Single-cell RNA-seq|scpy
+Q Which cell types are here, and how do they differ between people?
+B Droplets, barcodes, UMIs, ambient RNA, doublets, dropouts as sampling, cell type against cell state.
+M Median absolute deviation; log-normalisation against Pearson residuals; PCA; k-nearest-neighbour graph; modularity and Leiden; UMAP objective; pseudobulk; neighbourhood abundance.
+S Platforms and counting|Macosko2015 Zheng2017 Melsted2021
+S Real cells, ambient RNA, doublets|Lun2019 Young2020 Wolock2019
+S Overall best practice|Luecken2019 Heumos2023 Amezquita2020
+S Toolkits|Wolf2018 Hao2021
+S Normalise|Hafemeister2019 AhlmannEltze2023
+S Integrate|Korsunsky2019 Lopez2018 Luecken2022
+S Cluster and draw|Traag2019 McInnes2018 Chari2023
+S Name the cells|Dominguez2022
+S Compare conditions|Squair2021 Crowell2020 Dann2022
+S Interferon, the known answer|Mazewski2020
+S Example data|Kang2018
+R! Pseudobulk methods beat methods that treat cells as replicates; ignoring the donor gives false discoveries|Squair2021
+R? Distances and densities in a UMAP must not be interpreted|Chari2023
+F Luecken2019:1 Lun2019:1 Young2020:1 Traag2019:2 AhlmannEltze2023:2 Squair2021:3 Luecken2022:5 Chari2023:2
+X PBMC3k from raw droplets to named clusters; Kang data with pseudobulk against a per-cell test, plus shuffled labels to count false positives.
+@20 Trajectories and RNA velocity|scpy
+Q Can the order of a process be read from one snapshot?
+B Differentiation, branching, spliced and unspliced RNA.
+M Diffusion maps; principal curves; $\dot u=\alpha-\beta u,\ \dot s=\beta u-\gamma s$; Markov chains and absorption probabilities; GAMs along pseudotime.
+S How the pancreas develops|Wu2021pancreas
+S Choose a method|Saelens2019
+S Pseudotime|Haghverdi2016 Street2018 Wolf2019
+S Genes along a path|VandenBerge2020
+S Velocity|LaManno2018 Bergen2020
+S Limits of velocity|Bergen2021 Gorin2022
+S Fate|Lange2022
+S Example data|BastidasPonce2019 Paul2015
+R! Standard velocity assumes constant rates; when that is violated the arrows can be wrong|Bergen2021
+F Street2018:1 Wolf2019:1 Bergen2021:1 Bergen2021:2 Gorin2022:2 Lange2022:1
+X Pancreas data: PAGA, diffusion pseudotime from right and wrong starts, velocity on simulated cells with a known clock, three velocity models, 30 versions with spoiled velocities, fates against the published ones.
+@21 Single-cell multimodal data|scpy
+Q What do we gain from measuring RNA, protein and chromatin in the same cell?
+B Surface protein tags, background of free antibody, open chromatin, gene activity.
+M Centred log-ratio and background correction; TF-IDF and SVD; weighted nearest neighbours; factor models and variational autoencoders.
+S RNA and protein|Stoeckius2017 Mule2022 Gayoso2021
+S Joint neighbours|Hao2021
+S Chromatin|Chen2019scatac Stuart2021 Granja2021
+S Joint factors|Argelaguet2020
+S Containers and advice|Bredikhin2022 Heumos2023 Cossarizza2021
+F Mule2022:1 Hao2021:1 Chen2019scatac:1 Granja2021:2 Argelaguet2020:1
+X Two lessons. 21a: 10x PBMC 5k CITE-seq, dsb by hand with empty droplets against published numbers, RNA against protein, joint neighbours. 21b: 10x multiome PBMC 3k, LSI, gene activity, matching after taking the pairs apart, peak to gene links, MOFA.
+@22 Spatial transcriptomics|scpy
+Q Where in the tissue are genes active?
+B Tissue architecture, spots against single cells, segmentation, layers and niches.
+M Moran's $I$; Gaussian process variance split; deconvolution as Poisson or negative binomial regression; Markov random field for domains.
+S Technologies|Stahl2016 Chen2015merfish Moses2022 Rao2021
+S Toolkit|Palla2022
+S Spatially variable genes|Moran1950 Svensson2018
+S Deconvolution|Kleshchevnikov2022 Cable2022 Li2023spatial
+S Domains|Zhao2021
+S Segmentation|Stringer2021
+N Modules 43 and 45 treat segmentation and imaging properly.
+S Example data and biology|Maynard2021 Lake2018 Wagstyl2020
+F Wagstyl2020:1 Palla2022:2 Li2023spatial:1 Li2023spatial:4
+X Two lessons. 22a: DLPFC section 151673, Moran's I, regions with and without position, adjusted Rand index against hand-drawn layers. 22b: deconvolution with nuclei of Lake 2018, artificial spots, missing types, effect of the technology.
+@23 Immune repertoires|scpy
+Q Which T and B cell clones are present, and which have expanded?
+B V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
+M Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+S Assign V, D and J|Ye2013 Bolotin2015
+S Bulk workflow|VanderHeiden2014 Gupta2015 Yaari2015
+S Standard format|VanderHeiden2018
+S Single cell|Sturm2020
+S Specificity groups|Glanville2017 Dash2017
+S Example data|Wu2020
+F Yaari2015:1 Yaari2015:2 Sturm2020:1
+X Wu 3k: receptor quality, clonotypes, expansion by tissue, diversity with rarefaction to equal cell numbers.
+@24 ChIP-seq, CUT&RUN and CUT&Tag|epigenome
+Q Where does a protein bind, or a histone mark sit?
+B Crosslinking, antibody specificity, input control, narrow against broad signal, tethered enzymes.
+M Local Poisson $\lambda$; strand cross-correlation; irreproducible discovery rate as a copula mixture; motif information content; negative binomial differential binding.
+S Origin and guideline|Johnson2007chip Landt2012 ENCODE2020
+S Peaks|Zhang2008 Meers2019
+S Reproducibility|Li2011idr
+S Blacklist and tracks|Amemiya2019 Ramirez2016
+S Low-input methods|Skene2017 KayaOkur2019 KayaOkur2020
+S Differential binding|RossInnes2012 Lun2016csaw
+S Spike-in control|Guertin2018
+S Motifs and annotation|Heinz2010 Bailey2015 Yu2015 Rauluseviciute2024
+S Chromatin states|Ernst2012
+N Module 47 builds a full chromatin-state map; module 45 images the same proteins in tissue.
+R! At least 10 million uniquely mapped reads per replicate for point-source factors in mammals (human, mouse)|Landt2012
+R! Remove blacklisted regions before thresholds and normalisation|Amemiya2019
+F Landt2012:4 Landt2012:6 Amemiya2019:2 Skene2017:1 KayaOkur2019:1 Meers2019:1 Meers2019:2 Guertin2018:1 Guertin2018:2 Lun2016csaw:5
+X CTCF in GM12878, chr20-22: MACS3 with and without input, IDR between replicates, motif share, overlap with ENCODE (first by hand, then with the tools); CUT&RUN with the test files of SEACR; differential binding with the DiffBind tamoxifen data and a spike-in example.
+@25 ATAC-seq|epigenome
+Q Which parts of the genome are open?
+B Tn5 transposition, nucleosome-free and mono-nucleosome fragments, mitochondrial reads, footprints.
+M Fragment-length distribution; TSS enrichment; Tn5 bias; background-corrected deviation scores; normalisation choices.
+S Method|Buenrostro2013 Buenrostro2015 Corces2017 Grandi2022
+S Analysis roadmap|Yan2020
+S Peaks and blacklist|Zhang2008 Amemiya2019
+S Differential accessibility|Reske2020
+S Footprints and motif activity|Bentsen2020 Schep2017
+S Example data and biology|Alasoo2018 Michalska2018
+R! Mapped reads in mammals: 50 million for open regions, 200 million for footprints|Yan2020
+R! Shift reads by +4 and -5 bp|Yan2020
+R! The normalisation method can change the conclusion|Reske2020
+F Yan2020:1 Yan2020:2 Yan2020:3 Bentsen2020:1 Michalska2018:3 Reske2020:1 Reske2020:2
+X GM12878 chr22 reads from trimming to peaks (fragment sizes, the 9-base shift, TSS enrichment, depth); footprints in GM12878 and K562 on chr20 with an own Tn5 bias model and TOBIAS; macrophages with and without interferon gamma: four ways to scale, two planted experiments, motif activity by hand and with chromVAR.
+@26 DNA methylation|r
+Q Which cytosines are methylated, and what does it tell us?
+B CpG islands, 5mC and 5hmC, bisulfite and enzymatic conversion, cell composition, epigenetic age.
+M $\beta=\frac{M}{M+U+100}$, $M=\log_2\frac{\beta}{1-\beta}$; beta-binomial; smoothing; constrained regression for cell mixtures; penalised regression clocks.
+S Bisulfite reads|Krueger2011 Krueger2012 Merkel2019
+S Smoothing and regions from sequencing|Hansen2012 Hansen2011
+S A region with one methylated parent|Court2014
+S Enzymatic conversion and benchmarks|Vaisvila2021 Foox2021
+S Arrays|Aryee2014 Triche2013 Pidsley2016 Maksimovic2016
+S Scale|Du2010
+S Regions|Peters2015
+S Sorted T cells (data)|Zhang2013
+S Cell mixture|Houseman2012 Koestler2016 Jaffe2014 Teschendorff2017 Salas2018 Salas2022
+S Large cohorts|Min2018
+S Clocks|Horvath2013 Heyn2012
+R! Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants|Pidsley2016
+F Krueger2011:1 Vaisvila2021:2 Court2014:3 Hansen2012:1 Hansen2012:2 Hansen2012:3 Maksimovic2016:1 Du2010:1 Jaffe2014:1 Houseman2012:3 Horvath2013:2
+X Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
+@27 Hi-C and the 3D genome|hic
+Q Which parts of the genome touch each other?
+B Territories, compartments A and B, domains, loops, CTCF and cohesin.
+M Contact probability $P(s)\propto s^{-\gamma}$; iterative correction; eigenvector of the correlation matrix; insulation score; observed over expected.
+S Method|LiebermanAiden2009 Rao2014
+S Reads to pairs to matrix|Open2C2024pairtools Abdennur2020
+S Balance|Imakaev2012
+S Compartments, domains, loops|Open2C2024 Dixon2012
+S Loop extrusion|Fudenberg2016 Barrington2017 Hansen2020
+S Guides and protocol|Lajoie2015 Belton2012 Pal2019
+S The yeast nucleus|Duan2010 LazarStefanita2017 Belton2015
+S Micro-C maps (data)|Krietenstein2020
+S Cells without cohesin or CTCF|Rao2017 Hsieh2022
+R! Iterative correction assumes that every locus is equally visible|Imakaev2012
+F Pal2019:1 LazarStefanita2017:1 Open2C2024pairtools:1 Hansen2020:1 Open2C2024:2 Open2C2024:3 Open2C2024:5 Barrington2017:2 Hansen2020:2 Open2C2024:6
+X Three lessons. 27a: yeast reads to a contact map, each step by hand and compared with pairtools and cooler; centromeres, rDNA, mating types. 27b: distance, compartments, insulation and CTCF at the borders in human fibroblasts, compared with cooltools. 27c: search for loops by hand, direction of CTCF, mouse cells without cohesin or CTCF, and a small simulation of loop extrusion.
+@28 Amplicon microbiome (16S)|r
+Q Which bacteria are there, judged by one gene?
+B 16S variable regions, chimeras, contamination, gene copy number.
+M Error model behind ASVs; Shannon and Simpson; UniFrac; PERMANOVA; centred log-ratio; bias correction for sampling fraction.
+S Reads to sequence variants|Callahan2016 Callahan2016wf Callahan2017
+S Platform|Bolyen2019 McMurdie2013
+S Taxonomy|Wang2007 Quast2013
+S Contaminants|Salter2014 Davis2018
+S Composition and depth|Gloor2017 McMurdie2014
+S Diversity|Lozupone2005
+S Differential abundance|Lin2020 Nearing2022
+S Advice and data|Knight2018 Kozich2013
+R! Use exact sequence variants, not OTUs, as the unit|Callahan2017
+R! ALDEx2 and ANCOM-II agree best with the consensus of methods; run more than one|Nearing2022
+F Callahan2017:1 Gloor2017:1 Davis2018:1 Salter2014:1 Nearing2022:1 Lin2020:2
+X MiSeq SOP with DADA2; the mock community as truth; early against late mice with three abundance methods.
+@29 Shotgun metagenomics|metagenome
+Q Who is there and what can they do, from all DNA?
+B Strains, genes and pathways, host DNA, unknown species, genome bins.
+M Minimizers and lowest common ancestor; Bayesian re-estimation of abundance; tetranucleotide and coverage distance; completeness from marker genes.
+S Overview|Quince2017 Knight2018
+S Classify reads|Wood2019 Lu2017 Lu2022
+S Marker genes and function|BlancoMiguez2023 Beghini2021
+S Assemble and bin|Li2015megahit Kang2019
+S Judge and name bins|Parks2015 Chklovski2023 Chaumeil2020 Bowers2017
+S Benchmark and data|Meyer2022 Nicholls2019
+R! High-quality draft: above 90% complete, below 5% contamination, with 5S, 16S, 23S and at least 18 tRNAs|Bowers2017
+F Wood2019:1 Lu2017:1 Bowers2017:2 Parks2015:2 Nicholls2019:2
+X Zymo mock: Kraken 2 and Bracken against the known mixture; MEGAHIT, MetaBAT 2 and CheckM2. Needs a 6 GB index: ask before downloading.
+@30 Pathogen genomics|pathogen
+Q Which variant is this, who infected whom, will the drug work?
+B Tiled amplicons, consensus genomes, lineages, within-host variants, resistance genes, recombination.
+M Binomial calling of minor variants; MinHash $\hat j$ and Mash distance $-\frac1k\ln\frac{2j}{1+j}$; molecular clock.
+S Tiled amplicons and iVar|Quick2017 Grubaugh2019
+S Lineages and clades|Rambaut2020 OToole2021 Aksamentov2021
+S Reference and tracking|Wu2020sars Hadfield2018
+N Module 39 covers viruses that nobody has named yet, found in metagenomes.
+S Bacteria: typing, resistance, recombination|Jolley2018 Feldgarden2021 Croucher2015
+S Fast distance|Ondov2016
+R! Minor variants above 3% need at least 1,000 virus copies and 400x depth|Grubaugh2019
+F Grubaugh2019:1 OToole2021:2 Feldgarden2021:1 Ondov2016:1
+X One public SARS-CoV-2 amplicon run (still to be chosen, primer scheme must be documented): reads to consensus to lineage.
+@31 Proteomics|r
+Q Which proteins are present, and which change?
+B Digestion, peptides, fragment ions, isotopes, DDA and DIA, shared peptides, ubiquitin and other modifications.
+M $m/z$; target-decoy FDR; semi-supervised rescoring; MaxLFQ as least squares on ratios; missing-at-random against censored values; robust ridge regression.
+S Overview|Aebersold2016 Dupree2020 Jiang2024
+S Search|Cox2008 Kong2017 Lazear2023
+S FDR|Elias2007 Kall2007
+S Quantify|Cox2014 Ting2011
+S DIA|Gillet2012 Ludwig2018 Demichev2020 Staes2024
+S Statistics|Choi2014 Goeminne2016 Sticker2020 Lazar2016
+S Protocol and repository|Zhang2018 PerezRiverol2022
+S Data for the search|Gatto2014
+R! Values near the detection limit are missing not at random; choose the imputation for that mechanism|Lazar2016
+F Dupree2020:1 Dupree2020:2 Ludwig2018:1 Ludwig2018:6
+X Done in three lessons in R. (a) From spectra to peptides: one run with TMT labels and spiked proteins with planted ratios (PXD000001); masses, digestion and a small search engine by hand, the full search with Sage 0.14.7, a correction of the masses (they jump three times in this run), FDR with decoys tested with trap proteins, the idea of Percolator, reporter ions against the planted ratios and why the ratios shrink. (b) From peptides to proteins that change: CPTAC study 6 with 48 human proteins in five known amounts; missing values, normalisation, five ways to join peptides (MaxLFQ by hand), t test, limma, msqrob2, filling of missing values. (c) DIA: unmixing by hand, then the reports of DIA-NN and Spectronaut for a benchmark with planted changes: limits for one run and for all runs, filled values, and how far two programs agree. One more figure comes from the PDF of the preprint of Sticker2020 (supplementary figure 1, CC BY-NC).
+@32 Metabolomics|r
+Q Which small molecules differ, and do we know what they are?
+B Polarity, adducts, isotopes, retention time, pooled quality controls.
+M Continuous wavelet peak detection; retention-time alignment; probabilistic quotient normalisation; ppm error; cosine similarity of spectra.
+S Protocol and quality control|Dunn2011 Broadhurst2018
+S Features|Smith2006 Tautenhahn2008 Schmid2023
+S Normalise|Dieterle2006
+S Identify|Schymanski2014 Sumner2007 Duhrkop2019
+S Networks and libraries|Wang2016gnps Nothias2020
+S Example data|Saghatelian2004
+F Tautenhahn2008:1 Tautenhahn2008:2 Broadhurst2018:2 Broadhurst2018:3
+X faahKO with xcms: peaks, alignment, grouping, gap filling; known FAAH substrates as positive control.
+@33 Cytometry|r
+Q Which cell populations change, measured cell by cell?
+B Fluorescence and metal tags, spillover, autofluorescence, gating.
+M $\mathrm{arcsinh}(x/c)$; compensation as a linear system; self-organising maps; GLMM for abundance; limma on medians.
+S Reporting standard|Lee2008
+S Guidelines|Cossarizza2021 denBraanker2021
+S Spectral cytometry and panels|Nolan2022 Robinson2019 FerrerFont2020 Park2020 Kare2023
+S Spillover and unmixing|Roca2021
+S Mass cytometry|Bendall2011
+S Clustering|VanGassen2015 Quintelier2021 Weber2016 Levine2015
+S Differential analysis|Nowicka2017 Weber2019
+S Batches|VanGassen2020
+R! FlowSOM is among the best methods and by far the fastest|Weber2016
+R! Cluster with FlowSOM; merging clusters by hand is optional but must be reproducible|Nowicka2017
+F Nowicka2017:3 Weber2019:1 denBraanker2021:1 denBraanker2021:3 VanGassen2020:1
+N CATALYST, diffcyt, FlowSOM, flowCore and HDCytoData are missing from the image r: cytolib does not compile with this compiler. This module needs its own image, for example from Bioconda.
+X Bodenmiller BCR-XL with CATALYST and diffcyt, paired by person. Levine 2015 is already in OpenAccess/cytometry and gives manual gates as truth.
+@34 Protein sequence and structure|proteins
+Q What does a protein look like and do, starting from its sequence?
+B Domains, families, folds, active sites, disorder.
+M Profile hidden Markov models; log-odds and E-values; RMSD by singular value decomposition (Kabsch); TM-score, pLDDT and PAE; attention.
+S Databases|UniProt2023 Mistry2021 Varadi2022
+S Substitution matrices|Henikoff1992
+S Family search|Eddy2011 Jones2014 Steinegger2017
+S Structure prediction|Jumper2021 Mirdita2022 Lin2023 Abramson2024
+S Structure search and docking|vanKempen2024 Eberhardt2021
+F Eddy2011:1 Jumper2021:1 Jumper2021:3 Varadi2022:3 vanKempen2024:1
+X Globin HMM against the human proteome compared with BLAST; AlphaFold model of TP53 against crystal 1TUP, with RMSD by hand and pLDDT.
+@35 Functional enrichment|r
+Q What do the changed genes have in common?
+B Pathways, ontologies, annotation bias.
+M Hypergeometric test; running-sum statistic; competitive against self-contained null; variance inflation $1+(m-1)\bar\rho$; length bias.
+S Gene sets|Ashburner2000 Liberzon2015 Gillespie2022
+S Over-representation|Wu2021 Young2010
+S Ranked lists|Subramanian2005 Korotkevich2021
+S Theory|Goeman2007 Wu2012camera
+S Activity of factors and pathways|Badia2022 MullerDott2023
+S Protocol, benchmarks, pitfalls|Reimand2019 Geistlinger2021 Wijesooriya2022
+R! Give the background gene list: 95% of the over-representation analyses surveyed used a wrong one or did not say|Wijesooriya2022
+R! Tests that permute genes are very sensitive to correlation between genes|Wu2012camera
+F Wijesooriya2022:2 Wu2012camera:1 Young2010:2 Badia2022:1
+X airway result of module 14 with known answers: random genes against three backgrounds, swapped labels for ORA, fgsea, camera and fry, activity of the receptor of the drug (NR3C1) by regression, length correction, overlap of sets.
+@36 Networks and multi-omics|r
+Q Which genes work together, and how do layers of data join?
+B Co-expression modules, regulators, driver mutations, layers from DNA to phenotype.
+M Soft threshold $a_{ij}=|r_{ij}|^\beta$, topological overlap; sparse factor analysis; similarity network fusion; tree-based regulator ranking.
+S Co-expression|Zhang2005 Langfelder2008
+S Regulators|HuynhThu2010 Aibar2017
+S Factors|Argelaguet2018 Argelaguet2020
+S Other integration|Rohart2017 Wang2014snf Cantini2021
+S Known interactions|Szklarczyk2023
+S Example data|Ghazalpour2006 Dietrich2018
+F Langfelder2008:1 Argelaguet2018:1 Argelaguet2018:2 HuynhThu2010:1 Cantini2021:1
+X WGCNA of mouse liver and body weight; MOFA on 200 CLL patients, recovering IGHV status and trisomy 12.
+@37 CRISPR screens|crispr
+Q Which genes does a cell need?
+B Cas9 cuts, guides, dropout and enrichment, copy-number toxicity, Perturb-seq.
+M Negative binomial guide test; robust rank aggregation; Bayes factors; precision and recall with reference gene sets.
+S Origin and protocol|Shalem2014 Wang2014 Joung2017
+S Guide design|Doench2016
+S Statistics|Li2014 Hart2016 Wang2019mageck
+S Reference genes|Hart2015
+S Copy-number correction|Meyers2017
+S Single-cell readout|Dixit2016 Replogle2022
+N Module 46 measures the edit itself; this module measures what the cell does afterwards.
+F Li2014:1 Hart2016:1 Hart2016:2 Replogle2022:1
+X MAGeCK demo counts of leukaemia lines: guide and gene tests, ribosomal genes as positive control.
+@38 Machine learning and foundation models|scpy
+Q When does a trained model really predict biology?
+B Regulatory code, homology between chromosomes, variant effects.
+M Convolution as motif scan; attention; cross-entropy; data leakage; AUROC against AUPRC.
+S Pitfalls and reporting|Whalen2022 Kapoor2023 Walsh2021
+S Overview|Eraslan2019
+S Sequence to function|Zhou2015 Kelley2016 Avsec2021 Ji2021
+S Variant effect|Cheng2023 Poplin2018dv
+S Protein models|Lin2023
+S Cell models|Lopez2018 Theodoris2023 Cui2024
+S Independent tests|Kedzierska2025 AhlmannEltze2025
+R! In zero-shot use, Geneformer and scGPT were in some cases outperformed by simpler methods|Kedzierska2025
+R! No tested deep model beat simple baselines for perturbation effects|AhlmannEltze2025
+F Kelley2016:1 Avsec2021:1 AhlmannEltze2025:1 Kedzierska2025:1 Kapoor2023:1
+X k-mer model for CTCF peaks of module 24: random split against split by chromosome, with a shuffled-label control.
+@39 Viral genomics and viromes|viral
+Q Which viruses are in this sample, including the ones nobody has named?
+B Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").
+M Marker genes and a classifier score; completeness from a reference set of viral genomes; gene-sharing networks and clustering; host prediction from CRISPR spacers and k-mer similarity; sensitivity and precision against a mock virome.
+S How a virus is recognised in a contig|Camargo2024 Guo2021
+S Is the piece a whole virus?|Nayfach2021
+S Name it and group it|BinJang2019 Simmonds2017 Camargo2023
+S Which host?|Roux2023
+S Annotate a phage genome|Bouras2023
+S Reference collections|Nayfach2021gvd
+S Sample preparation decides the result|ConceicaoNeto2015
+S Benchmarks|Ho2023 Wu2024 deVries2021 Cook2024
+S Remove the human reads first|Forbes2025
+R? Combining several identification tools raises the false-positive rate, it does not lower it|Wu2024
+R? Report completeness and contamination for every viral genome, as for bacterial MAGs|Nayfach2021
+F Camargo2024:1 Guo2021:1 Nayfach2021:1 Ho2023:2 Wu2024:3 Cook2024:3
+X Run geNomad on the E. coli K-12 genome of module 04: it should find the known prophages, and the five RefSeq phages added as positive controls. CheckV on the results.
+@40 Nanopore sequencing|nanopore
+Q What can a nanopore read that short reads cannot, and how far can we trust it?
+B DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.
+M The signal as a hidden Markov or neural model; CTC loss for basecalling; read identity against reference identity; consensus accuracy against depth; log-likelihood ratio for a modified base.
+S Basecalling, and how good it is|Wick2019 PagesGallego2023
+S Modified bases from the signal|Simpson2017 Flusberg2010
+S Which methylation caller|Liu2021 Yuen2021 Kulkarni2026
+S Direct RNA|Garalde2018 Workman2019 Chen2025
+S Variants from long reads|Zheng2022 Hall2024
+S Assembly from nanopore alone|Koren2024
+S The human genome by long reads|Jain2018 Logsdon2020
+R? Basecalling model and version change the result; state both|Wick2019
+F Wick2019:1 Wick2019:3 PagesGallego2023:2 Liu2021:1 Yuen2021:1 Chen2025:2 Hall2024:2
+X E. coli K-12 on a MinION: read-length and quality distributions, minimap2 against the reference, read identity against consensus identity by depth, and a Flye assembly compared with module 08.
+@41 PacBio HiFi sequencing|assembly
+Q How does reading the same molecule many times make a long read accurate?
+B A circular library, the polymerase going round and round, subreads of one molecule; the kinetics of the polymerase reveal modified bases; full-length transcripts without assembly.
+M Consensus of subreads, accuracy against the number of passes; quality as $Q=-10\log_{10}P(\text{error})$; interpulse duration for methylation; the transformer that replaces the old consensus.
+S Circular consensus|Wenger2019
+S Better consensus by deep learning|Baid2023
+S Methylation from the polymerase|Flusberg2010 Ni2023
+S Full-length transcripts|Shi2023 Guizard2023
+S Assembly with HiFi|Cheng2021 Nurk2022
+R? HiFi quality rises with the number of passes: report the pass distribution, not only the mean quality|Wenger2019
+F Ni2023:1 Shi2023:1 Shi2023:2
+X The E. coli HiFi reads of module 02: quality against pass number, then an hifiasm assembly compared with the Illumina assembly of module 08.
+@42 Multiplexing and demultiplexing|reads
+Q Many samples share one run. How do reads find their sample, and when do they go wrong?
+B Index (barcode) sequences, single and dual indexing, free adapters on patterned flow cells, pooled libraries of very different size.
+M Hamming distance between barcodes and error correction; the hopping rate as a probability; a mixture model that assigns a read to its sample; how a rare sample is harmed most.
+S Why two indexes|Kircher2012
+S Index hopping and how to stop it|Sinha2017 Costello2018
+S Correcting it afterwards|Larsson2018 Farouni2020
+S What it does to results|vanderValk2020
+S Other platforms, other error patterns|Simmons2023 Carroll2025
+R? Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not|Costello2018
+F Kircher2012:1 Kircher2012:3 Costello2018:2 Farouni2020:1 Carroll2025:1
+X Simulate a pool from the HBR/UHR reads of module 14, demultiplex with exact and with one-mismatch barcodes, then add hopping at 0.1%, 1% and 2% and watch what it does to a small sample next to a large one.
+@43 Microscopy and bioimage analysis|imaging
+Q How does a picture of cells become a number you can count on?
+B Light, objectives and resolution; fluorescence, channels, bleed-through, bleaching and background; pixel size and what it can resolve; a cell in an image is a decision, not a fact.
+M An image as a matrix; convolution, filtering and thresholding (Otsu); watershed; a U-net; intersection over union, and the F1 score of segmentation against a hand-drawn truth.
+S Classical tools|Schneider2012 Schindelin2012 Rueden2017 Carpenter2006 Stirling2021
+S Machine learning by hand-drawn examples|Berg2019
+S Deep segmentation|Schmidt2018 Pachitariu2022 Stringer2025 Greenwald2022 Archit2025
+S How well does it really work?|Ma2024
+S Tissue slides|Bankhead2017
+S Following cells over time|Tinevez2017 Ershov2022
+S Quality of the microscope itself|Boehm2021 Nelson2021 Montero2021
+S Formats, metadata and archives|Moore2021 Moore2023 Allan2012 Sarkans2021 Rigano2021 Williams2017 Hartley2022
+R? Report objective, pixel size, channels, exposure and every processing step: most papers do not|Montero2021
+F Carpenter2006:1 Stirling2021:2 Pachitariu2022:1 Stringer2025:2 Archit2025:1 Bankhead2017:1 Moore2023:1 Rigano2021:1
+X BBBC039 nuclei with hand-drawn masks: Otsu plus watershed against Cellpose and StarDist, scored by intersection over union and by F1; then count how the cell count changes with the threshold.
+@44 Image-based profiling (Cell Painting)|profiling
+Q Can the look of a cell say what was done to it?
+B Six dyes, eight organelles, one assay; a morphological fingerprint; batch and plate effects; the edge of the plate is different.
+M Thousands of features per cell; aggregation to a well profile; normalisation against the controls on the same plate; whitening and correlation between profiles; nearest neighbours as a prediction of mechanism.
+S The assay|Bray2016 Cimini2023
+S How to analyse it|Caicedo2017 Serrano2025
+S Public data|Bray2017 Chandrasekaran2024
+S Learned instead of measured features|Moshkov2024
+R? Normalise against the controls on the same plate; otherwise the plate is the strongest signal|Caicedo2017
+F Caicedo2017:1 Caicedo2017:4 Bray2017:1 Chandrasekaran2024:4 Moshkov2024:1
+X One BBBC021 plate: CellProfiler features, well profiles, normalisation against DMSO, then nearest-neighbour prediction of the mechanism, scored leaving one compound out.
+@45 Multiplexed tissue imaging|imaging
+Q How do we see forty proteins at once, in the tissue, and read the neighbourhood of each cell?
+B Metal-tagged or barcoded antibodies, cycles of staining, ablation; the tissue stays whole, so position means something.
+M Stitching and registration; spillover between metal channels; segmentation into cells; expression per cell as the mean inside the mask; neighbourhood graphs and permutation tests for cell types sitting together.
+S Technologies|Giesen2014 Goltsev2018
+S Pipelines|Schapiro2022 Windhager2023
+S Noise|Lu2023
+S Segmentation for tissue|Greenwald2022 Sankaranarayanan2025
+S Neighbourhoods|Patrick2023
+S Data structures|Marconato2025
+S Where the field stands|Bussi2024
+R? Segmentation errors mix neighbouring cells, so a marker can appear in the wrong cell type|Sankaranarayanan2025
+F Goltsev2018:1 Goltsev2018:4 Lu2023:1 Marconato2025:1
+X Still to be fixed with the data set: segment, measure per cell, cluster into cell types, then test which types sit next to each other against a permutation null.
+@46 CRISPR editing outcomes|editing
+Q Was the edit made, in how many cells, and what else was hit?
+B Cut and repair (NHEJ and HDR), indels, base editors, prime editors, large unintended deletions, off-targets, mosaics.
+M Alignment of amplicon reads to the expected sequence; the indel spectrum; editing efficiency as a proportion with a confidence interval; sequence decomposition from a Sanger trace; off-target score models.
+S Guide design|Concordet2018 Doench2016 Listgarten2018
+S Editing from amplicon reads|Clement2019 Labun2019
+S From a Sanger trace|Brinkman2014 Brinkman2018 Kluesner2018
+S Base and prime editing|Komor2016 Gaudelli2017 Anzalone2019
+S Off-targets, measured|Tsai2015 Tsai2017 Kleinstiver2016
+S What the short reads miss|Park2022
+R? Amplicon reads miss large deletions, because the primer site is gone|Park2022
+F Labun2019:1 Brinkman2014:1 Concordet2018:1 Park2022:2
+X The CRISPResso2 test amplicons: efficiency and indel spectrum for an edited and an unedited sample, with a confidence interval, and the unedited sample as the false-positive check.
+@47 Integrative epigenomics|chromatin
+Q Many marks, one genome. How do they become a map of what each piece does?
+B Histone marks and what they usually mean; promoters, enhancers, insulators, repressed and quiescent chromatin; the same DNA, different states in different cells.
+M A multivariate hidden Markov model over binarised marks; emission and transition matrices; choosing the number of states; imputation of a missing mark; enrichment of a state in annotated features.
+S Reference collections|Roadmap2015 ENCODE2012 ENCODE2020
+S Segmentation into states|Ernst2012 Ernst2017 Hoffman2012 Hoffman2013
+S When a mark is missing|Ernst2015
+S Many data sets at once|Vu2022
+S Regulatory elements as a registry|Moore2026
+S From states to disease loci|Boix2021
+R? A state is named by what it overlaps, not by what it does; the name is a hypothesis|Ernst2017
+F Hoffman2013:1 Vu2022:1 Vu2022:2 Boix2021:1
+X ChromHMM on GM12878 chr20-22 with the ChIP-seq of module 24 plus three histone marks: learn a 10-state model, name the states by their overlap with promoters and enhancers, and compare with the published Roadmap segmentation E116.
+@48 Affinity proteomics: Olink|r
+Q Which proteins in blood change, when they are measured with pairs of antibodies and not with a mass spectrometer?
+B The proximity extension assay: two antibodies with a DNA tail bind the same protein, the tails meet, a polymerase makes a new piece of DNA, and qPCR or sequencing counts it. Plasma proteins from very rare to very common, dilution blocks, proteins that leak from tissue. Why two platforms can disagree on the same protein: epitopes, isoforms, changed amino acids. SomaScan as the other affinity method (one modified DNA strand for each protein).
+M NPX $= \log_2$(counts / extension control) minus the median of the plate controls; intensity normalisation; bridge samples between runs; limit of detection as mean plus 3 standard deviations of the blanks; coefficient of variation from doubles; linear and mixed models for repeated samples; Spearman correlation between platforms.
+S The assay|Lundberg2011 Assarsson2014
+S Read-out by sequencing, NPX and normalisation|Wik2021
+S Large studies: quality control, doubles, protein QTL|Sun2023
+S Compare platforms|Eldjarn2023 Gold2010
+S Example data|Filbin2021
+R! NPX is a relative value on a log2 scale: compare one protein between samples, never two proteins with each other|Wik2021
+R! Olink and SomaScan agree only partly (median Spearman correlation 0.33 for 1,848 matched assays), so confirm a finding with a second method|Eldjarn2023
+R? Spread cases and controls over all plates, and measure the same bridge samples again in each new run|Wik2021
+R? Report how many samples lie under the limit of detection for each protein; do not delete these values without a word|Sun2023
+F Assarsson2014:1 Lundberg2011:1 Sun2023:1 Eldjarn2023:1
+N Module 31 measures proteins with a mass spectrometer, module 13 explains QTL and colocalisation, module 33 measures single cells with antibodies.
+X Done in two lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
+@49 Epigenome with nanopore reads|nanopore
+Q One long DNA molecule carries its sequence, its methylation and, after a trick in the lab, its open chromatin and its bound proteins. How do we read all of this from the same molecule?
+B 5mC and 5hmC stay on the DNA because nothing is copied and no bisulfite is used; the two parental copies told apart on one read; imprinted genes; enzymes that write a mark on open DNA (GpC or adenine) or next to one protein; repeats and centromeres that short reads cannot reach.
+M From the raw signal to a probability for each base (hidden Markov model, neural network); the threshold on this probability and its two kinds of error; share of methylated reads as a binomial number with its interval; phasing as a vote over heterozygous positions; difference between the two copies as a test on reads; runs of protected letters as footprints on one molecule.
+S Modified bases from the signal|Simpson2017 Rand2017
+S How good are the calls|Yuen2021 Liu2021 Sigurpalsdottir2024 Kulkarni2026
+S Methylation of each parental copy|Akbari2021 Kolmogorov2023
+S Look at single molecules|Cheetham2022
+S Open chromatin and methylation on one molecule|Lee2020nano Shipony2020 Stergachis2020
+S Where a protein sits, on long molecules|Altemose2022
+S Regions that short reads cannot reach|Gershman2022
+R! The pore chemistry and the version of the basecalling model change the methylation calls; state both|Sigurpalsdottir2024
+R! When an enzyme writes the mark, sequence a control with a general antibody and one without treatment|Altemose2022
+R? About 12 reads per site and sample are advised, 20 or more are better|Sigurpalsdottir2024
+R? Compare the methylation shares with a second method on the same sample before trusting small differences|Sigurpalsdottir2024
+F Akbari2021:1 Akbari2021:3 Sigurpalsdottir2024:1 Sigurpalsdottir2024:3
+N Module 40 explains the nanopore itself, basecalling and direct RNA. Module 26 has bisulfite sequencing and arrays, module 25 ATAC-seq, module 24 ChIP-seq. This module needs 40 first. RNA modifications read directly by nanopore belong to module 40. The tools for modified bases of Oxford Nanopore (Dorado, modkit) have no original paper in this list; cite their documentation and version when the lesson is built.
+X Planned as Jupyter lessons. (a) A small region of a public human sample with modified-base calls, read from the remote file and not downloaded as a whole: thresholds, methylation shares, comparison with bisulfite or enzymatic data of the same sample. (b) The two parental copies: phasing, an imprinted region as the known answer. (c) Open chromatin on single molecules around CTCF sites, checked against modules 24 and 25. The data sets are chosen and their sizes checked when the module is built.

@@ -1,0 +1,12 @@
+name: nanopore
+channels: [conda-forge, bioconda]
+dependencies:
+  - minimap2
+  - samtools
+  - nanoplot
+  - clair3
+  - flye
+  - medaka
+  - modkit
+  - pycoqc
+  - seqkit

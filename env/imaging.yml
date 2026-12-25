@@ -1,0 +1,17 @@
+name: imaging
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - scikit-image
+  - cellpose
+  - stardist
+  - tifffile
+  - zarr
+  - napari-base
+  - imagecodecs
+  - numpy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - opencv

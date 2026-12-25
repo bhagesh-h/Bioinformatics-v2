@@ -1,0 +1,26 @@
+name: reads
+channels: [conda-forge, bioconda]
+dependencies:
+  - fastqc
+  - fastp
+  - cutadapt
+  - multiqc
+  - seqkit
+  - nanoplot
+  - samtools
+  - bcftools
+  - bwa
+  - bwa-mem2
+  - bowtie2
+  - minimap2
+  - bedtools
+  - star
+  - salmon
+  - kallisto
+  - hisat2
+  - subread
+  - stringtie
+  - gffread
+  - gffcompare
+  - umi_tools
+  - mosdepth

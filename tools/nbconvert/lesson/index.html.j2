@@ -1,0 +1,67 @@
+{#- Page layout of all Jupyter lessons: the look of the R Markdown pages, with floating contents.
+    Used by tools/render.sh. Styles: static/theme.css (the theme itself), static/lesson.css, static/highlight.css -#}
+{%- extends 'classic/base.html.j2' -%}
+{% from 'mathjax.html.j2' import mathjax %}
+
+{%- block header -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ nb.cells[0].source.split('\n')[0] | replace('# ', '') | escape_html }}</title>
+{{ resources.include_css("static/theme.css") }}
+{{ resources.include_css("static/highlight.css") }}
+{{ resources.include_css("static/lesson.css") }}
+{{ mathjax(resources.mathjax_url) }}
+</head>
+{%- endblock header -%}
+
+{% block body_header %}
+<body>
+<div class="container-fluid main-container">
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3"><nav id="TOC" class="tocify" aria-label="Contents"></nav></div>
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+{% endblock body_header %}
+
+{% block body_footer %}
+</div>
+</div>
+</div>
+<script>
+(function () {
+  var h1 = document.querySelector('.toc-content h1'); if (h1) h1.className = 'title';
+  document.querySelectorAll('.toc-content table').forEach(function (t) { t.removeAttribute('border'); t.className = 'table table-condensed'; });
+  document.querySelectorAll('.toc-content details').forEach(function (d) {            // solutions that run over several cells: fold them together
+    var cell = d.closest('.cell'), next; if (!cell || d.children.length > 1) return;
+    while (d.nextSibling && d.nextSibling.nodeName !== 'H2') d.appendChild(d.nextSibling);
+    if (d.nextSibling) return;
+    while ((next = cell.nextElementSibling) && !next.querySelector('h2')) d.appendChild(next);
+    var h = next && next.querySelector('h2'); while (h && h.previousSibling) { var n = h.previousSibling; h.parentNode.removeChild(n); (d.tail = d.tail || []).unshift(n); }
+    (d.tail || []).forEach(function (n) { d.appendChild(n); });
+  });
+  var toc = document.getElementById('TOC'), list = document.createElement('ul'), items = [];
+  document.querySelectorAll('.toc-content h2').forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var li = document.createElement('li'), a = document.createElement('a'), copy = h.cloneNode(true);
+    copy.querySelectorAll('.anchor-link').forEach(function (x) { x.remove(); });
+    a.className = 'list-group-item'; a.href = '#' + encodeURIComponent(h.id); a.textContent = copy.textContent.trim();
+    li.appendChild(a); list.appendChild(li); items.push({ h: h, a: a });
+  });
+  toc.appendChild(list);
+  function mark() {
+    var now = items[0], end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    items.forEach(function (x) { if (x.h.getBoundingClientRect().top < 80) now = x; });
+    if (end && window.scrollY > 0) now = items[items.length - 1];
+    items.forEach(function (x) { x.a.classList.toggle('active', x === now); });
+  }
+  if (items.length) { window.addEventListener('scroll', mark, { passive: true }); mark(); }
+})();
+</script>
+</body>
+{% endblock body_footer %}
+
+{% block footer %}
+</html>
+{% endblock footer %}

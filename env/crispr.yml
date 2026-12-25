@@ -1,0 +1,4 @@
+name: crispr
+channels: [conda-forge, bioconda]
+dependencies:
+  - mageck

@@ -1,0 +1,15 @@
+name: proteins
+channels: [conda-forge, bioconda]
+dependencies:
+  - hmmer
+  - mmseqs2
+  - foldseek
+  - blast
+  - sage-proteomics
+  - biopython
+  - python
+  - numpy
+  - pandas
+  - scipy
+  - mafft
+  - mirdeep2

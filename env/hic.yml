@@ -1,0 +1,17 @@
+name: hic
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - cooler=0.10.*      # cooltools 0.7.1 does not work with cooler 0.12: slices of the expected matrix are cut, eigs_cis and dots fail
+  - cooltools
+  - pairtools
+  - bioframe
+  - numpy
+  - pandas=2.*         # cooltools 0.7.1 stops with pandas 3 when a group of pixels is empty (dots)
+  - scipy
+  - matplotlib-base
+  - nbconvert
+  - nbclient
+  - ipykernel
+  - bwa
+  - samtools

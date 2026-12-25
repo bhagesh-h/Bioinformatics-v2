@@ -1,0 +1,2 @@
+# Rendered pages are generated files: do not show them in comparisons or language statistics
+*.html linguist-generated=true

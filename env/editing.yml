@@ -1,0 +1,7 @@
+name: editing
+channels: [conda-forge, bioconda]
+dependencies:
+  - crispresso2
+  - fastp
+  - seqkit
+  - samtools

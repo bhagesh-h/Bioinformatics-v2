@@ -1,0 +1,4 @@
+name: footprint
+channels: [conda-forge, bioconda]
+dependencies:
+  - tobias

@@ -1,0 +1,659 @@
+# key|modules|role|year|title   (role: protocol, original, benchmark, guideline, review, resource, data, statistics)
+Ewels2020|01|original|2020|The nf-core framework for community-curated bioinformatics pipelines
+DiTommaso2017|01|original|2017|Nextflow enables reproducible computational workflows
+Molder2021|01|original|2021|Sustainable data analysis with Snakemake
+Gruning2018|01|original|2018|Bioconda: sustainable and comprehensive software distribution for the life sciences
+daVeigaLeprevost2017|01|original|2017|BioContainers: an open-source and community-driven framework for software standardization
+Kurtzer2017|01|original|2017|Singularity: Scientific containers for mobility of compute
+Wilkinson2016|01|guideline|2016|The FAIR Guiding Principles for scientific data management and stewardship
+Sandve2013|01|guideline|2013|Ten Simple Rules for Reproducible Computational Research
+Wilson2017|01|guideline|2017|Good enough practices in scientific computing
+Noble2009|01|guideline|2009|A Quick Guide to Organizing Computational Biology Projects
+Huber2015|01|original|2015|Orchestrating high-throughput genomic analysis with Bioconductor
+Bentley2008|02|original|2008|Accurate whole human genome sequencing using reversible terminator chemistry
+Eid2009|02|original|2009|Real-time DNA sequencing from single polymerase molecules
+Wenger2019|02,07|original|2019|Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome
+Jain2018|02|original|2018|Nanopore sequencing and assembly of a human genome with ultra-long reads
+Goodwin2016|02|review|2016|Coming of age: ten years of next-generation sequencing technologies
+Logsdon2020|02|review|2020|Long-read human genome sequencing and its applications
+Lander1988|02|statistics|1988|Genomic mapping by fingerprinting random clones: a mathematical analysis
+Sims2014|02|guideline|2014|Sequencing depth and coverage: key considerations in genomic analyses
+Kivioja2012|02|original|2012|Counting absolute numbers of molecules using unique molecular identifiers
+Smith2017umi|02,19|original|2017|UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy
+Ewing1998|03|statistics|1998|Base-calling of automated sequencer traces using phred. II. Error probabilities
+Cock2010|03|resource|2010|The Sanger FASTQ file format for sequences with quality scores, and the Solexa/Illumina FASTQ variants
+Bolger2014|03|original|2014|Trimmomatic: a flexible trimmer for Illumina sequence data
+Chen2018|03|original|2018|fastp: an ultra-fast all-in-one FASTQ preprocessor
+Ewels2016|03|original|2016|MultiQC: summarize analysis results for multiple tools and samples in a single report
+Williams2016|03,14|benchmark|2016|Trimming of sequence reads alters RNA-Seq gene expression estimates
+Liao2020|03,14|benchmark|2020|Read trimming is not required for mapping and quantification of RNA-seq reads at the gene level
+DeCoster2018|03|original|2018|NanoPack: visualizing and processing long-read sequencing data
+Needleman1970|04|original|1970|A general method applicable to the search for similarities in the amino acid sequence of two proteins
+Smith1981|04|original|1981|Identification of common molecular subsequences
+Altschul1990|04|original|1990|Basic local alignment search tool
+Altschul1997|04|original|1997|Gapped BLAST and PSI-BLAST: a new generation of protein database search programs
+Li2009bwa|04|original|2009|Fast and accurate short read alignment with Burrows-Wheeler transform
+Li2013|04|original|2013|Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM
+Langmead2012|04|original|2012|Fast gapped-read alignment with Bowtie 2
+Li2018|04|original|2018|Minimap2: pairwise alignment for nucleotide sequences
+Li2009sam|04|original|2009|The Sequence Alignment/Map format and SAMtools
+Danecek2021|04|original|2021|Twelve years of SAMtools and BCFtools
+Robinson2011|04|original|2011|Integrative genomics viewer
+Quinlan2010|04|original|2010|BEDTools: a flexible suite of utilities for comparing genomic features
+Vasimuddin2019|04|original|2019|Efficient Architecture-Aware Acceleration of BWA-MEM for Multicore Systems
+DePristo2011|05|original|2011|A framework for variation discovery and genotyping using next-generation DNA sequencing data
+McKenna2010|05|original|2010|The Genome Analysis Toolkit: a MapReduce framework for analyzing next-generation DNA sequencing data
+VanderAuwera2013|05|protocol|2013|From FastQ data to high confidence variant calls: the Genome Analysis Toolkit best practices pipeline
+Poplin2018gatk|05|original|2018|Scaling accurate genetic variant discovery to tens of thousands of samples
+Poplin2018dv|05,38|original|2018|A universal SNP and small-indel variant caller using deep neural networks
+Zook2019|05|resource|2019|An open resource for accurately benchmarking small variant and reference calls
+Wagner2022|05|resource|2022|Benchmarking challenging small variants with linked and long reads
+Krusche2019|05|guideline|2019|Best practices for benchmarking germline small-variant calls in human genomes
+Olson2022|05|benchmark|2022|PrecisionFDA Truth Challenge V2: Calling variants from short and long reads in difficult-to-map regions
+Li2011|05|statistics|2011|A statistical framework for SNP calling, mutation discovery, association mapping and population genetical parameter estimation from sequencing data
+Danecek2011|05|resource|2011|The variant call format and VCFtools
+McLaren2016|05|original|2016|The Ensembl Variant Effect Predictor
+Cingolani2012|05|original|2012|A program for annotating and predicting the effects of single nucleotide polymorphisms, SnpEff: SNPs in the genome of Drosophila melanogaster strain w1118; iso-2; iso-3
+Karczewski2020|05|resource|2020|The mutational constraint spectrum quantified from variation in 141,456 humans
+Richards2015|05|guideline|2015|Standards and guidelines for the interpretation of sequence variants: a joint consensus recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology
+Koboldt2020|05,06|guideline|2020|Best practices for variant calling in clinical sequencing
+Cibulskis2013|06|original|2013|Sensitive detection of somatic point mutations in impure and heterogeneous cancer samples
+Benjamin2019|06|original|2019|Calling Somatic SNVs and Indels with Mutect2
+Kim2018|06|original|2018|Strelka2: fast and accurate calling of germline and somatic variants
+Fang2021|06|resource|2021|Establishing community reference samples, data and call sets for benchmarking cancer mutation detection using whole-genome sequencing
+Xiao2021|06|benchmark|2021|Toward best practice in cancer mutation detection with whole-genome and whole-exome sequencing
+Alexandrov2020|06|resource|2020|The repertoire of mutational signatures in human cancer
+Alexandrov2013|06|original|2013|Signatures of mutational processes in human cancer
+Li2017amp|06|guideline|2017|Standards and Guidelines for the Interpretation and Reporting of Sequence Variants in Cancer: A Joint Consensus Recommendation of the Association for Molecular Pathology, American Society of Clinical Oncology, and College of American Pathologists
+Mayakonda2018|06|original|2018|Maftools: efficient and comprehensive analysis of somatic variants in cancer
+Carter2012|06|original|2012|Absolute quantification of somatic DNA alterations in human cancer
+Roth2014|06|original|2014|PyClone: statistical inference of clonal population structure in cancer
+Talevich2016|07|original|2016|CNVkit: Genome-Wide Copy Number Detection and Visualization from Targeted DNA Sequencing
+Chen2016|07|original|2016|Manta: rapid detection of structural variants and indels for germline and cancer sequencing applications
+Rausch2012|07|original|2012|DELLY: structural variant discovery by integrated paired-end and split-read analysis
+Sedlazeck2018|07|original|2018|Accurate detection of complex structural variations using single-molecule sequencing
+Smolka2024|07|original|2024|Detection of mosaic and population-level structural variants with Sniffles2
+Zook2020|07|resource|2020|A robust benchmark for detection of germline large deletions and insertions
+Mahmoud2019|07|review|2019|Structural variant calling: the long and the short of it
+English2022|07|original|2022|Truvari: refined structural variant comparison preserves allelic diversity
+Olshen2004|07|statistics|2004|Circular binary segmentation for the analysis of array-based DNA copy number data
+Collins2020|07|resource|2020|A structural variation reference for medical and population genetics
+Pevzner2001|08|statistics|2001|An Eulerian path approach to DNA fragment assembly
+Bankevich2012|08|original|2012|SPAdes: a new genome assembly algorithm and its applications to single-cell sequencing
+Cheng2021|08|original|2021|Haplotype-resolved de novo assembly using phased assembly graphs with hifiasm
+Kolmogorov2019|08|original|2019|Assembly of long, error-prone reads using repeat graphs
+Gurevich2013|08|original|2013|QUAST: quality assessment tool for genome assemblies
+Simao2015|08|original|2015|BUSCO: assessing genome assembly and annotation completeness with single-copy orthologs
+Manni2021|08|original|2021|BUSCO Update: Novel and Streamlined Workflows along with Broader and Deeper Phylogenetic Coverage for Scoring of Eukaryotic, Prokaryotic, and Viral Genomes
+Rhie2020|08|original|2020|Merqury: reference-free quality, completeness, and phasing assessment for genome assemblies
+Rhie2021|08|guideline|2021|Towards complete and error-free genome assemblies of all vertebrate species
+Nurk2022|08|resource|2022|The complete sequence of a human genome
+Wick2017|08|original|2017|Unicycler: Resolving bacterial genome assemblies from short and long sequencing reads
+Marcais2011|08|original|2011|A fast, lock-free approach for efficient parallel counting of occurrences of k-mers
+Ranallo2020|08|original|2020|GenomeScope 2.0 and Smudgeplot for reference-free profiling of polyploid genomes
+Liao2023|08|resource|2023|A draft human pangenome reference
+Seemann2014|09|original|2014|Prokka: rapid prokaryotic genome annotation
+Schwengers2021|09|original|2021|Bakta: rapid and standardized annotation of bacterial genomes via alignment-free sequence identification
+Hyatt2010|09|original|2010|Prodigal: prokaryotic gene recognition and translation initiation site identification
+Stanke2003|09|original|2003|Gene prediction with a hidden Markov model and a new intron submodel
+Gabriel2024|09|original|2024|BRAKER3: Fully automated genome annotation using RNA-seq and protein evidence with GeneMark-ETP, AUGUSTUS, and TSEBRA
+Yandell2012|09|review|2012|A beginner's guide to eukaryotic genome annotation
+Frankish2021|09|resource|2021|GENCODE 2021
+Burge1997|09|statistics|1997|Prediction of complete gene structures in human genomic DNA
+Tatusova2016|09|original|2016|NCBI prokaryotic genome annotation pipeline
+Felsenstein1981|10|statistics|1981|Evolutionary trees from DNA sequences: a maximum likelihood approach
+Felsenstein1985|10|statistics|1985|Confidence limits on phylogenies: an approach using the bootstrap
+Saitou1987|10|original|1987|The neighbor-joining method: a new method for reconstructing phylogenetic trees
+Katoh2013|10|original|2013|MAFFT multiple sequence alignment software version 7: improvements in performance and usability
+Minh2020|10|original|2020|IQ-TREE 2: New Models and Efficient Methods for Phylogenetic Inference in the Genomic Era
+Kalyaanamoorthy2017|10|original|2017|ModelFinder: fast model selection for accurate phylogenetic estimates
+Hoang2018|10|original|2018|UFBoot2: Improving the Ultrafast Bootstrap Approximation
+Kozlov2019|10|original|2019|RAxML-NG: a fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference
+Bouckaert2019|10|original|2019|BEAST 2.5: An advanced software platform for Bayesian evolutionary analysis
+Kapli2020|10|review|2020|Phylogenetic tree building in the genomic age
+Chiari2012|10|data|2012|Phylogenomic analyses support the position of turtles as the sister group of birds and crocodiles (Archosauria)
+Capella2009|10|original|2009|trimAl: a tool for automated alignment trimming in large-scale phylogenetic analyses
+Patterson2006|11|statistics|2006|Population structure and eigenanalysis
+Price2006|11,12|original|2006|Principal components analysis corrects for stratification in genome-wide association studies
+Alexander2009|11|original|2009|Fast model-based estimation of ancestry in unrelated individuals
+Pritchard2000|11|original|2000|Inference of population structure using multilocus genotype data
+Weir1984|11|statistics|1984|Estimating F-statistics for the analysis of population structure
+Tajima1989|11|statistics|1989|Statistical method for testing the neutral mutation hypothesis by DNA polymorphism
+Auton2015|11|resource|2015|A global reference for human genetic variation
+Bhatia2013|11|statistics|2013|Estimating and interpreting FST: the impact of rare variants
+Lawson2018|11|guideline|2018|A tutorial on how not to over-interpret STRUCTURE and ADMIXTURE bar plots
+Korneliussen2014|11|original|2014|ANGSD: Analysis of Next Generation Sequencing Data
+Kelleher2016|11|original|2016|Efficient Coalescent Simulation and Genealogical Analysis for Large Sample Sizes
+Marees2018|12|protocol|2018|A tutorial on conducting genome-wide association studies: Quality control and statistical analysis
+Anderson2010|12|protocol|2010|Data quality control in genetic case-control association studies
+Purcell2007|12|original|2007|PLINK: a tool set for whole-genome association and population-based linkage analyses
+Chang2015|12|original|2015|Second-generation PLINK: rising to the challenge of larger and richer datasets
+Uffelmann2021|12|review|2021|Genome-wide association studies
+Mbatchou2021|12|original|2021|Computationally efficient whole-genome regression for quantitative and binary traits
+Zhou2018|12|original|2018|Efficiently controlling for case-control imbalance and sample relatedness in large-scale genetic association studies
+Devlin1999|12|statistics|1999|Genomic control for association studies
+Das2016|12|original|2016|Next-generation genotype imputation service and methods
+Browning2018|12|original|2018|A One-Penny Imputed Genome from Next-Generation Reference Panels
+Bycroft2018|12|resource|2018|The UK Biobank resource with deep phenotyping and genomic data
+Winkler2014|12|protocol|2014|Quality control and conduct of genome-wide association meta-analyses
+Willer2010|12|original|2010|METAL: fast and efficient meta-analysis of genomewide association scans
+BulikSullivan2015|13|original|2015|LD Score regression distinguishes confounding from polygenicity in genome-wide association studies
+Wang2020|13|original|2020|A simple new approach to variable selection in regression, with application to genetic fine mapping
+Zou2022|13|original|2022|Fine-mapping from summary data with the "Sum of Single Effects" model
+Giambartolomei2014|13|original|2014|Bayesian test for colocalisation between pairs of genetic association studies using summary statistics
+Choi2020|13|protocol|2020|Tutorial: a guide to performing polygenic risk score analyses
+Prive2020|13|original|2020|LDpred2: better, faster, stronger
+Hemani2018|13|original|2018|The MR-Base platform supports systematic causal inference across the human phenome
+Burgess2019|13|guideline|2019|Guidelines for performing Mendelian randomization investigations: update for summer 2023
+Skrivankova2021|13|guideline|2021|Strengthening the Reporting of Observational Studies in Epidemiology Using Mendelian Randomization: The STROBE-MR Statement
+Bowden2015|13|original|2015|Mendelian randomization with invalid instruments: effect estimation and bias detection through Egger regression
+GTEx2020|13|resource|2020|The GTEx Consortium atlas of genetic regulatory effects across human tissues
+Vosa2021|13|resource|2021|Large-scale cis- and trans-eQTL analyses identify thousands of genetic loci and polygenic scores that regulate blood gene expression
+Watanabe2017|13|original|2017|Functional mapping and annotation of genetic associations with FUMA
+Wand2021|13|guideline|2021|Improving reporting standards for polygenic scores in risk prediction studies
+VanderHarst2018|13|data|2018|Identification of 64 Novel Genetic Loci Provides an Expanded View on the Genetic Architecture of Coronary Artery Disease
+Mortazavi2008|14|original|2008|Mapping and quantifying mammalian transcriptomes by RNA-Seq
+Conesa2016|14|guideline|2016|A survey of best practices for RNA-seq data analysis
+Dobin2013|14|original|2013|STAR: ultrafast universal RNA-seq aligner
+Patro2017|14|original|2017|Salmon provides fast and bias-aware quantification of transcript expression
+Bray2016|14|original|2016|Near-optimal probabilistic RNA-seq quantification
+Kim2019|14|original|2019|Graph-based genome alignment and genotyping with HISAT2 and HISAT-genotype
+Liao2014|14|original|2014|featureCounts: an efficient general purpose program for assigning sequence reads to genomic features
+Soneson2015|14|original|2015|Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences
+Love2014|14|original|2014|Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2
+Robinson2010|14|original|2010|edgeR: a Bioconductor package for differential expression analysis of digital gene expression data
+Robinson2010tmm|14|statistics|2010|A scaling normalization method for differential expression analysis of RNA-seq data
+Law2014|14|original|2014|voom: precision weights unlock linear model analysis tools for RNA-seq read counts
+Love2015|14|protocol|2015|RNA-Seq workflow: gene-level exploratory analysis and differential expression
+Chen2016edger|14|protocol|2016|From reads to genes to pathways: differential expression analysis of RNA-Seq experiments using Rsubread and the edgeR quasi-likelihood pipeline
+Law2016|14|protocol|2016|RNA-seq analysis is easy as 1-2-3 with limma, Glimma and edgeR
+Schurch2016|14|benchmark|2016|How many biological replicates are needed in an RNA-seq experiment and which differential expression tool should you use?
+Himes2014|14,35|data|2014|RNA-Seq transcriptome profiling identifies CRISPLD2 as a glucocorticoid responsive gene that modulates cytokine function in airway smooth muscle cells
+Zhu2019|14|statistics|2019|Heavy-tailed prior distributions for sequence count data: removing the noise and preserving large differences
+Li2022|14|benchmark|2022|Exaggerated false positives by popular differential expression methods when analyzing human population samples
+Ritchie2015|14,18|original|2015|limma powers differential expression analyses for RNA-sequencing and microarray studies
+Benjamini1995|14|statistics|1995|Controlling the false discovery rate: a practical and powerful approach to multiple testing
+Anders2012|15|original|2012|Detecting differential usage of exons from RNA-seq data
+Shen2014|15|original|2014|rMATS: robust and flexible detection of differential alternative splicing from replicate RNA-Seq data
+Pertea2015|15|original|2015|StringTie enables improved reconstruction of a transcriptome from RNA-seq reads
+Pertea2016|15|protocol|2016|Transcript-level expression analysis of RNA-seq experiments with HISAT, StringTie and Ballgown
+Li2018leafcutter|15|original|2018|Annotation-free quantification of RNA splicing using LeafCutter
+Love2018|15|protocol|2018|Swimming downstream: statistical analysis of differential transcript usage following Salmon quantification
+PardoPalacios2024|15|benchmark|2024|Systematic assessment of long-read RNA-seq methods for transcript identification and quantification
+Chen2023bambu|15|original|2023|Context-aware transcript quantification from long-read RNA-seq data with Bambu
+Tardaguila2018|15|original|2018|SQANTI: extensive characterization of long-read transcript sequences for quality control in full-length transcriptome identification and quantification
+Haas2013|15|protocol|2013|De novo transcript sequence reconstruction from RNA-seq using the Trinity platform for reference generation and analysis
+Friedlander2012|16|original|2012|miRDeep2 accurately identifies known and hundreds of novel microRNA genes in seven animal clades
+Kozomara2019|16|resource|2019|miRBase: from microRNA sequences to function
+Fromm2022|16|resource|2022|MirGeneDB 2.1: toward a complete sampling of all major animal phyla
+Bartel2018|16|review|2018|Metazoan MicroRNAs
+Potla2021|16|guideline|2021|A bioinformatics approach to microRNA-sequencing analysis
+Agarwal2015|16|original|2015|Predicting effective microRNA target sites in mammalian mRNAs
+Ingolia2009|17|original|2009|Genome-wide analysis in vivo of translation with nucleotide resolution using ribosome profiling
+Ingolia2012|17|protocol|2012|The ribosome profiling strategy for monitoring translation in vivo by deep sequencing of ribosome-protected mRNA fragments
+Lauria2018|17|original|2018|riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data
+VanNostrand2016|17|original|2016|Robust transcriptome-wide discovery of RNA-binding protein binding sites with enhanced CLIP (eCLIP)
+VanNostrand2020|17|guideline|2020|Principles of RNA processing from analysis of enhanced CLIP maps for 150 RNA binding proteins
+Xiao2016|17|original|2016|Genome-wide assessment of differential translations with ribosome profiling data
+Dominissini2012|17|original|2012|Topology of the human and mouse m6A RNA methylomes revealed by m6A-seq
+Chothani2019|17|original|2019|deltaTE: Detection of Translationally Regulated Genes by Integrative Analysis of Ribo-seq and RNA-seq Data
+Irizarry2003|18|original|2003|Exploration, normalization, and summaries of high density oligonucleotide array probe level data
+Smyth2004|18,14|statistics|2004|Linear models and empirical bayes methods for assessing differential expression in microarray experiments
+Bolstad2003|18|statistics|2003|A comparison of normalization methods for high density oligonucleotide array data based on variance and bias
+Klaus2018|18|protocol|2018|An end to end workflow for differential gene expression using Affymetrix microarrays
+Johnson2007|18|statistics|2007|Adjusting batch effects in microarray expression data using empirical Bayes methods
+Leek2010|18|review|2010|Tackling the widespread and critical impact of batch effects in high-throughput data
+Heumos2023|19,21|guideline|2023|Best practices for single-cell analysis across modalities
+Luecken2019|19|guideline|2019|Current best practices in single-cell RNA-seq analysis: a tutorial
+Amezquita2020|19|protocol|2020|Orchestrating single-cell analysis with Bioconductor
+Macosko2015|19|original|2015|Highly Parallel Genome-wide Expression Profiling of Individual Cells Using Nanoliter Droplets
+Zheng2017|19|original|2017|Massively parallel digital transcriptional profiling of single cells
+Wolf2018|19|original|2018|SCANPY: large-scale single-cell gene expression data analysis
+Hao2021|19,21|original|2021|Integrated analysis of multimodal single-cell data
+Lun2019|19|original|2019|EmptyDrops: distinguishing cells from empty droplets in droplet-based single-cell RNA sequencing data
+Wolock2019|19|original|2019|Scrublet: Computational Identification of Cell Doublets in Single-Cell Transcriptomic Data
+Young2020|19|original|2020|SoupX removes ambient RNA contamination from droplet-based single-cell RNA sequencing data
+Traag2019|19|original|2019|From Louvain to Leiden: guaranteeing well-connected communities
+Hafemeister2019|19|statistics|2019|Normalization and variance stabilization of single-cell RNA-seq data using regularized negative binomial regression
+AhlmannEltze2023|19|benchmark|2023|Comparison of transformations for single-cell RNA-seq data
+Korsunsky2019|19|original|2019|Fast, sensitive and accurate integration of single-cell data with Harmony
+Lopez2018|19,38|original|2018|Deep generative modeling for single-cell transcriptomics
+Luecken2022|19|benchmark|2022|Benchmarking atlas-level data integration in single-cell genomics
+Squair2021|19|benchmark|2021|Confronting false discoveries in single-cell differential expression
+Crowell2020|19|original|2020|muscat detects subpopulation-specific state transitions from multi-sample multi-condition single-cell transcriptomics data
+Kang2018|19|data|2018|Multiplexed droplet single-cell RNA-sequencing using natural genetic variation
+Dominguez2022|19|original|2022|Cross-tissue immune cell analysis reveals tissue-specific features in humans
+Dann2022|19|original|2022|Differential abundance testing on single-cell data using k-nearest neighbor graphs
+McInnes2018|19|original|2018|UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction
+Chari2023|19|benchmark|2023|The specious art of single-cell genomics
+Melsted2021|19|original|2021|Modular, efficient and constant-memory single-cell RNA-seq preprocessing
+Saelens2019|20|benchmark|2019|A comparison of single-cell trajectory inference methods
+Haghverdi2016|20|original|2016|Diffusion pseudotime robustly reconstructs lineage branching
+Street2018|20|original|2018|Slingshot: cell lineage and pseudotime inference for single-cell transcriptomics
+LaManno2018|20|original|2018|RNA velocity of single cells
+Bergen2020|20|original|2020|Generalizing RNA velocity to transient cell states through dynamical modeling
+Bergen2021|20|review|2021|RNA velocity-current challenges and future perspectives
+Lange2022|20|original|2022|CellRank for directed single-cell fate mapping
+VandenBerge2020|20|original|2020|Trajectory-based differential expression analysis for single-cell sequencing data
+Wolf2019|20|original|2019|PAGA: graph abstraction reconciles clustering with trajectory inference through a topology preserving map of single cells
+BastidasPonce2019|20|data|2019|Comprehensive single cell mRNA profiling reveals a detailed roadmap for pancreatic endocrinogenesis
+Paul2015|20|data|2015|Transcriptional Heterogeneity and Lineage Commitment in Myeloid Progenitors
+Gorin2022|20|benchmark|2022|RNA velocity unraveled
+Stoeckius2017|21|original|2017|Simultaneous epitope and transcriptome measurement in single cells
+Gayoso2021|21|original|2021|Joint probabilistic modeling of single-cell multi-omic data with totalVI
+Stuart2021|21|original|2021|Single-cell chromatin state analysis with Signac
+Granja2021|21|original|2021|ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis
+Argelaguet2020|21,36|original|2020|MOFA+: a statistical framework for comprehensive integration of multi-modal single-cell data
+Mule2022|21|original|2022|Normalizing and denoising protein expression data from droplet-based single cell profiling
+Bredikhin2022|21|original|2022|MUON: multimodal omics analysis framework
+Chen2019scatac|21|benchmark|2019|Assessment of computational methods for the analysis of single-cell ATAC-seq data
+Stahl2016|22|original|2016|Visualization and analysis of gene expression in tissue sections by spatial transcriptomics
+Chen2015merfish|22|original|2015|RNA imaging. Spatially resolved, highly multiplexed RNA profiling in single cells
+Palla2022|22|original|2022|Squidpy: a scalable framework for spatial omics analysis
+Kleshchevnikov2022|22|original|2022|Cell2location maps fine-grained cell types in spatial transcriptomics
+Cable2022|22|original|2022|Robust decomposition of cell type mixtures in spatial transcriptomics
+Svensson2018|22|original|2018|SpatialDE: identification of spatially variable genes
+Maynard2021|22|data|2021|Transcriptome-scale spatial gene expression in the human dorsolateral prefrontal cortex
+Zhao2021|22|original|2021|Spatial transcriptomics at subspot resolution with BayesSpace
+Moses2022|22|review|2022|Museum of spatial transcriptomics
+Stringer2021|22|original|2021|Cellpose: a generalist algorithm for cellular segmentation
+Moran1950|22|statistics|1950|Notes on continuous stochastic phenomena
+Li2023spatial|22|benchmark|2023|A comprehensive benchmarking with practical guidelines for cellular deconvolution of spatial transcriptomics
+Rao2021|22|review|2021|Exploring tissue architecture using spatial transcriptomics
+Bolotin2015|23|original|2015|MiXCR: software for comprehensive adaptive immunity profiling
+Gupta2015|23|original|2015|Change-O: a toolkit for analyzing large-scale B cell immunoglobulin repertoire sequencing data
+VanderHeiden2014|23|original|2014|pRESTO: a toolkit for processing high-throughput sequencing raw reads of lymphocyte receptor repertoires
+Yaari2015|23|guideline|2015|Practical guidelines for B-cell receptor repertoire sequencing analysis
+Sturm2020|23|original|2020|Scirpy: a Scanpy extension for analyzing single-cell T-cell receptor-sequencing data
+Glanville2017|23|original|2017|Identifying specificity groups in the T cell receptor repertoire
+Dash2017|23|original|2017|Quantifiable predictive features define epitope-specific T cell receptor repertoires
+Ye2013|23|original|2013|IgBLAST: an immunoglobulin variable domain sequence analysis tool
+VanderHeiden2018|23|resource|2018|AIRR Community Standardized Representations for Annotated Immune Repertoires
+Wu2020|23|data|2020|Peripheral T cell expansion predicts tumour infiltration and clinical response
+Landt2012|24|guideline|2012|ChIP-seq guidelines and practices of the ENCODE and modENCODE consortia
+Johnson2007chip|24|original|2007|Genome-wide mapping of in vivo protein-DNA interactions
+Zhang2008|24,25|original|2008|Model-based analysis of ChIP-Seq (MACS)
+Li2011idr|24|statistics|2011|Measuring reproducibility of high-throughput experiments
+Skene2017|24|original|2017|An efficient targeted nuclease strategy for high-resolution mapping of DNA binding sites
+KayaOkur2019|24|original|2019|CUT&Tag for efficient epigenomic profiling of small samples and single cells
+KayaOkur2020|24|protocol|2020|Efficient low-cost chromatin profiling with CUT&Tag
+Meers2019|24|original|2019|Peak calling by Sparse Enrichment Analysis for CUT&RUN chromatin profiling
+Amemiya2019|24,25|resource|2019|The ENCODE Blacklist: Identification of Problematic Regions of the Genome
+Ramirez2016|24|original|2016|deepTools2: a next generation web server for deep-sequencing data analysis
+RossInnes2012|24|original|2012|Differential oestrogen receptor binding is associated with clinical outcome in breast cancer
+Heinz2010|24|original|2010|Simple combinations of lineage-determining transcription factors prime cis-regulatory elements required for macrophage and B cell identities
+Bailey2015|24|original|2015|The MEME Suite
+Yu2015|24|original|2015|ChIPseeker: an R/Bioconductor package for ChIP peak annotation, comparison and visualization
+Ernst2012|24|original|2012|ChromHMM: automating chromatin-state discovery and characterization
+ENCODE2020|24|resource|2020|Expanded encyclopaedias of DNA elements in the human and mouse genomes
+Lun2016csaw|24|original|2016|csaw: a Bioconductor package for differential binding analysis of ChIP-seq data using sliding windows
+Buenrostro2013|25|original|2013|Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position
+Buenrostro2015|25|protocol|2015|ATAC-seq: A Method for Assaying Chromatin Accessibility Genome-Wide
+Corces2017|25|protocol|2017|An improved ATAC-seq protocol reduces background and enables interrogation of frozen tissues
+Yan2020|25|guideline|2020|From reads to insight: a hitchhiker's guide to ATAC-seq data analysis
+Bentsen2020|25|original|2020|ATAC-seq footprinting unravels kinetics of transcription factor binding during zygotic genome activation
+Schep2017|25|original|2017|chromVAR: inferring transcription-factor-associated accessibility from single-cell epigenomic data
+Reske2020|25|benchmark|2020|ATAC-seq normalization method can significantly affect differential accessibility analysis and interpretation
+Grandi2022|25|protocol|2022|Chromatin accessibility profiling by ATAC-seq
+Krueger2011|26|original|2011|Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications
+Aryee2014|26|original|2014|Minfi: a flexible and comprehensive Bioconductor package for the analysis of Infinium DNA methylation microarrays
+Du2010|26|statistics|2010|Comparison of Beta-value and M-value methods for quantifying methylation levels by microarray analysis
+Houseman2012|26|original|2012|DNA methylation arrays as surrogate measures of cell mixture distribution
+Horvath2013|26|original|2013|DNA methylation age of human tissues and cell types
+Hansen2012|26|original|2012|BSmooth: from whole genome bisulfite sequencing reads to differentially methylated regions
+Maksimovic2016|26|protocol|2016|A cross-package Bioconductor workflow for analysing methylation array data
+Triche2013|26|original|2013|Low-level processing of Illumina Infinium DNA Methylation BeadArrays
+Peters2015|26|original|2015|De novo identification of differentially methylated regions in the human genome
+Vaisvila2021|26|original|2021|Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA
+Pidsley2016|26|benchmark|2016|Critical evaluation of the Illumina MethylationEPIC BeadChip microarray for whole-genome DNA methylation profiling
+Krueger2012|26|guideline|2012|DNA methylome analysis using short bisulfite sequencing data
+Foox2021|26|benchmark|2021|The SEQC2 epigenomics quality control (EpiQC) study
+LiebermanAiden2009|27|original|2009|Comprehensive mapping of long-range interactions reveals folding principles of the human genome
+Rao2014|27|original|2014|A 3D map of the human genome at kilobase resolution reveals principles of chromatin looping
+Imakaev2012|27|original|2012|Iterative correction of Hi-C data reveals hallmarks of chromosome organization
+Abdennur2020|27|original|2020|Cooler: scalable storage for Hi-C data and other genomically labeled arrays
+Open2C2024|27|original|2024|Cooltools: Enabling high-resolution Hi-C analysis in Python
+Dixon2012|27|original|2012|Topological domains in mammalian genomes identified by analysis of chromatin interactions
+Lajoie2015|27|guideline|2015|The Hitchhiker's guide to Hi-C analysis: practical guidelines
+Open2C2024pairtools|27|original|2024|Pairtools: From sequencing data to chromosome contacts
+Fudenberg2016|27|original|2016|Formation of Chromosomal Domains by Loop Extrusion
+Krietenstein2020|27|data|2020|Ultrastructural Details of Mammalian Chromosome Architecture
+Callahan2016|28|original|2016|DADA2: High-resolution sample inference from Illumina amplicon data
+Callahan2016wf|28|protocol|2016|Bioconductor Workflow for Microbiome Data Analysis: from raw reads to community analyses
+Callahan2017|28|guideline|2017|Exact sequence variants should replace operational taxonomic units in marker-gene data analysis
+Bolyen2019|28|original|2019|Reproducible, interactive, scalable and extensible microbiome data science using QIIME 2
+Kozich2013|28|data|2013|Development of a dual-index sequencing strategy and curation pipeline for analyzing amplicon sequence data on the MiSeq Illumina sequencing platform
+Quast2013|28|resource|2013|The SILVA ribosomal RNA gene database project: improved data processing and web-based tools
+Wang2007|28|original|2007|Naive Bayesian classifier for rapid assignment of rRNA sequences into the new bacterial taxonomy
+McMurdie2013|28|original|2013|phyloseq: an R package for reproducible interactive analysis and graphics of microbiome census data
+McMurdie2014|28|statistics|2014|Waste not, want not: why rarefying microbiome data is inadmissible
+Gloor2017|28|statistics|2017|Microbiome Datasets Are Compositional: And This Is Not Optional
+Davis2018|28|original|2018|Simple statistical identification and removal of contaminant sequences in marker-gene and metagenomics data
+Lin2020|28|original|2020|Analysis of compositions of microbiomes with bias correction
+Nearing2022|28|benchmark|2022|Microbiome differential abundance methods produce different results across 38 datasets
+Lozupone2005|28|original|2005|UniFrac: a new phylogenetic method for comparing microbial communities
+Knight2018|28,29|guideline|2018|Best practices for analysing microbiomes
+Salter2014|28|benchmark|2014|Reagent and laboratory contamination can critically impact sequence-based microbiome analyses
+Quince2017|29|review|2017|Shotgun metagenomics, from sampling to analysis
+Wood2019|29|original|2019|Improved metagenomic analysis with Kraken 2
+Lu2017|29|original|2017|Bracken: estimating species abundance in metagenomics data
+Lu2022|29|protocol|2022|Metagenome analysis using the Kraken software suite
+BlancoMiguez2023|29|original|2023|Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4
+Beghini2021|29|original|2021|Integrating taxonomic, functional, and strain-level profiling of diverse microbial communities with bioBakery 3
+Li2015megahit|29|original|2015|MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph
+Kang2019|29|original|2019|MetaBAT 2: an adaptive binning algorithm for robust and efficient genome reconstruction from metagenome assemblies
+Parks2015|29|original|2015|CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes
+Chklovski2023|29|original|2023|CheckM2: a rapid, scalable and accurate tool for assessing microbial genome quality using machine learning
+Chaumeil2020|29|original|2020|GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database
+Bowers2017|29|guideline|2017|Minimum information about a single amplified genome (MISAG) and a metagenome-assembled genome (MIMAG) of bacteria and archaea
+Meyer2022|29|benchmark|2022|Critical Assessment of Metagenome Interpretation: the second round of challenges
+Nicholls2019|29|data|2019|Ultra-deep, long-read nanopore sequencing of mock microbial community standards
+Quick2017|30|protocol|2017|Multiplex PCR method for MinION and Illumina sequencing of Zika and other virus genomes directly from clinical samples
+Grubaugh2019|30|original|2019|An amplicon-based sequencing framework for accurately measuring intrahost virus diversity using PrimalSeq and iVar
+OToole2021|30|original|2021|Assignment of epidemiological lineages in an emerging pandemic using the pangolin tool
+Aksamentov2021|30|original|2021|Nextclade: clade assignment, mutation calling and quality control for viral genomes
+Rambaut2020|30|guideline|2020|A dynamic nomenclature proposal for SARS-CoV-2 lineages to assist genomic epidemiology
+Hadfield2018|30|original|2018|Nextstrain: real-time tracking of pathogen evolution
+Wu2020sars|30|resource|2020|A new coronavirus associated with human respiratory disease in China
+Feldgarden2021|30|resource|2021|AMRFinderPlus and the Reference Gene Catalog facilitate examination of the genomic links among antimicrobial resistance, stress response, and virulence
+Jolley2018|30|resource|2018|Open-access bacterial population genomics: BIGSdb software, the PubMLST.org website and their applications
+Ondov2016|30|original|2016|Mash: fast genome and metagenome distance estimation using MinHash
+Croucher2015|30|original|2015|Rapid phylogenetic analysis of large samples of recombinant bacterial whole genome sequences using Gubbins
+Cox2008|31|original|2008|MaxQuant enables high peptide identification rates, individualized p.p.b.-range mass accuracies and proteome-wide protein quantification
+Cox2014|31|original|2014|Accurate proteome-wide label-free quantification by delayed normalization and maximal peptide ratio extraction, termed MaxLFQ
+Elias2007|31|statistics|2007|Target-decoy search strategy for increased confidence in large-scale protein identifications by mass spectrometry
+Kall2007|31|original|2007|Semi-supervised learning for peptide identification from shotgun proteomics datasets
+Demichev2020|31|original|2020|DIA-NN: neural networks and interference correction enable deep proteome coverage in high throughput
+Kong2017|31|original|2017|MSFragger: ultrafast and comprehensive peptide identification in mass spectrometry-based proteomics
+Lazear2023|31|original|2023|Sage: An Open-Source Tool for Fast Proteomics Searching and Quantification at Scale
+Choi2014|31|original|2014|MSstats: an R package for statistical analysis of quantitative mass spectrometry-based proteomic experiments
+Goeminne2016|31|statistics|2016|Peptide-level Robust Ridge Regression Improves Estimation, Sensitivity, and Specificity in Data-dependent Quantitative Label-free Shotgun Proteomics
+Zhang2018|31|protocol|2018|Proteome-wide identification of ubiquitin interactions using UbIA-MS
+Lazar2016|31|statistics|2016|Accounting for the Multiple Natures of Missing Values in Label-Free Quantitative Proteomics Data Sets to Compare Imputation Strategies
+Aebersold2016|31|review|2016|Mass-spectrometric exploration of proteome structure and function
+Gillet2012|31|original|2012|Targeted data extraction of the MS/MS spectra generated by data-independent acquisition: a new concept for consistent and accurate proteome analysis
+PerezRiverol2022|31|resource|2022|The PRIDE database resources in 2022: a hub for mass spectrometry-based proteomics evidences
+Smith2006|32|original|2006|XCMS: processing mass spectrometry data for metabolite profiling using nonlinear peak alignment, matching, and identification
+Tautenhahn2008|32|original|2008|Highly sensitive feature detection for high resolution LC/MS
+Sumner2007|32|guideline|2007|Proposed minimum reporting standards for chemical analysis Chemical Analysis Working Group (CAWG) Metabolomics Standards Initiative (MSI)
+Schymanski2014|32|guideline|2014|Identifying small molecules via high resolution mass spectrometry: communicating confidence
+Wang2016gnps|32|resource|2016|Sharing and community curation of mass spectrometry data with Global Natural Products Social Molecular Networking
+Nothias2020|32|original|2020|Feature-based molecular networking in the GNPS analysis environment
+Schmid2023|32|original|2023|Integrative analysis of multimodal mass spectrometry data in MZmine 3
+Dunn2011|32|protocol|2011|Procedures for large-scale metabolic profiling of serum and plasma using gas chromatography and liquid chromatography coupled to mass spectrometry
+Duhrkop2019|32|original|2019|SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information
+Broadhurst2018|32|guideline|2018|Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies
+Dieterle2006|32|statistics|2006|Probabilistic quotient normalization as robust method to account for dilution of complex biological mixtures. Application in 1H NMR metabonomics
+Saghatelian2004|32|data|2004|Assignment of endogenous substrates to enzymes by global metabolite profiling
+Nowicka2017|33|protocol|2017|CyTOF workflow: differential discovery in high-throughput high-dimensional cytometry datasets
+VanGassen2015|33|original|2015|FlowSOM: Using self-organizing maps for visualization and interpretation of cytometry data
+Quintelier2021|33|protocol|2021|Analyzing high-dimensional cytometry data using FlowSOM
+Weber2016|33|benchmark|2016|Comparison of clustering methods for high-dimensional single-cell flow and mass cytometry data
+Weber2019|33|original|2019|diffcyt: Differential discovery in high-dimensional cytometry via high-resolution clustering
+Cossarizza2021|33|guideline|2021|Guidelines for the use of flow cytometry and cell sorting in immunological studies (third edition)
+Levine2015|33|data|2015|Data-Driven Phenotypic Dissection of AML Reveals Progenitor-like Cells that Correlate with Prognosis
+Bendall2011|33|original|2011|Single-cell mass cytometry of differential immune and drug responses across a human hematopoietic continuum
+denBraanker2021|33|guideline|2021|How to Prepare Spectral Flow Cytometry Datasets for High Dimensional Data Analysis: A Practical Workflow
+VanGassen2020|33|original|2020|CytoNorm: A Normalization Algorithm for Cytometry Data
+Eddy2011|34|original|2011|Accelerated Profile HMM Searches
+Mistry2021|34|resource|2021|Pfam: The protein families database in 2021
+Jumper2021|34|original|2021|Highly accurate protein structure prediction with AlphaFold
+Mirdita2022|34|original|2022|ColabFold: making protein folding accessible to all
+Varadi2022|34|resource|2022|AlphaFold Protein Structure Database: massively expanding the structural coverage of protein-sequence space with high-accuracy models
+vanKempen2024|34|original|2024|Fast and accurate protein structure search with Foldseek
+Steinegger2017|34|original|2017|MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets
+Lin2023|34,38|original|2023|Evolutionary-scale prediction of atomic-level protein structure with a language model
+UniProt2023|34|resource|2023|UniProt: the Universal Protein Knowledgebase in 2023
+Henikoff1992|34,04|statistics|1992|Amino acid substitution matrices from protein blocks
+Jones2014|34|original|2014|InterProScan 5: genome-scale protein function classification
+Abramson2024|34|original|2024|Accurate structure prediction of biomolecular interactions with AlphaFold 3
+Eberhardt2021|34|original|2021|AutoDock Vina 1.2.0: New Docking Methods, Expanded Force Field, and Python Bindings
+Subramanian2005|35|original|2005|Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles
+Ashburner2000|35|resource|2000|Gene ontology: tool for the unification of biology
+Liberzon2015|35|resource|2015|The Molecular Signatures Database (MSigDB) hallmark gene set collection
+Wu2012camera|35|statistics|2012|Camera: a competitive gene set test accounting for inter-gene correlation
+Goeman2007|35|statistics|2007|Analyzing gene expression data in terms of gene sets: methodological issues
+Geistlinger2021|35|benchmark|2021|Toward a gold standard for benchmarking gene set enrichment analysis
+Wijesooriya2022|35|benchmark|2022|Urgent need for consistent standards in functional enrichment analysis
+Reimand2019|35|protocol|2019|Pathway enrichment analysis and visualization of omics data using g:Profiler, GSEA, Cytoscape and EnrichmentMap
+Wu2021|35|original|2021|clusterProfiler 4.0: A universal enrichment tool for interpreting omics data
+Korotkevich2021|35|original|2021|Fast gene set enrichment analysis
+Badia2022|35|original|2022|decoupleR: ensemble of computational methods to infer biological activities from omics data
+Young2010|35|statistics|2010|Gene ontology analysis for RNA-seq: accounting for selection bias
+Gillespie2022|35|resource|2022|The reactome pathway knowledgebase 2022
+Langfelder2008|36|original|2008|WGCNA: an R package for weighted correlation network analysis
+Zhang2005|36|statistics|2005|A general framework for weighted gene co-expression network analysis
+Argelaguet2018|36|original|2018|Multi-Omics Factor Analysis-a framework for unsupervised integration of multi-omics data sets
+Dietrich2018|36|data|2018|Drug-perturbation-based stratification of blood cancer
+Aibar2017|36|original|2017|SCENIC: single-cell regulatory network inference and clustering
+HuynhThu2010|36|original|2010|Inferring Regulatory Networks from Expression Data Using Tree-Based Methods
+Rohart2017|36|original|2017|mixOmics: An R package for 'omics feature selection and multiple data integration
+Szklarczyk2023|36|resource|2023|The STRING database in 2023: protein-protein association networks and functional enrichment analyses for any sequenced genome of interest
+Wang2014snf|36|original|2014|Similarity network fusion for aggregating data types on a genomic scale
+Cantini2021|36|benchmark|2021|Benchmarking joint multi-omics dimensionality reduction approaches for the study of cancer
+Ghazalpour2006|36|data|2006|Integrating genetic and network analysis to characterize genes related to mouse weight
+Li2014|37|original|2014|MAGeCK enables robust identification of essential genes from genome-scale CRISPR/Cas9 knockout screens
+Shalem2014|37|original|2014|Genome-scale CRISPR-Cas9 knockout screening in human cells
+Wang2014|37|data|2014|Genetic screens in human cells using the CRISPR-Cas9 system
+Joung2017|37|protocol|2017|Genome-scale CRISPR-Cas9 knockout and transcriptional activation screening
+Doench2016|37|original|2016|Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9
+Hart2016|37|original|2016|BAGEL: a computational framework for identifying essential genes from pooled library screens
+Hart2015|37|resource|2015|High-Resolution CRISPR Screens Reveal Fitness Genes and Genotype-Specific Cancer Liabilities
+Dixit2016|37|original|2016|Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens
+Replogle2022|37|resource|2022|Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq
+Meyers2017|37|original|2017|Computational correction of copy number effect improves specificity of CRISPR-Cas9 essentiality screens in cancer cells
+Wang2019mageck|37|protocol|2019|Integrative analysis of pooled CRISPR genetic screens using MAGeCKFlute
+Whalen2022|38|guideline|2022|Navigating the pitfalls of applying machine learning in genomics
+Avsec2021|38|original|2021|Effective gene expression prediction from sequence by integrating long-range interactions
+Zhou2015|38|original|2015|Predicting effects of noncoding variants with deep learning-based sequence model
+Kelley2016|38|original|2016|Basset: learning the regulatory code of the accessible genome with deep convolutional neural networks
+Ji2021|38|original|2021|DNABERT: pre-trained Bidirectional Encoder Representations from Transformers model for DNA-language in genome
+Theodoris2023|38|original|2023|Transfer learning enables predictions in network biology
+Cui2024|38|original|2024|scGPT: toward building a foundation model for single-cell multi-omics using generative AI
+Kedzierska2025|38|benchmark|2025|Zero-shot evaluation reveals limitations of single-cell foundation models
+AhlmannEltze2025|38|benchmark|2025|Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines
+Eraslan2019|38|review|2019|Deep learning: new computational modelling techniques for genomics
+Walsh2021|38|guideline|2021|DOME: recommendations for supervised machine learning validation in biology
+Kapoor2023|38|guideline|2023|Leakage and the reproducibility crisis in machine-learning-based science
+Cheng2023|38|original|2023|Accurate proteome-wide missense variant effect prediction with AlphaMissense
+Camargo2024|39|original|2024|Identification of mobile genetic elements with geNomad
+Guo2021|39|original|2021|VirSorter2: a multi-classifier, expert-guided approach to detect diverse DNA and RNA viruses
+Nayfach2021|39|original|2021|CheckV assesses the quality and completeness of metagenome-assembled viral genomes
+Nayfach2021gvd|39|resource|2021|Metagenomic compendium of 189,680 DNA viruses from the human gut microbiome
+BinJang2019|39|original|2019|Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks
+Roux2023|39|original|2023|iPHoP: An integrated machine learning framework to maximize host prediction for metagenome-derived viruses of archaea and bacteria
+Bouras2023|39|original|2023|Pharokka: a fast scalable bacteriophage annotation tool
+Camargo2023|39|resource|2023|IMG/VR v4: an expanded database of uncultivated virus genomes within a framework of extensive functional, taxonomic, and ecological metadata
+Simmonds2017|39|guideline|2017|Consensus statement: Virus taxonomy in the age of metagenomics
+Ho2023|39|benchmark|2023|Gauge your phage: benchmarking of bacteriophage identification tools in metagenomic sequencing data
+Wu2024|39|benchmark|2024|Benchmarking bioinformatic virus identification tools using real-world metagenomic data across biomes
+deVries2021|39|benchmark|2021|Benchmark of thirteen bioinformatic pipelines for metagenomic virus diagnostics using datasets from clinical samples
+Cook2024|39|benchmark|2024|The long and short of it: benchmarking viromics using Illumina, Nanopore and PacBio sequencing technologies
+ConceicaoNeto2015|39|protocol|2015|Modular approach to customise sample preparation procedures for viral metagenomics: a reproducible protocol for virome analysis
+Forbes2025|39|benchmark|2025|Benchmarking of human read removal strategies for viral and microbial metagenomics
+Wick2019|40|benchmark|2019|Performance of neural network basecalling tools for Oxford Nanopore sequencing
+PagesGallego2023|40|benchmark|2023|Comprehensive benchmark and architectural analysis of deep learning models for nanopore sequencing basecalling
+Simpson2017|40|original|2017|Detecting DNA cytosine methylation using nanopore sequencing
+Liu2021|40|benchmark|2021|DNA methylation-calling tools for Oxford Nanopore sequencing: a survey and human epigenome-wide evaluation
+Yuen2021|40|benchmark|2021|Systematic benchmarking of tools for CpG methylation detection from nanopore sequencing
+Kulkarni2026|40|benchmark|2026|Comprehensive benchmarking of tools for nanopore-based detection of DNA methylation
+Garalde2018|40|original|2018|Highly parallel direct RNA sequencing on an array of nanopores
+Workman2019|40|original|2019|Nanopore native RNA sequencing of a human poly(A) transcriptome
+Chen2025|40|benchmark|2025|A systematic benchmark of Nanopore long-read RNA sequencing for transcript-level analysis in human cell lines
+Zheng2022|40|original|2022|Symphonizing pileup and full-alignment for deep learning-based long-read variant calling
+Hall2024|40|benchmark|2024|Benchmarking reveals superiority of deep learning variant callers on bacterial nanopore sequence data
+Koren2024|40|original|2024|Gapless assembly of complete human and plant chromosomes using only nanopore sequencing
+Baid2023|41|original|2023|DeepConsensus improves the accuracy of sequences with a gap-aware sequence transformer
+Flusberg2010|41|original|2010|Direct detection of DNA methylation during single-molecule, real-time sequencing
+Ni2023|41|original|2023|DNA 5-methylcytosine detection and methylation phasing using PacBio circular consensus sequencing
+Shi2023|41|original|2023|High-throughput and high-accuracy single-cell RNA isoform analysis using PacBio circular consensus sequencing
+Guizard2023|41|original|2023|nf-core/isoseq: simple gene and isoform annotation with PacBio Iso-Seq long-read sequencing
+Kircher2012|42|original|2012|Double indexing overcomes inaccuracies in multiplex sequencing on the Illumina platform
+Costello2018|42|original|2018|Characterization and remediation of sample index swaps by non-redundant dual indexing on massively parallel sequencing platforms
+Larsson2018|42|original|2018|Computational correction of index switching in multiplexed sequencing libraries
+Farouni2020|42|original|2020|Model-based analysis of sample index hopping reveals its widespread artifacts in multiplexed single-cell RNA-sequencing
+vanderValk2020|42|benchmark|2020|Index hopping on the Illumina HiseqX platform and its consequences for ancient DNA studies
+Simmons2023|42|original|2023|Mostly natural sequencing-by-synthesis for scRNA-seq using Ultima sequencing
+Carroll2025|42|benchmark|2025|Accurate human genome analysis with element avidity sequencing
+Schindelin2012|43|original|2012|Fiji: an open-source platform for biological-image analysis
+Rueden2017|43|original|2017|ImageJ2: ImageJ for the next generation of scientific image data
+Schneider2012|43|original|2012|NIH Image to ImageJ: 25 years of image analysis
+Carpenter2006|43|original|2006|CellProfiler: image analysis software for identifying and quantifying cell phenotypes
+Stirling2021|43|original|2021|CellProfiler 4: improvements in speed, utility and usability
+Berg2019|43|original|2019|ilastik: interactive machine learning for (bio)image analysis
+Pachitariu2022|43|original|2022|Cellpose 2.0: how to train your own model
+Stringer2025|43|original|2025|Cellpose3: one-click image restoration for improved cellular segmentation
+Greenwald2022|43|original|2022|Whole-cell segmentation of tissue images with human-level performance using large-scale data annotation and deep learning
+Archit2025|43|original|2025|Segment Anything for Microscopy
+Ma2024|43|benchmark|2024|The multimodality cell segmentation challenge: toward universal solutions
+Bankhead2017|43|original|2017|QuPath: Open source software for digital pathology image analysis
+Tinevez2017|43|original|2017|TrackMate: An open and extensible platform for single-particle tracking
+Ershov2022|43|original|2022|TrackMate 7: integrating state-of-the-art segmentation algorithms into tracking pipelines
+Allan2012|43|original|2012|OMERO: flexible, model-driven data management for experimental biology
+Williams2017|43|resource|2017|The Image Data Resource: A Bioimage Data Integration and Publication Platform
+Hartley2022|43|resource|2022|The BioImage Archive - Building a Home for Life-Sciences Microscopy Data
+Moore2021|43|original|2021|OME-NGFF: a next-generation file format for expanding bioimaging data-access strategies
+Moore2023|43|original|2023|OME-Zarr: a cloud-optimized bioimaging file format with international community support
+Sarkans2021|43|guideline|2021|REMBI: Recommended Metadata for Biological Images-enabling reuse of microscopy data in biology
+Boehm2021|43|guideline|2021|QUAREP-LiMi: a community endeavor to advance quality assessment and reproducibility in light microscopy
+Nelson2021|43|guideline|2021|QUAREP-LiMi: A community-driven initiative to establish guidelines for quality assessment and reproducibility for instruments and images in light microscopy
+Rigano2021|43|original|2021|Micro-Meta App: an interactive tool for collecting microscopy metadata based on community specifications
+Montero2021|43|guideline|2021|Best practices and tools for reporting reproducible fluorescence microscopy methods
+Bray2016|44|protocol|2016|Cell Painting, a high-content image-based assay for morphological profiling using multiplexed fluorescent dyes
+Cimini2023|44|protocol|2023|Optimizing the Cell Painting assay for image-based profiling
+Caicedo2017|44|guideline|2017|Data-analysis strategies for image-based cell profiling
+Serrano2025|44|original|2025|Reproducible image-based profiling with Pycytominer
+Chandrasekaran2024|44|resource|2024|Three million images and morphological profiles of cells treated with matched chemical and genetic perturbations
+Moshkov2024|44|benchmark|2024|Learning representations for image-based profiling of perturbations
+Bray2017|44|data|2017|A dataset of images and morphological profiles of 30 000 small-molecule treatments using the Cell Painting assay
+Giesen2014|45|original|2014|Highly multiplexed imaging of tumor tissues with subcellular resolution by mass cytometry
+Goltsev2018|45|original|2018|Deep Profiling of Mouse Splenic Architecture with CODEX Multiplexed Imaging
+Schapiro2022|45|original|2022|MCMICRO: a scalable, modular image-processing pipeline for multiplexed tissue imaging
+Windhager2023|45|protocol|2023|An end-to-end workflow for multiplexed image processing and analysis
+Lu2023|45|original|2023|IMC-Denoise: a content aware denoising pipeline to enhance Imaging Mass Cytometry
+Patrick2023|45|original|2023|Spatial analysis for highly multiplexed imaging data to identify tissue microenvironments
+Marconato2025|45|original|2025|SpatialData: an open and universal data framework for spatial omics
+Sankaranarayanan2025|45|benchmark|2025|Quantitative benchmarking of nuclear segmentation algorithms in multiplexed immunofluorescence imaging for translational studies
+Bussi2024|45|review|2024|Multiplexed image analysis: what have we achieved and where are we headed?
+Clement2019|46|original|2019|CRISPResso2 provides accurate and rapid genome editing sequence analysis
+Labun2019|46|original|2019|Accurate analysis of genuine CRISPR editing events with ampliCan
+Brinkman2014|46|original|2014|Easy quantitative assessment of genome editing by sequence trace decomposition
+Brinkman2018|46|original|2018|Easy quantification of template-directed CRISPR/Cas9 editing
+Kluesner2018|46|original|2018|EditR: A Method to Quantify Base Editing from Sanger Sequencing
+Concordet2018|46|original|2018|CRISPOR: intuitive guide selection for CRISPR/Cas9 genome editing experiments and screens
+Listgarten2018|46|original|2018|Prediction of off-target activities for the end-to-end design of CRISPR guide RNAs
+Tsai2015|46|original|2015|GUIDE-seq enables genome-wide profiling of off-target cleavage by CRISPR-Cas nucleases
+Tsai2017|46|original|2017|CIRCLE-seq: a highly sensitive in vitro screen for genome-wide CRISPR-Cas9 nuclease off-targets
+Kleinstiver2016|46|original|2016|High-fidelity CRISPR-Cas9 nucleases with no detectable genome-wide off-target effects
+Komor2016|46|original|2016|Programmable editing of a target base in genomic DNA without double-stranded DNA cleavage
+Gaudelli2017|46|original|2017|Programmable base editing of A*T to G*C in genomic DNA without DNA cleavage
+Anzalone2019|46|original|2019|Search-and-replace genome editing without double-strand breaks or donor DNA
+Park2022|46|benchmark|2022|Comprehensive analysis and accurate quantification of unintended large gene modifications induced by CRISPR-Cas9 gene editing
+Roadmap2015|47|resource|2015|Integrative analysis of 111 reference human epigenomes
+ENCODE2012|47|resource|2012|An integrated encyclopedia of DNA elements in the human genome
+Ernst2017|47|protocol|2017|Chromatin-state discovery and genome annotation with ChromHMM
+Hoffman2012|47|original|2012|Unsupervised pattern discovery in human chromatin structure through genomic segmentation
+Hoffman2013|47|original|2013|Integrative annotation of chromatin elements from ENCODE data
+Ernst2015|47|original|2015|Large-scale imputation of epigenomic datasets for systematic annotation of diverse human tissues
+Vu2022|47|original|2022|Universal annotation of the human genome through integration of over a thousand epigenomic datasets
+Moore2026|47|resource|2026|An expanded registry of candidate cis-regulatory elements
+Boix2021|47|original|2021|Regulatory genomic circuitry of human disease loci by integrative epigenomics
+Teschendorff2017|26|benchmark|2017|A comparison of reference-based algorithms for correcting cell-type heterogeneity in Epigenome-Wide Association Studies
+Salas2018|26|resource|2018|An optimized library for reference-based deconvolution of whole-blood biospecimens assayed using the Illumina HumanMethylationEPIC BeadArray
+Salas2022|26|resource|2022|Enhanced cell deconvolution of peripheral blood using DNA methylation for high-resolution immune profiling
+Min2018|26|original|2018|Meffil: efficient normalization and analysis of very large DNA methylation datasets
+Lee2008|33|guideline|2008|MIFlowCyt: the minimum information about a Flow Cytometry Experiment
+FerrerFont2020|33|protocol|2020|Panel Design and Optimization for High-Dimensional Immunophenotyping Assays Using Spectral Flow Cytometry
+Nolan2022|33|review|2022|The evolution of spectral flow cytometry
+Robinson2019|33|review|2019|Spectral flow cytometry-Quo vadimus?
+Park2020|33|protocol|2020|OMIP-069: Forty-Color Full Spectrum Flow Cytometry Panel for Deep Immunophenotyping of Major Cell Subsets in Human Peripheral Blood
+Kare2023|33|protocol|2023|OMIP-095: 40-Color spectral flow cytometry delineates all major leukocyte populations in murine lymphoid tissues
+Roca2021|33|original|2021|AutoSpill is a principled framework that simplifies the analysis of multichromatic flow cytometry data
+Schmidt2018|43|original|2018|Cell Detection with Star-Convex Polygons
+Sinha2017|42|original|2017|Index switching causes spreading-of-signal among multiplexed samples in Illumina HiSeq 4000 DNA sequencing
+Griffith2015rnaseq|14|protocol|2015|Informatics for RNA Sequencing: A Web Resource for Analysis on the Cloud
+EscoterTorres2019|14|review|2019|Fighting the Fire: Mechanisms of Inflammatory Gene Regulation by the Glucocorticoid Receptor
+Heather2016|02|review|2016|The sequence of sequencers: The history of sequencing DNA
+Skovgaard2011|02|method|2011|Genome-wide detection of chromosomal rearrangements, indels, and mutations in circular chromosomes by short read sequencing
+Alser2021|04|review|2021|Technology dictates algorithms: recent developments in read alignment
+Fang2010|04|review|2010|Getting started in gene orthology and functional analysis
+Jaksik2015|18|review|2015|Microarray experiments and factors which affect their reliability
+Guan2019|18|review|2019|A comprehensive review and update on the pathogenesis of inflammatory bowel disease
+Palmieri2015|18|data|2015|Genome-wide Pathway Analysis Using Gene Expression Data of Colonic Mucosa in Patients with Inflammatory Bowel Disease
+Chen2025sgnex|15|data|2025|A systematic benchmark of Nanopore long-read RNA sequencing for transcript-level analysis in human cell lines
+Liu2022splicing|15|review|2022|Alternative Splicing and Isoforms: From Mechanisms to Diseases
+Hardwick2016|15|original|2016|Spliced synthetic genes as internal controls in RNA sequencing experiments
+Kovaka2019|15|original|2019|Transcriptome assembly from long-read RNA-seq alignments with StringTie2
+Pertea2020|15|original|2020|GFF Utilities: GffRead and GffCompare
+ZareJousheghani2025|15|original|2025|Oarfish: enhanced probabilistic modeling leads to improved accuracy in long read transcriptome quantification
+Nowicka2016|15|original|2016|DRIMSeq: a Dirichlet-multinomial framework for multivariate count outcomes in genomics
+VandenBerge2017|15|original|2017|stageR: a general stage-wise method for controlling the gene-level false discovery rate in differential expression and differential transcript usage
+MullerDott2023|35|resource|2023|Expanding the coverage of regulons from high-confidence prior knowledge for accurate estimation of transcription factor activities
+Mazewski2020|19|biology|2020|Type I Interferon (IFN)-Regulated Activation of Canonical and Non-Canonical Signaling Pathways
+Wu2021pancreas|20|review|2021|Hippo Signaling Pathway in Pancreas Development
+Lake2018|22|resource|2018|Integrative single-cell analysis of transcriptional and epigenetic states in the human adult brain
+Wagstyl2020|22|review|2020|BigBrain 3D atlas of cortical layers: Cortical and laminar thickness gradients diverge in sensory and motor cortices
+Danecek2017csq|05|original|2017|BCFtools/csq: haplotype-aware variant consequences
+Pedersen2017|06|original|2017|Indexcov: fast coverage quality control for whole-genome sequencing
+NikZainal2012|06|original|2012|Mutational processes molding the genomes of 21 breast cancers
+Willer2013|12|data|2013|Discovery and refinement of loci associated with lipid levels
+Bush2012|12|review|2012|Chapter 11: Genome-wide association studies
+Howie2009|12|original|2009|A flexible and accurate genotype imputation method for the next generation of genome-wide association studies
+Musunuru2010|13|original|2010|From noncoding variant to phenotype via SORT1 at the 1p13 cholesterol locus
+Kerimov2021|13|core|2021|A compendium of uniformly processed human gene expression and splicing quantitative trait loci
+Patterson2012|11|core|2012|Ancient admixture in human history
+Baumdicker2022|11|core|2022|Efficient ancestry and mutation simulation with msprime 1.0
+Lundberg2011|48|original|2011|Homogeneous antibody-based proximity extension assays provide sensitive and specific detection of low-abundant proteins in human blood
+Assarsson2014|48|original|2014|Homogenous 96-plex PEA immunoassay exhibiting high sensitivity, specificity, and excellent scalability
+Wik2021|48|original|2021|Proximity Extension Assay in Combination with Next-Generation Sequencing for High-throughput Proteome-wide Analysis
+Sun2023|48|best|2023|Plasma proteomic associations with genetics and health in the UK Biobank
+Eldjarn2023|48|best|2023|Large-scale plasma proteomics comparisons through genetics and disease associations
+Gold2010|48|original|2010|Aptamer-based multiplexed proteomic technology for biomarker discovery
+Filbin2021|48|data|2021|Longitudinal proteomic analysis of severe COVID-19 reveals survival-associated signatures, tissue-specific cell death, and cell-cell interactions
+LyTrong2022|10|tool|2022|AliSim: a fast and versatile phylogenetic sequence simulator for the genomic era
+Brown2017|10|method|2017|Bayes Factors Unmask Highly Variable Information Content, Bias, and Extreme Influence in Phylogenomic Analyses
+Ludwig2018|31|review|2018|Data-independent acquisition-based SWATH-MS for quantitative proteomics: a tutorial
+Minh2020b|10|method|2020|New Methods to Calculate Concordance Factors for Phylogenomic Datasets
+Shimodaira2002|10|method|2002|An approximately unbiased test of phylogenetic tree selection
+Gatto2014|31|data|2014|Using R and Bioconductor for proteomics data analysis
+Dupree2020|31|review|2020|A Critical Review of Bottom-Up Proteomics: The Good, the Bad, and the Future of This Field
+Ting2011|31|original|2011|MS3 eliminates ratio distortion in isobaric multiplexed quantitative proteomics
+Staes2024|31|data|2024|Benefit of In Silico Predicted Spectral Libraries in Data-Independent Acquisition Data Analysis Workflows
+Jiang2024|31|review|2024|Comprehensive Overview of Bottom-Up Proteomics Using Mass Spectrometry
+Sticker2020|31|statistics|2020|Robust Summarization and Inference in Proteome-wide Label-free Quantification
+Guertin2018|24|original|2018|Parallel factor ChIP provides essential internal control for quantitative differential ChIP-seq
+Rauluseviciute2024|24|data|2024|JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles
+Alasoo2018|25|data|2018|Shared genetic effects on chromatin and gene expression indicate a role for enhancer priming in immune response
+Michalska2018|25|review|2018|A Positive Feedback Amplifier Circuit That Regulates Interferon (IFN)-Stimulated Gene Expression and Controls Type I and Type II IFN Responses
+Court2014|26|application|2014|Genome-wide parent-of-origin DNA methylation analysis reveals the intricacies of human imprinting and suggests a germline methylation-independent mechanism of establishment
+Merkel2019|26|original|2019|gemBS: high throughput processing for DNA methylation data from bisulfite sequencing
+Zhang2013|26|application|2013|Genome-wide DNA methylation analysis identifies hypomethylated genes regulated by FOXP3 in human regulatory T cells
+Hansen2011|26|application|2011|Increased methylation variation in epigenetic domains across cancer types
+Koestler2016|26|original|2016|Improving cell mixture deconvolution by identifying optimal DNA methylation libraries (IDOL)
+Heyn2012|26|data|2012|Distinct DNA methylomes of newborns and centenarians
+Jaffe2014|26|best-practice|2014|Accounting for cellular heterogeneity is critical in epigenome-wide association studies
+Belton2015|27|data|2015|The Conformation of Yeast Chromosome III Is Mating Type Dependent and Controlled by the Recombination Enhancer
+Duan2010|27|original|2010|A three-dimensional model of the yeast genome
+Hsieh2022|27|data|2022|Enhancer-promoter interactions and transcription are largely maintained upon acute loss of CTCF, cohesin, WAPL or YY1
+Rao2017|27|original|2017|Cohesin Loss Eliminates All Loop Domains
+Belton2012|27|protocol|2012|Hi-C: a comprehensive technique to capture the conformation of genomes
+Pal2019|27|review|2019|Hi-C analysis: from data generation to integration
+LazarStefanita2017|27|data|2017|Cohesins and condensins orchestrate the 4D dynamics of yeast chromosomes during the cell cycle
+Barrington2017|27|review|2017|Cohesin biology meets the loop extrusion model
+Hansen2020|27|review|2020|CTCF as a boundary factor for cohesin-mediated loop extrusion: evidence for a multi-step mechanism
+Giraldez2018|16|data|2018|Comprehensive multi-center assessment of small RNA-seq methods for quantitative miRNA profiling
+McGeary2019|16|data|2019|The biochemical basis of microRNA targeting efficacy
+OBrien2018|16|review|2018|Overview of MicroRNA Biogenesis, Mechanisms of Actions, and Circulation
+Lorenz2011|16|tool|2011|ViennaRNA Package 2.0
+Fuchs2015|16|method|2015|Bias in ligation-based small RNA sequencing library construction is determined by adaptor and RNA structure
+Linder2015|17|original|2015|Single-nucleotide-resolution mapping of m6A and m6Am throughout the transcriptome
+Rand2017|49|original|2017|Mapping DNA methylation with high-throughput nanopore sequencing
+Lee2020nano|49|original|2020|Simultaneous profiling of chromatin accessibility and methylation on human cell lines with nanopore sequencing
+Shipony2020|49|original|2020|Long-range single-molecule mapping of chromatin accessibility in eukaryotes
+Stergachis2020|49|original|2020|Single-molecule regulatory architectures captured by chromatin fiber sequencing
+Altemose2022|49|original|2022|DiMeLo-seq: a long-read, single-molecule method for mapping protein-DNA interactions genome wide
+Gershman2022|49|original|2022|Epigenetic patterns in a complete human genome
+Akbari2021|49|original|2021|Megabase-scale methylation phasing using nanopore long reads and NanoMethPhase
+Kolmogorov2023|49|protocol|2023|Scalable Nanopore sequencing of human genomes provides a comprehensive view of haplotype-resolved variation and methylation
+Cheetham2022|49|original|2022|Methylartist: tools for visualizing modified bases from nanopore sequence data
+Sigurpalsdottir2024|49|benchmark|2024|A comparison of methods for detecting DNA methylation from long-read sequencing of human genomes

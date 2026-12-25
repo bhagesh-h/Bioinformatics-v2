@@ -1,0 +1,7 @@
+name: workflow
+channels: [conda-forge, bioconda]
+dependencies:
+  - snakemake-minimal
+  - nextflow
+  - fastp
+  - fastqc

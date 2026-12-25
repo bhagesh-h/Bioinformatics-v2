@@ -1,0 +1,11 @@
+name: profiling
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - pycytominer
+  - cellprofiler
+  - numpy
+  - pandas
+  - scikit-learn
+  - umap-learn
+  - matplotlib

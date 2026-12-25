@@ -1,0 +1,9 @@
+name: epigenome
+channels: [conda-forge, bioconda]
+dependencies:
+  - macs3
+  - deeptools
+  - bedtools
+  - samtools
+  - bowtie2
+  - bwa

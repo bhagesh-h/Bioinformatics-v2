@@ -1,0 +1,24 @@
+name: popgen
+channels: [conda-forge, bioconda]
+dependencies:
+  - mafft
+  - iqtree
+  - trimal
+  - raxml-ng
+  - plink
+  - plink2
+  - admixture
+  - bcftools
+  - samtools
+  - python=3.12
+  - numpy
+  - pandas
+  - scipy
+  - msprime
+  - statsmodels
+  - matplotlib
+  - scikit-learn
+  - jinja2
+  - jupyterlab
+  - nbconvert
+  - ipykernel

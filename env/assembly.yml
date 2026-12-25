@@ -1,0 +1,16 @@
+name: assembly
+channels: [conda-forge, bioconda]
+dependencies:
+  - spades
+  - flye
+  - hifiasm
+  - quast
+  - kmer-jellyfish
+  - prodigal
+  - prokka
+  - seqkit
+  - minimap2
+  - samtools
+  - blast
+  - merqury
+  - genomescope2

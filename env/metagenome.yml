@@ -1,0 +1,13 @@
+name: metagenome
+channels: [conda-forge, bioconda]
+dependencies:
+  - kraken2
+  - bracken
+  - megahit
+  - metabat2
+  - minimap2
+  - bowtie2
+  - samtools
+  - fastp
+  - seqkit
+  - krakentools

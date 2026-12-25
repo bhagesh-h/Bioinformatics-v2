@@ -1,0 +1,11 @@
+name: viral
+channels: [conda-forge, bioconda]
+dependencies:
+  - genomad
+  - checkv
+  - prodigal-gv
+  - seqkit
+  - minimap2
+  - samtools
+  - blast
+  - mmseqs2

@@ -1,0 +1,8 @@
+name: chromatin
+channels: [conda-forge, bioconda]
+dependencies:
+  - chromhmm
+  - bedtools
+  - deeptools
+  - ucsc-bedgraphtobigwig
+  - samtools
