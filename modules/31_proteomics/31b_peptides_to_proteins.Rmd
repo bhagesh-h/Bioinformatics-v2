@@ -1,0 +1,667 @@
+---
+title: "31b · From peptides to proteins that change"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** We have a table with the amount of each peptide in each run. Which proteins changed, and by how much?
+
+**What you need**
+
+* the image `goldstandard/m31-r:1.0`, built from `modules/31_proteomics/Dockerfile`;
+* about 8 minutes on four cores and 4 GB of memory;
+* no other files. This document downloads its own data (15 MB).
+
+```bash
+env/build.sh r                                             # Bioconductor, once
+docker build -t goldstandard/m31-r:1.0 modules/31_proteomics   # this module
+DATA_RW=1 tools/render.sh m31-r modules/31_proteomics/31b_peptides_to_proteins.Rmd
+```
+
+**How we check the answers**
+
+* In this experiment 48 human proteins were added to yeast in five known amounts. So we know which proteins changed (the human ones), by how much, and which did not (all yeast proteins).
+* We write the protein summary MaxLFQ ourselves and compare it with a package.
+* We give the runs random labels. Then nothing may be found.
+
+Part a (`31a_spectra_to_peptides`) explains how the peptides were found.
+
+## The biology
+
+**No labels.** In part a, six samples got labels and were mixed. Here each sample is measured alone, one after the other, and we compare the height of the same peptide between runs. This is called **label-free** quantification. It is cheap and has no limit for the number of samples. But two runs are never the same: the amount that goes in, the column and the machine all change a little.
+
+**Peptides of one protein are not equally high.** One flies well and gives a high peak, another one from the same protein is a hundred times lower. The height says little about the amount. **Only the same peptide can be compared between two runs.**
+
+**Values are missing.** The machine breaks only the strongest peptides at each moment. A weak peptide is chosen in one run and not in the next. So a missing value often means "low", but not always.
+
+![Peptides and ways to join them](figures/Sticker2020_figS1.png)
+
+**Figure 1. From peptides to one value for the protein.** Each row is a protein, each column a way to look at it. Column 1: the peptides, one colour for each. The samples a to e hold more and more of protein A; the proteins B and C stay the same. Columns 2 to 4: three ways to make one value for each sample: the three strongest peptides, MaxLFQ, and robust regression.
+
+**What to take from it:** look at A1. The colours lie in layers, more than ten times apart, and the purple peptide is missing in some samples with a low amount. If we just take a mean, the result depends on which peptides are missing. The methods on the right take care of the layers, but do not give the same answer: MaxLFQ has gaps for protein C.
+
+*Source: Supplementary Fig. 1 of Sticker et al. (2020), preprint version, [10.1101/668863](https://doi.org/10.1101/668863). CC BY-NC.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 filter | remove decoys, contaminants and unclear peptides | |
+| 2 missing values | how many, and where? | Lazar *et al.* 2016 |
+| 3 normalise | make runs comparable | |
+| 4 summarise | peptides to proteins, six ways | Cox *et al.* 2014; Sticker *et al.* 2020 |
+| 5 test | t test, `limma`, `msqrob2` | Smyth 2004; Ritchie *et al.* 2015; Goeminne *et al.* 2016 ‡ |
+| 6 look twice | why does yeast "change"? | |
+| 7 fill the gaps? | zero, low values, neighbours | Lazar *et al.* 2016 |
+| 8 nothing changed | random labels | |
+| 9 all peptides in one model | without a summary first | Goeminne *et al.* 2016 ‡ |
+
+## The mathematics
+
+**The model for one protein.** Peptide $p$ in run $r$ has the log2 height
+
+$$ y_{pr} = \text{run}_r + \text{peptide}_p + \varepsilon_{pr} $$
+
+$\text{peptide}_p$ is the layer of the peptide, $\text{run}_r$ is what we want.
+
+**Why not a mean?** **Example:** peptide 1 has the values 10 and 12 in two runs, so it goes up by 2. Peptide 2 has 14 in the first run and is missing in the second. The means are 12 and 12: no change. The model says +2, because it only compares each peptide with itself.
+
+**Three ways to solve the model:**
+
+* **median polish:** take away the median of each row, then of each column, and repeat;
+* **robust regression:** least squares, but a value far away from the rest gets a small weight;
+* **MaxLFQ** (Cox *et al.*, 2014): for each pair of runs $i$, $j$ take the median difference $r_{ij}$ of the peptides seen in both. Then find the values that fit best to all pairs:
+
+$$ \min_I \sum_{i<j} (I_j - I_i - r_{ij})^2 $$
+
+**The test.** For each protein, a linear model with the amount and the lab:
+
+$$ I_r = \text{condition} + \text{lab} + \varepsilon_r $$
+
+With few runs the variance of one protein is uncertain. `limma` and `msqrob2` pull it towards the variance of all proteins (module 14).
+
+**What we know.** Condition A has 0.25 and B has 0.74 fmol of each human protein per microlitre. The true log2 change is $\log_2(0.74/0.25) = 1.57$. From A to E it is $\log_2(20/0.25) = 6.32$. For yeast it is 0.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(QFeatures)
+  library(msqrob2)
+  library(limma)
+  library(iq)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+BiocParallel::register(BiocParallel::SerialParam())
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+green <- "#1a9f76"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) cat("checksum of ", name, " is ", have, "\n")
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+work <- "/work/31_proteomics"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `peptides.txt` | heights of the peptides in 45 runs, written by the program MaxQuant | study 6 of CPTAC, processed by Goeminne *et al.* 2016; from the `msqrob2data` collection |
+| `annotation.tsv` | amount and lab of each run | the same |
+
+The human proteins (called **UPS**) are a bought mixture of 48 proteins in equal amounts. Three labs measured the same five samples, each three times.
+
+```{r data}
+cp <- "proteomics/Goeminne2016_CPTAC-study6_msqrob2data"
+url <- "https://raw.githubusercontent.com/statOmics/msqrob2data/6338dcfebea8681b20f6f30431b865a37d3ef428/dda/cptacFull/"
+f_pep <- fetch(cp, "peptides.txt", paste0(url, "peptides.txt"),
+    "df217bca848a8bd4f14f3c3ffc3945ae448e34d4ca44c888ce8f4a3034ca09c5")
+f_ann <- fetch(cp, "annotation.tsv", paste0(url, "annotation-cptac-full.tsv"),
+    "33953a78dceac2144dbf8d69c03043d76dc42ac37cf066bcca29adc3f6d7f1d7")
+ann <- fread(f_ann)
+knitr::kable(dcast(ann[, .N, .(condition, lab)], lab ~ condition, value.var = "N"),
+    caption = "number of runs")
+raw <- fread(f_pep, check.names = FALSE)
+cat(nrow(raw), "peptides,", ncol(raw), "columns\n")
+cols <- grep("^Intensity 6", names(raw), value = TRUE)
+samples <- sub("Intensity ", "", cols)
+ann[, sample := sub("Intensity.", "", quantCols, fixed = TRUE)]
+stopifnot(all(samples %in% ann$sample))
+ann <- ann[match(samples, sample)]
+raw[, ups := grepl("ups", Proteins, ignore.case = TRUE)]
+cat("UPS peptides:", sum(raw$ups), "; contaminants:", sum(raw$`Potential contaminant` == "+"),
+    "; decoys:", sum(raw$Reverse == "+"), "\n")
+fmol <- c(A = .25, B = .74, C = 2.22, D = 6.67, E = 20)
+```
+
+## Step 1. Filter
+
+```{r filter}
+x <- raw[Reverse != "+" & `Potential contaminant` != "+" & Proteins != ""]
+g <- msqrob2::smallestUniqueGroups(x$Proteins)
+x <- x[Proteins %in% g]
+M <- as.matrix(x[, ..cols])
+colnames(M) <- samples
+M[M == 0] <- NA
+M <- log2(M)
+rownames(M) <- x$Sequence
+keep <- rowSums(!is.na(M)) >= 2
+x <- x[keep]
+M <- M[keep, ]
+cat(nrow(M), "peptides stay,", uniqueN(x$Proteins), "proteins, of them UPS:",
+    uniqueN(x$Proteins[x$ups]), "; missing values:", round(100 * mean(is.na(M))), "%\n")
+```
+
+**What you see.** We remove decoys, contaminants, and peptides that were seen in fewer than two runs. If a group of proteins cannot be told apart by its peptides, only the smallest group stays. 44 of the 48 human proteins are left. Nearly half of all values (45 %) are missing.
+
+## Step 2. Where are the gaps?
+
+```{r missing}
+miss <- rbindlist(lapply(names(fmol),
+    function(k) {
+      s <- ann$condition == k
+      data.table(condition = k, fmol = fmol[[k]], UPS = 100 * mean(is.na(M[x$ups, s])),
+          yeast = 100 * mean(is.na(M[!x$ups, s])))
+    }))
+knitr::kable(miss, digits = 1)
+lv <- rowMeans(M, na.rm = TRUE)
+br <- cut(lv, quantile(lv, seq(0, 1, .1)), include.lowest = TRUE, labels = FALSE)
+bylab <- rbindlist(lapply(unique(ann$lab),
+      function(l) data.table(lab = l, bin = 1:10, level = tapply(lv, br, median),
+          miss = 100 * tapply(rowMeans(is.na(M[, ann$lab == l])), br, mean))))
+ggplot(bylab, aes(level, miss, colour = lab)) +
+  geom_line() +
+  geom_point() +
+  scale_colour_manual(values = c(blue, orange, green)) +
+  labs(x = "median intensity of the peptide, log2", y = "missing, %") +
+  ggplot(melt(miss, c("condition", "fmol")), aes(fmol, value, colour = variable)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  scale_colour_manual(values = c(orange, blue)) +
+  labs(x = "UPS proteins, fmol/ul", y = "missing, %", colour = NULL)
+```
+
+**What you see.**
+
+* **Left:** weak peptides are missing more often, in all three labs. The labs differ a lot.
+* **Right and table:** in A, with the smallest amount, 88 % of the human values are missing. In E it is 26 %. For yeast it is always 42 to 46 %.
+* So a gap carries information: **often it means "too low"** (missing not at random). But at the highest level, too, 16 to 33 % are missing, so chance plays a part (missing at random). Lazar *et al.* (2016) show that both kinds are mixed in real data.
+
+## Step 3. Make runs comparable
+
+Four choices. **Median** moves each run so that all medians are equal. **Median of peptides seen everywhere** uses only the peptides without gaps. **Quantile** makes the whole distribution equal.
+
+```{r normalise}
+long <- function(M) data.table(sample = rep(colnames(M), each = nrow(M)), y = as.vector(M))[!is.na(y)][
+    ,
+    `:=`(lab = ann$lab[match(sample, ann$sample)],
+        condition = ann$condition[match(sample, ann$sample)])]
+med <- function(M) sweep(M, 2, apply(M, 2, median, na.rm = TRUE) - median(M, na.rm = TRUE))
+both <- complete.cases(M)
+common <- function(M) {
+  m <- M[rowSums(is.na(M)) == 0, ]
+  sweep(M, 2, apply(m, 2, median) - median(m))
+}
+qn <- normalizeBetweenArrays(M, "quantile")
+dimnames(qn) <- dimnames(M)
+N <- list(none = M, median = med(M), `median of peptides seen everywhere` = common(M),
+    quantile = qn)
+cat("peptides seen in all runs:", sum(both), "\n")
+effect <- function(M, rows, a = "E", b = "A") {
+  d <- sapply(unique(ann$lab),
+      function(l) rowMeans(M[rows, ann$condition == a & ann$lab == l], na.rm = TRUE) - rowMeans(
+          M[rows, ann$condition == b & ann$lab == l], na.rm = TRUE))
+  rowMeans(d, na.rm = TRUE)
+}
+knitr::kable(rbindlist(lapply(names(N),
+        function(k) {
+          e <- effect(N[[k]], TRUE)
+          s <- effect(N[[k]], TRUE, "B", "A")
+          data.table(normalisation = k,
+              `yeast, E against A (true 0)` = median(e[!x$ups], na.rm = TRUE),
+              `yeast, spread` = mad(e[!x$ups], na.rm = TRUE),
+              `UPS, E against A (true 6.32)` = median(e[x$ups], na.rm = TRUE),
+              `yeast, B against A (true 0)` = median(s[!x$ups], na.rm = TRUE),
+              `UPS, B against A (true 1.57)` = median(s[x$ups], na.rm = TRUE))
+        })), digits = 2)
+ggplot(rbind(long(M)[, what := "before"], long(N[[2]])[, what := "median"]),
+    aes(factor(sample, samples), y, fill = condition)) +
+  geom_boxplot(outlier.shape = NA, linewidth = .2) +
+  facet_grid(what ~ lab, scales = "free_x") +
+  scale_fill_viridis_d(option = "D") +
+  labs(x = NULL, y = "log2 intensity") +
+  theme(axis.text.x = element_text(angle = 90, size = 6))
+Y <- N$median
+```
+
+**What you see.**
+
+* Without normalisation yeast seems to fall by 0.38 from A to B, and the human proteins rise too little (1.14).
+* With the median we come close to the truth for the human proteins (1.51 for 1.57, and 6.32 for 6.32).
+* **But look at yeast from A to E: $-0.22$.** In E the human proteins are visible and high. They move the median up, and the correction pushes everything else down. If we use only the 539 peptides seen in all runs, yeast is at $-0.05$. Remember this for step 6.
+
+We go on with the median, because it is what most people do.
+
+## Step 4. From peptides to proteins
+
+```{r summarise}
+maxlfq <- function(m) {
+  # Cox et al. 2014: all pairs of runs, median ratio of the shared peptides, then least squares
+  n <- ncol(m)
+  r <- matrix(NA, n, n)
+  for (i in 1:(n - 1)) for (j in (i + 1):n) {
+    d <- m[, j] - m[, i]
+    if (sum(!is.na(d)) >= 1) r[i, j] <- median(d, na.rm = TRUE)
+  }
+  ij <- which(!is.na(r), arr.ind = TRUE)
+  if (!nrow(ij)) return(colMeans(m, na.rm = TRUE))
+  A <- matrix(0, nrow(ij), n)
+  A[cbind(seq_len(nrow(ij)), ij[, 2])] <- 1
+  A[cbind(seq_len(nrow(ij)), ij[, 1])] <- -1
+  seen <- colSums(!is.na(m)) > 0
+  G <- crossprod(A)
+  part <- seq_len(n)
+  for (it in 1:n) for (k in seq_len(nrow(ij))) part[ij[k, ]] <- min(part[ij[k, ]])
+  out <- rep(NA_real_, n)
+  for (p in unique(part[seen])) {
+    w <- which(part == p & seen)
+    if (length(w) == 1) {
+      out[w] <- median(m[, w], na.rm = TRUE)
+      next
+    }
+    B <- rbind(cbind(G[w, w], 1), c(rep(1, length(w)), 0))
+    b <- c(crossprod(A, r[ij])[w], length(w) * mean(m[, w], na.rm = TRUE))
+    out[w] <- solve(B, b)[seq_along(w)]
+  }
+  out
+}
+polish <- function(m) {
+  r <- medpolish(m, na.rm = TRUE, trace.iter = FALSE)
+  v <- r$overall + r$col
+  v[colSums(!is.na(m)) == 0] <- NA
+  v
+}
+ways <- list(sum = function(m) {
+      v <- log2(colSums(2^m, na.rm = TRUE))
+      v[!is.finite(v)] <- NA
+      v
+    },
+    mean = function(m) {
+      v <- colMeans(m, na.rm = TRUE)
+      v[is.nan(v)] <- NA
+      v
+    }, `median polish` = polish, `MaxLFQ, by hand` = maxlfq,
+    `MaxLFQ, package iq` = function(m) iq::maxLFQ(m)$estimate,
+    robust = function(m) {
+      v <- MsCoreUtils::robustSummary(m)
+      v
+    })
+idx <- split(seq_len(nrow(Y)), x$Proteins)
+ups <- vapply(idx, function(i) x$ups[i[1]], NA)
+one <- idx[ups][[which.max(lengths(idx[ups]))]]
+cat("example:", x$Proteins[one[1]], length(one), "peptides\n")
+PQ <- lapply(ways,
+    function(f) {
+      r <- t(vapply(idx, function(i) as.numeric(suppressWarnings(f(Y[i, , drop = FALSE]))),
+            numeric(ncol(Y))))
+      colnames(r) <- samples
+      r
+    })
+cat("MaxLFQ, ours and iq: correlation",
+    round(cor(as.vector(PQ[[4]]), as.vector(PQ[[5]]), use = "complete.obs"), 5),
+    "largest difference of ratios",
+    signif(max(abs((PQ[[4]] - rowMeans(PQ[[4]], na.rm = TRUE)) - (PQ[[5]] - rowMeans(PQ[[5]], na.rm = TRUE))),
+            na.rm = TRUE), 2), "\n")
+pairs <- t(combn(names(fmol), 2))
+true <- log2(fmol[pairs[, 2]] / fmol[pairs[, 1]])
+acc <- rbindlist(lapply(names(PQ),
+    function(w) rbindlist(lapply(seq_len(nrow(pairs)),
+        function(k) {
+          e <- effect(PQ[[w]], TRUE, pairs[k, 2], pairs[k, 1])
+          data.table(way = w, pair = paste(pairs[k, ], collapse = "-"), true = true[k],
+              ups = ups, e = e)
+        }))))
+knitr::kable(acc[,
+        .(`UPS: median error` = median(e[ups] - true[ups], na.rm = TRUE),
+            `UPS: typical error (RMSE)` = sqrt(mean((e[ups] - true[ups])^2, na.rm = TRUE)),
+            `yeast: spread` = sd(e[!ups], na.rm = TRUE)), way], digits = 2)
+ex <- data.table(sample = rep(samples, each = length(one)),
+    pep = rep(rownames(Y)[one], ncol(Y)), y = as.vector(Y[one, ]))
+ex[,
+    `:=`(condition = ann$condition[match(sample, ann$sample)],
+        lab = ann$lab[match(sample, ann$sample)])]
+su <- rbindlist(lapply(c("sum", "robust"),
+      function(w) data.table(sample = samples, w = w, y = PQ[[w]][x$Proteins[one[1]], ])))
+ggplot(ex, aes(factor(sample, samples), y)) +
+  geom_line(aes(group = pep), colour = grey, linewidth = .3) +
+  geom_point(colour = grey, size = .5) +
+  geom_line(data = su, aes(group = w, colour = w), linewidth = .9) +
+  scale_colour_manual(values = c(robust = blue, sum = orange), name = NULL) +
+  labs(x = NULL, y = "log2 intensity") +
+  theme(axis.text.x = element_text(angle = 90, size = 6))
+```
+
+**What you see.**
+
+* **Our MaxLFQ is the same as that of the package `iq`** (differences of $10^{-13}$).
+* **Sum and mean are twice as wrong** (typical error 1.03 and 1.35) as median polish, MaxLFQ and robust regression (0.51 to 0.55).
+* The sum says too much change (+0.64), because more peptides become visible when the protein is higher. The mean says too little ($-0.87$), because the new peptides are the weak ones.
+* The plot shows one protein with 67 peptides (grey). The blue line follows the peptides, the orange one is lifted by their number.
+
+## Step 5. Which proteins change?
+
+```{r test}
+score <- function(p, e, label) {
+  q <- p.adjust(p, "BH")
+  ok <- !is.na(p)
+  hit <- ok & q < .05
+  data.table(way = label, tested = sum(ok), `UPS tested` = sum(ok & ups),
+      `UPS found` = sum(hit & ups), `yeast found` = sum(hit & !ups),
+      `false, %` = 100 * sum(hit & !ups) / max(1, sum(hit)))
+}
+design <- model.matrix(~ 0 + condition + lab, ann)
+colnames(design) <- sub("condition", "", colnames(design))
+con <- makeContrasts(contrasts = paste0(pairs[, 2], "-", pairs[, 1]), levels = design)
+lim <- function(P) {
+  f <- lmFit(P, design)
+  eBayes(contrasts.fit(f, con))
+}
+t_by_hand <- function(P, k) {
+  a <- pairs[k, 2]
+  b <- pairs[k, 1]
+  r <- apply(P, 1,
+      function(y) tryCatch({
+            s <- ann$condition %in% c(a, b) & !is.na(y)
+            if (sum(s & ann$condition == a) < 2 || sum(s & ann$condition == b) < 2) return(NA)
+            t.test(y[s & ann$condition == a], y[s & ann$condition == b])$p.value
+          }, error = function(e) NA))
+  r
+}
+qf <- readQFeatures(data.frame(x[, .(Sequence, Proteins)], 2^Y, check.names = FALSE),
+    quantCols = samples, name = "raw")
+colData(qf)$condition <- factor(ann$condition)
+colData(qf)$lab <- factor(ann$lab)
+colData(qf)$run <- samples
+qf <- logTransform(qf, "raw", "peptide", base = 2)
+invisible(capture.output({
+  qf <- aggregateFeatures(qf, "peptide", "protein", fcol = "Proteins",
+      fun = MsCoreUtils::robustSummary, na.rm = TRUE)
+  qf <- msqrob(qf, "protein", ~ condition + lab)
+}))
+cn <- c("conditionB", "conditionC", "conditionD", "conditionE")
+L <- sapply(seq_len(nrow(pairs)),
+    function(k) (cn == paste0("condition", pairs[k, 2])) - (cn == paste0("condition", pairs[k, 1])))
+dimnames(L) <- list(cn, paste0(pairs[, 2], "-", pairs[, 1]))
+qf <- hypothesisTest(qf, "protein", L)
+rd <- rowData(qf[["protein"]])
+o <- match(names(idx), rownames(rd))
+fl <- lim(PQ$robust)
+fs <- lim(PQ$sum)
+fm <- lim(PQ[[4]])
+res <- rbindlist(lapply(seq_len(nrow(pairs)),
+    function(k) {
+      nm <- colnames(L)[k]
+      m <- rd[[nm]][o, ]
+      cbind(pair = nm,
+          rbind(score(t_by_hand(PQ$robust, k), NULL, "t test, labs ignored"),
+              score(fs$p.value[, k], NULL, "limma, sum"),
+              score(fm$p.value[, k], NULL, "limma, MaxLFQ"),
+              score(fl$p.value[, k], NULL, "limma, robust"),
+              score(m$pval, NULL, "msqrob2, robust")))
+    }))
+knitr::kable(res[pair %in% c("B-A", "C-B", "E-D", "E-A")], digits = 1)
+knitr::kable(res[,
+        .(`UPS found, mean of 10 pairs` = mean(`UPS found`),
+            `yeast found` = mean(`yeast found`),
+            `false, %` = 100 * sum(`yeast found`) / sum(`yeast found` + `UPS found`)), way],
+    digits = 1)
+lf <- data.table(ups = ups, e = fl$coefficients[, "B-A"], p = fl$p.value[, "B-A"],
+    e2 = fl$coefficients[, "E-A"], p2 = fl$p.value[, "E-A"])
+v <- function(e, p, t, tl) ggplot(lf[order(ups)],
+    aes(.data[[e]], -log10(.data[[p]]), colour = ups)) +
+  geom_point(size = .8) + geom_vline(xintercept = c(0, t), linetype = 3) +
+  scale_colour_manual(values = c(grey, orange), labels = c("yeast", "UPS"), name = NULL) +
+  labs(x = "log2 fold change", y = "-log10 p", title = tl)
+v("e", "p", log2(.74 / .25), "B against A") +
+  v("e2", "p2", log2(80), "E against A") + plot_layout(guides = "collect")
+```
+
+**What you see.**
+
+* **B against A** is the hard case (3 times more, very small amounts). The t test that ignores the labs finds 17 human proteins. `limma` with the lab in the model finds 30, and `msqrob2` 32 of 37. The labs differ, so they belong in the model.
+* A good summary finds more than the sum, and has fewer wrong yeast proteins (2 to 4 against 7).
+* **E against A looks like a disaster:** all 38 human proteins are found, but also 338 yeast proteins. We asked for 5 % false ones and got 90 %.
+
+## Step 6. Why does yeast "change"?
+
+```{r why}
+wn <- rbindlist(lapply(names(N),
+    function(k) {
+      P <- t(vapply(idx,
+            function(i) as.numeric(suppressWarnings(MsCoreUtils::robustSummary(N[[k]][i, , drop = FALSE]))),
+            numeric(ncol(Y))))
+      f <- lim(P)
+      rbindlist(lapply(c("B-A", "E-A"),
+            function(q) cbind(normalisation = k, pair = q,
+                score(f$p.value[, q], NULL, "")[, .(`UPS found`, `yeast found`)],
+                `yeast, middle` = median(f$coefficients[!ups, q], na.rm = TRUE),
+                `yeast up` = sum(
+                    p.adjust(f$p.value[, q], "BH") < .05 & f$coefficients[, q] > 0 & !ups,
+                    na.rm = TRUE))))
+    }))
+knitr::kable(wn[order(pair)], digits = 2)
+fc <- rbindlist(lapply(c(0, .5, 1),
+    function(m) {
+      f <- treat(contrasts.fit(lmFit(PQ$robust, design), con), lfc = m)
+      s <- score(f$p.value[, "E-A"], NULL, "")
+      s2 <- score(f$p.value[, "B-A"], NULL, "")
+      data.table(`tested against a change of` = m, `E-A: UPS` = s$`UPS found`,
+          `E-A: yeast` = s$`yeast found`, `B-A: UPS` = s2$`UPS found`,
+          `B-A: yeast` = s2$`yeast found`)
+    }))
+knitr::kable(fc)
+```
+
+**What you see.**
+
+* **It is the normalisation.** With the peptides seen everywhere only 74 yeast proteins are left, and not 338. The median pushed all yeast proteins down by a little (step 3).
+* The test is not wrong. With 18 runs it can see a change of 0.2, and the change is in the table. But we made it ourselves.
+* About 50 yeast proteins go **up** with every normalisation. So this is in the data itself. We do not know the reason. Something in the human mixture, or a wrong match near a strong human peak, are possible.
+* **Ask for a change that matters.** If we test against a change of 0.5 (function `treat`) and not against 0, only 10 yeast proteins are left, and all human ones stay. The price is paid in the hard case: 23 and not 30.
+
+This experiment is extreme: in E a large part of the signal is new. But the same happens in real life when many proteins go up together. **Normalisation believes that most proteins do not change.**
+
+## Step 7. Should we fill the gaps?
+
+Some methods need a table without gaps. We fill them in three ways, and test again.
+
+```{r impute}
+set.seed(4)
+imp <- list(`no filling` = function(m) m,
+    `zero (log2 of 1)` = function(m) {
+      m[is.na(m)] <- 0
+      m
+    },
+    `low values (MinProb)` = function(m) {
+      for (j in seq_len(ncol(m))) {
+        i <- is.na(m[, j])
+        m[i, j] <- rnorm(sum(i), quantile(m[, j], .01, na.rm = TRUE), .3)
+      }
+      m
+    },
+      `neighbours (kNN)` = function(m) {
+        k <- rowSums(!is.na(m)) >= 5
+        m[k, ] <- MsCoreUtils::impute_matrix(m[k, ], "knn")
+        m
+      })
+IM <- rbindlist(lapply(names(imp),
+    function(w) {
+      P <- imp[[w]](PQ$robust)
+      f <- lim(P)
+      rbindlist(lapply(c("B-A", "E-A", "E-D"),
+          function(p) {
+            e <- f$coefficients[, p]
+            cbind(pair = p, score(f$p.value[, p], e, w),
+                `UPS, median error` = median(e[ups], na.rm = TRUE) - true[match(p, colnames(L))],
+                `yeast, spread` = sd(e[!ups], na.rm = TRUE))
+          }))
+    }))
+knitr::kable(IM[order(pair)], digits = 2)
+```
+
+**What you see.**
+
+* **Zero is the worst choice.** From A to B only 9 human proteins are found (30 without filling), and from D to E only 5 (41). A zero is not "low". On this scale it lies far below every measured value, and it makes the spread huge.
+* **Low values** (random values near the lower end) find all 44 human proteins from A to E, because now also those are tested that were never seen in A. But in the hard case they lose 8 proteins.
+* **Neighbours** (values of similar proteins) find 3 more in the hard case. But the changes come out too small ($-0.14$ and $-0.30$), and the yeast proteins look more alike than they are (0.19 and not 0.25). Filled values are not measurements, but the test counts them as such.
+* **No filling is a good start.** The linear model can live with gaps. If you fill, say how, and think about why the values are missing.
+
+## Step 8. If nothing changed
+
+We take the 18 runs of A and B, only the yeast proteins, and give the two labels at random (100 times, the same number in each lab).
+
+```{r null}
+# nothing changes: compare the runs of condition A with each other, labels at random, yeast only
+set.seed(5)
+fp <- replicate(100,
+    {
+      s <- which(ann$condition %in% c("A", "B"))
+      g <- ave(runif(length(s)), ann$lab[s], FUN = rank) > 3
+      P <- PQ$robust[!ups, s]
+      l <- factor(ann$lab[s])
+      f1 <- eBayes(lmFit(P, model.matrix(~ g + l)))
+      f2 <- eBayes(lmFit(P, model.matrix(~ g)))
+      c(mean(f1$p.value[, 2] < .05, na.rm = TRUE), mean(f2$p.value[, 2] < .05, na.rm = TRUE),
+          sum(p.adjust(f1$p.value[, 2], "BH") < .05, na.rm = TRUE),
+          sum(p.adjust(f2$p.value[, 2], "BH") < .05, na.rm = TRUE))
+    })
+print(round(c(`p<.05 with lab, %` = 100 * mean(fp[1, ]), `without lab, %` = 100 * mean(fp[2, ]),
+          `found with lab` = mean(fp[3, ]), `found without` = mean(fp[4, ])), 2))
+```
+
+**What you see.** With the lab in the model 5.25 % of the p-values are under 0.05, as it should be. After the correction for many tests we find 0.3 proteins on average. Without the lab it is 1.3 %: the difference between labs is counted as noise, and the test becomes blind.
+
+## Step 9. All peptides in one model
+
+`msqrob2` can also use all peptides at once, with a random effect for each peptide and each run. We take all human proteins and 250 yeast proteins.
+
+```{r peptidelevel}
+# one model for all peptides of a protein, without a summary first: all UPS proteins and 250 yeast proteins
+set.seed(6)
+pick <- c(names(idx)[ups], sample(names(idx)[!ups & lengths(idx) > 1], 250))
+small <- QFeatures(
+    list(peptide = qf[["peptide"]][rowData(qf[["peptide"]])$Proteins %in% pick, ]),
+    colData = colData(qf))
+invisible(capture.output(small <- msqrobAggregate(small, i = "peptide", fcol = "Proteins",
+        formula = ~ condition + lab + (1 | run) + (1 | Sequence), ridge = FALSE,
+        name = "model", aggregateFun = colMeans)))
+small <- hypothesisTest(small, "model", L)
+r <- rowData(small[["model"]])
+same <- match(rownames(r), names(idx))
+u <- ups[same]
+knitr::kable(rbindlist(lapply(c("B-A", "E-A"),
+        function(p) {
+          tr <- true[match(p, colnames(L))]
+          row <- function(what, e, pv) {
+            h <- p.adjust(pv, "BH") < .05
+            data.table(pair = p, model = what, `UPS found` = sum(h[u], na.rm = TRUE),
+                `yeast found` = sum(h[!u], na.rm = TRUE),
+                `UPS, typical error` = sqrt(mean((e[u] - tr)^2, na.rm = TRUE)),
+                `yeast, spread` = sd(e[!u], na.rm = TRUE))
+          }
+          m2 <- rd[[p]][match(rownames(r), rownames(rd)), ]
+          rbind(row("robust summary, then msqrob2", m2$logFC, m2$pval),
+              row("all peptides in one model", r[[p]]$logFC, r[[p]]$pval))
+        })), digits = 2)
+```
+
+**What you see.** Here both ways give nearly the same: 34 and 33 human proteins, 1 and 0 yeast proteins from A to B. In this data set a robust summary loses nothing that we can see. This is also the message of Sticker *et al.* (2020). And a summary gives a table that you can plot.
+
+## Pitfalls
+
+* **Adding up or averaging peptides** (step 4).
+* **Filling gaps with zero** (step 7).
+* **Forgetting the lab, the day or the batch** (steps 5 and 8).
+* **Normalising as if nothing changed, when much changed** (steps 3 and 6). Look at the middle of all changes.
+* **Small p-value, tiny change.** With many runs everything is significant (step 6).
+* **Taking three runs of one sample for three samples.** Here all runs of a condition come from the same tube. This tells how good the machine is, and nothing about how people or animals differ.
+* **Trusting proteins with one peptide** (exercise 4).
+
+## Checklist for your own data
+
+- [ ] Decoys and contaminants are removed.
+- [ ] I looked at the gaps: how many, and more in weak peptides or in one group?
+- [ ] I plotted the runs before and after the normalisation, and looked at the middle of all changes.
+- [ ] The summary compares each peptide with itself (MaxLFQ, median polish or robust).
+- [ ] Batch, day or lab are in the model.
+- [ ] If values were filled, the method is named, and the result without filling was compared.
+- [ ] The number of peptides is given for each protein.
+
+## Exercises
+
+1. In condition C there are 2.22 fmol, in D 6.67. What is the true log2 change?
+2. Three peptides in two runs: (20, 21), (25, 26), (18, missing). What do the mean and the median difference say?
+3. Use only the 15 runs of lab 3. How many proteins do you find from A to B?
+4. Does the number of peptides matter? Compare proteins with one peptide and with more than ten.
+
+<details><summary>Solutions (3 and 4 from running them)</summary>
+
+1. $\log_2(6.67/2.22) = 1.59$.
+2. The means are 21 and 23.5, a change of +2.5. The two shared peptides both say **+1**.
+3. `limma` finds 25 human and 2 yeast proteins. With all three labs it is 30 and 4. In lab 3 only 33 human proteins can be tested, with all labs 37.
+4. Yes. From A to E the change of yeast proteins (true: 0) has a spread of 0.72 with one peptide and 0.22 with more than ten. Both human proteins with one peptide are missed, and all 19 with more than ten are found.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The data, all peptides in one model ‡ | Goeminne *et al.* 2016, [10.1074/mcp.m115.055897](https://doi.org/10.1074/mcp.m115.055897) |
+| Robust summary, Figure 1 | Sticker *et al.* 2020, [10.1074/mcp.ra119.001624](https://doi.org/10.1074/mcp.ra119.001624) |
+| MaxLFQ | Cox *et al.* 2014, [10.1074/mcp.m113.031591](https://doi.org/10.1074/mcp.m113.031591) |
+| Missing values | Lazar *et al.* 2016, [10.1021/acs.jproteome.5b00981](https://doi.org/10.1021/acs.jproteome.5b00981) |
+| Variance from all proteins | Smyth 2004, [10.2202/1544-6115.1027](https://doi.org/10.2202/1544-6115.1027) |
+| `limma` | Ritchie *et al.* 2015, [10.1093/nar/gkv007](https://doi.org/10.1093/nar/gkv007) |
+
+‡ Only the abstract was read. The steps were checked with the known amounts.

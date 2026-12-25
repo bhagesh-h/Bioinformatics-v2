@@ -1,0 +1,491 @@
+---
+title: "28a · Which bacteria are there? From 16S reads to exact sequences"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A stool sample holds many kinds of bacteria. We read one gene that all of them have. How do we get from the reads to a list of bacteria, and how many entries of this list are only sequencing errors?
+
+**What you need**
+
+* the image `goldstandard/m28-r:1.0`, built from `modules/28_amplicon_microbiome/Dockerfile`;
+* about 3 minutes on four cores and 6 GB of memory;
+* no other files. This document downloads its own data (174 MB).
+
+```bash
+env/build.sh r                                                       # Bioconductor, once
+docker build -t goldstandard/m28-r:1.0 modules/28_amplicon_microbiome   # this module, with ALDEx2
+DATA_RW=1 tools/render.sh m28-r modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd
+```
+
+**How we check the answers**
+
+* one of the samples is a **mock community**: DNA of 21 known bacterial strains, mixed in the laboratory. Their true sequences are part of the data. So we can count every right and every wrong sequence;
+* we calculate the p-value of DADA2 and the classification by hand.
+
+Lesson 28b compares samples, lesson 28c removes contamination.
+
+## The biology
+
+All bacteria build proteins with **ribosomes**. One part of the ribosome is the 16S rRNA, and its gene has about 1,500 letters. Some parts of the gene are nearly the same in all bacteria. Other parts, the **variable regions** V1 to V9, differ between species.
+
+This is practical: a primer (a short piece of DNA that starts the copying, PCR) that fits to a conserved part works for most bacteria. The variable part between two primers then tells us who it was.
+
+![Variable regions of the 16S gene](figures/Johnson2019_fig1.jpg)
+
+**Figure 1. How much does each part of the 16S gene tell us?** All of this was calculated from known sequences. **a:** how different the letters are between species along the gene. High means variable. The grey bands are the regions V1 to V9, the red lines below are parts that are often sequenced. **b:** for each part, the share of sequences that could **not** be given to the right species. **c:** the same on the tree of bacteria: the more red, the more species fail. **d:** the number of different sequences that are left if all sequences with at least 99 % identity are joined. The dashed line is the true number.
+
+**What to take from it:** the whole gene (V1 to V9) is the best. The part V4 is the worst: 56 % of the sequences cannot be given to a species. **Our data are V4.** So we can hope for the genus, but often not for the species.
+
+*Source: Fig. 1 of Johnson et al. (2019), Nature Communications 10:5029, [10.1038/s41467-019-13036-1](https://doi.org/10.1038/s41467-019-13036-1). CC BY.*
+
+Two more facts are important:
+
+* many bacteria have **several copies** of the 16S gene, and the copies can differ by a few letters. One strain can then give two or more sequences;
+* the number of copies differs between species. So twice as many reads do not mean twice as many cells.
+
+**OTU or ASV?** For many years, reads with at least 97 % identity were joined to one group, an **OTU** (operational taxonomic unit). This hides most sequencing errors, but also real differences. An **ASV** (amplicon sequence variant) is an exact sequence. A statistical model decides if it is real or an error.
+
+![OTUs and ASVs](figures/Callahan2017_fig1.jpg)
+
+**Figure 2. Where is each kind of unit valid?** The height is the data: below the dashed line is our own study, above it are all others. The width is the biology: left of the dashed line are the bacteria in a reference collection, right of it the unknown ones. Grey means that the unit has a meaning there. **De novo OTUs** (left) are made from the reads of one study. Their meaning ends with this study. **Closed-reference OTUs** (middle) can be compared between studies, but unknown bacteria are lost. **ASVs** (right) work in both directions.
+
+**What to take from it:** an exact sequence is the same in every study. This is why Callahan *et al.* recommend ASVs as the standard unit. **We use ASVs.**
+
+*Source: Fig. 1 of Callahan et al. (2017), The ISME Journal 11:2639, [10.1038/ismej.2017.119](https://doi.org/10.1038/ismej.2017.119). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 look at the quality | how good are the letters along the read? | module 03 |
+| 2 filter | cut the bad ends, remove bad reads | Callahan *et al.* 2016b |
+| 3 error model | how often is an A read as a C? | DADA2: Callahan *et al.* 2016a |
+| 4 denoise | error or real sequence? p-value by hand | DADA2: Callahan *et al.* 2016a |
+| 5 join and clean | forward and reverse read, chimeras | DADA2: Callahan *et al.* 2016a, b |
+| 6 compare with the truth | the mock community; raw reads, OTUs, ASVs | our own code |
+| 7 names | the classifier with words of eight letters | Wang *et al.* 2007†; SILVA: Quast *et al.* 2013 |
+| 8 first look | the bacteria of one mouse over time | data: Kozich *et al.* 2013† |
+
+† We could not open these two papers. What we say about the data comes from the course page of the authors, the [MiSeq SOP of mothur](https://mothur.org/wiki/miseq_sop/).
+
+## The mathematics
+
+**1. Expected errors.** A quality value $Q$ means an error probability of $10^{-Q/10}$ (module 02). The expected number of errors in a read is the sum over its letters:
+
+$$EE = \sum_i 10^{-Q_i/10}$$
+
+**Example:** 240 letters with $Q = 30$ give $240 \cdot 0.001 = 0.24$ errors. Ten letters with $Q = 10$ alone give $10 \cdot 0.1 = 1$ error. A few bad letters count more than many good ones.
+
+**2. Is a rare sequence an error?** Take a frequent sequence $j$ with $n_j$ reads, and a similar, rare sequence $i$. The probability that one read of $j$ is read as $i$ is the product over all letters:
+
+$$\lambda_{ji} = \prod_l p\big(j_l \to i_l \mid Q_l\big)$$
+
+Then we expect $n_j \lambda_{ji}$ reads of $i$ by error. If we see $a$ of them, the p-value comes from the Poisson distribution, under the condition that we see the sequence at all:
+
+$$p = \frac{P(X \ge a)}{1 - P(X = 0)}, \qquad X \sim \text{Poisson}(n_j \lambda_{ji})$$
+
+If $p$ is below $10^{-40}$, DADA2 calls the sequence real. This limit is very strict.
+
+**3. Which genus?** Cut a sequence into all words of eight letters. For each genus $G$, count in how many of its $M$ reference sequences the word $w$ occurs, $m(w)$. Then
+
+$$P(w \mid G) = \frac{m(w) + P_w}{M + 1}$$
+
+$P_w$ is the share of all reference sequences with this word. It prevents zeros. The score of a genus is the sum of $\ln P(w \mid G)$ over all words, and the genus with the highest score wins. To see how sure this is, repeat it 100 times with one eighth of the words. The share of the same answer is the **bootstrap** support.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(dada2)
+  library(Biostrings)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+green <- "#1baf7a"
+grey <- "#a8a8a8"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+work <- "/work/28_amplicon_microbiome"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE))
+      stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    have <- unname(tools::sha256sum(part))
+    if (have != want) stop("checksum of ", name, " is ", have)
+    file.rename(part, file)
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+```
+
+## Get the data
+
+* **The reads**: V4 of the 16S gene, 2 × 250 letters, Illumina MiSeq. 19 stool samples of one mouse ("female 3"): 9 from the first 10 days after it was separated from its mother, and 10 from days 141 to 150. The 20th sample is the mock community.
+* **SILVA 138.1**: a collection of 16S genes with the names of their owners.
+
+```{r data}
+reads_zip <- fetch("amplicon/Kozich2013_MiSeq-SOP_mothur", "miseqsopdata.zip",
+  "https://mothur.s3.us-east-2.amazonaws.com/wiki/miseqsopdata.zip",
+  "728f7544824f8ca0223618b18bb60fce6a5dc20ae3d476267dbd5cf5594a35d4")
+silva <- fetch("amplicon/Quast2013_SILVA-138.1_zenodo-4587955", "silva_nr99_v138.1_train_set.fa.gz",
+  "https://zenodo.org/records/4587955/files/silva_nr99_v138.1_train_set.fa.gz",
+  "ffd4c12efdbef448ab410abe4287c25165dd282006a235fe5fdb0234dfda046a")
+unzip(reads_zip, exdir = work)
+folder <- file.path(work, "MiSeq_SOP")
+raw_f <- sort(list.files(folder, "_R1_", full.names = TRUE))
+raw_r <- sub("_R1_", "_R2_", raw_f)
+samples <- sub("_.*", "", basename(raw_f))
+cat(length(samples), "samples:", samples, "\n")
+```
+
+## Step 1. The quality along the read
+
+```{r quality, fig.width=7.5, fig.height=2.8}
+plotQualityProfile(c(raw_f[1], raw_r[1])) + theme(legend.position = "none")
+```
+
+**What you see.** Left the forward reads, right the reverse reads of one sample (day 0). The grey shade shows how frequent each quality is, the green line is the mean, the orange line the median. The reverse reads are worse: from about letter 160 on, the quality falls.
+
+The V4 part has about 253 letters. Two reads of 250 letters overlap almost completely, so we can cut off the bad ends and still join them. We keep 240 letters of the forward and 160 of the reverse read. The overlap is then $240 + 160 - 253 = 147$ letters.
+
+## Step 2. Filter
+
+```{r filter}
+file_f <- setNames(file.path(work, "filtered", paste0(samples, "_f.fastq.gz")), samples)
+file_r <- setNames(file.path(work, "filtered", paste0(samples, "_r.fastq.gz")), samples)
+kept <- filterAndTrim(raw_f, file_f, raw_r, file_r,
+  truncLen = c(240, 160), # cut the ends
+  maxEE = c(2, 2),        # at most 2 expected errors per read
+  maxN = 0, truncQ = 2, rm.phix = TRUE, multithread = threads)
+quality <- as(quality(ShortRead::readFastq(file_f["Mock"])), "matrix")
+errors <- rowSums(10^(-quality / 10))
+cat("kept:", sum(kept[, 2]), "of", sum(kept[, 1]), "read pairs,", round(100 * sum(kept[, 2]) / sum(kept[, 1])), "%\n")
+cat("expected errors per kept forward read, mock community: median", round(median(errors), 2),
+  "; reads with less than one expected error:", round(100 * mean(errors < 1)), "%\n")
+```
+
+## Step 3. The error model
+
+DADA2 learns from the reads themselves how often each letter is read as another one, for each quality value. It begins with a guess, sorts the reads into real sequences and errors, counts the errors, and repeats this until nothing changes.
+
+```{r errors, fig.width=7.5, fig.height=5}
+model_f <- learnErrors(file_f, multithread = threads, verbose = 0)
+model_r <- learnErrors(file_r, multithread = threads, verbose = 0)
+plotErrors(model_f, nominalQ = TRUE)
+```
+
+**What you see.** Each small plot is one kind of error, for example A2C: an A was read as C. The points are the counted rates, the black line is the model. The red line is what the quality value promises.
+
+The rates fall with higher quality, as they should, and the line follows the points. **For high quality, the true error rate is above the red line.** The machine is too sure of itself, or the errors come from the PCR and not from the reading. This is why DADA2 learns the rates and does not trust the quality values.
+
+## Step 4. Error or real sequence?
+
+```{r denoise}
+clean_f <- dada(file_f, model_f, multithread = threads, verbose = 0)
+clean_r <- dada(file_r, model_r, multithread = threads, verbose = 0)
+mock <- clean_f[["Mock"]]
+distinct <- length(derepFastq(file_f["Mock"])$uniques)
+cat("mock community, forward reads:", sum(getUniques(mock)), "reads,", distinct, "different sequences,",
+  length(getUniques(mock)), "called real\n")
+```
+
+**`r distinct` different sequences, but DADA2 believes only `r length(getUniques(mock))` of them.** The others are explained as errors of these.
+
+Now one decision by hand. We take the real sequence that is most similar to another one. How many reads would we expect by error?
+
+```{r byhand}
+found <- as.data.table(mock$clustering)
+one <- found[which.min(birth_ham)]
+parent <- found[one$birth_from]
+place <- which(strsplit(one$sequence, "")[[1]] != strsplit(parent$sequence, "")[[1]])
+change <- paste0(substr(parent$sequence, place, place), "2", substr(one$sequence, place, place))
+rate <- getErrors(model_f)[change, as.character(one$birth_qave)]
+expected <- parent$abundance * rate
+seen <- one$n0
+by_hand <- ppois(seen - 1, expected, lower.tail = FALSE) / (1 - dpois(0, expected))
+cat("the two sequences differ at letter", place, "(", change, "), mean quality there:", one$birth_qave, "\n")
+cat("error rate from the model:", signif(rate, 2), "\n")
+cat("reads of the frequent sequence:", parent$abundance, "-> expected by error:", signif(expected, 2), "\n")
+cat("seen exactly like this:", seen, "\n")
+cat("p-value by hand:", signif(by_hand, 2), "  DADA2:", signif(one$birth_pval, 2), "\n")
+```
+
+**What you see.** We expect less than one read by error, and we see `r seen`. So this is a real sequence, although it differs in one letter only. DADA2 gets a smaller p-value, below its limit of $10^{-40}$. The reason: we left out the other 239 letters. They must all be read without an error, which makes $\lambda$ smaller.
+
+## Step 5. Join the pairs, remove chimeras
+
+A **chimera** is a wrong sequence from the PCR. The copying stops in the middle of a gene. In the next round, this unfinished piece sticks to the gene of another species and is completed there. The front then comes from one species and the back from another. DADA2 looks for sequences that can be put together from two more frequent ones.
+
+```{r merge}
+pairs <- mergePairs(clean_f, file_f, clean_r, file_r)
+table_all <- makeSequenceTable(pairs)
+counts <- removeBimeraDenovo(table_all, method = "consensus", multithread = threads)
+dimnames(counts)[[1]] <- samples
+saveRDS(counts, file.path(work, "counts.rds"))
+track <- data.table(sample = samples, raw = kept[, 1], filtered = kept[, 2],
+  denoised = sapply(clean_f, \(x) sum(getUniques(x))), joined = rowSums(table_all),
+  `without chimeras` = rowSums(counts))
+track[, `kept %` := round(100 * `without chimeras` / raw)]
+track[c(1, 4, 13, 20)]
+```
+
+```{r merge_numbers}
+cat(ncol(table_all), "sequences before,", ncol(counts), "after the chimeras were removed\n")
+cat("chimeras:", round(100 * (1 - ncol(counts) / ncol(table_all))), "% of the sequences, but only",
+  round(100 * (1 - sum(counts) / sum(table_all)), 1), "% of the reads\n")
+cat("length of the sequences:", paste(names(table(nchar(colnames(counts)))), table(nchar(colnames(counts))), sep = " letters: ", collapse = ", "), "\n")
+```
+
+**What you see.** The table follows the reads of four samples through all steps. Such a table belongs in every report. A large loss at one step shows where something is wrong. Many sequences are chimeras, but each has few reads. The lengths are close to 253, as they should be for V4.
+
+## Step 6. Compare with the truth
+
+The file `HMP_MOCK.v35.fasta` holds the true sequences of the 21 strains, with different copies of the gene. We cut out the part between the two primers, as the PCR does. Then we compare three ways to treat the same reads:
+
+* **raw**: join the pairs that agree in the overlap, and count each different sequence;
+* **97 % OTUs**: remove sequences that were seen only once. Then take the most frequent sequence as the first center, and join all that have at least 97 % identity with it. The next one that does not fit opens a new group;
+* **ASVs** from DADA2.
+
+```{r truth}
+strains <- readDNAStringSet(file.path(folder, "HMP_MOCK.v35.fasta"))
+primer_f <- DNAString("GTGCCAGCMGCCGCGGTAA")
+primer_r <- reverseComplement(DNAString("GGACTACHVGGGTWTCTAAT"))
+region <- sapply(as.list(strains), \(s) {
+  a <- matchPattern(primer_f, s, fixed = "subject", max.mismatch = 2)
+  b <- matchPattern(primer_r, s, fixed = "subject", max.mismatch = 2)
+  as.character(subseq(s, end(a)[1] + 1, start(b)[1] - 1))
+})
+truth <- unique(region)
+species <- sub("\\.[0-9]+$", "", names(region))
+cat(length(unique(species)), "strains with", length(truth), "different V4 sequences\n")
+
+d_f <- derepFastq(file_f["Mock"])
+d_r <- derepFastq(file_r["Mock"])
+both <- data.table(f = d_f$map, r = d_r$map)[, .(n = .N), by = .(f, r)]
+join <- function(f, r) {
+  for (len in 252:254) {
+    o <- 400 - len
+    if (substr(f, 241 - o, 240) == substr(r, 1, o)) return(paste0(f, substr(r, o + 1, 160)))
+  }
+  NA_character_
+}
+both[, seq := mapply(join, names(d_f$uniques)[f], rc(names(d_r$uniques))[r])]
+raw <- both[!is.na(seq), .(n = sum(n)), by = seq][order(-n)]
+
+centers <- character()
+for (s in raw[n > 1, seq]) {
+  if (!length(centers) || min(nwhamming(rep(s, length(centers)), centers)) / 253 > 0.03) centers <- c(centers, s)
+}
+asv <- sort(counts["Mock", counts["Mock", ] > 0], decreasing = TRUE)
+result <- rbindlist(lapply(list(`raw reads` = raw$seq, `97 % OTUs` = centers, ASVs = names(asv)), \(x)
+  data.table(sequences = length(x), true = sum(x %in% truth), wrong = sum(!x %in% truth),
+    `strains found` = length(unique(species[region %in% x])))), idcol = "method")
+result
+```
+
+**What you see.** This is the heart of the lesson:
+
+* counted without care, the reads of 21 strains look like `r result[1, sequences]` different bacteria. `r result[1, wrong]` of them do not exist;
+* OTUs remove most errors, but `r result[2, wrong]` wrong groups are left;
+* **with DADA2, every one of the `r result[3, sequences]` sequences is true to the last letter.**
+
+But some true sequences are missing. Why?
+
+```{r missing}
+mismatches <- function(primer, s) which(sapply(0:5, \(k) countPattern(primer, s, max.mismatch = k, fixed = "subject") > 0))[1] - 1
+missing <- which(!region %in% names(asv))
+data.table(strain = names(region)[missing],
+  `letters different from the next found one` = sapply(missing, \(i) min(nwhamming(rep(region[i], length(asv)), names(asv)))),
+  `raw reads` = sapply(missing, \(i) sum(raw[seq == region[i], n])),
+  `mismatches in primer 1` = sapply(missing, \(i) mismatches(primer_f, strains[[i]])),
+  `mismatches in primer 2` = sapply(missing, \(i) mismatches(primer_r, strains[[i]])))
+```
+
+```{r primers}
+cat("strains with a mismatch in a primer:", unique(species[sapply(as.list(strains), \(s) mismatches(primer_f, s) + mismatches(primer_r, s)) > 0]), "\n")
+same <- split(species, region)
+cat("strains with the same V4 sequence:", paste(sapply(Filter(\(x) length(unique(x)) > 1, same), \(x) paste(unique(x), collapse = " = ")), collapse = "; "), "\n")
+cat("reads of the two sequences of B. vulgatus:", asv[names(asv) %in% region[species == "B.vulgatus"]], "\n")
+```
+
+**What you see.** Three different reasons:
+
+* ***P. acnes* has no reads at all.** It is the only strain with a mismatch in the primers. If the primer does not fit well, the gene is copied badly or not at all. No program can repair this later;
+* the other four are **copies** of the gene with few reads or none. The strain itself was found, by its other copies. *C. beijerinckii* 4 has 16 raw reads, but it differs in one letter from a frequent sequence, and DADA2 is not sure enough;
+* *S. aureus* and *S. epidermidis* share the same V4 sequence. **They are different species, but in our data they are one.** This is what Figure 1 warned about.
+
+One strain can also give two sequences: *B. vulgatus* has two in our list.
+
+Would a less strict limit be better?
+
+```{r limits}
+rbindlist(lapply(c(1e-40, 1e-20, 1e-10, 1e-4), \(limit) {
+  f <- dada(file_f["Mock"], model_f, OMEGA_A = limit, multithread = threads, verbose = 0)
+  r <- dada(file_r["Mock"], model_r, OMEGA_A = limit, multithread = threads, verbose = 0)
+  m <- mergePairs(f, file_f["Mock"], r, file_r["Mock"])
+  chimera <- isBimeraDenovo(m)
+  data.table(limit = format(limit), sequences = nrow(m), true = sum(m$sequence %in% truth), chimeras = sum(chimera),
+    `other wrong ones` = sum(!chimera & !m$sequence %in% truth))
+}))
+```
+
+**What you see.** With $10^{-20}$ we also get *C. beijerinckii* 4, without any error. With softer limits, chimeras and a wrong sequence appear. On this small sample a softer limit would be a little better. But we know this only because we know the truth, so we keep the standard.
+
+## Step 7. Give them names
+
+```{r taxonomy}
+set.seed(1)
+names_all <- assignTaxonomy(counts, silva, multithread = threads, outputBootstraps = TRUE)
+taxa <- names_all$tax
+saveRDS(taxa, file.path(work, "taxa.rds"))
+data.table(strain = sapply(names(asv), \(s) paste(unique(species[region == s]), collapse = ", ")),
+  reads = asv, family = taxa[names(asv), "Family"], genus = taxa[names(asv), "Genus"],
+  bootstrap = names_all$boot[names(asv), "Genus"])
+```
+
+**What you see.** All `r length(asv)` sequences got the right genus. SILVA uses its own names in some cases, for example "Escherichia-Shigella" for two genera together.
+
+How does the classifier decide? We do it by hand for *S. mutans*. To keep it small, we compare only with the genera of its order, Lactobacillales.
+
+```{r classifier}
+library_16s <- readDNAStringSet(silva)
+ranks <- tstrsplit(names(library_16s), ";")
+use <- which(ranks[[4]] == "Lactobacillales" & ranks[[6]] != "")
+genus <- ranks[[6]][use]
+query <- region["S.mutans.1"]
+words <- unique(substring(query, 1:(nchar(query) - 7), 8:nchar(query)))
+present <- oligonucleotideFrequency(library_16s[use], 8)[, words] > 0
+size <- table(genus)
+prior <- (colSums(present) + 0.5) / (length(use) + 1)
+score <- t(sapply(names(size), \(g) log((colSums(present[genus == g, , drop = FALSE]) + prior) / (size[g] + 1))))
+top <- sort(rowSums(score), decreasing = TRUE)[1:4]
+set.seed(1)
+votes <- replicate(100, rownames(score)[which.max(rowSums(score[, sample(length(words), length(words) %/% 8)]))])
+cat(length(words), "words;", length(use), "reference sequences of", length(size), "genera\n")
+data.table(genus = names(top), score = round(top, 1), `of 100 repeats` = sapply(names(top), \(g) sum(votes == g)))
+```
+
+**What you see.** *Streptococcus* has the highest score by far, and wins `r sum(votes == "Streptococcus")` of 100 repeats with one eighth of the words. The usual limit for a name is 50 of 100. Below it, DADA2 writes `NA` for this rank.
+
+```{r named}
+real <- counts[samples != "Mock", ]
+real <- real[, colSums(real) > 0]
+cat("sequences of the mouse with a name (%):\n")
+round(100 * colMeans(!is.na(taxa[colnames(real), ])))
+```
+
+In the mouse, almost all sequences get a family, but only about half a genus. Many bacteria of the mouse gut have no close relative with a name in the collection. **`NA` is an honest answer.**
+
+## Step 8. A first look at the mouse
+
+```{r mouse, fig.width=7.5, fig.height=3.4}
+family <- taxa[colnames(real), "Family"]
+family[is.na(family)] <- "no name"
+share <- rowsum(t(real), family)
+share <- sweep(share, 2, colSums(share), "/")
+largest <- names(sort(rowMeans(share), decreasing = TRUE))[1:6]
+long <- as.data.table(as.table(share))[, .(share = sum(N)), by = .(day = as.integer(sub("F3D", "", V2)), family = ifelse(V1 %in% largest, V1, "all others"))]
+long[, family := factor(family, c(largest, "all others"))]
+long[, period := ifelse(day < 100, "days 0 to 9", "days 141 to 150")]
+long[, period := factor(period, unique(period))]
+ggplot(long, aes(factor(day), share, fill = family)) +
+  geom_col(width = 0.85, color = "white", linewidth = 0.2) +
+  facet_grid(~period, scales = "free_x", space = "free") +
+  scale_fill_manual(values = c(blue, orange, green, "#8a63d2", "#e0b000", "#d14b8f", grey)) +
+  labs(x = "days after weaning", y = "share of the reads", fill = NULL)
+```
+
+**What you see.** Each column is one stool sample of the same mouse. Muribaculaceae (blue) are the largest group in most samples. In the first days, the columns seem to differ more from each other than later.
+
+Is this difference real? Which bacteria change? And what does a "share" hide? This is lesson 28b.
+
+```{r foreign}
+host <- which(taxa[colnames(real), "Order"] == "Chloroplast" | taxa[colnames(real), "Family"] == "Mitochondria")
+cat(length(host), "sequences come from chloroplasts or mitochondria,", sum(real[, host]), "of", sum(real), "reads\n")
+```
+
+Chloroplasts and mitochondria are descendants of bacteria and have a 16S gene of their own. They come from the food or from the mouse, and are removed before the comparison.
+
+## Pitfalls
+
+* **To count raw sequences as bacteria.** Most of them are errors.
+* **To forget to remove the primers.** Here the reads begin after the primer. If they do not, the primers must be cut off first, or many real sequences look like chimeras.
+* **To cut the reads too short.** Forward and reverse read must still overlap.
+* **To mix several sequencing runs in one error model.** Each run has its own error rates.
+* **To write a species name from V4.** Two species can have the same sequence.
+* **To read "not found" as "not there".** The primer may not fit, as for *P. acnes*.
+* **To read shares of reads as shares of cells.** The copy number and the PCR change them.
+
+## Checklist
+
+* [ ] Region, primers and read length are written down.
+* [ ] The error model was looked at: the line follows the points.
+* [ ] A table shows how many reads are left after each step.
+* [ ] A mock community was sequenced in the same run and checked.
+* [ ] Negative controls were sequenced (lesson 28c).
+* [ ] Version of the reference collection and the bootstrap limit are written down.
+* [ ] The sequences themselves are published together with the names.
+
+## Exercises
+
+1. A read has 200 letters with Q = 40 and 20 letters with Q = 10. How many errors do you expect? Does it pass our filter?
+2. A frequent sequence has 10,000 reads, and the error rate for one certain change is 0.0005. How many reads of the changed sequence do you expect by error? Would 6 reads be a surprise?
+3. OTUs at 97 % join sequences of 253 letters that differ in up to how many letters? Which real sequences of the mock community are lost for this reason?
+4. A colleague finds *S. aureus* in V4 data. What do you answer?
+
+<details><summary>Solutions</summary>
+
+1. $200 \cdot 0.0001 + 20 \cdot 0.1 = 2.02$ errors. It fails, because the limit is 2. The 20 bad letters are the reason. If they are at the end, cutting saves the read.
+
+2. $10{,}000 \cdot 0.0005 = 5$ reads. Six reads are no surprise. The same six reads next to a sequence with only 100 reads (0.05 expected) would be one.
+
+3. $0.03 \cdot 253 = 7.6$, so up to 7 letters. The copies of *B. vulgatus*, *C. beijerinckii* and *S. aureus* differ in fewer letters and are joined.
+
+4. That the V4 sequence is the same in *S. epidermidis*, at least for the strains in this mock community. The data support "*Staphylococcus*". For the species, a longer part of the gene or another method is needed.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Regions of the gene, Figure 1 | Johnson *et al.* 2019, [10.1038/s41467-019-13036-1](https://doi.org/10.1038/s41467-019-13036-1) |
+| ASV instead of OTU, Figure 2 | Callahan *et al.* 2017, [10.1038/ismej.2017.119](https://doi.org/10.1038/ismej.2017.119) |
+| DADA2 (2016a) | Callahan *et al.* 2016, [10.1038/nmeth.3869](https://doi.org/10.1038/nmeth.3869) |
+| Workflow in R (2016b) | Callahan *et al.* 2016, [10.12688/f1000research.8986.2](https://doi.org/10.12688/f1000research.8986.2) |
+| Classifier | Wang *et al.* 2007†, [10.1128/aem.00062-07](https://doi.org/10.1128/aem.00062-07) |
+| SILVA | Quast *et al.* 2013, [10.1093/nar/gks1219](https://doi.org/10.1093/nar/gks1219) |
+| The data | Kozich *et al.* 2013†, [10.1128/aem.01043-13](https://doi.org/10.1128/aem.01043-13) |
+
+```{r session}
+cat(R.version.string, "| dada2", format(packageVersion("dada2")), "\n")
+```

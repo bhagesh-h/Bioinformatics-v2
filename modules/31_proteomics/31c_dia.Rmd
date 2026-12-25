@@ -1,0 +1,550 @@
+---
+title: "31c · DIA: break everything, sort it out later"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** In parts a and b the machine picked single peptides and missed many. In DIA it breaks all peptides, many at a time. How can a program make sense of such mixed spectra, and what must we check in its report?
+
+**What you need**
+
+* the image `goldstandard/m31-r:1.0`, built from `modules/31_proteomics/Dockerfile`;
+* about 3 minutes on four cores and 4 GB of memory;
+* no other files. This document downloads its own data (86 MB).
+
+```bash
+env/build.sh r                                             # Bioconductor, once
+docker build -t goldstandard/m31-r:1.0 modules/31_proteomics   # this module
+DATA_RW=1 tools/render.sh m31-r modules/31_proteomics/31c_dia.Rmd
+```
+
+**How we check the answers**
+
+* We mix three peptides ourselves in known amounts and separate them again.
+* In the real data human proteins were added to yeast in the amounts 2, 4 and 8. So their true log2 changes are 1, 1 and 2, and those of yeast are 0.
+* The same nine runs were read with two programs, DIA-NN and Spectronaut. We compare them.
+
+The programs themselves are not run here. The raw files are large, and Spectronaut needs a licence. We start from their reports, as most people do.
+
+## The biology
+
+**DDA** (parts a and b) takes one peptide at a time. It is clean, but it is a lottery: weak peptides are often not chosen, and the next run chooses others.
+
+**DIA** (data-independent acquisition) makes no choice. The machine steps through all masses in wide windows and breaks everything in each window, again and again during the whole run.
+
+![How DIA works](figures/Ludwig2018_fig1.jpg)
+
+**Figure 1. The steps of the machine.** A, red: one spectrum of all whole peptides. A, blue: then 32 windows, each 25 m/z wide. All peptides in a window are broken together, so each spectrum is a mixture (many colours). Right: the height of each piece over time. B: one round takes 3.3 seconds, then it starts again. C and D: a spectrum of whole peptides, and the mixed spectrum of one window.
+
+**What to take from it:** nothing is left out, so a second run sees the same peptides. The price is the mixture in D. The pieces of one peptide have one thing in common: **they appear and disappear together.**
+
+*Source: Fig. 1 of Ludwig et al. (2018), Molecular Systems Biology 14:e8126, [10.15252/msb.20178126](https://doi.org/10.15252/msb.20178126). CC BY.*
+
+![How a program finds a peptide](figures/Ludwig2018_fig6.jpg)
+
+**Figure 2. Looking for one peptide after the other.** A: for each peptide a list says which pieces to expect, how high, and at what time (red). For a decoy the letters are reversed (blue). B: the program draws the height of these pieces over time. For the real peptide they form one peak. For the decoy they do not fit together. C and D: each peak gets a score, and the decoys tell which scores happen by chance. E: the error rate can be counted for one run, for all runs, or for proteins. F: the peak is matched between runs.
+
+**What to take from it:** the question is turned around. DDA asks "which peptide is this spectrum?" DIA asks "is this peptide in the run?" So we need a list (**library**) of all peptides that we ask for. Today a program can predict it from the protein sequences.
+
+*Source: Fig. 6 of Ludwig et al. (2018), as above. CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 a small mixture | unmix three peptides by hand | Ludwig *et al.* 2018 |
+| 2 how full is a window? | count peptides that come together | |
+| 3 limits | q-values for one run and for all runs | Ludwig *et al.* 2018; Demichev *et al.* 2020 |
+| 4 gaps and noise | missing values, repeated runs | |
+| 5 proteins | MaxLFQ, by hand and by DIA-NN | Cox *et al.* 2014 |
+| 6 which proteins change? | `limma` against the planted amounts | Ritchie *et al.* 2015 |
+| 7 the second program | values that are filled in | |
+| 8 do they agree? | DIA-NN against Spectronaut | Staes *et al.* 2024 ‡ |
+
+## The mathematics
+
+**A mixed spectrum is a sum.** Peptide $k$ has the library spectrum $L_k$ (heights of its pieces). If there are the amounts $a_1, a_2, \dots$, the machine sees
+
+$$ s = \sum_k a_k L_k + \text{noise} $$
+
+We know $s$ and $L$ and look for the amounts, which cannot be negative:
+
+$$ \min_{a \ge 0} \Big\| s - \sum_k a_k L_k \Big\|^2 $$
+
+**Example:** piece 1 belongs only to peptide A (height 10 for one unit), piece 2 to A (5) and B (8). We see 30 and 47. From piece 1: $a_A = 3$. In piece 2 the part of A is 15, so $a_B = 32/8 = 4$.
+
+**One limit for one run, one for all runs.** At 1 % FDR a run with 34,000 peptides has about 340 wrong ones. The right peptides are the same in each run. The wrong ones are different each time. So in the list of all runs together the wrong ones pile up, and we need a second limit for the whole experiment.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(QFeatures)
+  library(msqrob2)
+  library(limma)
+  library(arrow)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+green <- "#1a9f76"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) cat("checksum of ", name, " is ", have, "\n")
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+work <- "/work/31_proteomics"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `diann.parquet` | report of DIA-NN 2.2.0: one row for each peptide and run | Staes *et al.* 2024, from the `msqrob2data` collection (CC BY-NC-SA 4.0) |
+| `spectronaut.parquet` | report of Spectronaut for the same runs | the same |
+| `annotation.tsv` | which run has which amount | the same |
+
+The human proteins are the mixture **UPS2**: 48 proteins, but not in equal amounts. They cover five powers of ten (Cox *et al.*, 2014). This is hard on purpose: some are easy, some nearly impossible to see. Each amount was measured three times.
+
+```{r data}
+st <- "proteomics/Staes2024_DIA-spikein_msqrob2data"
+url <- "https://raw.githubusercontent.com/statOmics/msqrob2data/6338dcfebea8681b20f6f30431b865a37d3ef428/dia/spikeinStaes/"
+f_nn <- fetch(st, "diann.parquet", paste0(url, "spikein248-staesetal2024.parquet"),
+    "3fc2358724c2ac0a123b71643363508ca502695129664cdb6d4ad238bed66e7a")
+f_sn <- fetch(st, "spectronaut.parquet",
+    paste0(url, "spikein248-staesetal2024-spectronaut.parquet"),
+    "e3c81d52ddae61478a43af34640eb1b2da1d0e427652f75d1b8ac2468ad881c7")
+f_an <- fetch(st, "annotation.tsv", paste0(url, "spikein248-staesetal2024-annotation.tsv"),
+    "b168ef10a0d056226a12f7802791e2e5699a25cd552d8ef5342c5c00345f5d02")
+ann <- fread(f_an)[order(sampleId)]
+nn <- as.data.table(read_parquet(f_nn))
+nn[, sample := ann$sampleId[match(Run, ann$quantCols)]]
+nn[, ups := !grepl("YEAST", Protein.Names)]
+# UPS|P04040ups|CATA_HUMAN_UPS becomes P04040ups, as in the other program
+nn[, Protein.Group := sub("^UPS\\|([^|]+)\\|.*", "\\1", Protein.Group)]
+knitr::kable(nn[order(sample),
+      .(`peptides (with charge)` = uniqueN(Precursor.Id), proteins = uniqueN(Protein.Group),
+          `human proteins` = uniqueN(Protein.Group[ups])), sample])
+```
+
+**What you see.** About 34,000 peptides and 3,700 proteins in each run. With more human protein in the tube more of them are seen: 28 at the amount 2, and 31 to 33 at the amount 8.
+
+## Step 1. Unmix a small mixture by hand
+
+Three peptides come at nearly the same time and fall into the same window. Each has six pieces, and some pieces are shared.
+
+```{r toy}
+# three peptides fall into the same window: each has six pieces with known relative heights (the library)
+set.seed(1)
+time <- seq(0, 60, 2)
+lib <- rbind(P1 = c(10, 6, 4, 0, 0, 3, 0, 0, 2, 0, 0, 1),
+    P2 = c(0, 5, 0, 9, 3, 0, 6, 0, 0, 2, 0, 1), P3 = c(3, 0, 0, 0, 8, 0, 0, 7, 0, 4, 2, 0))
+colnames(lib) <- paste0("m", 1:12)
+centre <- c(P1 = 24, P2 = 30, P3 = 40)
+amount <- c(P1 = 100, P2 = 40, P3 = 10)
+curve <- sapply(names(centre),
+    function(k) amount[[k]] * exp(-(time - centre[[k]])^2 / (2 * 4^2)))
+spectra <- curve %*% lib
+spectra <- pmax(spectra + rnorm(length(spectra), 0, 4 + .05 * spectra), 0)
+nnls <- function(A, b, steps = 500) {
+  x <- rep(0, ncol(A))
+  G <- crossprod(A)
+  h <- crossprod(A, b)
+  for (s in seq_len(steps)) for (j in seq_along(x)) x[j] <- max(0,
+      x[j] + (h[j] - sum(G[j, ] * x)) / G[j, j])
+  x
+}
+found <- t(apply(spectra, 1, function(s) nnls(t(lib), s)))
+colnames(found) <- rownames(lib)
+# one piece alone, as if it belonged to one peptide only
+one <- spectra[, c("m1", "m2", "m5")] / rep(c(10, 6, 8), each = length(time))
+area <- function(m) colSums(m) * 2 / (4 * sqrt(2 * pi))
+knitr::kable(data.table(peptide = names(amount), planted = amount,
+        `one piece alone` = area(one)[c(1, 2, 3)], `all pieces, unmixed` = area(found)),
+    digits = 1)
+long <- function(m, what) melt(data.table(time, m), id.vars = "time")[, what := what][]
+a <- ggplot(long(spectra, "what the machine sees: 12 pieces"),
+    aes(time, value, group = variable)) +
+  geom_line(colour = grey) +
+  facet_wrap(~ what) +
+  labs(x = "time, seconds", y = "height")
+b <- ggplot(rbind(long(found, "unmixed (points) and planted (lines)")),
+    aes(time, value, colour = variable)) +
+  geom_point(size = 1.2) +
+  geom_line(data = long(curve, "unmixed (points) and planted (lines)")) +
+  facet_wrap(~ what) +
+  scale_colour_manual(values = c(blue, orange, green), name = NULL) +
+  labs(x = "time, seconds", y = "amount")
+a + b
+```
+
+**What you see.**
+
+* **Left:** what the machine sees. It is hard to say how many peptides there are.
+* **Table:** if we take one piece alone, it can be shared with another peptide. Peptide P2 then seems three times too high (135 and not 40).
+* **If we use all pieces at once, we get the planted amounts back** (100.5, 41.9 and 10.1 for 100, 40 and 10).
+
+## Step 2. How full is a window?
+
+Is this only a toy problem? For 3,000 peptides of one real run we count how many other peptides were found at the same moment in a window of 25 m/z.
+
+```{r crowd}
+one_run <- nn[sample == "r04_1"]
+setorder(one_run, RT)
+set.seed(2)
+pick <- sample(nrow(one_run), 3000)
+with_me <- vapply(pick,
+    function(i) sum(abs(one_run$Precursor.Mz - one_run$Precursor.Mz[i]) <= 12.5 & one_run$RT.Start <= one_run$RT[i] & one_run$RT.Stop >= one_run$RT[i]) - 1L,
+    1L)
+cat("peptides in the run:", nrow(one_run), "; time from", round(min(one_run$RT)), "to",
+    round(max(one_run$RT)), "minutes; width of a peak at half height:",
+    round(60 * median(one_run$FWHM), 1), "seconds\n")
+cat("other known peptides in a window of 25 m/z at the same moment: median", median(with_me),
+    ", highest", max(with_me), "; none:", round(100 * mean(with_me == 0)), "%\n")
+ggplot(one_run[RT > 80 & RT < 81], aes(RT, Precursor.Mz)) +
+  annotate("rect", xmin = 80, xmax = 81, ymin = 600, ymax = 625, fill = orange, alpha = .25) +
+  geom_segment(aes(x = RT.Start, xend = RT.Stop, yend = Precursor.Mz), colour = blue,
+      linewidth = .5) +
+  coord_cartesian(xlim = c(80, 81)) +
+  labs(x = "time, minutes", y = "m/z of the whole peptide") +
+  ggplot(data.table(with_me), aes(with_me)) +
+  geom_histogram(binwidth = 1, fill = blue, colour = "white") +
+  labs(x = "other peptides in the same window", y = "peptides")
+```
+
+**What you see.** Typically **9 other peptides** are in the same window, and at most 27. Only 1 % of the peptides are alone. And these are only the ones that we know of. The left plot shows one minute of the run: each line is a peptide, the orange band is one window. (We took the window of Figure 1. The real window of this experiment is not in the files.)
+
+## Step 3. Which rows can we trust?
+
+```{r limits}
+runs <- nn[, uniqueN(Precursor.Id), sample]$V1
+cat("one run:", round(mean(runs)), "peptides; all nine runs together:",
+    uniqueN(nn$Precursor.Id), "; with a limit of 1 % over all runs:",
+    nn[Global.Q.Value <= .01, uniqueN(Precursor.Id)], "\n")
+seen <- nn[, .(runs = .N, over = Global.Q.Value[1] > .01), Precursor.Id]
+knitr::kable(dcast(seen[, .N,
+          .(`seen in runs` = runs,
+              limit = fifelse(over, "over 1 % (all runs)", "under 1 % (all runs)"))],
+      `seen in runs` ~ limit, value.var = "N", fill = 0))
+good <- nn[Q.Value <= .01 & Global.Q.Value <= .01 & PG.Q.Value <= .01 & Global.PG.Q.Value <= .01 & Proteotypic == 1]
+cat("rows before:", nrow(nn), "; after all limits, only peptides of one protein:", nrow(good),
+    "\n")
+```
+
+**What you see.**
+
+* One run has 34,000 peptides, all nine runs together 40,425. The limit for the whole experiment takes about 2,000 away.
+* **Look who goes:** of the peptides seen in all nine runs only 4 are over the limit. Of those seen in a single run it is two of three (687 of 1,016). Exactly the ones that came by chance.
+* We also ask for a limit for the proteins, and for peptides that belong to one protein only.
+
+## Step 4. Gaps and noise
+
+```{r missing}
+wide <- function(x, v) {
+  w <- dcast(x, Precursor.Id + Protein.Group + ups ~ sample, value.var = v)
+  m <- log2(as.matrix(w[, -(1:3)]))
+  m[!is.finite(m)] <- NA
+  rownames(m) <- w$Precursor.Id
+  list(m = m, protein = w$Protein.Group, ups = w$ups)
+}
+Rw <- wide(good, "Precursor.Quantity")
+No <- wide(good, "Precursor.Normalised")
+cond <- substr(colnames(No$m), 1, 3)
+knitr::kable(rbind(data.table(proteins = "yeast",
+            t(tapply(colMeans(is.na(No$m[!No$ups, ])) * 100, cond, mean))),
+        data.table(proteins = "human (UPS2)",
+            t(tapply(colMeans(is.na(No$m[No$ups, ])) * 100, cond, mean)))), digits = 0,
+    caption = "missing values, %")
+cat("missing in all:", round(100 * mean(is.na(No$m)), 1),
+    "%; peptides seen in all nine runs:", round(100 * mean(complete.cases(No$m))), "%\n")
+cv <- function(m) {
+  s <- sapply(unique(cond),
+      function(k) {
+        x <- 2^m[, cond == k]
+        apply(x, 1, sd) / rowMeans(x)
+      })
+  100 * median(s, na.rm = TRUE)
+}
+cat("typical difference between repeated runs (CV): as measured", round(cv(Rw$m)),
+    "%, normalised by DIA-NN", round(cv(No$m)), "%\n")
+md <- sweep(Rw$m, 2, apply(Rw$m, 2, median, na.rm = TRUE) - median(Rw$m, na.rm = TRUE))
+cat("one factor for each run (median):", round(cv(md)), "%\n")
+ft <- good[sample == "r02_1" & Precursor.Normalised > 0,
+    .(f = median(log2(Normalisation.Factor))), .(part = 10 * RT %/% 10)]
+cat("correction of DIA-NN inside one run (r02_1), middle of each 10 minutes: from",
+    round(min(ft$f), 2), "to", round(max(ft$f), 2), "log2\n")
+```
+
+**What you see.**
+
+* **13 % of the values are missing.** In part b (DDA) it was 45 %. It is not a fair race, because the samples and machines are not the same. But this is the reason why people like DIA.
+* The gaps still follow the amount. Human peptides are missing in 24 % at the lowest amount and in 3 % at the highest.
+* Two runs of the same sample differ by 26 %. One factor for each run brings this to 18 %, and the method of DIA-NN to 13 %. Its correction is not one number: inside one run it moves from $-0.26$ to $+0.25$ units over time.
+
+## Step 5. From peptides to proteins
+
+DIA-NN also writes a value for each protein, computed with MaxLFQ (part b). We do it ourselves from the normalised peptides.
+
+```{r proteins}
+maxlfq <- function(m) {
+  # as in part b
+  n <- ncol(m)
+  r <- matrix(NA, n, n)
+  for (i in 1:(n - 1)) for (j in (i + 1):n) {
+    d <- m[, j] - m[, i]
+    if (any(!is.na(d))) r[i, j] <- median(d, na.rm = TRUE)
+  }
+  ij <- which(!is.na(r), arr.ind = TRUE)
+  seen <- which(colSums(!is.na(m)) > 0)
+  out <- rep(NA_real_, n)
+  if (!nrow(ij)) {
+    out[seen] <- colMeans(m[, seen, drop = FALSE], na.rm = TRUE)
+    return(out)
+  }
+  A <- matrix(0, nrow(ij), n)
+  A[cbind(seq_len(nrow(ij)), ij[, 2])] <- 1
+  A[cbind(seq_len(nrow(ij)), ij[, 1])] <- -1
+  G <- crossprod(A)[seen, seen]
+  b <- crossprod(A, r[ij])[seen]
+  e <- eigen(G, symmetric = TRUE)
+  k <- e$values > 1e-8
+  v <- e$vectors[, k, drop = FALSE] %*% (crossprod(e$vectors[, k, drop = FALSE], b) / e$values[k])
+  out[seen] <- v - mean(v) + mean(m, na.rm = TRUE)
+  out
+}
+idx <- split(seq_len(nrow(No$m)), No$protein)
+ups <- vapply(idx, function(i) No$ups[i[1]], NA)
+ours <- t(vapply(idx, function(i) maxlfq(No$m[i, , drop = FALSE]), numeric(9)))
+colnames(ours) <- colnames(No$m)
+pg <- dcast(unique(good[, .(Protein.Group, sample, PG.MaxLFQ)]), Protein.Group ~ sample,
+    value.var = "PG.MaxLFQ")
+theirs <- log2(as.matrix(pg[match(names(idx), Protein.Group), -1]))
+theirs[!is.finite(theirs)] <- NA
+co <- function(m) m - rowMeans(m, na.rm = TRUE)
+d <- (co(ours) - co(theirs))[lengths(idx) > 1, ]
+cat(length(idx), "proteins, human:", sum(ups),
+    "\nchanges between runs, our MaxLFQ and the one of DIA-NN: correlation",
+    round(cor(as.vector(co(ours)), as.vector(co(theirs)), use = "complete.obs"), 3),
+    "; typical difference", round(median(abs(d), na.rm = TRUE), 3), "\n")
+lev <- data.table(ups, level = rowMeans(theirs, na.rm = TRUE), n = lengths(idx))
+cat("human proteins: from", round(min(lev[ups == TRUE, level]), 1), "to",
+    round(max(lev[ups == TRUE, level]), 1), "log2, a factor of",
+    round(2^diff(range(lev[ups == TRUE, level]))), "\n")
+```
+
+**What you see.**
+
+* Our values are close to those of DIA-NN: a typical difference of 0.04 units. They are not fully equal, so the program does more than our simple version.
+* 31 of the 48 human proteins are left. The strongest is nearly 9,000 times higher than the weakest.
+
+## Step 6. Which proteins change?
+
+```{r test}
+D <- model.matrix(~ 0 + cond)
+colnames(D) <- sub("cond", "", colnames(D))
+con <- makeContrasts(`4 against 2` = r04 - r02, `8 against 4` = r08 - r04,
+    `8 against 2` = r08 - r02, levels = D)
+true <- c(1, 1, 2)
+judge <- function(m, u, what) {
+  f <- eBayes(contrasts.fit(lmFit(m, D), con))
+  rbindlist(lapply(1:3,
+      function(k) {
+        q <- p.adjust(f$p.value[, k], "BH")
+        h <- !is.na(q) & q < .05
+        e <- f$coefficients[, k]
+        data.table(comparison = colnames(con)[k], values = what,
+            `human tested` = sum(u & !is.na(q)), `human found` = sum(h & u),
+            `yeast found` = sum(h & !u), `human, median change` = median(e[u], na.rm = TRUE),
+            true = true[k], `yeast, median` = median(e[!u], na.rm = TRUE),
+            `yeast, spread` = mad(e[!u], na.rm = TRUE))
+      }))
+}
+tab <- rbind(judge(theirs, ups, "MaxLFQ of DIA-NN"), judge(ours, ups, "MaxLFQ, by hand"))
+knitr::kable(tab[order(comparison)], digits = 2)
+f <- eBayes(contrasts.fit(lmFit(theirs, D), con))
+vo <- rbindlist(lapply(c(1, 3),
+      function(k) data.table(comparison = colnames(con)[k], ups, e = f$coefficients[, k],
+          p = f$p.value[, k], t = true[k])))
+ggplot(vo[order(ups)], aes(e, -log10(p), colour = ups)) +
+  geom_vline(aes(xintercept = t), linetype = 3) +
+  geom_point(size = .8) +
+  facet_wrap(~ comparison) +
+  scale_colour_manual(values = c(grey, orange), labels = c("yeast", "human"), name = NULL) +
+  labs(x = "log2 change", y = "-log10 p")
+q <- p.adjust(f$p.value[, 3], "BH")
+w <- which(q < .05 & !ups)
+knitr::kable(data.table(protein = names(idx)[w], peptides = lengths(idx)[w],
+        change = f$coefficients[w, 3], q = q[w])[order(q)], digits = 3)
+```
+
+**What you see.**
+
+* The changes are right: 0.94, 1.11 and 2.04 for 1, 1 and 2. **Yeast stays at 0**, so the normalisation works here (compare step 6 of part b).
+* We find 23 to 27 of the 28 or 29 human proteins, also when they only double.
+* 1 to 9 yeast proteins are wrong. For 8 against 2 this is 9 of 36, more than the 5 % we asked for. With only three runs of each amount, some proteins look steadier than they are.
+* The last table shows the wrong ones. Most changes are small. But **P53733** rises by 1.8, like a human protein. It rests on a single peptide.
+
+## Step 7. The second program: a table without gaps
+
+```{r second}
+sn <- as.data.table(read_parquet(f_sn))
+sn[, sample := ann$sampleId[match(R_FileName, ann$quantCols)]]
+sn[, ups := !grepl("YEAST", PG_ProteinNames)]
+cat(uniqueN(sn$EG_PrecursorId), "peptides in", uniqueN(sn$sample), "runs; missing values:",
+    sum(is.na(sn$FG_MS2Quantity)), "; marked as filled in:",
+    round(100 * mean(sn$EG_IsImputed), 1), "%\n")
+knitr::kable(sn[,
+        .(values = .N, `middle height, log2` = median(log2(FG_MS2Quantity)),
+            `q-value over 1 %, %` = 100 * mean(EG_Qvalue > .01)),
+        .(`filled in` = EG_IsImputed, proteins = fifelse(ups, "human", "yeast"))], digits = 1)
+gaps <- sn[ups == TRUE, .(share = 100 * mean(EG_IsImputed)), .(condition = substr(sample, 1, 3))]
+gaps <- gaps[order(condition)]
+knitr::kable(rbind(c("filled in, human proteins, %", round(gaps$share))),
+    col.names = c("", gaps$condition))
+table_of <- function(x) {
+  w <- dcast(x[PEP_IsProteotypic == TRUE], EG_PrecursorId + PG_ProteinGroups + ups ~ sample,
+      value.var = "FG_MS2Quantity", fun.aggregate = mean)
+  m <- log2(as.matrix(w[, -(1:3)]))
+  m[!is.finite(m)] <- NA
+  i <- split(seq_len(nrow(m)), w$PG_ProteinGroups)
+  P <- t(vapply(i, function(k) maxlfq(m[k, , drop = FALSE]), numeric(9)))
+  colnames(P) <- colnames(m)
+  list(P = P, ups = vapply(i, function(k) w$ups[k[1]], NA))
+}
+all_values <- table_of(sn)
+real <- table_of(sn[EG_IsImputed == FALSE])
+tab <- rbind(judge(ours, ups, "DIA-NN"),
+    judge(real$P, real$ups, "Spectronaut, measured values"),
+    judge(all_values$P, all_values$ups, "Spectronaut, with filled values"))
+knitr::kable(tab[order(comparison)], digits = 2)
+```
+
+**What you see.**
+
+* Spectronaut gives 44,283 peptides and **no missing value at all**. This looks wonderful, but 13 % of the values are marked as filled in (`EG_IsImputed`).
+* The filled values are much lower than the measured ones (4 units for yeast, 6 for human proteins). For 35 and 57 % of them the q-value is over 1 %.
+* For human proteins they are again most common where the amount is low.
+* **With the filled values more proteins can be tested (32 and not 29), but fewer or the same number are found** (23 and not 26 for 4 against 2). A filled value is a guess and adds noise.
+* **Always look for such a column before you say "no missing values".**
+
+## Step 8. Do the two programs agree?
+
+```{r agree}
+both <- intersect(names(idx), rownames(real$P))
+change <- function(P) lmFit(P, D)$coefficients %*% c(-1, 0, 1)
+a <- change(ours)[match(both, names(idx))]
+b <- change(real$P)[match(both, rownames(real$P))]
+u <- ups[match(both, names(idx))]
+cat("proteins: DIA-NN", length(idx), ", Spectronaut", nrow(real$P), ", both", length(both),
+    "\ncorrelation of the changes (8 against 2): all",
+    round(cor(a, b, use = "complete.obs"), 2), ", yeast only",
+    round(cor(a[!u], b[!u], use = "complete.obs"), 2), "\n")
+ggplot(data.table(a, b, u)[order(u)], aes(a, b, colour = u)) +
+  geom_abline(linetype = 3) +
+  geom_point(size = .8) +
+  scale_colour_manual(values = c(grey, orange), labels = c("yeast", "human"), name = NULL) +
+  labs(x = "log2 change 8 against 2, DIA-NN", y = "log2 change, Spectronaut")
+f1 <- eBayes(contrasts.fit(lmFit(ours, D), con))
+f2 <- eBayes(contrasts.fit(lmFit(real$P, D), con))
+hits <- function(f, P, want) rownames(P)[which(p.adjust(f$p.value[, 3], "BH") < .05 & want)]
+rownames(ours) <- names(idx)
+count <- function(what, h, y) data.table(proteins = what, `DIA-NN` = length(h),
+    Spectronaut = length(y), `in both` = length(intersect(h, y)))
+knitr::kable(rbind(count("human", hits(f1, ours, ups), hits(f2, real$P, real$ups)),
+        count("yeast (wrong)", hits(f1, ours, !ups), hits(f2, real$P, !real$ups))),
+    caption = "found, 8 against 2")
+```
+
+**What you see.**
+
+* They share 3,448 of about 3,600 proteins.
+* The human proteins lie together at the right place. All 27 that Spectronaut finds are also found by DIA-NN.
+* **The wrong yeast proteins are not the same.** Each program has 7 or 8, but only one is in both. So a result that two programs find is much safer.
+* That one is P53733 again. Both programs read the same signal, so the signal is really there. Perhaps the peptide does not come from yeast at all. The data cannot tell.
+* The yeast changes correlate a little (0.35), although nothing changed. Both programs see the same noise of the same runs. So two programs are not two experiments.
+
+## Pitfalls
+
+* **Using only the q-value of the single run.** Also ask for the limit over all runs (step 3).
+* **Taking a full table for a complete measurement** (step 7).
+* **Joining two reports by name without a look.** DIA-NN writes `UPS|P04040ups|CATA_HUMAN_UPS`, Spectronaut `P04040ups`. Without our correction in the data step not a single human protein would be "found by both".
+* **Calling two programs two confirmations.** They read the same files (step 8).
+* **Counting peptides to choose a program.** A program can find more by being less strict. Compare with planted amounts.
+* **Trusting a protein with one peptide** (exercise 4).
+
+## Checklist for your own data
+
+- [ ] The program, its version, the library and the protein database are written down.
+- [ ] Limits: 1 % for peptides and proteins, in the run and over all runs.
+- [ ] I know if values were filled in, how many, and in which group.
+- [ ] I plotted the number of peptides for each run, and the noise between repeated runs.
+- [ ] Important proteins have at least two peptides.
+- [ ] Important results were looked at in the raw signal, or found with a second method.
+
+## Exercises
+
+1. A peak is 9.3 seconds wide at half height, and one round of the machine takes 3.3 seconds. How many points do we get in this part of the peak?
+2. Piece 1 belongs only to A (4 for one unit), piece 2 to A (2) and B (5). We see 20 and 25. What are the amounts?
+3. Use only two of the three runs of each amount. How many proteins are found?
+4. How much does the change of yeast proteins (true: 0) spread with one peptide, and with ten or more?
+5. Skip the limits of step 3. What happens?
+
+<details><summary>Solutions (3 to 5 from running them)</summary>
+
+1. $9.3 / 3.3 = 2.8$, so about 3. This is few. More and narrower windows are cleaner, but each round takes longer.
+2. $a_A = 5$. In piece 2 the part of A is 10, so $a_B = 15/5 = 3$.
+3. With our own MaxLFQ: 21, 24 and 28 human proteins (4 against 2, 8 against 4, 8 against 2). With three runs it is 25, 27 and 28. Small changes suffer most.
+4. The spread is 0.27 with one peptide and 0.07 with ten or more. That is four times less.
+5. There are 3,874 proteins and not 3,590. The test finds nearly the same human proteins (25, 26 and 28). So the 284 extra proteins bring a longer list, and nothing that helps.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The data ‡ | Staes *et al.* 2024, [10.1021/acs.jproteome.4c00048](https://doi.org/10.1021/acs.jproteome.4c00048) |
+| How DIA works, Figures 1 and 2 | Ludwig *et al.* 2018, [10.15252/msb.20178126](https://doi.org/10.15252/msb.20178126) |
+| DIA-NN | Demichev *et al.* 2020, [10.1038/s41592-019-0638-x](https://doi.org/10.1038/s41592-019-0638-x) |
+| The first DIA with a library † | Gillet *et al.* 2012, [10.1074/mcp.o111.016717](https://doi.org/10.1074/mcp.o111.016717) |
+| MaxLFQ, UPS2 | Cox *et al.* 2014, [10.1074/mcp.m113.031591](https://doi.org/10.1074/mcp.m113.031591) |
+| `limma` | Ritchie *et al.* 2015, [10.1093/nar/gkv007](https://doi.org/10.1093/nar/gkv007) |
+
+‡ Only the abstract was read. † The paper could not be opened.

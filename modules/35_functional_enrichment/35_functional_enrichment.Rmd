@@ -1,0 +1,651 @@
+---
+title: "35 · Functional enrichment: what do the changed genes have in common?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Module 14 ended with 4081 genes that change when airway cells get dexamethasone. Nobody can read 4081 genes one by one. What do they have in common?
+
+**What you need**
+
+* the image `goldstandard/m35-r:1.0`, built from `modules/35_functional_enrichment/Dockerfile`;
+* about three minutes. This document downloads its own data (37 MB; the count table is shared with module 14).
+
+```bash
+env/build.sh r                                                                         # Bioconductor, once
+docker build -t goldstandard/m35-r:1.0 modules/35_functional_enrichment                # this module
+DATA_RW=1 tools/render.sh m35-r modules/35_functional_enrichment/35_functional_enrichment.Rmd
+```
+
+**How we check the answer.** Enrichment tools always return a list that sounds sensible. So we ask questions with a known answer:
+
+1. **Random genes.** They have nothing in common. A good analysis finds nothing.
+2. **Swapped labels.** In two of the four donors we exchange "drug" and "control". The drug effect cancels out. Again, a good analysis finds nothing.
+3. **The receptor of the drug.** Dexamethasone switches on the glucocorticoid receptor, gene `NR3C1`. A method that estimates the activity of regulators should put it at the top.
+
+## The biology
+
+Genes work in groups. A **pathway** is a chain of reactions, for example from a hormone at the cell surface to a gene in the nucleus. A **gene set** is simpler: a list of genes with a name. The name can stand for a pathway, for a place in the cell, or for "genes that went up in experiment X".
+
+One drug usually acts through one or a few proteins, and these act on many genes:
+
+![The glucocorticoid receptor on DNA with its helper proteins](figures/EscoterTorres2019_fig2.jpg)
+
+**Figure 1. One receptor, many pathways.** Two copies of the glucocorticoid receptor (GR, red) sit on their binding site (GBS) in open DNA, next to other transcription factors (TFs). They bring in helpers. Green: co-activators (SRC-1 to SRC-3). Blue: proteins that change how the DNA is packed (CBP/p300, SWI/SNF, HDACs) and co-repressors (NCOR/SMRT). Right: pathways that go down (blocked line) and pathways that go up (arrow).
+
+**What to take from it:** the changed genes are the end of a chain. Enrichment asks "which named groups are in my list?". Activity methods ask one step earlier: "which regulator could have caused this list?". We do both.
+
+*Source: Fig. 2 of Escoter-Torres et al. (2019), Frontiers in Immunology 10:1859, [10.3389/fimmu.2019.01859](https://doi.org/10.3389/fimmu.2019.01859). CC BY.*
+
+**Where the sets come from**
+
+* **Gene Ontology (GO)** is a controlled vocabulary with three parts: biological process, molecular function, cellular component (Ashburner *et al.*, 2000‡).
+* **Reactome** is built by curators from the literature: 13,890 human reactions, grouped into 2546 pathways in the 2022 version (Gillespie *et al.*, 2022).
+* **MSigDB hallmarks** are 50 sets that summarise thousands of overlapping sets. They were made by an automatic step followed by expert curation, and keep genes that are expressed together (Liberzon *et al.*, 2015).
+* **CollecTRI** lists which transcription factor acts on which gene, with a sign: raises or lowers (Müller-Dott *et al.*, 2023).
+
+**The knowledge is uneven.** Pathway databases are biased towards well-known pathways (Reimand *et al.*, 2019). A gene that nobody has studied is in no set, so it cannot appear in any result.
+
+## The workflow and its sources
+
+| Step | Tool | What it asks | Setting that matters | Source |
+|---|---|---|---|---|
+| Rank the genes | DESeq2 | how strongly does each gene change? | keep **all** tested genes | Love 2014 |
+| Over-representation (ORA) | `phyper`, clusterProfiler | are there more hits in the set than expected? | the **background** | Wu 2021 |
+| ORA with length correction | goseq | the same, for genes of different length | gene lengths | Young 2010 |
+| Ranked list (GSEA) | fgsea | do the genes of the set sit near one end of the list? | the ranking value | Subramanian 2005‡, Korotkevich 2021 |
+| Test with correlation | camera (limma) | does the set change **more than other genes**? | the correlation used | Wu & Smyth 2012 |
+| Test of the set alone | fry (limma) | does the set change **at all**? | the design | Goeman & Bühlmann 2007‡ for the idea |
+| Activity | regression, as in decoupleR | which regulator explains the changes? | signs of the targets | Badia-i-Mompel 2022 |
+
+## The mathematics
+
+**1. Over-representation: drawing balls.** The background has $N$ genes, $n$ of them changed. A set has $m$ genes. If the set has nothing to do with the experiment, its number of changed genes $K$ behaves like drawing $m$ balls from a bag with $n$ orange balls among $N$:
+
+$$P(K \ge k) = \sum_{i=k}^{\min(m,n)} \frac{\binom{m}{i}\binom{N-m}{n-i}}{\binom{N}{n}}, \qquad \text{expected number} = \frac{n\,m}{N}$$
+
+*Example.* $N = 3519$ genes, $n = 735$ changed, a set of $m = 172$. Expected: $735 \cdot 172 / 3519 = 35.9$. If we see 62, that is 1.7 times as many.
+
+**$N$ is your choice, and it decides the result.** With a larger $N$ the expected number falls, and everything looks enriched.
+
+**2. The running sum.** GSEA needs no cut-off. Sort all genes by their statistic $r_j$. Walk down the list. Go up at each gene of the set $S$, in proportion to $|r_j|$, and down at every other gene:
+
+$$\text{ES} = \text{largest deviation from zero of } \sum_{j \le i,\; j \in S} \frac{|r_j|}{\sum_{l \in S} |r_l|} \;-\; \sum_{j \le i,\; j \notin S} \frac{1}{N - m}$$
+
+If the set is spread evenly, the two sums cancel. The **normalised score** (NES) divides ES by the mean score of random sets of the same size.
+
+**3. Two different questions** (Goeman & Bühlmann, 2007‡)
+
+* **Competitive:** do the genes of the set change *more than the other genes*? ORA, fgsea and camera ask this.
+* **Self-contained:** do the genes of the set change *at all*? fry asks this.
+
+**4. Correlation makes shuffled genes too optimistic.** ORA and fgsea compare the set with random genes. This treats genes as independent. But genes of one pathway go up and down together, also without any treatment. For $m$ genes with mean correlation $\bar\rho$, the variance of their mean is larger by the factor
+
+$$\text{VIF} = 1 + (m-1)\,\bar\rho$$
+
+*Example.* $m = 100$ and $\bar\rho = 0.05$, a correlation too small to see in a plot. Then VIF $= 1 + 99 \cdot 0.05 = 5.95$. The set moves $\sqrt{5.95} = 2.4$ times as far by chance as we think.
+
+![Histograms of p-values from six tests when nothing is different](figures/Wu2012camera_fig1.jpg)
+
+**Figure 2. What a small correlation does to p-values.** Simulated data in which **no** gene differs, but the genes of the set are slightly correlated. Each panel is one test. Correct p-values would be flat: every value equally likely. Panels A to D (geneSetTest in two versions, sigPathway, PAGE) have a tall bar near zero, which means false hits. Panels E and F (camera, in two versions) are flat.
+
+**What to take from it:** a test that ignores correlation reports sets that are not there. Step 5 repeats this with our own simulation.
+
+*Source: Fig. 1 of Wu & Smyth (2012), Nucleic Acids Research 40:e133, [10.1093/nar/gks461](https://doi.org/10.1093/nar/gks461). CC BY-NC.*
+
+**5. Activity as a slope.** For one regulator, give each gene a weight $w_g$: $+1$ if the regulator raises it, $-1$ if it lowers it, 0 if it is no target. Then fit a line through all genes, $r_g = a + b\,w_g$. The $t$-value of the slope $b$ is the activity. decoupleR calls this the univariate linear model (ulm).
+
+## Set up
+
+```{r packages}
+suppressPackageStartupMessages({
+  library(DESeq2); library(edgeR); library(limma); library(fgsea); library(clusterProfiler); library(goseq); library(msigdbr)
+})
+stopifnot(packageVersion("msigdbr") == "26.2.0")
+serial <- BiocParallel::SerialParam()                              # one core, no progress bar
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+sci    <- function(p) formatC(p, format = "g", digits = 2)       # short text for p-values
+folder <- "/data/bulk_rnaseq/Himes2014_airway_GSE52778"            # shared with module 14
+gsdir  <- "/data/genesets/MSigDB_CollecTRI"
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| airway counts | smooth muscle cells of four donors, with and without dexamethasone (Himes *et al.*, 2014) | Bioconductor package `airway`, GEO GSE52778 |
+| gene sets | MSigDB 2026.2: hallmark, Reactome, GO biological process, published experiments | R package `msigdbr` |
+| regulators and targets | CollecTRI | OmniPath web service |
+
+```{r download-counts}
+url  <- "https://bioconductor.org/packages/3.24/data/experiment/src/contrib/airway_1.34.0.tar.gz"
+want <- "e317068add8ee4e27089712e4c131dbee21452622781700fb08ce2a946e189bd"
+dir  <- file.path(folder, "data")
+tgz  <- file.path(dir, basename(url)); f_counts <- file.path(dir, "counts.csv.gz"); f_samples <- file.path(dir, "samples.csv")
+
+if (!file.exists(tgz)) {
+  if (!dir.exists(dir) && !dir.create(dir, recursive = TRUE, showWarnings = FALSE))
+    stop("cannot write to ", dir, ". Start the container with DATA_RW=1.")
+  options(timeout = 600)
+  part <- paste0(tgz, ".part"); download.file(url, part, mode = "wb", quiet = TRUE)
+  file.rename(part, tgz); cat("downloaded", url, "\n")
+} else cat("have", basename(tgz), "\n")
+have <- unname(tools::sha256sum(tgz))
+if (have != want) stop("checksum of ", tgz, " is ", have, ", expected ", want)
+
+if (!all(file.exists(f_counts, f_samples))) {
+  tmp <- tempfile(); untar(tgz, files = "airway/data/airway.RData", exdir = tmp)
+  e <- new.env(); load(file.path(tmp, "airway/data/airway.RData"), envir = e)
+  con <- gzfile(f_counts, "w"); write.csv(assay(e$airway), con); close(con)
+  write.csv(as.data.frame(colData(e$airway))[, c("cell", "dex", "Run", "BioSample")], f_samples)
+  write.table(data.frame(file = basename(tgz), bytes = file.size(tgz), sha256 = have, url = url, retrieved = Sys.Date()),
+              file.path(folder, "provenance.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+}
+counts  <- as.matrix(read.csv(f_counts, row.names = 1))
+samples <- read.csv(f_samples, row.names = 1, stringsAsFactors = TRUE)
+samples$dex <- relevel(samples$dex, "untrt")
+stopifnot(identical(colnames(counts), rownames(samples)), all(table(samples$cell, samples$dex) == 1))
+cat(nrow(counts), "genes x", ncol(counts), "samples\n")
+```
+
+The gene sets are written to a file with their version. Databases change, and a result cannot be repeated without the version.
+
+```{r download-sets}
+f_sets <- file.path(gsdir, "MSigDB_2026.2.Hs_H_Reactome_GOBP_CGP.tsv.gz")
+f_tf   <- file.path(gsdir, "CollecTRI_from_OmniPath.tsv.gz")
+if (!dir.exists(gsdir) && !dir.create(gsdir, recursive = TRUE, showWarnings = FALSE))
+  stop("cannot write to ", gsdir, ". Start the container with DATA_RW=1.")
+save_gz <- function(x, file) { con <- gzfile(file, "w"); write.table(x, con, sep = "\t", quote = FALSE, row.names = FALSE); close(con) }
+
+if (!file.exists(f_sets)) {
+  g <- rbind(msigdbr(species = "Homo sapiens", collection = "H"),
+             msigdbr(species = "Homo sapiens", collection = "C2", subcollection = "CP:REACTOME"),
+             msigdbr(species = "Homo sapiens", collection = "C5", subcollection = "GO:BP"),
+             msigdbr(species = "Homo sapiens", collection = "C2", subcollection = "CGP"))
+  stopifnot(unique(g$db_version) == "2026.2.Hs")
+  g <- unique(as.data.frame(g)[, c("gs_collection", "gs_subcollection", "gs_name", "ensembl_gene", "gene_symbol", "gs_pmid")])
+  save_gz(g[order(g$gs_name, g$ensembl_gene, g$gene_symbol, method = "radix"), ], f_sets)
+}
+omnipath <- "https://omnipathdb.org/interactions?datasets=collectri&genesymbols=1&fields=sources,references"
+if (!file.exists(f_tf)) {
+  x <- read.delim(omnipath, quote = "")
+  save_gz(x[order(x$source, x$target, method = "radix"), ], f_tf)
+}
+prov <- data.frame(file = basename(c(f_sets, f_tf)), bytes = file.size(c(f_sets, f_tf)), sha256 = unname(tools::sha256sum(c(f_sets, f_tf))),
+                   url = c("R package msigdbr 26.2.0, MSigDB 2026.2.Hs", omnipath), retrieved = as.Date(file.mtime(c(f_sets, f_tf))))
+if (!file.exists(file.path(gsdir, "provenance.tsv")))
+  write.table(prov, file.path(gsdir, "provenance.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+seen <- c("e0c91f207a4ef372d230f9425e9f7575d06038812106e5c7351c981c81261055",
+          "45769613ad1a279e6329c79ff3b043246e93e16773afb861a98e49cb1e30ad24")
+if (any(prov$sha256 != seen)) cat("Note: not the same files as when this lesson was written. Your numbers may differ a little.\n")
+cat(prov$file, sep = "\n")
+gs <- read.delim(f_sets, quote = ""); tf <- read.delim(f_tf, quote = "")
+```
+
+## Step 1. The genes, as in module 14
+
+```{r genes}
+keep   <- rowSums(counts >= 10) >= 4
+fit    <- function(d) as.data.frame(DESeq2::results(
+  DESeq(DESeqDataSetFromMatrix(counts[keep, ], d, design = ~ cell + dex), quiet = TRUE), contrast = c("dex", "trt", "untrt"), alpha = .05))
+res    <- fit(samples)
+tested <- rownames(res)
+stat   <- setNames(res$stat, tested)                                # log fold change / its standard error
+sig    <- !is.na(res$padj) & res$padj < .05
+up     <- tested[sig & stat > 0]; down <- tested[sig & stat < 0]
+cat(nrow(counts), "genes in the table,", length(tested), "tested,", sum(sig), "significant:", length(up), "up,", length(down), "down\n")
+```
+
+We keep the statistic of **all** tested genes. It is the fold change divided by its uncertainty, so genes with noisy fold changes do not come out on top.
+
+```{r sets}
+collection <- c(H = "Hallmark", "CP:REACTOME" = "Reactome", "GO:BP" = "GO biological process", CGP = "Published experiments")
+gs$collection <- unname(collection[ifelse(gs$gs_collection == "H", "H", gs$gs_subcollection)])
+long <- lapply(split(gs, gs$collection), function(d) unique(data.frame(gene = d$ensembl_gene, set = factor(d$gs_name))))
+long$Hallmark$set <- factor(sub("HALLMARK_", "", long$Hallmark$set))
+sets <- lapply(long, function(d) split(d$gene, d$set))
+data.frame(sets = lengths(sets), median_genes = sapply(sets, function(s) median(lengths(s))), largest = sapply(sets, function(s) max(lengths(s))),
+           genes_covered = sapply(long, function(d) length(unique(d$gene))),
+           percent_of_all_genes = sapply(long, function(d) round(100 * mean(rownames(counts) %in% d$gene))),
+           percent_of_tested_genes = sapply(long, function(d) round(100 * mean(tested %in% d$gene))))
+```
+
+**What you see.** GO has 6905 sets for biological processes, but half of them have 19 genes or fewer, and the largest has 1990. We use sets of 15 to 500 genes. Very small sets give unstable results. Reimand *et al.* (2019) advise to leave out sets with fewer than 10 to 15 genes. Very large ones are too general to tell us much.
+
+Look at the last two columns. Only 27 % of all genes in the count table are in a GO set, but 70 % of the tested genes are. **Expressed genes are the well-studied genes.** This is why the background matters so much.
+
+## Step 2. Over-representation by hand
+
+```{r ora}
+ora <- function(hits, background, db, annotated_only = TRUE, smallest = 15, largest = 500) {
+  if (annotated_only) background <- intersect(background, db$gene)  # genes in no set at all are left out
+  hits <- intersect(hits, background)
+  b <- db$gene %in% background
+  m <- tabulate(db$set[b], nlevels(db$set))                         # set size in the background
+  k <- tabulate(db$set[b & db$gene %in% hits], nlevels(db$set))     # changed genes in the set
+  N <- length(background); n <- length(hits)
+  d <- data.frame(set = levels(db$set), size = m, changed = k, expected = n * m / N, p = phyper(k - 1, m, N - m, n, lower.tail = FALSE))
+  d <- d[m >= smallest & m <= largest, ]; d$FDR <- p.adjust(d$p, "BH"); d$fold <- d$changed / d$expected
+  rownames(d) <- NULL; d[order(d$p), c("set", "size", "changed", "expected", "fold", "p", "FDR")]
+}
+tidy <- function(d, n = 6) { d <- head(d, n); d$expected <- round(d$expected, 1); d$fold <- round(d$fold, 2); d$p <- signif(d$p, 2); d$FDR <- signif(d$FDR, 2); d }
+
+h_up <- ora(up, tested, long$Hallmark); h_down <- ora(down, tested, long$Hallmark)
+e  <- enricher(up, universe = tested, TERM2GENE = long$Hallmark[, c("set", "gene")], pvalueCutoff = 1, qvalueCutoff = 1, minGSSize = 15, maxGSSize = 500)@result
+cat("largest difference between our p-values and clusterProfiler's:", max(abs(h_up$p - e$pvalue[match(h_up$set, e$ID)])), "\n")
+cat("sets with FDR < 5 %:", sum(h_up$FDR < .05), "among the raised genes,", sum(h_down$FDR < .05), "among the lowered genes\n")
+```
+
+```{r ora-show}
+show <- rbind(cbind(genes = "raised", tidy(h_up, 7)), cbind(genes = "lowered", tidy(h_down, 7))); rownames(show) <- NULL
+show$p <- sci(show$p); show$FDR <- sci(show$FDR); show
+```
+
+**What you see.** Our function gives exactly the p-values of clusterProfiler. Seven sets are enriched among the raised genes and seven among the lowered genes.
+
+**EPITHELIAL_MESENCHYMAL_TRANSITION is in both lists.** Part of its genes goes up, another part goes down. So the name of a set tells you which genes are affected. It does not tell you that the process is "switched on". This is why raised and lowered genes are tested separately.
+
+```{r hyper-plot, fig.width=7, fig.height=3.4}
+bg <- intersect(tested, long$Hallmark$gene)                         # tested genes that are in at least one hallmark
+r <- h_up[h_up$set == "TNFA_SIGNALING_VIA_NFKB", ]
+N <- length(bg); n <- length(intersect(up, bg)); k <- 10:75
+par(mar = c(4, 4, 2, 1), las = 1)
+plot(k, dhyper(k, r$size, N - r$size, n), type = "h", lwd = 4, lend = 1, col = grey, bty = "l",
+     xlab = "raised genes in the set, if the set had nothing to do with the drug", ylab = "probability", main = "TNFA_SIGNALING_VIA_NFKB", font.main = 1)
+abline(v = r$changed, col = orange, lwd = 2); text(r$changed, .06, paste("observed:", r$changed), pos = 2, col = ink)
+```
+
+**What you see.** Grey: how many raised genes the set would have by chance. The most likely number is 36. We observed 62, far outside the grey bars. This is strange at first sight: the set holds genes that rise when TNF starts inflammation, and our drug calms inflammation. Let us see which genes are raised:
+
+```{r tnfa}
+symbol <- setNames(gs$gene_symbol[match(tested, gs$ensembl_gene)], tested)
+hit <- intersect(sets$Hallmark$TNFA_SIGNALING_VIA_NFKB, up)
+cat(sort(symbol[hit]), fill = 100)
+```
+
+**What you see.** Several genes in this list slow inflammation down. The protein of `DUSP1` interferes with the p38 pathway, and that of `NFKBIA` (IκBα) opposes NF-κB. The glucocorticoid receptor is known to switch both on (Escoter-Torres *et al.*, 2019). So the set is enriched, but "the drug activates TNF signalling" would be the wrong sentence. Always look at the genes.
+
+## Step 3. The background: the most common mistake
+
+![Survey of published enrichment analyses](figures/Wijesooriya2022_fig2.jpg)
+
+**Figure 3. How enrichment is reported in published papers.** Each panel counts published analyses. Panel G is about the background: of 197 analyses, 8 described a correct one, 178 did not state it. Panel D: 92 analyses did not correct for multiple testing. Panel B: 217 did not give the version of the gene sets. Panel J sums up the problems. The background is the most frequent one.
+
+**What to take from it:** you will rarely find the background in a paper. State yours.
+
+*Source: Fig. 2 of Wijesooriya et al. (2022), PLOS Computational Biology 18:e1009935, [10.1371/journal.pcbi.1009935](https://doi.org/10.1371/journal.pcbi.1009935). CC BY.*
+
+**Test with a known answer.** We draw 2190 genes at random from the tested genes, 50 times. They have nothing in common. Every set we find is false.
+
+```{r background}
+GO <- long[["GO biological process"]]
+set.seed(1)
+draws <- replicate(50, {
+  r <- sample(tested, length(up))                                   # random genes: nothing to find
+  c("every gene in the table"          = sum(ora(r, rownames(counts), GO, annotated_only = FALSE)$FDR < .05),
+    "all genes that are in some set"   = sum(ora(r, rownames(counts), GO)$FDR < .05),
+    "tested genes"                     = sum(ora(r, tested, GO)$FDR < .05))
+})
+real <- c(sum(ora(up, rownames(counts), GO, annotated_only = FALSE)$FDR < .05), sum(ora(up, rownames(counts), GO)$FDR < .05),
+          sum(ora(up, tested, GO)$FDR < .05))
+cat("GO sets of 15 to 500 genes:", nrow(ora(up, rownames(counts), GO)), "with all genes,", nrow(ora(up, tested, GO)), "with the tested genes\n")
+data.frame(background = rownames(draws), false_sets_median = apply(draws, 1, median), false_sets_max = apply(draws, 1, max),
+           draws_with_false_sets = paste(rowSums(draws > 0), "of 50"), raised_genes = real, row.names = NULL)
+```
+
+**What you see.** Three choices of background, the same random genes:
+
+* **Every gene in the count table:** about 1720 false sets in a typical draw. This list would fill a paper, and all of it is wrong. It only says that expressed genes are well-studied genes.
+* **All genes that are in some set:** false sets in 30 of 50 draws, up to 47 at once. This is what you get when you give clusterProfiler no background. It is a much smaller error, but not zero.
+* **The tested genes:** a false set in 1 of 50 draws. This is the right choice.
+
+The last column shows the real raised genes. The wrong background gives more sets, which looks like a better result.
+
+```{r background-real}
+found <- function(b) { d <- ora(up, b, GO); d$set[d$FDR < .05] }
+a <- found(rownames(counts)); b <- found(tested)
+c("all annotated genes" = length(a), "tested genes" = length(b), "in both" = length(intersect(a, b)), "overlap" = round(length(intersect(a, b)) / length(union(a, b)), 2))
+```
+
+**What you see.** The overlap of the two lists, shared sets divided by all sets, is 0.45. Wijesooriya *et al.* (2022) made the same comparison in seven RNA-seq studies and found 0.44 on average. More than half of what you read depends on the background.
+
+**The rule:** the background is every gene that **could** have been found. For RNA-seq these are the genes that passed the filter and were tested. For a panel of 500 genes it is these 500 genes.
+
+## Step 4. Long genes are found more easily
+
+A long transcript gives more fragments than a short one with the same number of copies. More fragments mean more certainty, so long genes become significant more often.
+
+```{r goseq, fig.width=7, fig.height=3.6}
+len <- setNames(suppressMessages(getlength(tested, "hg19", "ensGene")), tested)
+ok  <- !is.na(len)
+bin <- cut(rank(len[ok], ties.method = "first"), 40, labels = FALSE)
+pwf <- suppressWarnings(nullp(setNames(as.integer(sig), tested)[ok], bias.data = len[ok], plot.fit = FALSE))
+par(mar = c(4, 4, 1, 1), las = 1)
+plot(tapply(len[ok], bin, median), 100 * tapply(sig[ok], bin, mean), pch = 19, col = blue, bty = "l", ylim = c(0, 45),
+     xlab = "median gene length in the bin (bases)", ylab = "% of genes significant")
+o <- order(pwf$bias.data); lines(pwf$bias.data[o], 100 * pwf$pwf[o], col = orange, lwd = 2)
+cat("tested genes without a known length:", sum(!ok), "\n")
+cat("significant, by quarter of gene length (%):", round(100 * tapply(sig[ok], cut(rank(len[ok], ties.method = "first"), 4, labels = FALSE), mean)), "\n")
+```
+
+**What you see.** Each point is a group of genes of similar length. In the quarter with the shortest genes 18 % are significant, in the quarter with the longest genes 35 %. The orange line is the curve that goseq fits. Compare with the original:
+
+![Share of differentially expressed genes against gene length and read count](figures/Young2010_fig2.jpg)
+
+**Figure 4. The same effect in the paper that described it.** (a) Share of genes called differentially expressed (DE) against gene length. Each point is a bin of 300 genes, the green line is the fitted curve. (b) The same against the number of reads. The rise is even steeper.
+
+**What to take from it:** significance is partly a matter of length and read number. A set of long genes has a head start.
+
+*Source: Fig. 2 of Young et al. (2010), Genome Biology 11:R14, [10.1186/gb-2010-11-2-r14](https://doi.org/10.1186/gb-2010-11-2-r14). CC BY.*
+
+goseq replaces the bag of equal balls by one in which long genes are drawn more easily:
+
+```{r goseq-test}
+g2s  <- split(as.character(GO$set), GO$gene)
+use  <- function(d) { d <- d[d$numInCat >= 15 & d$numInCat <= 500, ]; d$FDR <- p.adjust(d$over_represented_pvalue, "BH"); d }
+wal  <- use(goseq(pwf, gene2cat = g2s, method = "Wallenius"))        # balls of different weight
+hyp  <- use(goseq(pwf, gene2cat = g2s, method = "Hypergeometric"))   # equal balls, as in step 2
+hyp  <- hyp[match(wal$category, hyp$category), ]
+size <- sapply(split(len[GO$gene], GO$set), median, na.rm = TRUE)[wal$category]          # typical gene length of each set
+part <- cut(size, quantile(size, c(0, .25, .75, 1)), c("sets of short genes (lowest quarter)", "middle", "sets of long genes (top quarter)"), include.lowest = TRUE)
+data.frame(plain = c(tapply(hyp$FDR < .05, part, sum), all = sum(hyp$FDR < .05)), length_corrected = c(tapply(wal$FDR < .05, part, sum), sum(wal$FDR < .05)))
+```
+
+**What you see.** With the correction, fewer GO sets are significant: 462 instead of 584. Sets of long genes lose the most, from 222 to 152. Sets of short genes gain a little, from 42 to 47. (Here raised and lowered genes are tested together.)
+
+**One cost:** goseq uses an older gene annotation (hg19) for the lengths. 1723 tested genes have no length there and are left out.
+
+## Step 5. Ranked lists
+
+ORA throws information away: a gene with FDR 4.9 % is in, one with 5.1 % is out. GSEA uses the whole list.
+
+```{r running-sum, fig.width=7, fig.height=4}
+s    <- sort(stat, decreasing = TRUE)
+inn  <- names(s) %in% sets$Hallmark$ADIPOGENESIS
+walk <- cumsum(ifelse(inn, abs(s) / sum(abs(s[inn])), -1 / sum(!inn)))
+set.seed(1); rand <- names(s) %in% sample(names(s), sum(inn)); walk0 <- cumsum(ifelse(rand, abs(s) / sum(abs(s[rand])), -1 / sum(!rand)))
+par(mar = c(4, 4, 1, 1), las = 1)
+plot(walk, type = "l", lwd = 2, col = blue, bty = "l", ylim = c(-.3, .6), xlab = "genes, from most raised to most lowered", ylab = "running sum")
+lines(walk0, lwd = 2, col = grey); abline(h = 0, col = ink, lwd = .5)
+i <- which.max(abs(walk)); segments(i, 0, i, walk[i], col = orange, lwd = 2); text(i, walk[i] + .04, paste("ES =", round(walk[i], 3)), pos = 4, col = ink)
+rug(which(inn), col = blue, ticksize = .05)
+legend("topright", c("ADIPOGENESIS (189 genes)", "189 random genes"), lwd = 2, col = c(blue, grey), bty = "n")
+```
+
+**What you see.** The blue line climbs steeply at the start: many genes of the set are among the most raised ones. It reaches 0.509 and then falls slowly. The marks at the bottom are the positions of the 189 genes. The grey line is a random set of the same size. **It is not flat either.** It wanders to about 0.2 on both sides. The question is how far a random set usually gets.
+
+```{r fgsea, results="markup"}
+ranked <- function(st, sets) { set.seed(1); suppressWarnings(fgsea(sets, st, minSize = 15, maxSize = 500, BPPARAM = serial)) }
+gsea <- ranked(stat, sets$Hallmark)
+cat("enrichment score by hand:", round(walk[i], 4), " fgsea:", round(gsea$ES[gsea$pathway == "ADIPOGENESIS"], 4), "\n")
+cat("sets with FDR < 5 %:", sum(gsea$padj < .05), "of", nrow(gsea), "\n")
+g <- as.data.frame(gsea)[order(gsea$pval), c("pathway", "size", "ES", "NES", "pval", "padj")]
+g[3:4] <- signif(g[3:4], 2); g[5:6] <- lapply(g[5:6], sci); rownames(g) <- NULL; head(g, 10)
+```
+
+**What you see.** Our sum equals the score of fgsea. 17 of 50 sets are significant. NES above zero means raised by the drug, below zero lowered. A name again needs care: `ADIPOGENESIS` is on top, but these are muscle cells of the airway. The set was named after fat cells, and its genes are used elsewhere too.
+
+fgsea draws random sets, so its p-values change a little with the random seed. Set the seed and report it.
+
+### Can we trust these 17 sets?
+
+First the theory. We simulate 2000 genes in 4 + 4 samples. **Nothing differs between the groups**, but 100 genes share a weak common signal. We test this set 1000 times and count how often p is below 0.05. It should be 5 %.
+
+```{r simulate, fig.width=7, fig.height=3.6}
+one <- function(rho, m = 100, G = 2000, n = 4) {
+  y <- matrix(rnorm(G * 2 * n), G)                                  # no gene differs between the two groups
+  y[1:m, ] <- sqrt(1 - rho) * y[1:m, ] + sqrt(rho) * rep(rnorm(2 * n), each = m)   # the set shares a signal
+  X <- cbind(1, rep(0:1, each = n)); set <- list(set = 1:m)
+  st <- eBayes(lmFit(y, X))$t[, 2]
+  c("compared with other genes" = cameraPR(st, set, inter.gene.cor = 0)$PValue, "camera" = camera(y, set, X, inter.gene.cor = NA)$PValue)
+}
+set.seed(1); rhos <- c(0, .01, .05, .1, .2)
+fpr <- sapply(rhos, function(r) rowMeans(replicate(1000, one(r)) < .05))
+theory <- 2 * pnorm(-qnorm(.975) / sqrt(1 + 99 * rhos))
+x <- seq(0, .2, .002)
+par(mar = c(4, 4, 1, 1), las = 1)
+plot(x, 200 * pnorm(-qnorm(.975) / sqrt(1 + 99 * x)), type = "l", lwd = 2, col = grey, bty = "l", ylim = c(0, 75),
+     xlab = "correlation between the genes of the set", ylab = "% of tests with p < 0.05")
+points(rhos, 100 * fpr[1, ], pch = 19, cex = 1.3, col = orange); points(rhos, 100 * fpr[2, ], pch = 17, cex = 1.3, col = blue)
+abline(h = 5, lty = 2, col = ink)
+text(.2, 100 * fpr[1, 5] - 14, "compared with other genes", pos = 2, col = ink); text(.2, 12, "camera", pos = 2, col = ink); text(.12, 1.5, "wanted: 5 %", pos = 4, cex = .8, col = ink)
+data.frame(correlation = rhos, VIF = 1 + 99 * rhos, predicted = round(100 * theory, 1), genes_compared = 100 * fpr[1, ], camera = 100 * fpr[2, ])
+```
+
+**What you see.** The orange points are a test that compares the set with other genes and ignores correlation. The line is the prediction from the VIF formula, and the points lie on it. At a correlation of only 0.05 the test is wrong in 42 % of the cases instead of 5 %. camera (blue) estimates the correlation and stays at or below 6 %.
+
+Now with real data. We swap "drug" and "control" in two of the four donors. There are three ways to do this. The drug effect cancels out: two donors say up, two say down.
+
+```{r swapped}
+prepare <- function(d) { X <- model.matrix(~ cell + dex, d); list(v = voom(calcNormFactors(DGEList(counts[keep, ])), X), X = X) }
+idx     <- ids2indices(sets$Hallmark, tested)
+ids   <- levels(samples$cell)
+swaps <- lapply(2:4, function(j) { d <- samples; k <- d$cell %in% ids[c(1, j)]; d$dex[k] <- ifelse(d$dex[k] == "trt", "untrt", "trt"); d })
+hits  <- function(d) {
+  r <- fit(d); st <- setNames(r$stat, rownames(r)); top <- names(sort(-abs(st)))[1:2000]; z <- prepare(d)
+  c("genes, FDR < 5 %" = sum(r$padj < .05, na.rm = TRUE), "ORA, 2000 top genes" = sum(ora(top, tested, long$Hallmark)$FDR < .05),
+    "fgsea" = sum(ranked(st, sets$Hallmark)$padj < .05), "camera, correlation 0.01" = sum(camera(z$v, idx, z$X, contrast = "dextrt")$FDR < .05),
+    "camera, correlation estimated" = sum(camera(z$v, idx, z$X, contrast = "dextrt", inter.gene.cor = NA)$FDR < .05),
+    "fry (self-contained)" = sum(fry(z$v, idx, z$X, contrast = "dextrt")$FDR < .05))
+}
+tab <- cbind(sapply(c(list(samples), swaps), hits)); colnames(tab) <- c("true labels", "swap 1", "swap 2", "swap 3")
+as.data.frame(tab, check.names = FALSE)
+```
+
+**What you see**
+
+* **Single genes:** 4081 with the true labels, 0 after every swap. DESeq2 is not fooled.
+* **fgsea:** 17 sets with the true labels, but still 9, 3 and 14 sets when there is nothing to find. **ORA** with the 2000 top genes also reports sets in two of three swaps.
+* **camera** with its preset correlation of 0.01: 1 set with the true labels and up to 3 after a swap. With the correlation estimated from the data it finds nothing at all, in either case.
+* **fry** (self-contained): 16 sets with the true labels, none after a swap.
+
+Why? After a swap, small differences between the donors remain. Genes of one pathway share these differences, so they move together in the list. fgsea takes this for a signal, because it asks "would *other genes* look like this?" and not "would *other donors* look like this?". Goeman & Bühlmann (2007‡) warned that such p-values can be "wildly anti-conservative".
+
+**Is GSEA useless then?** No. The original version can shuffle the **samples** instead of the genes, which keeps the correlation. Reimand *et al.* (2019) recommend this if there are more than 6 to 10 samples per group. With fewer samples there are too few ways to shuffle. So with small experiments, read a ranked-list result as a **ranking of ideas**, not as proof.
+
+**And camera?** It is honest but has little power with 8 samples. The correlation in our 50 sets has a median of only 0.02, and still makes the variance about 3 times larger:
+
+```{r camera}
+z    <- prepare(samples)
+cam  <- camera(z$v, idx, z$X, contrast = "dextrt")
+camE <- camera(z$v, idx, z$X, contrast = "dextrt", inter.gene.cor = NA)
+own  <- fry(z$v, idx, z$X, contrast = "dextrt")
+vif  <- 1 + (camE$NGenes - 1) * pmax(camE$Correlation, 0)
+cat("correlation inside the 50 sets: median", round(median(camE$Correlation), 3), ", highest", round(max(camE$Correlation), 3),
+    "\nVIF: median", round(median(vif), 1), ", highest", round(max(vif), 1), "\n")
+```
+
+## Step 6. Which question was answered?
+
+```{r side}
+pick <- function(value, name) value[match(levels(long$Hallmark$set), name)]
+side <- data.frame(set = levels(long$Hallmark$set), ORA_raised = pick(h_up$FDR, h_up$set), ORA_lowered = pick(h_down$FDR, h_down$set),
+                   fgsea = pick(gsea$padj, gsea$pathway), NES = pick(gsea$NES, gsea$pathway), camera = pick(cam$FDR, rownames(cam)), fry = pick(own$FDR, rownames(own)))
+some <- c("ADIPOGENESIS", "TNFA_SIGNALING_VIA_NFKB", "ANDROGEN_RESPONSE", "P53_PATHWAY", "OXIDATIVE_PHOSPHORYLATION", "KRAS_SIGNALING_UP",
+          "EPITHELIAL_MESENCHYMAL_TRANSITION", "HYPOXIA")
+cat("sets with FDR < 5 %: ORA", sum(pmin(side$ORA_raised, side$ORA_lowered) < .05), " fgsea", sum(side$fgsea < .05), " camera", sum(side$camera < .05), " fry", sum(side$fry < .05), "\n")
+all4 <- with(side, pmin(ORA_raised, ORA_lowered) < .05 & fgsea < .05 & camera < .05 & fry < .05); cat("found by all four:", side$set[all4], "\n")
+r <- side[match(some, side$set), ]; r$NES <- round(r$NES, 1); p <- setdiff(names(r)[-1], "NES"); r[p] <- lapply(r[p], sci); rownames(r) <- NULL; r
+```
+
+**What you see.** One data set, four methods, four lists. They do not contradict each other, because they answer different questions:
+
+* `ADIPOGENESIS` is the only set that all four report. It changes, and it changes more than other genes.
+* `EPITHELIAL_MESENCHYMAL_TRANSITION` is strong in ORA in both directions, and not significant in the others. Raised and lowered genes cancel each other in a ranked list.
+* `OXIDATIVE_PHOSPHORYLATION` is found by fgsea and fry, but not by ORA. Many genes move a little, few of them enough to be on the list.
+
+Choose the question **before** you look, and use one method for the paper. To run several and report the one with the nicest list is a way to fool yourself.
+
+## Step 7. Who gave the order? Activity of regulators
+
+![Workflow and benchmark of decoupleR](figures/Badia2022_fig1.jpg)
+
+**Figure 5. From many genes to few activities.** (A) decoupleR takes a table of measurements (Omics) and a table of knowledge (Prior Knowledge: which regulator acts on which gene). Its methods turn them into activities. (B) How similar the methods are to each other. (C) How well each method finds the regulator that was really changed in an experiment, on two scales. Top right is best.
+
+**What to take from it:** the simple regression (`ulm`) is among the better methods in panel C, and `gsva` and `wmean` are at the lower end. We use the simple one and calculate it by hand.
+
+*Source: Fig. 1 of Badia-i-Mompel et al. (2022), Bioinformatics Advances 2:vbac016, [10.1093/bioadv/vbac016](https://doi.org/10.1093/bioadv/vbac016). CC BY.*
+
+```{r activity}
+reg <- tf[tf$source_genesymbol != tf$target_genesymbol & tf$consensus_stimulation != tf$consensus_inhibition, ]
+reg$weight <- ifelse(reg$consensus_stimulation == "True", 1, -1)
+activity <- function(stat, reg, smallest = 5) {
+  y <- tapply(stat, symbol, function(x) x[which.max(abs(x))])       # one value per gene symbol
+  r <- reg[reg$target_genesymbol %in% names(y), ]
+  W <- matrix(0, length(y), length(unique(r$source_genesymbol)), dimnames = list(names(y), unique(r$source_genesymbol)))
+  W[cbind(r$target_genesymbol, r$source_genesymbol)] <- r$weight
+  W <- W[, colSums(W != 0) >= smallest]; n <- length(y)
+  cr <- cor(W, y)[, 1]; t <- cr * sqrt((n - 2) / (1 - cr^2))        # t of the slope in a regression y ~ weight
+  d <- data.frame(regulator = colnames(W), targets = colSums(W != 0), t = t, p = 2 * pt(-abs(t), n - 2), row.names = NULL)
+  d$FDR <- p.adjust(d$p, "BH"); structure(d[order(-d$t), ], y = y, W = W)
+}
+act <- activity(stat, reg); y <- attr(act, "y"); W <- attr(act, "W")
+cat(nrow(act), "regulators,", sum(act$FDR < .05), "with FDR < 5 %\n")
+cat("NR3C1 with lm():", summary(lm(y ~ W[, "NR3C1"]))$coefficients[2, 3], "  with our formula:", act$t[act$regulator == "NR3C1"], "\n")
+show <- rbind(head(act, 5), tail(act, 5)); show$t <- round(show$t, 2); show$p <- sci(show$p); show$FDR <- sci(show$FDR); rownames(show) <- NULL
+show
+```
+
+```{r activity-plot, fig.width=7, fig.height=3.6}
+par(mar = c(4, 4, 1, 1), las = 1)
+plot(sort(act$t), pch = 19, cex = .5, col = grey, bty = "l", xlab = "646 regulators, sorted", ylab = "activity (t)")
+sh <- c("NR3C1"); j <- match(sh, rev(act$regulator)); points(j, sort(act$t)[j], pch = 19, col = orange); text(j, sort(act$t)[j], "NR3C1, the receptor of the drug", pos = 2, col = ink)
+abline(h = 0, col = ink, lwd = .5)
+```
+
+**What you see.** Of 646 regulators, the most activated one is **NR3C1, the glucocorticoid receptor**, the protein that the drug binds. Nobody told the method about the drug. Our formula gives the same value as R's `lm`.
+
+**Now look at the gene itself:**
+
+```{r nr3c1}
+gene <- names(symbol)[symbol %in% "NR3C1"]
+round(res[gene, c("baseMean", "log2FoldChange", "stat")], 2)
+w <- W[, "NR3C1"]
+data.frame(NR3C1_should = c("lower it", "raise it"), targets = c(sum(w == -1), sum(w == 1)), mean_statistic = round(c(mean(y[w == -1]), mean(y[w == 1])), 2))
+```
+
+**What you see.** The mRNA of `NR3C1` is about **halved** by the drug (log2 fold change −0.99), while its activity is the highest of all. The drug acts on the protein, not on the amount of mRNA. So the expression of a regulator does not tell you its activity. Its targets do.
+
+**The limits, also visible here:**
+
+* The targets that NR3C1 should **lower** do not fall in these cells. Their mean statistic is above zero. The high score comes from the raised targets only.
+* Some regulators near the top have very few targets, for example TLX1 with 8 and MYOCD with 6. A few genes decide there.
+* The p-values have the same weakness as in step 5: they treat genes as independent. After the label swaps, 2, 2 and 20 regulators were "significant". NR3C1 was not at the top in any of them:
+
+```{r activity-swapped}
+after <- sapply(swaps, function(d) { r <- fit(d); a <- activity(setNames(r$stat, rownames(r)), reg)
+  c("regulators, FDR < 5 %" = sum(a$FDR < .05), "rank of NR3C1" = which(a$regulator == "NR3C1")) })
+colnames(after) <- c("swap 1", "swap 2", "swap 3"); as.data.frame(after)
+```
+
+## Step 8. A harder check: published glucocorticoid genes
+
+MSigDB also holds gene lists from published experiments. Two of them come from leukaemia cells of 18 children, before and after one week of glucocorticoid treatment (Rhein *et al.*, 2007‡). GO has a set "response to dexamethasone". Do they show up in our airway cells?
+
+```{r known}
+published <- sets[["Published experiments"]]; process <- sets[["GO biological process"]]
+known <- c(published[c("RHEIN_ALL_GLUCOCORTICOID_THERAPY_UP", "RHEIN_ALL_GLUCOCORTICOID_THERAPY_DN")], process["GOBP_RESPONSE_TO_DEXAMETHASONE"])
+f <- as.data.frame(ranked(stat, known)); cm <- camera(z$v, ids2indices(known, tested), z$X, contrast = "dextrt")
+data.frame(set = f$pathway, genes = f$size, NES = round(f$NES, 2), p_fgsea = signif(f$pval, 2), p_camera = signif(cm[f$pathway, "PValue"], 2))
+everything <- as.data.frame(ranked(stat, published))
+cat("Rhein UP among all", nrow(everything), "published sets: FDR", signif(everything$padj[everything$pathway == "RHEIN_ALL_GLUCOCORTICOID_THERAPY_UP"], 2), "\n")
+```
+
+**What you see.** Weakly at best. The genes raised in leukaemia tend to be raised here too, but in a search through all 2605 published sets it just misses the limit (FDR 5.5 %). The GO set of 25 genes is not significant, although we **know** that the cells got dexamethasone.
+
+**Two likely reasons.** Cells of different types can answer the same drug with different genes. And in the leukaemia study, the cells after one week are the survivors of the treatment, so the list mixes the effect of the drug with the choice of the cells. So: **a set that is missing from your result is no evidence that the process is absent.** And a list from another cell type is a weak yardstick.
+
+## Step 9. Many names, the same genes
+
+```{r overlap}
+top    <- head(ora(up, tested, GO)$set, 12)
+raised <- lapply(process[top], intersect, up)
+cat("raised genes named by the 12 sets:", sum(lengths(raised)), ", different genes:", length(unique(unlist(raised))), "\n")
+pairs  <- as.data.frame(t(combn(top, 2)))
+pairs$shared <- mapply(function(a, b) round(length(intersect(raised[[a]], raised[[b]])) / length(union(raised[[a]], raised[[b]])), 2), pairs$V1, pairs$V2)
+pairs  <- pairs[order(-pairs$shared), ]; pairs <- pairs[pairs$shared > .5, ]; rownames(pairs) <- NULL
+all_go <- ranked(stat, process); best <- all_go[order(all_go$pval), ][all_go$padj[order(all_go$pval)] < .05, ]
+set.seed(1); main <- suppressWarnings(collapsePathways(best, process, stat))$mainPathways
+cat("significant GO sets in the ranked list:", nrow(best), ", after removing repeats:", length(main), "\n")
+pairs
+```
+
+**What you see.** The 12 best GO sets look like 12 findings. Together they name 1201 genes, but only 483 different ones. The table lists pairs that share more than half of their raised genes. Vasculature development and blood vessel morphogenesis share 90 %. This is **one** finding with two names.
+
+fgsea can reduce its list to sets that add something of their own: 168 significant GO sets become 83. For a paper, group the sets and show one per group.
+
+## Pitfalls
+
+* **No background, or the whole genome.** The largest error here (step 3).
+* **Raised and lowered genes in one list.** Test them separately, or use a ranked list.
+* **Ranked-list p-values taken as proof.** They ignore the correlation between genes (step 5).
+* **Names taken literally.** See TNF signalling in step 2.
+* **Only the pleasing sets shown.** Publish the full table.
+* **Expression of a regulator taken for its activity** (step 7).
+
+## Checklist for your own data
+
+- [ ] The background is the list of tested genes, and I say so in the methods.
+- [ ] I report the database, its version and the limits for the set size.
+- [ ] I corrected for the number of sets tested.
+- [ ] I chose the method and the question (competitive or self-contained) before I looked.
+- [ ] I ran the analysis once with random genes or swapped labels.
+- [ ] I looked at the genes behind each set that I discuss.
+- [ ] Overlapping sets are grouped.
+- [ ] The full result table is in the supplement.
+
+## Exercises
+
+1. Put raised and lowered genes in one list and run ORA on the hallmarks. How many sets do you find, and what can you no longer say about them?
+2. A set has 50 genes with a mean correlation of 0.05. Calculate the VIF. How often will a test that ignores it report p < 0.05?
+3. Use only genes with FDR < 5 % **and** at least a 2-fold change. How many hallmarks remain for raised and for lowered genes?
+4. Ignore the signs in CollecTRI and give every target the weight $+1$. Is NR3C1 still at the top?
+
+<details><summary>Solutions (from running them)</summary>
+
+1. 12 sets instead of 7 + 7. You can no longer say in which direction a set moves. `P53_PATHWAY`, clear among the lowered genes, is lost completely.
+2. VIF $= 1 + 49 \cdot 0.05 = 3.45$. The limit of 1.96 shrinks to $1.96/\sqrt{3.45} = 1.06$, so p is below 0.05 in 29 % of the tests instead of 5 %.
+3. 490 raised and 461 lowered genes are left, with 3 and 7 significant sets. TNF signalling and the epithelial-mesenchymal set appear in **both** directions.
+4. Yes, and more clearly: $t$ rises from 4.3 to 6.3. The targets that NR3C1 should lower also have a mean above zero here, so the sign $-1$ works against the score. Signs from the literature do not hold in every cell type.
+
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The receptor | Escoter-Torres *et al.* 2019, [10.3389/fimmu.2019.01859](https://doi.org/10.3389/fimmu.2019.01859) |
+| Data | Himes *et al.* 2014, [10.1371/journal.pone.0099625](https://doi.org/10.1371/journal.pone.0099625) |
+| Gene sets | GO: Ashburner *et al.* 2000‡, [10.1038/75556](https://doi.org/10.1038/75556). Reactome: Gillespie *et al.* 2022, [10.1093/nar/gkab1028](https://doi.org/10.1093/nar/gkab1028). Hallmarks: Liberzon *et al.* 2015, [10.1016/j.cels.2015.12.004](https://doi.org/10.1016/j.cels.2015.12.004) |
+| Regulators and targets | Müller-Dott *et al.* 2023, [10.1093/nar/gkad841](https://doi.org/10.1093/nar/gkad841) |
+| Gene statistics | Love *et al.* 2014, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8) |
+| clusterProfiler | Wu *et al.* 2021, [10.1016/j.xinn.2021.100141](https://doi.org/10.1016/j.xinn.2021.100141) |
+| goseq | Young *et al.* 2010, [10.1186/gb-2010-11-2-r14](https://doi.org/10.1186/gb-2010-11-2-r14) |
+| GSEA and fgsea | Subramanian *et al.* 2005‡, [10.1073/pnas.0506580102](https://doi.org/10.1073/pnas.0506580102). Korotkevich *et al.* 2021, [10.1101/060012](https://doi.org/10.1101/060012) |
+| Theory of the tests | Goeman & Bühlmann 2007‡, [10.1093/bioinformatics/btm051](https://doi.org/10.1093/bioinformatics/btm051) |
+| camera | Wu & Smyth 2012, [10.1093/nar/gks461](https://doi.org/10.1093/nar/gks461) |
+| decoupleR | Badia-i-Mompel *et al.* 2022, [10.1093/bioadv/vbac016](https://doi.org/10.1093/bioadv/vbac016) |
+| Protocol | Reimand *et al.* 2019, [10.1038/s41596-018-0103-9](https://doi.org/10.1038/s41596-018-0103-9) |
+| Survey of mistakes | Wijesooriya *et al.* 2022, [10.1371/journal.pcbi.1009935](https://doi.org/10.1371/journal.pcbi.1009935) |
+| Leukaemia gene lists | Rhein *et al.* 2007‡, [10.1038/sj.leu.2404613](https://doi.org/10.1038/sj.leu.2404613) |
+
+**Going deeper:** Geistlinger *et al.* (2021) compare ten enrichment methods on 75 data sets, [10.1093/bib/bbz158](https://doi.org/10.1093/bib/bbz158).
+
+‡ Read as abstract only, on [PubMed](https://pubmed.ncbi.nlm.nih.gov/).
+
+```{r versions}
+sapply(c("DESeq2", "limma", "clusterProfiler", "fgsea", "goseq", "msigdbr"), function(p) as.character(packageVersion(p)))
+```

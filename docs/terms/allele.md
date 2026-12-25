@@ -1,0 +1,11 @@
+# Allele
+
+<!-- find: allele -->
+
+**In words.** One of the versions of a place in the genome. A person has two copies of each chromosome (except X and Y in men), so two alleles at each place. They can be equal or different.
+
+**Example.** The genotype A/G has one A allele and one G allele.
+
+<!-- BEGIN crossref:where -->
+**Where it appears.** [Topic 6: Somatic variants and cancer genomes](../topics/topic-6-somatic-variants-and-cancer-genomes.md), lessons `06a`, `06b`; [Topic 12: Genome-wide association studies](../topics/topic-12-genome-wide-association-studies.md), lesson `12a`.
+<!-- END crossref:where -->

@@ -106,21 +106,23 @@ S Look at the k-mers first|Marcais2011 Ranallo2020
 S Short reads|Pevzner2001 Bankevich2012
 S Hybrid, for bacteria|Wick2017
 S Long reads|Kolmogorov2019 Cheng2021
+S Error or true difference between two stocks of a strain|Freddolino2012
 S Quality: contiguity, completeness, correctness|Gurevich2013 Simao2015 Manni2021 Rhie2020
 S Standards and complete genomes|Rhie2021 Nurk2022 Liao2023
-F Wick2017:1 Rhie2020:2 Nurk2022:2 Rhie2021:2
-X E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
+F Nurk2022:2 Ranallo2020:1 Wick2017:1 Rhie2020:1
+X 08a: words, graph, genome size and the best possible assembly of E. coli K-12. 08b: SPAdes, hifiasm and Flye on real reads; QUAST; each difference checked in the raw reads; Merqury QV; planted errors; how much depth is needed.
 @09 Genome annotation|assembly
 Q Where are the genes in a new genome?
 B Open reading frames, start sites, operons; exons and introns, splice sites, UTRs.
 M Hidden Markov models, Viterbi path, codon usage as log-likelihood ratio; sensitivity and precision for genes.
-S Bacteria: gene finding|Hyatt2010
+S Bacteria: gene finding|Hyatt2010 Nakagawa2017
 S Bacteria: full annotation|Seemann2014 Schwengers2021 Tatusova2016
-S Eukaryotes: models|Burge1997 Stanke2003
+S Names from relatives, and how they go wrong|Zallot2016
+S Eukaryotes: models|Burge1997 Stanke2003 Scalzitti2020
 S Eukaryotes: RNA and protein evidence|Gabriel2024 Yandell2012
 S Reference annotation|Frankish2021
-F Hyatt2010:2 Schwengers2021:1 Gabriel2024:1
-X Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
+F Hyatt2010:2 Nakagawa2017:3 Zallot2016:2 Schwengers2021:1 Gabriel2024:1 Scalzitti2020:5 Griffith2015rnaseq:1
+X 09a: an own gene finder for E. coli and Prodigal, both compared with RefSeq. 09b: Prokka, the E-value by hand, and how good a name is when only distant relatives are known. 09c: human genes with introns; an own hidden Markov model learned on chr20 and tested on chr22, without and with introns seen in RNA reads. BRAKER3 is explained, not run.
 @10 Phylogenetics|popgen
 Q Who is related to whom, and how sure is each branch?
 B Homology, orthologues, substitution, long-branch attraction, gene trees against species trees.
@@ -393,6 +395,7 @@ B 16S variable regions, chimeras, contamination, gene copy number.
 M Error model behind ASVs; Shannon and Simpson; UniFrac; PERMANOVA; centred log-ratio; bias correction for sampling fraction.
 S Reads to sequence variants|Callahan2016 Callahan2016wf Callahan2017
 S Platform|Bolyen2019 McMurdie2013
+S What the variable regions can tell|Johnson2019
 S Taxonomy|Wang2007 Quast2013
 S Contaminants|Salter2014 Davis2018
 S Composition and depth|Gloor2017 McMurdie2014
@@ -401,21 +404,21 @@ S Differential abundance|Lin2020 Nearing2022
 S Advice and data|Knight2018 Kozich2013
 R! Use exact sequence variants, not OTUs, as the unit|Callahan2017
 R! ALDEx2 and ANCOM-II agree best with the consensus of methods; run more than one|Nearing2022
-F Callahan2017:1 Gloor2017:1 Davis2018:1 Salter2014:1 Nearing2022:1 Lin2020:2
-X MiSeq SOP with DADA2; the mock community as truth; early against late mice with three abundance methods.
+F Johnson2019:1 Callahan2017:1 Gloor2017:1 Lin2020:1 Salter2014:1 Davis2018:1
+X 28a: MiSeq SOP with DADA2; the mock community as truth for raw reads, OTUs and ASVs; p-value and classifier by hand. 28b: diversity, distances and PERMANOVA by hand; planted changes in real samples show which abundance method can be trusted; early against late samples of one mouse. 28c: contamination in 569 mouth swabs and controls with decontam, both tests by hand.
 @29 Shotgun metagenomics|metagenome
 Q Who is there and what can they do, from all DNA?
 B Strains, genes and pathways, host DNA, unknown species, genome bins.
 M Minimizers and lowest common ancestor; Bayesian re-estimation of abundance; tetranucleotide and coverage distance; completeness from marker genes.
-S Overview|Quince2017 Knight2018
-S Classify reads|Wood2019 Lu2017 Lu2022
+S Overview|Quince2017 Knight2018 Sharpton2014
+S Classify reads|Wood2014 Wood2019 Lu2017 Lu2022
 S Marker genes and function|BlancoMiguez2023 Beghini2021
 S Assemble and bin|Li2015megahit Kang2019
 S Judge and name bins|Parks2015 Chklovski2023 Chaumeil2020 Bowers2017
 S Benchmark and data|Meyer2022 Nicholls2019
 R! High-quality draft: above 90% complete, below 5% contamination, with 5S, 16S, 23S and at least 18 tRNAs|Bowers2017
-F Wood2019:1 Lu2017:1 Bowers2017:2 Parks2015:2 Nicholls2019:2
-X Zymo mock: Kraken 2 and Bracken against the known mixture; MEGAHIT, MetaBAT 2 and CheckM2. Needs a 6 GB index: ask before downloading.
+F Sharpton2014:2 Wood2014:1 Lu2017:1 Bowers2017:2 Parks2015:2
+X Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes; what a second sample adds (made from the first one).
 @30 Pathogen genomics|pathogen
 Q Which variant is this, who infected whom, will the drug work?
 B Tiled amplicons, consensus genomes, lineages, within-host variants, resistance genes, recombination.

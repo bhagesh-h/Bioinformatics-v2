@@ -1,0 +1,578 @@
+---
+title: "26b · DNA methylation: from whole genomes to changed regions"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** We have the methylation of whole genomes from tumours and from normal tissue. Which regions differ? The sequencing is not deep, only about 4 reads per CpG. How can that be enough?
+
+**What you need**
+
+* the image `goldstandard/m26-r:1.0`, built from `modules/26_dna_methylation/Dockerfile.r`;
+* about 5 minutes and 8 GB of memory. The first run takes 1 minute more for the download;
+* no other files. The lesson downloads its own data (134 MB, of which 75 MB stay on the disk).
+
+```bash
+env/build.sh r                                                     # the packages, once
+docker build -t goldstandard/m26-r:1.0 -f modules/26_dna_methylation/Dockerfile.r modules/26_dna_methylation
+DATA_RW=1 tools/render.sh m26-r modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd
+```
+
+**How we check the answers**
+
+* the authors of the method have published their results for these data. We compare every step;
+* we program the smoothing, the t-statistic and the search for regions ourselves;
+* we mix tumour and normal samples on purpose. Then there should be nothing to find.
+
+## The biology
+
+In part a we learned to measure one CpG. But a single CpG is seldom the question. Neighbouring CpGs tend to have similar levels, and important changes usually cover a region: a CpG island, its shore (the area next to it), or much larger blocks (Hansen *et al.*, 2012). Such a region is called a **differentially methylated region, DMR**.
+
+In cancer two things happen at the same time (Hansen *et al.*, 2011):
+
+* **Large blocks lose methylation.** They can be several million bases long, and together they cover about half of the genome.
+* **Small regions change too**, among them CpG islands and their shores. The borders between marked and unmarked DNA become less sharp, and the tumours differ from each other more than normal samples do.
+
+![Why we need several samples](figures/Hansen2012_fig1.jpg)
+
+**Figure 1. One pair of samples can mislead.** Each line is the smoothed methylation of one sample along 8,000 bases of chromosome 16. Blue lines are normal colon, red lines colon tumours, and the black line is a cell line. The small marks below are the CpGs, the grey box is a CpG island. **The thick lines are pair 3.** In this pair, the tumour is much higher than the normal sample. But look at the thin lines: the other samples lie anywhere in between, one tumour is even the lowest of all. So this is not a change that comes with the cancer.
+
+**What to take from it:** people differ, and tumours differ even more. With one pair we cannot tell a difference between *people* from a difference between *tumour and normal*. Deeper sequencing does not help. More samples do.
+
+*Source: Fig. 1 of Hansen et al. (2012), Genome Biology 13:R83, [10.1186/gb-2012-13-10-r83](https://doi.org/10.1186/gb-2012-13-10-r83). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 look at the data | depth and level of each sample | Hansen *et al.* 2012 |
+| 2 smooth | borrow information from the neighbours (BSmooth) | Hansen *et al.* 2012 |
+| 3 what smoothing gives | tested with a second, deeper data set | own test |
+| 4 t-statistic | difference compared with the variation between people | Hansen *et al.* 2012 |
+| 5 regions | join neighbouring CpGs with a large t | Hansen *et al.* 2012 |
+| 6 is it real? | swap the samples | own test |
+| 7 why not Fisher? | a test that ignores the people | Hansen *et al.* 2012 |
+| 8 where are the regions? | islands, genes, large blocks | Hansen *et al.* 2011 |
+
+## The mathematics
+
+![How BSmooth works](figures/Hansen2012_fig3.jpg)
+
+**Figure 2. Smoothing step by step.** (a) Each point is one CpG: position from left to right, methylation from bottom to top. We want the level at the orange circle. Only the blue points nearby are used. A parabola (orange line) is fitted through them, and its height at the circle is the answer. This is repeated at every CpG, and gives the black line. (b) The weights: near points count more, and points with many reads count more. (c) Pink: smoothed from deep data (25 reads). Black: smoothed from a fifth of the reads. The lines are almost the same. (d) Tumour (red) and normal (blue): the black lines come from only 4 reads per CpG, the points from an independent experiment with 35.
+
+**What to take from it:** where many neighbours tell the same story, few reads per CpG are enough.
+
+*Source: Fig. 3 of Hansen et al. (2012), Genome Biology 13:R83, [10.1186/gb-2012-13-10-r83](https://doi.org/10.1186/gb-2012-13-10-r83). CC BY.*
+
+**The smoothing.** For the place $x_0$ we choose a window that reaches at least 1,000 bases to both sides and holds at least 70 CpGs with reads. A CpG at the distance $d$ gets the weight
+
+$$w = \left(1 - \left(\frac{d}{h}\right)^3\right)^3$$
+
+where $h$ is the width of the window to one side. **Example:** at half the width, $w = (1 - 0.125)^3 = 0.67$. At the edge it is 0. Inside the window we assume that the level follows a parabola on the logit scale:
+
+$$\log \frac{p(x)}{1-p(x)} = a + b\,(x - x_0) + c\,(x - x_0)^2$$
+
+The three numbers are fitted so that the observed counts of methylated reads become most likely. A CpG with 10 reads counts more than one with 1 read, without extra effort. At $x_0$ the last two terms are zero, so the answer is $e^a / (1 + e^a)$.
+
+**The t-statistic** compares the difference of the group means with the variation between people:
+
+$$t = \frac{\bar p_{\text{cancer}} - \bar p_{\text{normal}}}{\sigma \sqrt{\frac{1}{n_1} + \frac{1}{n_2}}}$$
+
+**Example:** 0.40 against 0.04, with $\sigma = 0.03$ and three samples each: $t = 0.36 / (0.03 \cdot 0.816) = 14.7$. Two details are important:
+
+* $\sigma$ comes only from the *normal* samples, because tumours vary so much;
+* a standard deviation from three values is very unsure. By chance it can be almost zero, and then $t$ explodes. So all small values are raised to the 75 % quantile, and then averaged over 101 neighbouring CpGs.
+
+**The local correction.** Large blocks shift $t$ over millions of bases. To find the *small* regions inside, a very smooth curve (window 25,000 bases to each side) is subtracted from $t$.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(bsseq)
+  library(BiocParallel)
+  library(locfit)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+cores <- as.integer(Sys.getenv("THREADS", "4"))
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+sapply(c("bsseq", "locfit"), function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| six genomes | colon tumour (C1 to C3) and normal colon (N1 to N3) of three patients, chromosomes 21 and 22 | Hansen *et al.* 2011, package bsseqData |
+| published results | smoothed values and t-statistics for the same data | package bsseqData |
+| IMR90 cells | two replicates, chromosome 22, 11 and 13 reads per CpG | Lister *et al.*, in the package bsseq |
+| islands and genes | version hg19 | UCSC |
+
+```{r data}
+set <- "dna_methylation/Hansen2011_colon-cancer-WGBS_bsseqData"
+inside <- c("BS.cancer.ex.rda", "BS.cancer.ex.fit.rda", "BS.cancer.ex.tstat.rda")
+want <- c("d29cec5951c53c908ee3c3b96264fa509c22583b7e959091447fe37dd6634d4d",
+    "311645aaccaccf372e85298a6939633c267de132c65cefca996d275ab2a2acdd",
+    "3d35809483f81d8b35566a6245eef489be28eca8b7451545de72808d429ecd2d")
+folder <- file.path(data_dir, set, "data")
+if (!all(file.exists(file.path(folder, inside)))) {
+  if (!dir.exists(folder) && !dir.create(folder, recursive = TRUE, showWarnings = FALSE))
+  stop("cannot write to ", folder, ". Start the container with DATA_RW=1.")
+  options(timeout = 3600)
+  tgz <- tempfile()
+  url <- "https://bioconductor.org/packages/3.24/data/experiment/src/contrib/bsseqData_0.52.0.tar.gz"
+  download.file(url, tgz, mode = "wb", quiet = TRUE)
+  out <- tempfile()
+  untar(tgz, files = file.path("bsseqData/data", inside), exdir = out)
+  file.copy(file.path(out, "bsseqData/data", inside), folder)
+  for (x in inside) cat(x, file.size(file.path(folder, x)),
+      unname(tools::sha256sum(file.path(folder, x))), url, format(Sys.Date()), sep = "\t",
+      file = file.path(data_dir, set, "provenance.tsv"), append = TRUE, fill = TRUE)
+}
+have <- unname(tools::sha256sum(file.path(folder, inside)))
+stopifnot(have == want)
+cat("ready:", paste(inside, collapse = ", "), "\n")
+for (x in inside) load(file.path(folder, x))
+f_isl <- fetch("reference/GRCh37", "hg19_cpgIslandExt.txt.gz",
+    "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/cpgIslandExt.txt.gz",
+    "9e45cc00e3014f8601fe93343bd43334a904e7bb06be5ac8466ed8be432cfa80")
+f_gene <- fetch("reference/GRCh37", "hg19_ncbiRefSeqCurated.txt.gz",
+    "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqCurated.txt.gz",
+    "daf41b6c1a7465f71e0de1e680b973249b9345bab6adad15b48acd620ea30062")
+BS <- updateObject(BS.cancer.ex)
+P <- as.matrix(getMeth(updateObject(BS.cancer.ex.fit), type = "smooth"))
+pub_t <- as.data.frame(as.matrix(attr(BS.cancer.ex.tstat, "stats")))
+pub_par <- attr(BS.cancer.ex.tstat, "parameters")
+rm(BS.cancer.ex, BS.cancer.ex.fit, BS.cancer.ex.tstat)
+BS
+as.data.frame(pData(BS))
+```
+
+## Step 1. Look at the data
+
+```{r look}
+Cov <- as.matrix(getCoverage(BS))
+M <- as.matrix(getCoverage(BS, type = "M"))
+c(CpGs = nrow(Cov), all_six = sum(rowSums(Cov >= 1) == 6), none = sum(rowSums(Cov) == 0))
+data.frame(sample = colnames(Cov), type = BS$Type, mean_depth = round(colMeans(Cov), 1),
+    none = round(100 * colMeans(Cov == 0), 1),
+    level = round(100 * colSums(M) / colSums(Cov), 1))
+```
+
+**What you see.**
+
+* There are 958,541 CpGs. Only 572,628 have a read in all six samples, and 136,019 have none at all.
+* **The mean depth is about 4.** With depth 4, chance alone leaves only $e^{-4} = 2$ % of the CpGs empty. Here it is 26 %. So many places are not empty by bad luck. Short bisulfite reads cannot be placed there.
+* The tumours have a lower level (57 to 66 %) than the normal samples (70 to 72 %).
+
+## Step 2. Smoothing, by hand and with BSmooth
+
+```{r hand}
+pos <- start(BS)
+chr <- as.character(seqnames(BS))
+smooth_at <- function(x0, x, m, n, ns = 70, h = 1000) {
+  keep <- n > 0
+  x <- x[keep]
+  m <- m[keep]
+  n <- n[keep]
+  d <- abs(x - x0)
+  width <- max(sort(d)[ns], h)
+  use <- d < width
+  w <- (1 - (d[use] / width)^3)^3
+  u <- (x[use] - x0) / width
+  fit <- suppressWarnings(glm(cbind(m[use], n[use] - m[use]) ~ u + I(u^2), weights = w, family = binomial))
+  c(level = unname(plogis(coef(fit)[1])), window = width, CpGs = sum(use))
+}
+on21 <- which(chr == "chr21")
+i <- on21[200000 + seq(0, 2000, by = 40)]
+own <- t(sapply(i, function(k) smooth_at(pos[k], pos[on21], M[on21, "N1"], Cov[on21, "N1"])))
+ok <- on21[Cov[on21, "N1"] > 0]
+D <- data.frame(x = pos[ok], m = M[ok, "N1"], n = Cov[ok, "N1"])
+lf <- function(...) suppressWarnings(locfit(m ~ lp(x, nn = 70 / nrow(D), h = 1000), data = D, weights = n, family = "binomial",
+      maxk = 10000, ...))
+exact <- predict(lf(ev = pos[i]))
+grid <- predict(lf(), newdata = data.frame(x = pos[i]))
+c(own_against_locfit_at_the_same_points = max(abs(own[, "level"] - exact)),
+    locfit_grid_against_exact = max(abs(grid - exact)),
+    grid_against_published = median(abs(grid - P[i, "N1"])))
+cor(own[, "level"], P[i, "N1"])
+head(round(cbind(position = pos[i], own, published = P[i, "N1"]), 3), 4)
+```
+
+**What you see.**
+
+* Our own fit is the same as that of the package `locfit` at the same points (difference 0.000001). `locfit` is the engine inside BSmooth.
+* The published values differ a little (correlation 0.996). The reason: BSmooth does not calculate every CpG. It calculates a grid of points and draws a curve between them. This is much faster. **At a steep border the shortcut can matter:** the second line has 0.36 by hand and 0.44 in the published table.
+
+```{r fit}
+fit <- BSmooth(BS, ns = 70, h = 1000, BPPARAM = SerialParam())
+Q <- as.matrix(getMeth(fit, type = "smooth"))
+c(largest_difference = max(abs(Q - P), na.rm = TRUE),
+    above_1_percent = mean(abs(Q - P) > .01, na.rm = TRUE))
+```
+
+**What you see.** Today's version of the program gives the published values exactly.
+
+```{r picture}
+one <- function(a, b, s) {
+  k <- which(chr == "chr21" & pos >= a & pos <= b)
+  d <- data.frame(x = pos[k], raw = M[k, s] / Cov[k, s], n = Cov[k, s], sm = Q[k, s])
+  ggplot(d, aes(x / 1e6)) +
+    geom_point(aes(y = 100 * raw, size = pmin(n, 10)), colour = grey, alpha = .6) +
+    geom_line(aes(y = 100 * sm), colour = blue, linewidth = .8) +
+    scale_size_area(max_size = 2.5, name = "reads") +
+    labs(x = "chromosome 21, million bases", y = "methylated, %", title = s)
+}
+one(37.40e6, 37.47e6, "N1")
+```
+
+**What you see.** Grey points are single CpGs. With 4 reads a CpG can only show 0, 25, 50, 75 or 100 %, so the points form rows. The blue line finds the course through them: high almost everywhere, with a few deep valleys.
+
+## Step 3. What does smoothing really give?
+
+We test it with other cells. From one replicate of IMR90 we keep only a part of the reads. As truth we use the *other* replicate, at 32,131 CpGs with 30 to 100 reads. For regions we use the mean over 1,000 bases.
+
+```{r accuracy}
+data(BS.chr22)
+B22 <- updateObject(BS.chr22)
+n1 <- as.matrix(getCoverage(B22))[, "r1"]
+m1 <- as.matrix(getCoverage(B22, type = "M"))[, "r1"]
+n2 <- as.matrix(getCoverage(B22))[, "r2"]
+m2 <- as.matrix(getCoverage(B22, type = "M"))[, "r2"]
+set.seed(1)
+good <- n2 >= 30 & n2 <= 100
+truth <- (m2 / n2)[good]
+noise <- mean(truth * (1 - truth) / (n2[good] - 1))
+err <- function(v) {
+  ok <- !is.na(v)
+  sqrt(max(mean((v - truth)[ok]^2) - noise, 0))
+}
+w22 <- start(B22) %/% 1000
+cnt <- n2 >= 5
+t_reg <- tapply((m2 / n2)[cnt], w22[cnt], mean)[table(w22[cnt]) >= 5]
+reg <- function(v) {
+  u <- tapply(v[cnt], w22[cnt], mean, na.rm = TRUE)[names(t_reg)]
+  sqrt(mean((u - t_reg)^2, na.rm = TRUE))
+}
+length(t_reg)
+acc <- rbindlist(lapply(c(1, 2, 4, 8, 11),
+    function(dep) {
+      sh <- min(1, dep / mean(n1))
+      a <- rbinom(length(n1), m1, sh)
+      b <- rbinom(length(n1), n1 - m1, sh)
+      o <- BSseq(chr = as.character(seqnames(B22)), pos = start(B22), M = cbind(s = a),
+          Cov = cbind(s = a + b))
+      sm <- as.matrix(getMeth(suppressWarnings(BSmooth(o, BPPARAM = SerialParam())), type = "smooth"))[
+          , 1]
+      raw <- (a / (a + b))[good]
+      s2 <- sm[good]
+      data.table(depth = round(mean(a + b), 1), single = err(raw), smooth = err(s2),
+          r_single = cor(raw, truth, use = "complete.obs"),
+          r_smooth = cor(s2, truth, use = "complete.obs"),
+          median_single = median(abs(raw - truth), na.rm = TRUE),
+          median_smooth = median(abs(s2 - truth), na.rm = TRUE),
+          region_single = reg(ifelse(a + b > 0, a / (a + b), NA)), region_smooth = reg(sm))
+    }))
+sum(good)
+round(acc, 3)
+```
+
+**What you see.** The columns `single` and `smooth` show the typical error for one CpG, from the raw reads and after smoothing. The columns `region_…` show the same for the mean of 1,000 bases.
+
+* **With one read per CpG smoothing helps a lot:** the error falls from 0.26 to 0.18, and for regions from 0.14 to 0.10.
+* **From about 3 reads on, the raw value of a single CpG is better here.** For regions, both are equal at 4 reads.
+* More reads hardly help the smoothed value: its error stays near 0.16. So this error does not come from the counting. In these cells, neighbours simply differ more than a smooth curve allows.
+* This is a stricter result than in the paper, where smoothed values from low depth agreed well with deep data (correlation 0.90). The cells and the choice of CpGs are different here.
+* **The lesson:** smoothing is made for *regions* at low depth. If you need the exact level of one CpG, you need reads.
+
+## Step 4. The t-statistic
+
+We keep the CpGs with at least 2 reads in at least 2 tumours and 2 normal samples.
+
+```{r tstat}
+keep <- which(rowSums(Cov[, BS$Type == "cancer"] >= 2) >= 2 & rowSums(Cov[, BS$Type == "normal"] >= 2) >= 2)
+length(keep)
+can <- c("C1", "C2", "C3")
+nor <- c("N1", "N2", "N3")
+qk <- Q[keep, ]
+ck <- chr[keep]
+pk <- pos[keep]
+run <- function(v, k) {
+  h <- k %/% 2
+  e <- c(rep(median(v), h), pmax(v, quantile(v, .75)), rep(median(v), h))
+  s <- cumsum(c(0, e))
+  (s[(k + 1):length(s)] - s[1:(length(s) - k)]) / k
+}
+sd0 <- apply(qk[, nor], 1, sd)
+sd1 <- ave(sd0, ck, FUN = function(v) run(v, 101))
+delta <- rowMeans(qk[, can]) - rowMeans(qk[, nor])
+tt <- delta / (sd1 * sqrt(1 / 3 + 1 / 3))
+res <- BSmooth.tstat(fit[keep, ], group1 = can, group2 = nor, estimate.var = "group2",
+    local.correct = TRUE, verbose = FALSE, k = 101)
+st <- as.data.frame(as.matrix(res@stats))
+c(own_against_program = max(abs(tt - st$tstat)),
+    program_against_published = max(abs(st$tstat - pub_t$tstat), na.rm = TRUE),
+    corrected_against_published = max(abs(st$tstat.corrected - pub_t$tstat.corrected),
+        na.rm = TRUE),
+    r = cor(st$tstat.corrected, pub_t$tstat.corrected, use = "complete.obs"))
+pub_par[c("k", "qSd")]
+c(below = mean(st$tstat < -4.6), above = mean(st$tstat > 4.6),
+    below_corrected = mean(st$tstat.corrected < -4.6),
+    above_corrected = mean(st$tstat.corrected > 4.6))
+```
+
+**What you see.**
+
+* 597,371 CpGs are left. **Our t-statistic, that of the program and the published one are the same.**
+* After the local correction there are small differences to the published values (correlation 0.994). So the correction step of the program works slightly differently today.
+* **Before the correction, 17.6 % of the CpGs are far below zero** and only 0.9 % far above. These are the large blocks that lose methylation. After the correction only 0.3 % and 1.5 % are left.
+
+## Step 5. From CpGs to regions
+
+A region is a run of CpGs with $t$ beyond 4.6 in the same direction, with no gap above 300 bases. It needs at least 3 CpGs and a mean difference of at least 10 points.
+
+```{r dmr}
+find <- function(o) {
+  r <- dmrFinder(o, cutoff = c(-4.6, 4.6), verbose = FALSE)
+  if (is.null(r)) return(NULL)
+  r[r$n >= 3 & abs(r$meanDiff) >= 0.1, ]
+}
+d <- find(res)
+v <- st$tstat.corrected
+own_finder <- function(v, delta) {
+  state <- ifelse(v >= 4.6, 1, ifelse(v <= -4.6, -1, 0))
+  new <- c(TRUE, base::diff(state) != 0 | base::diff(pk) > 300 | ck[-1] != ck[-length(ck)])
+  data.table(id = cumsum(new), state, ck, pk, delta, v)[state != 0,
+      .(chr = ck[1], start = pk[1], end = pk[.N], n = .N, meanDiff = mean(delta)), by = id][n >= 3 & abs(meanDiff) >= .1]
+}
+mine <- own_finder(v, delta)
+old <- own_finder(pub_t$tstat.corrected, delta)
+c(program = nrow(d), own = nrow(mine),
+    same = sum(paste(mine$chr, mine$start, mine$end) %in% paste(d$chr, d$start, d$end)),
+    from_published_t = nrow(old),
+    of_these_found = sum(overlapsAny(GRanges(old$chr, IRanges(old$start, old$end)),
+          GRanges(d$chr, IRanges(d$start, d$end)))))
+table(d$direction)
+summary(d$width)
+head(d[,
+        c("chr", "start", "end", "n", "width", "areaStat", "group1.mean", "group2.mean",
+            "direction")], 5)
+```
+
+**What you see.**
+
+* **349 regions: 199 are higher and 150 lower in the tumours.** Our own search finds exactly the same ones.
+* The published t-values give 373 regions. 334 of them are found again.
+* The first region is 3,722 bases long. It has 4 % in normal tissue and 40 % in the tumours.
+
+## Step 6. Is it real? Swap the samples
+
+If the method is honest, it must find nothing when the groups are nonsense. Six samples can be split into two groups of three in ten ways. Only the first one is tumour against normal. For a fair comparison, the variation now comes from both groups.
+
+```{r swaps}
+sp <- combn(6, 3)[, 1:10]
+nm <- colnames(qk)
+sw <- rbindlist(lapply(1:10,
+    function(j) {
+      a <- nm[sp[, j]]
+      b <- setdiff(nm, a)
+      o <- as.matrix(BSmooth.tstat(fit[keep, ], group1 = a, group2 = b, estimate.var = "same",
+            local.correct = TRUE, verbose = FALSE, k = 101)@stats)
+      data.table(group1 = paste(a, collapse = " "), group2 = paste(b, collapse = " "),
+          DMRs = nrow(own_finder(o[, "tstat.corrected"], o[, "group1.means"] - o[, "group2.means"])))
+    }))
+sw
+```
+
+**What you see.** **84 regions with the true groups, and 0 with each of the nine mixed ones.** So the regions are not a product of the method. (There are 84 and not 349, because the variation of the tumours is now included. This makes the test stricter.)
+
+## Step 7. Why not simply use Fisher's test?
+
+Fisher's exact test compares the counts of two groups at one CpG. To use it, one adds up all reads of a group. The test does not know from which person a read comes.
+
+```{r fisher}
+pool <- function(a, b) {
+  ma <- rowSums(M[keep, a, drop = FALSE])
+  na <- rowSums(Cov[keep, a, drop = FALSE])
+  mb <- rowSums(M[keep, b, drop = FALSE])
+  nb <- rowSums(Cov[keep, b, drop = FALSE])
+  every <- data.table(ma, na, mb, nb)[na >= 4 & nb >= 4]
+  u <- unique(every)
+  u[,
+      p := mapply(function(a, b, c, d) fisher.test(matrix(c(a, b - a, c, d - c), 2))$p.value,
+          ma, na, mb, nb)]
+  w <- u[every, on = c("ma", "na", "mb", "nb")]
+  c(tested = nrow(w), below_0.001 = sum(w$p < .001), FDR_5 = sum(p.adjust(w$p, "BH") < .05))
+}
+rbind(cancer_against_normal = pool(can, nor), pair1 = pool("C1", "N1"),
+    swapped_groups = pool(c("C1", "C2", "N1"), c("C3", "N2", "N3")),
+    normal1_against_normal2 = pool("N1", "N2"), normal1_against_normal3 = pool("N1", "N3"),
+    cancer1_against_cancer3 = pool("C1", "C3"))
+```
+
+**What you see.**
+
+* **Two normal people against each other already give 32 and 17 "significant" CpGs.** For the test, any true difference between two people is a finding.
+* With mixed groups it still reports 389, where the t-statistic with regions found nothing.
+* A single pair gives 0 at 4 reads per CpG, because one CpG alone has too few reads. In step 5 the neighbours helped.
+
+## Step 8. Where are the regions?
+
+```{r where}
+isl <- fread(f_isl, select = 2:4, col.names = c("chr", "a", "b"))[chr %in% c("chr21", "chr22")]
+gene <- fread(f_gene, select = c(3, 4, 5, 6, 13),
+    col.names = c("chr", "strand", "a", "b", "name"))[chr %in% c("chr21", "chr22")]
+gene[, tss := ifelse(strand == "+", a, b)]
+gi <- GRanges(isl$chr, IRanges(isl$a + 1, isl$b))
+gt <- GRanges(gene$chr, IRanges(gene$tss, width = 1), name = gene$name)
+gd <- GRanges(d$chr, IRanges(d$start, d$end))
+near <- distanceToNearest(gd, gt)
+d$island <- overlapsAny(gd, gi)
+d$TSS <- mcols(near)$distance <= 2000
+d$gene <- gt$name[subjectHits(near)]
+as.data.table(d)[,
+    .(DMRs = .N, in_island = round(100 * mean(island)), near_TSS = round(100 * mean(TSS)),
+        bases = as.double(median(width))), by = direction]
+isk <- overlapsAny(GRanges(ck, IRanges(pk, width = 1)), gi)
+lev <- function(k) round(100 * colMeans(qk[k, ]), 1)
+rbind(in_islands = lev(isk), outside = lev(!isk))
+head(d[, c("chr", "start", "end", "n", "group1.mean", "group2.mean", "gene", "island")], 12)
+```
+
+**What you see.**
+
+* **Regions that gain methylation lie in CpG islands (63 %) and near gene starts (54 %). Regions that lose it almost never lie in islands (2 %).**
+* The levels show the same: inside islands the tumours are a little higher (22 to 25 % against 21 %), outside they are much lower (60 to 69 % against 74 to 76 %).
+* The column `gene` is only the nearest gene. This does not mean that the gene is changed.
+
+```{r blocks}
+big <- BSmooth(BS, ns = 500, h = 20000, BPPARAM = SerialParam())
+W <- as.matrix(getMeth(big, type = "smooth"))
+z <- data.table(chr, x = pos, can = rowMeans(W[, can]), nor = rowMeans(W[, nor]))
+bin <- z[, .(can = mean(can), nor = mean(nor), n = .N), by = .(chr, b = x %/% 1e5)]
+c(mean(bin$can - bin$nor < -.1), mean(bin$can - bin$nor > .1))
+```
+
+**What you see.** In 52 % of all windows of 100,000 bases the tumours are more than 10 points lower. In none they are 10 points higher. **This fits the published result that the blocks cover about half of the genome** (Hansen *et al.*, 2011).
+
+```{r plots, fig.width=10, fig.height=6}
+show <- function(j) {
+  w <- d$end[j] - d$start[j]
+  a <- d$start[j] - 3000
+  b <- d$end[j] + 3000
+  k <- which(chr == d$chr[j] & pos >= a & pos <= b)
+  q <- melt(data.table(x = pos[k], Q[k, ]), id = "x")
+  q[, g := ifelse(grepl("C", variable), "cancer", "normal")]
+  ggplot(q, aes(x / 1e6, 100 * value, colour = g, group = variable)) +
+    annotate("rect", xmin = d$start[j] / 1e6, xmax = d$end[j] / 1e6, ymin = 0, ymax = 100,
+        fill = grey, alpha = .3) +
+    geom_line() +
+    scale_colour_manual(values = c(cancer = orange, normal = blue), name = NULL) +
+    labs(x = paste(d$chr[j], "million bases"), y = "methylated, %", title = d$gene[j]) +
+    ylim(0, 100)
+}
+u <- c(which(d$direction == "hyper")[1:2], which(d$direction == "hypo")[1:2])
+wrap_plots(lapply(u, show), guides = "collect")
+ggplot(bin, aes(b / 10)) +
+  geom_line(aes(y = 100 * nor, colour = "normal")) +
+  geom_line(aes(y = 100 * can, colour = "cancer")) +
+  facet_wrap(~chr, ncol = 1, scales = "free_x") +
+  scale_colour_manual(values = c(cancer = orange, normal = blue), name = NULL) +
+  labs(x = "million bases", y = "methylated, %")
+```
+
+**What you see.**
+
+* Top row: regions that are bare in all three normal samples (blue) and partly methylated in all three tumours (orange). **The normal samples lie on top of each other, the tumours do not.** This is the larger variation in cancer.
+* Second row: regions that lose methylation.
+* **Last picture: the whole chromosomes, smoothed with a much larger window. The tumours are lower over many millions of bases.** On chromosome 21, one such block reaches from about 18 to 27 million.
+
+## Pitfalls
+
+* **One sample per group.** See Figure 1. Reads are not people.
+* **To add up the reads of a group** and test them like one sample.
+* **To smooth and then trust a single CpG.** See step 3.
+* **To forget the blocks.** Without the local correction, the list is full of pieces of them (exercise 3).
+* **Purity.** A tumour sample also contains normal cells. A level of 40 % can mean that 40 % of the cells are changed. Part d is about mixtures.
+* **Changed copy numbers and letters.** A C that became a T in the tumour looks like a loss of methylation.
+
+## Checklist
+
+* [ ] At least three samples per group, better more.
+* [ ] CpGs with too few reads were removed, and the rule is written down.
+* [ ] The variation between people is part of the test.
+* [ ] The best regions were looked at, sample by sample.
+* [ ] The groups were swapped as a control.
+* [ ] Large blocks and small regions were looked at separately.
+
+## Exercises
+
+1. The mean difference is 0.12, $\sigma$ is 0.05, with three samples per group. How large is $t$? Is it above 4.6?
+2. What happens to the number of regions with a cutoff of 3 or 6?
+3. What happens without the local correction?
+
+<details><summary>Solutions (2 and 3 from running them)</summary>
+
+1. $t = 0.12 / (0.05 \cdot 0.816) = 2.9$. No.
+
+```{r exercises}
+for (cut in c(3, 4.6, 6)) cat("cutoff", cut, ":",
+    nrow({
+      r <- dmrFinder(res, cutoff = c(-cut, cut), verbose = FALSE)
+      r[r$n >= 3 & abs(r$meanDiff) >= .1, ]
+    }), "regions\n")
+nolocal <- own_finder(st$tstat, delta)
+c(regions = nrow(nolocal), lower_in_cancer = sum(nolocal$meanDiff < 0),
+    bases = sum(nolocal$end - nolocal$start), bases_corrected = sum(mine$end - mine$start))
+```
+
+2. 1,239 regions with a cutoff of 3, and 145 with 6. The list depends strongly on this choice.
+3. Without the correction there are 10,401 regions, and 10,273 of them are lower in the tumours. They cover 6.4 million bases instead of 0.2 million. These are pieces of the large blocks.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| BSmooth, Figures 1 and 2 | Hansen *et al.* 2012, [10.1186/gb-2012-13-10-r83](https://doi.org/10.1186/gb-2012-13-10-r83) |
+| The data, blocks in cancer | Hansen *et al.* 2011, [10.1038/ng.865](https://doi.org/10.1038/ng.865) |

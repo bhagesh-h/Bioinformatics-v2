@@ -1,0 +1,581 @@
+---
+title: "17c · Proteins on RNA: where do they sit, and what do they read?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Hundreds of proteins bind RNA. They decide how it is cut, joined, moved, read and destroyed. How do we find their places, and how do we know that a place is real? At the end we ask the same for a small chemical mark on RNA, m6A.
+
+**What you need**
+
+* the image `goldstandard/m17-r:1.0`, built from `modules/17_translation_and_rna_binding/Dockerfile`;
+* less than 1 minute on one core and 4 GB of memory;
+* no other files. The lesson downloads its own data (about 40 MB, most of it the sequence of two chromosomes, shared with other modules).
+
+```bash
+env/build.sh r                                                                 # the tools, once
+docker build -t goldstandard/m17-r:1.0 modules/17_translation_and_rna_binding
+DATA_RW=1 tools/render.sh m17-r modules/17_translation_and_rna_binding/17c_proteins_on_rna.Rmd
+```
+
+**How we check the answers**
+
+* some proteins are well known. RBFOX2 reads the word GCAUG, U2AF2 sits at the end of introns. We search for the words blindly and look if these come out;
+* each experiment has a control, the **input**. A real place must have more reads than the input;
+* the same experiment was done twice. A real place must be in both;
+* m6A is known to sit in the word pattern DRACH, near the stop codon.
+
+## The biology
+
+The method is called **CLIP**. Ultraviolet light glues each protein to the RNA that it touches. The RNA is cut into short pieces. An antibody pulls out one protein, together with its RNA. Then the RNA is sequenced. In **eCLIP** a second sample is made in the same way, but without the antibody (Van Nostrand *et al.*, 2016).
+
+![The eCLIP method](figures/VanNostrand2020_fig1.jpg)
+
+**Figure 1. 150 proteins, one method.** **a:** each column is a protein. The top rows show the cell line (HepG2 or K562). The coloured rows below show what the protein does (blue), where it is in the cell (green), and which RNA-binding parts it has (pink). **b:** the steps of eCLIP. Two samples of cells. From each one, the antibody pulls out one protein with its RNA (`IP`). A small part of the first sample (2 %) goes on without the antibody (`Input`). All three run through a gel, and the same size range is cut out. Short pieces with known sequence are attached, and the RNA is turned into DNA and sequenced.
+
+**What to take from it:** the input goes through the same gel and the same steps as the real sample. So it shows which RNA we would see anyway, only because there is much of it.
+
+*Source: Fig. 1 of Van Nostrand et al. (2020), Genome Biology 21:90, [10.1186/s13059-020-01982-9](https://doi.org/10.1186/s13059-020-01982-9). CC BY.*
+
+![Positions around introns](figures/VanNostrand2020_fig6.jpg)
+
+**Figure 2. The place tells the job.** The picture shows the first 500 letters of the introns (left) and the last 500 (right), with a piece of the exon on each side. **a:** U2AF2. Each line is one intron, blue is a peak. **b:** the average of a. Most peaks are at the end of the intron. **c:** many proteins. On the left, each line is one protein. On the right, they are grouped: some sit at the end of the intron, some at the branch point, some at the beginning, and some spread around the exon, such as RBFOX2.
+
+**What to take from it:** proteins that cut and join RNA sit where the cuts are made. **We repeat this for U2AF2 in step 5.**
+
+*Source: Fig. 6 of Van Nostrand et al. (2020), Genome Biology 21:90, [10.1186/s13059-020-01982-9](https://doi.org/10.1186/s13059-020-01982-9). CC BY.*
+
+**A mark on the letter A.** Some A in messenger RNA carry a small extra group of atoms. This is **m6A**. It is found in several thousand RNAs, mostly near the stop codon. The usual pattern is DRACH: D is A, G or U; R is A or G; H is A, C or U (Linder *et al.*, 2015). The mark itself can be mapped with an antibody and ultraviolet light too. This is miCLIP: the glued antibody leaves small errors in the copy, and these show the exact letter.
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 one good and one false place | reads of the protein against reads of the input | Van Nostrand *et al.* 2016 |
+| 2 all peaks | keep at least 8-fold, p < 0.001, in both repeats | ENCODE peak files; Van Nostrand *et al.* 2020 |
+| 3 part of the gene | intron, coding part, UTR | Van Nostrand *et al.* 2020 |
+| 4 words | which five letters are more common than expected | our own code |
+| 5 exact position | around the peak, around the splice site | Van Nostrand *et al.* 2016, 2020 |
+| 6 m6A | pattern and distance to the stop codon | Linder *et al.* 2015 |
+
+## The mathematics
+
+**1. More than the input.** A place has $a$ reads in the protein sample and $b$ in the input. The samples have $N_a$ and $N_b$ reads in total. The enrichment is
+
+$$\log_2 \frac{a / N_a}{b / N_b}$$
+
+**Example (place 1 in step 1):** $a = 382$ of 4.26 million, $b = 0$ of 3.82 million. We cannot divide by 0, so we take $b = 1$. Then $(382/4.26) / (1/3.82) = 342$, and $\log_2 342 = 8.4$.
+
+Whether this could be chance is tested with Fisher's exact test on the four numbers $a$, $N_a - a$, $b$, $N_b - b$.
+
+**2. More of a word than expected.** Of $n$ peaks, $x$ contain a word. Of $m$ control places, $y$ contain it. If peaks were nothing special, the $x + y$ places with the word would be spread by chance. The chance of $x$ or more among the peaks is
+
+$$p = \sum_{i \ge x} \frac{\binom{x+y}{i}\binom{n+m-x-y}{n-i}}{\binom{n+m}{n}}$$
+
+There are $4^5 = 1024$ words of five letters. So a p-value of 0.05 means nothing here: about 50 words would reach it by chance. We need values far below $0.05/1024 = 0.00005$.
+
+**3. How special is DRACH?** Take any A, and let all letters be equally common. The chance that the letters around it fit is $\tfrac34 \cdot \tfrac12 \cdot \tfrac14 \cdot \tfrac34 = 0.07$. So 7 % of all A would fit by chance.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(GenomicFeatures)
+  library(GenomeInfoDb)
+  library(rtracklayer)
+  library(Biostrings)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+green <- "#1baf7a"
+violet <- "#8a5cd1"
+grey <- "#bdbdbd"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+sapply(c("GenomicRanges", "rtracklayer", "Biostrings"),
+    function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| eCLIP peaks | RBFOX2, TARDBP, HNRNPC, U2AF2, PUM2 in the cell lines HepG2 or K562; for RBFOX2 also the two repeats alone | ENCODE; Van Nostrand *et al.* 2020 |
+| eCLIP signal | two small places from the large signal files | ENCODE |
+| m6A sites | 9,536 letters in the cell line HEK293 | Linder *et al.* 2015, GEO GSE63753 |
+| genome and genes | chromosomes 20 and 22 of GRCh38, Ensembl 112 | UCSC, Ensembl |
+
+```{r data}
+clip <- "translation/VanNostrand2020_eCLIP-peaks_ENCODE"
+s3 <- "https://encode-public.s3.amazonaws.com/"
+files <- list(RBFOX2 = c("2018/12/03/c97db3d0-ecfb-411a-87f2-ecc9507f8e29/ENCFF871NYM.bed.gz",
+          "3adab584dfb5979f94b1320f931e5c2437816df3a220e1824478cf68bc679997"),
+      RBFOX2_rep1 = c("2016/11/30/c1b454e3-3021-4c75-9fae-c9fd8c4aad4c/ENCFF390PJW.bed.gz",
+          "a3c99b2c28b9387f18ffaf89d2763e9a7c6eac3dcf0f5892166254a8d1c82506"),
+      RBFOX2_rep2 = c("2016/11/30/19be8c40-53b4-494f-bdfb-ebc554c1bc0c/ENCFF082QGS.bed.gz",
+          "db4b49e1d6900de73be4cfff151a2ba5eb95843357f01e5b217e0fad9d3ebab9"),
+      RBFOX2_K562 = c("2018/12/03/d6cd21a6-dc4e-4de8-a91c-813cbed3f560/ENCFF206RIM.bed.gz",
+          "37c5f61cfcc7e8f180d9921c2b4d8caea8b87f30b1a4a5e434573bc16982e279"),
+      TARDBP = c("2018/12/03/4b5c7a67-702b-4c5f-9750-0c2a122f6457/ENCFF037TVC.bed.gz",
+          "2ba17fc4859812d8603f9830b11512254709215ce6cca4b3f1879e64c95e0a4e"),
+      PUM2 = c("2018/12/03/6c45a636-62b0-4064-a419-d5d78f67a3d7/ENCFF880MWQ.bed.gz",
+          "602c91e4f4cf3082104dd3c916aa63cae47de160a770f48cd437c5825d35946e"),
+      HNRNPC = c("2018/12/03/b48fa26b-58df-45db-af4a-b5411d50ba76/ENCFF440ROZ.bed.gz",
+          "c4cca2846c56d9647f11df9ba2e81fe17043774d4c7e630df8a1a5601f06b88e"),
+      U2AF2 = c("2018/12/03/0151fa4f-f1a4-480e-bd92-f6f75c09cc42/ENCFF721PWF.bed.gz",
+          "e393d549898bbd79ffb58fa3e3fd5414ae77c81ff2be3d0befa2cae0c78d809b"))
+f_peaks <- sapply(files, function(f) fetch(clip, basename(f[1]), paste0(s3, f[1]), f[2]))
+ref <- "reference/GRCh38_chr20-chr22"
+ucsc <- "https://hgdownload.soe.ucsc.edu/goldenPath/"
+ens <- "https://ftp.ensembl.org/pub/release-112/gff3/homo_sapiens/Homo_sapiens.GRCh38.112.chromosome."
+f_seq <- c(chr20 = fetch(ref, "chr20.fa.gz", paste0(ucsc, "hg38/chromosomes/chr20.fa.gz"),
+        "271ca0ee4247c2fa30c8491764ad8acd4bdde8eb3cf314f0720235010ae85c9f"),
+      chr22 = fetch(ref, "chr22.fa.gz", paste0(ucsc, "hg38/chromosomes/chr22.fa.gz"),
+          "05f9d97d6fbfd08a44ca45b50837ca2ae9c471f35ba79dffec04d2cb5eaaf695"))
+f_genes <- c(fetch(ref, "ensembl112_chr20.gff3.gz", paste0(ens, "20.gff3.gz"),
+        "14889a581449244eaea8082f57a7e562488216338c92047cc074d4d4e0931c72"),
+      fetch(ref, "ensembl112_chr22.gff3.gz", paste0(ens, "22.gff3.gz"),
+          "553b843228d9f415ba11b4566938fdfe58a3ab4ceae06e45859c7a77dde536c7"))
+f_m6a <- fetch("translation/Linder2015_miCLIP-m6A_GSE63753",
+    "GSE63753_hek293.abcam.CIMS.m6A.9536.bed.txt.gz",
+    "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE63nnn/GSE63753/suppl/GSE63753_hek293.abcam.CIMS.m6A.9536.bed.txt.gz",
+    "bdd4b4b36bbbe833bbc54d070018ada8393a6fb472597edacad90f3627a462e1")
+f_chain <- fetch(ref, "hg19ToHg38.over.chain.gz",
+    paste0(ucsc, "hg19/liftOver/hg19ToHg38.over.chain.gz"),
+    "3830230bea2d5850e61b088edb25ec667eeb08df555a53ec3ac25c2a3542302d")
+```
+
+```{r read}
+read_peaks <- function(f) {
+  p <- fread(cmd = paste("zcat", f), select = c(1:3, 6:8),
+      col.names = c("chr", "start", "end", "strand", "fold", "p"))
+  GRanges(p$chr, IRanges(p$start + 1L, p$end), p$strand, fold = p$fold, p = p$p)   # fold: log2, p: -log10
+}
+peaks <- lapply(f_peaks, read_peaks)
+r1 <- peaks$RBFOX2_rep1
+r2 <- peaks$RBFOX2_rep2
+strong <- function(p) p$fold >= 3 & p$p >= 3
+data.table(set = names(peaks), peaks = lengths(peaks),
+    `at least 8-fold, p < 0.001` = sapply(peaks, function(p) sum(strong(p))),
+    `middle length` = sapply(peaks, function(p) median(width(p))))
+```
+
+**What you see.** The files of the two repeats have about 150,000 peaks each. Only 7,477 are left in the final file for RBFOX2. All of these pass the limit: at least 8 times more reads than the input, and p < 0.001. The files with the final peaks contain only places that were found in both repeats.
+
+## Step 1. A good place and a false place
+
+```{r signal, fig.width=8, fig.height=3.8}
+f_signal <- file.path(data_dir, clip, "data", "RBFOX2_HepG2_rep1_two_places.tsv")
+spots <- GRanges("chr22", IRanges(c(46605700, 42615200), c(46606100, 42615440)), "+",
+    place = c("place 1", "place 2"))
+if (!file.exists(f_signal)) {
+  # read only two small pieces of the large remote files
+  tracks <- c(RBFOX2 = "2016/11/09/1cec0ec6-c41c-4673-9d3b-e3b3afdff664/ENCFF240NTF.bigWig",
+      input = "2016/11/09/2726f188-ae2b-4c5d-98ba-c2e6c706431e/ENCFF139QQP.bigWig")
+  got <- rbindlist(lapply(names(tracks),
+        function(n) as.data.table(import(BigWigFile(paste0(s3, tracks[[n]])), which = spots))[
+            , .(track = n, start, end, rpm = score)]))
+  fwrite(got, f_signal, sep = "\t")
+}
+one_read <- c(RBFOX2 = 0.2346229, input = 0.2619109)   # the smallest value in each file: one read, per million reads
+sig <- fread(f_signal)[, reads := round(rpm / one_read[track])]
+sig[, place := ifelse(start > 44e6, "place 1", "place 2")]
+sig <- sig[, .(x = start:end), by = .(track, place, start, end, reads)]
+total <- 1e6 / one_read
+cat("reads in total, millions:", paste(names(total), round(total / 1e6, 2)), "\n")
+top <- dcast(sig[, .(reads = max(reads)), by = .(place, track)], place ~ track,
+    value.var = "reads", fill = 0)
+top[,
+    `:=`(`by hand, log2` = round(
+            log2((pmax(RBFOX2, 1) / total["RBFOX2"]) / (pmax(input, 1) / total["input"])), 2),
+        `published, log2` = round(r1$fold[match(c(46605844, 42615360), start(r1))], 2),
+          p = signif(mapply(function(a, b) fisher.test(
+                      matrix(c(a, total["RBFOX2"] - a, b, total["input"] - b), 2),
+                      alternative = "greater")$p.value, RBFOX2, input), 2))]
+print(top)
+small <- import(f_genes[2])
+small <- small[small$type %in% c("gene", "ncRNA_gene") & as.character(strand(small)) == "+"]
+for (i in 1:2) {
+  h <- small[start(small) <= end(spots)[i] & end(small) >= start(spots)[i]]
+  cat(spots$place[i], ":", paste(h$Name, h$biotype)[!is.na(h$Name)], "\n")
+}
+sig[, at := x - min(x), by = place]
+ggplot(sig, aes(at, reads, fill = track)) +
+  geom_col(width = 1) +
+  facet_grid(factor(track, c("RBFOX2", "input")) ~ place, scales = "free") +
+  scale_fill_manual(values = c(RBFOX2 = blue, input = grey), guide = "none") +
+  labs(x = "letters from the left end of the place", y = "reads")
+```
+
+**What you see.** Look only at the blue row. Both places have a clear peak, with 382 and 497 reads. Without a control, we would believe both, and the second one more.
+
+Now the grey row. At place 1 there is not one read in the input. At place 2 there are thousands, more than in the RBFOX2 sample. This is the gene RNU12, a small RNA of the splicing machine. There is so much of it in the cell that some always sticks. **Place 1 is real, place 2 is not.** Our values by hand (8.42 and −3.01) are close to the published ones (8.63 and −2.86). They are not identical, because we took the highest point and not all reads of the peak.
+
+## Step 2. All peaks, and both repeats
+
+```{r input, fig.width=8, fig.height=3.4}
+cat("peaks of repeat 1 with more reads than the input:", round(100 * mean(r1$fold > 0)),
+    "% ; at least 8-fold and p < 0.001:", round(100 * mean(strong(r1)), 1), "%\n")
+h <- findOverlaps(r1, r2)
+h <- h[!duplicated(queryHits(h)) & !duplicated(subjectHits(h))]
+two <- data.table(one = r1$fold[queryHits(h)], two = r2$fold[subjectHits(h)],
+    s1 = strong(r1)[queryHits(h)], s2 = strong(r2)[subjectHits(h)])
+cat("overlapping pairs:", nrow(two), ", correlation of the fold",
+    round(cor(two$one, two$two), 2), "\n")
+cat("of the strong peaks in repeat 1, also strong in repeat 2:",
+    round(100 * two[s1 == TRUE, mean(s2)]), "% ; of the others:",
+    round(100 * two[s1 == FALSE, mean(s2)], 1), "%\n")
+a <- ggplot(as.data.table(mcols(r1)), aes(fold, pmin(p, 50))) +
+  geom_point(size = 0.2, alpha = 0.2, colour = grey) +
+  geom_point(data = as.data.table(mcols(r1[strong(r1)])), size = 0.3, colour = orange) +
+  labs(x = "reads compared with the input, log2", y = "-log10 p (cut at 50)",
+      title = "A  All peaks of repeat 1")
+b <- ggplot(two, aes(one, two)) +
+  geom_point(size = 0.2, alpha = 0.2, colour = blue) +
+  geom_abline() +
+  geom_hline(yintercept = 3, linetype = 2) +
+  geom_vline(xintercept = 3, linetype = 2) +
+  labs(x = "repeat 1, log2", y = "repeat 2, log2",
+      title = "B  The same places in both repeats")
+a + b
+```
+
+**What you see.** **A:** each point is a peak of the first repeat. Only 7 % (orange) pass the limit. **B:** the same places in both repeats. They agree well (correlation 0.87). Of the strong peaks in repeat 1, 64 % are also strong in repeat 2. Of the others it is only 3.8 %.
+
+**So one experiment alone is not enough.** Even with a strict limit, about one third is not found again above the same limit.
+
+## Step 3. In which part of the gene?
+
+From here on we use chromosomes 20 and 22 only.
+
+```{r genome}
+genome <- do.call(c, unname(lapply(f_seq, readDNAStringSet)))
+names(genome) <- sub(" .*", "", names(genome))
+gff <- do.call(c, lapply(f_genes, import))
+gff <- keepSeqlevels(gff, c("20", "22"), pruning.mode = "coarse")
+seqlevels(gff) <- paste0("chr", seqlevels(gff))
+gff$parent <- as.character(sapply(gff$Parent, `[`, 1))
+genes <- gff[gff$type %in% c("gene", "ncRNA_gene")]
+tx <- gff[gff$type == "mRNA" & gff$biotype == "protein_coding"]
+tx <- tx[any(tx$tag == "Ensembl_canonical")]   # one transcript per gene
+exons <- gff[gff$type == "exon" & gff$parent %in% tx$ID]
+introns <- unlist(psetdiff(tx, split(exons, factor(exons$parent, tx$ID))))
+part <- function(type) gff[gff$type == type & gff$parent %in% tx$ID]
+near3 <- flank(introns, -100, start = FALSE)
+near5 <- flank(introns, -100, start = TRUE)
+near5 <- near5[width(near5) == 100]
+places <- list(`5' UTR` = part("five_prime_UTR"), CDS = part("CDS"),
+    `3' UTR` = part("three_prime_UTR"), `intron, last 100` = near3,
+    `intron, first 100` = near5, `intron, rest` = introns)
+sapply(places, length)
+where <- function(p) {
+  mid <- resize(p, 1, fix = "center")
+  out <- rep("no coding gene", length(p))
+  for (n in rev(names(places))) out[overlapsAny(mid, places[[n]])] <- n
+  factor(out, c(names(places), "no coding gene"))
+}
+```
+
+```{r where, fig.width=8, fig.height=3.4}
+sets <- lapply(peaks[c("RBFOX2", "TARDBP", "HNRNPC", "U2AF2", "PUM2")],
+    function(p) {
+      p <- p[strong(p)]
+      keepSeqlevels(p, c("chr20", "chr22"), pruning.mode = "coarse")
+    })
+share <- rbindlist(lapply(sets,
+        function(p) data.table(where(p))[, .(N = .N / length(p)), by = .(place = V1)]),
+    idcol = "protein")
+print(sapply(sets, length))
+print(dcast(share, place ~ protein, value.var = "N", fill = 0)[,
+      lapply(.SD, function(v) if (is.numeric(v)) round(100 * v) else v)])
+share[, protein := factor(protein, rev(names(sets)))]
+ggplot(share, aes(N, protein, fill = place)) +
+  geom_col(width = 0.7, colour = "white", position = position_stack(reverse = TRUE)) +
+  scale_fill_manual(values = c("#f5b700", green, violet, orange, "#e2a3c7", blue, grey),
+      name = NULL) +
+  scale_x_continuous(labels = scales::percent, expand = c(0, 0)) +
+  labs(x = "share of the peaks", y = NULL)
+```
+
+**What you see.** RBFOX2, TARDBP and HNRNPC sit almost only in introns. So they meet the RNA before it is spliced. PUM2 sits to 80 % in the 3' UTR, the part behind the stop codon. U2AF2 looks strange: 36 % are in coding parts. Step 5 explains this.
+
+## Step 4. Which words do they read?
+
+We take 50 letters on each side of the peak start. For each peak we also take places 300 and 500 letters away, in the same kind of sequence. Then we count all 1,024 words of five letters. We tell the program nothing about the proteins.
+
+```{r words}
+piece <- function(g) {
+  # the sequence of each range, read along its strand
+  out <- DNAStringSet(rep("", length(g)))
+  for (chr in names(genome)) {
+    k <- which(as.character(seqnames(g)) == chr)
+    if (length(k)) out[k] <- extractAt(genome[[chr]], ranges(g)[k])
+  }
+  minus <- as.character(strand(g)) == "-"
+  out[minus] <- reverseComplement(out[minus])
+  out
+}
+# 50 letters on each side of the peak start
+widen <- function(p) resize(resize(p, 1, fix = "start"), 101, fix = "center")
+control <- function(w, all) {
+  # the same number of places in the same kind of sequence
+  shifted <- lapply(c(-500, -300, 300, 500), function(d) GenomicRanges::shift(w, d))
+  x <- do.call(c, shifted)
+  x[!overlapsAny(x, all) & overlapsAny(x, tx) & rep(where(w), 4) == where(x)]
+}
+count_words <- function(g, k) oligonucleotideFrequency(piece(g), k) > 0   # is the word there, yes or no
+test_words <- function(p, k = 5, all = p) {
+  w <- widen(p)
+  A <- count_words(w, k)
+  B <- count_words(control(w, all), k)
+  a <- colSums(A)
+  b <- colSums(B)
+  n <- nrow(A)
+  m <- nrow(B)
+  pv <- phyper(a - 1, a + b, n + m - a - b, n, lower.tail = FALSE)
+  out <- data.table(word = chartr("T", "U", colnames(A)), peaks = round(100 * a / n, 1),
+      control = round(100 * b / m, 1),
+      ratio = round((a + 0.5) / (n + 1) / ((b + 0.5) / (m + 1)), 1), p = pv)
+  out[order(p)]
+}
+found <- lapply(sets, test_words)
+rbindlist(lapply(found, head, 4), idcol = "protein")[, p := format(p, digits = 2)][]
+```
+
+**What you see.** For each protein the four best words.
+
+* **RBFOX2:** GCAUG is in first place, in 49 % of the peaks against 12 % of the control. This is the known word.
+* **TARDBP:** GUGUG and UGUGU, in more than 80 % of the peaks.
+* **U2AF2:** words of U and C. Step 5 shows where they lie: at the end of introns.
+* **PUM2:** parts of the known word UGUANAUA (N is any letter).
+* **HNRNPC:** UUUUU in 95 %. But then GGAGU, UGGAG, GUGCA. These are not read by the protein. HNRNPC binds to copies of a repeat, the Alu element, that lie backwards in introns (Van Nostrand *et al.*, 2020). The copies are alike, so all their words come out together.
+
+**A word that is common in the peaks is not always the word that the protein reads.**
+
+Does the limit from step 2 matter for this?
+
+```{r weak}
+weak <- r1[!strong(r1) & r1$fold < 1 & as.character(seqnames(r1)) %in% c("chr20", "chr22")]
+weak <- keepSeqlevels(weak, c("chr20", "chr22"), pruning.mode = "coarse")
+cat(length(weak), "weak peaks\n")
+good <- keepSeqlevels(r1[strong(r1)], c("chr20", "chr22"), pruning.mode = "coarse")
+rbind(cbind(set = "strong peaks", test_words(good, 5, r1)[word == "GCAUG"]),
+    cbind(set = "weak peaks", test_words(weak, 5, r1)[word == "GCAUG"]))[,
+        p := format(p, digits = 2)][]
+```
+
+**What you see.** In the strong peaks, GCAUG is 3.9 times more common than in the control. In the weak peaks it is 1.9 times. So the weak peaks are not all false. They are a mixture of a few real places and many false ones. **The p-value is tiny in both cases, because there are many weak peaks. Look at the ratio, not only at p.**
+
+## Step 5. The exact position
+
+```{r position, fig.width=7, fig.height=3}
+at <- function(p, word, out = 60) {
+  w <- resize(resize(resize(p, 1, fix = "start"), 2 * out + 1, fix = "center"),
+      2 * out + nchar(word), fix = "start")
+  m <- vmatchPattern(word, piece(w))
+  tabulate(unlist(start(m)), 2 * out + 1)[1:(2 * out + 1)] / length(p)
+}
+pos <- rbindlist(lapply(list(c("RBFOX2", "GCATG"), c("TARDBP", "TGTGT")),
+      function(v) data.table(what = paste0(v[1], ": ", chartr("T", "U", v[2])), x = -60:60,
+          y = at(sets[[v[1]]], v[2]))))
+pos[, .(highest = x[which.max(y)], share = round(100 * max(y), 1)), by = what]
+ggplot(pos, aes(x, 100 * y)) +
+  geom_vline(xintercept = 0, colour = grey) +
+  geom_line(colour = blue) +
+  facet_wrap(~what, scales = "free_y") +
+  labs(x = "begin of the word, letters from the start of the peak", y = "% of the peaks")
+```
+
+**What you see.** On the left, GCAUG begins most often 3 letters after the start of the peak. Why at the start? The enzyme that copies the RNA often stops at the letter that is glued to the protein. So the reads begin there (Van Nostrand *et al.*, 2016). **eCLIP does not only find the region, it finds the letter.** For TARDBP the hill is wider, because its places are long rows of UGUGUG.
+
+```{r splice, fig.width=7, fig.height=3.2}
+site3 <- resize(introns, 1, fix = "end")   # last letter of each intron
+cover <- function(p, out = 200) {
+  w <- resize(site3, 2 * out + 1, fix = "center")
+  h <- findOverlaps(p, w)
+  s <- as.character(strand(w))[subjectHits(h)] == "+"
+  from <- ifelse(s, start(p)[queryHits(h)] - start(w)[subjectHits(h)],
+      end(w)[subjectHits(h)] - end(p)[queryHits(h)]) + 1
+  to <- from + width(p)[queryHits(h)] - 1
+  as.integer(coverage(IRanges(pmax(from, 1), pmin(to, 2 * out + 1)), width = 2 * out + 1)) / length(p)
+}
+cv <- rbindlist(lapply(names(sets), function(n) data.table(protein = n, x = -200:200, y = cover(sets[[n]]))))
+cv[, .(highest = x[which.max(y)], share = round(100 * max(y), 1)), by = protein]
+ggplot(cv, aes(x, 100 * y, colour = protein)) +
+  geom_vline(xintercept = 0, colour = grey) +
+  geom_line() +
+  scale_colour_manual(values = c(RBFOX2 = blue, TARDBP = green, HNRNPC = violet,
+      U2AF2 = orange, PUM2 = ink), name = NULL) +
+  labs(x = "letters from the end of the intron", y = "% of the peaks")
+```
+
+**What you see.** 0 is the last letter of the intron. 43 % of the U2AF2 peaks cover this place, for the other proteins it is almost nothing. This is the same picture as Figure 2b. The peak also reaches into the exon. This comes from the reads: they begin at the protein and go on into the exon. **That is why U2AF2 seemed to sit in coding parts in step 3.**
+
+## Step 6. A chemical mark: m6A
+
+The published sites belong to an older version of the human genome (hg19). We move them to the new one (hg38) with a **chain file**, which says which piece went where.
+
+```{r m6a}
+m6 <- fread(cmd = paste("zcat", f_m6a), select = c(1:3, 6, 7),
+    col.names = c("chr", "start", "end", "strand", "word"))
+old <- GRanges(m6$chr, IRanges(m6$start + 1L, m6$end), m6$strand, word = m6$word)
+chain_file <- tempfile(fileext = ".chain")
+writeLines(readLines(gzfile(f_chain)), chain_file)
+new <- unlist(liftOver(old, import.chain(chain_file)))
+cat(length(old), "sites on hg19,", length(new), "on hg38\n")
+m6 <- keepSeqlevels(new, c("chr20", "chr22"), pruning.mode = "coarse")
+seen <- as.character(piece(resize(m6, 5, fix = "center")))
+cat(length(m6), "on chr20 and chr22; the word around the site is the published one for",
+    sum(seen == m6$word), "\n")
+wrong <- subsetByOverlaps(GRanges(old),
+    GRanges(c("chr20", "chr22"), IRanges(1, width(genome) - 10)))
+wrong <- keepSeqlevels(wrong, c("chr20", "chr22"), pruning.mode = "coarse")
+cat("without the change of the genome version:",
+    sum(as.character(piece(resize(wrong, 5, fix = "center"))) == wrong$word), "of",
+    length(wrong), "\n")
+drach <- "^[AGT][AG]AC[ACT]$"
+cat("fit to DRACH:", round(100 * mean(grepl(drach, seen))), "%\n")
+head(sort(table(chartr("T", "U", seen)), decreasing = TRUE), 6)
+```
+
+**What you see.** All 565 sites on our two chromosomes still have the published word around them. Without the move, only 1 of 558 has it. **This is the test that should follow each change of the genome version.**
+
+82 % of the sites fit to DRACH. By chance it would be about 7 %.
+
+```{r stop, fig.width=7, fig.height=3.2}
+rank <- order(factor(exons$parent, tx$ID),
+    ifelse(as.character(strand(exons)) == "+", start(exons), -start(exons)))
+ordered <- exons[rank]   # the exons of each transcript, in reading order
+ex <- split(ordered, factor(ordered$parent, tx$ID))
+to_rna <- function(g) {
+  # from the genome to the place on the finished RNA
+  m <- mapToTranscripts(g, ex)
+  data.table(from = m$xHits, tx = as.character(seqnames(m)), at = start(m))
+}
+cds <- part("CDS")
+last <- resize(cds, 1, fix = "end")   # last letter of each coding piece
+ends <- to_rna(last)[tx == last$parent[from], .(stop = max(at)), by = tx]
+real <- to_rna(m6)[ends, on = "tx", nomatch = 0]
+used <- ordered[ordered$parent %in% real$tx]
+rna <- tapply(as.character(piece(used)), used$parent, paste, collapse = "")
+cat("check, the word at the calculated place is the same:",
+    mean(substr(rna[real$tx], real$at - 2, real$at + 2) == seen[real$from]), "\n")
+words <- rbindlist(lapply(names(rna),
+      function(id) data.table(tx = id,
+          at = as.integer(gregexpr("(?=[AGT][AG]AC[ACT])", rna[[id]], perl = TRUE)[[1]]) + 2L)))
+words <- words[ends, on = "tx", nomatch = 0]
+real[, d := at - stop]
+words[, d := at - stop]
+cat(nrow(real), "sites in", length(rna), "transcripts;", nrow(words),
+    "DRACH words in the same transcripts\n")
+near <- function(d) mean(abs(d) <= 200)
+cat("within 200 letters of the stop codon: m6A", round(100 * near(real$d)),
+    "%, all DRACH words", round(100 * near(words$d)), "%\n")
+cat("share of the DRACH words that carry a site:", round(100 * nrow(real) / nrow(words), 1),
+    "%\n")
+both <- rbind(data.table(what = "m6A", d = real$d),
+    data.table(what = "all DRACH words", d = words$d))
+ggplot(both[abs(d) <= 2000], aes(d, colour = what)) +
+  geom_vline(xintercept = 0, colour = grey) +
+  geom_density(bw = 60) +
+  scale_colour_manual(values = c(m6A = orange, `all DRACH words` = ink), name = NULL) +
+  labs(x = "letters from the stop codon", y = "density")
+```
+
+**What you see.** 34 % of the m6A sites lie within 200 letters of the stop codon. Of all DRACH words in the same RNAs it is 12 %. The orange hill is right at the stop codon.
+
+And only 3.4 % of the DRACH words carry a site in this data set. **The word helps, but it does not decide.** One of the 543 sites lies at the border of two exons, so its word looks different on the finished RNA.
+
+## Pitfalls
+
+* **To trust peaks without an input.** Very common RNAs always give peaks (step 1).
+* **To forget the strand.** RNA has a direction. Exercise 1 shows the damage.
+* **To compare the words with the whole genome.** Take the control from the same kind of sequence.
+* **To believe that each frequent word is read by the protein.** Repeats bring their own words.
+* **To mix genome versions.** Check with the sequence.
+* **To read "bound" as "has an effect".** CLIP shows contact. If the RNA changes without the protein is another experiment.
+
+## Checklist
+
+* [ ] There is a size-matched input.
+* [ ] There are two repeats, and only peaks in both are used.
+* [ ] The peaks are filtered by enrichment and by p-value.
+* [ ] The known word of the protein comes out of a blind search.
+* [ ] The strand was used everywhere.
+* [ ] The peaks lie in a part of the gene that fits to the job of the protein.
+
+## Exercises
+
+1. Read the RBFOX2 peaks on the wrong strand. How many still contain GCAUG?
+2. RBFOX2 was also measured in the cell line K562. How many of these peaks are found in HepG2? Compare with a protein that has nothing to do with it.
+3. A place has 40 reads of 4 million in the protein sample and 10 of 2 million in the input. Does it pass the limit of 8-fold?
+
+<details><summary>Solutions (1 and 2 from running them)</summary>
+
+```{r ex_strand}
+flipped <- sets$RBFOX2
+strand(flipped) <- ifelse(as.character(strand(flipped)) == "+", "-", "+")
+w <- widen(flipped)
+c(`right strand` = mean(vcountPattern("GCATG", piece(widen(sets$RBFOX2))) > 0),
+    `wrong strand` = mean(vcountPattern("GCATG", piece(w)) > 0)) |> round(2)
+```
+
+1. 18 % instead of 49 %. This is close to the 12 % of the control.
+
+```{r ex_cell}
+a <- peaks$RBFOX2[strong(peaks$RBFOX2)]
+b <- peaks$RBFOX2_K562[strong(peaks$RBFOX2_K562)]
+other <- peaks$TARDBP[strong(peaks$TARDBP)]
+round(100 * c(`K562 RBFOX2 peaks also in HepG2` = mean(overlapsAny(b, a)),
+        `K562 TARDBP peaks in the HepG2 RBFOX2 peaks` = mean(overlapsAny(other, a))), 1)
+```
+
+2. 40 % against 1.8 %. So the places are partly the same in both cells. Van Nostrand *et al.* (2020) report 30.0 % on average for the same protein in both cell lines, and 4.9 % for two different proteins.
+
+3. No. $(40/4) / (10/2) = 2$. It is only twofold.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| eCLIP, input, exact position | Van Nostrand *et al.* 2016, [10.1038/nmeth.3810](https://doi.org/10.1038/nmeth.3810) |
+| The peaks, Figures 1 and 2 | Van Nostrand *et al.* 2020, [10.1186/s13059-020-01982-9](https://doi.org/10.1186/s13059-020-01982-9) |
+| m6A sites, DRACH | Linder *et al.* 2015, [10.1038/nmeth.3453](https://doi.org/10.1038/nmeth.3453) |

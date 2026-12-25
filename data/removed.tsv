@@ -52,3 +52,6 @@ translation/Ingolia2009_yeast-footprints_GSE13750	371688044	17
 translation/Chothani2019_deltaTE-fibroblasts_github	4006559	17
 translation/VanNostrand2020_eCLIP-peaks_ENCODE	4467276	17
 translation/Linder2015_miCLIP-m6A_GSE63753	158943	17
+amplicon/Kozich2013_MiSeq-SOP_mothur	36880266	28
+amplicon/Quast2013_SILVA-138.1_zenodo-4587955	137283823	28
+metagenomics/Nicholls2019_Zymo-mock_ERR2984773	526851418	29

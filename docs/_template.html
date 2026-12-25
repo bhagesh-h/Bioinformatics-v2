@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bioinformatics, one method at a time</title>
+<meta name="description" content="Lessons for the analysis of sequencing, proteomics and imaging data, in Python and R. Every lesson can be run, and every step names its paper.">
+<link rel="icon" type="image/png" href="logo/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* A photocopy: white paper and black ink. The only texture is a fine grain in
+   the page background, which sits behind everything and never over the text. */
+:root{
+  --paper:#fcfcf9; --ink:#141414; --ink2:#3c3c3a; --grey:#7c7c78; --rule:#1d1d1b;
+  --hair:rgba(20,20,20,.28);
+  /* tracks are told apart by pattern, not colour (see .dot and the SVG defs) */
+  --foundations:#141414; --dna:#141414; --rna:#141414; --proteins:#141414;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  color:var(--ink);
+  background-color:var(--paper);
+  /* paper grain: fine monochrome noise, drawn as the page background only */
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.2%20-0.07'/%3E%3C/filter%3E%3Crect%20width='260'%20height='260'%20filter='url(%23g)'/%3E%3C/svg%3E");
+  font-family:'Courier Prime','Courier New',ui-monospace,monospace;
+  line-height:1.55; min-height:100vh;
+}
+
+.wrap{position:relative; z-index:1; max-width:1860px; margin:0 auto;
+  padding:0 clamp(16px,2.6vw,44px)}
+
+/* ---------------------------------------------------------------- header */
+header{padding:46px 0 18px}
+.head{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:18px 30px;
+  align-items:center}
+.logo{width:clamp(96px,9vw,138px); height:auto; display:block;
+  transform:rotate(-2.2deg); mix-blend-mode:multiply;
+  filter:contrast(1.08)}
+h1{font-family:'Special Elite','Courier Prime',monospace; font-weight:400;
+  font-size:clamp(30px,4.2vw,58px); line-height:1.02; letter-spacing:-.01em;
+  margin:0}
+.sub{font-size:clamp(14px,1.1vw,16px); color:var(--ink2); margin:10px 0 0;
+  letter-spacing:.02em}
+.stamp{display:inline-block; margin-top:14px; padding:4px 10px 3px;
+  border:2px solid var(--ink); border-radius:3px;
+  font-family:'Special Elite',monospace; font-size:13px; letter-spacing:.14em;
+  text-transform:uppercase; white-space:nowrap; transform:rotate(-2.5deg); opacity:.88}
+.links{display:flex; flex-direction:column; gap:8px; align-items:flex-end;
+  align-self:start; padding-top:6px}
+.links a{display:inline-flex; align-items:center; gap:8px; color:var(--ink);
+  text-decoration:none; font-size:14px; border-bottom:1px solid transparent}
+.links a:hover, .links a:focus-visible{border-bottom-color:var(--ink)}
+.links svg{width:15px; height:15px; fill:currentColor; flex:none}
+
+.lede{font-size:clamp(15px,1.2vw,18px); margin:26px 0 0; max-width:88ch;
+  text-wrap:pretty}
+.lede strong{font-weight:700}
+.meta{font-size:13.5px; color:var(--ink2); margin-top:10px}
+.meta code{font-family:inherit; background:rgba(0,0,0,.07); padding:0 4px}
+
+/* ---------------------------------------------------------------- controls */
+.bar{display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center;
+  padding:12px 0; border-top:2px solid var(--rule); border-bottom:1px solid var(--rule);
+  margin-top:24px}
+.key{display:inline-flex; align-items:center; gap:8px; font-size:14px; color:var(--ink);
+  background:none; border:0; padding:2px 0; cursor:pointer; font-family:inherit}
+.key:hover{text-decoration:underline; text-underline-offset:3px}
+.key[aria-pressed="false"]{opacity:.3; text-decoration:line-through}
+.dot{width:14px; height:14px; display:inline-block; border:1.3px solid var(--ink)}
+/* track patterns, shared by the legend and the list */
+.t-foundations{background:var(--ink)}
+.t-dna{background:#8a8a86}
+.t-rna{background:repeating-linear-gradient(45deg,var(--ink) 0 1.6px,transparent 1.6px 4.2px)}
+.t-proteins{background:radial-gradient(circle,var(--ink) 1.1px,transparent 1.5px) 0 0/4.4px 4.4px}
+.spacer{flex:1}
+.group{display:inline-flex; align-items:center; gap:8px; font-size:14px}
+.seg{display:inline-flex; border:1.3px solid var(--ink)}
+.seg button{font:inherit; font-size:13.5px; background:none; border:0; padding:3px 10px;
+  cursor:pointer; color:var(--ink)}
+.seg button + button{border-left:1.3px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.find{font:inherit; font-size:14px; color:var(--ink); background:transparent; border:0;
+  border-bottom:1.3px solid var(--ink); padding:3px 2px; width:210px; max-width:100%}
+.find::placeholder{color:var(--grey)}
+.find:focus{outline:none; border-bottom-width:2.5px}
+
+/* ---------------------------------------------------------------- contents */
+.layout{padding:26px 0 70px}
+.contents{column-width:420px; column-gap:44px; min-width:0}
+.grp{margin:0 0 24px}
+.grp h3{font-size:13.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  margin:0 0 4px; padding-bottom:5px; border-bottom:1.5px solid var(--ink);
+  break-after:avoid}
+.grp h3 .n{font-weight:400; color:var(--ink2); letter-spacing:.04em; text-transform:none}
+.mods{list-style:none; margin:0; padding:0}
+.mods li{break-inside:avoid}
+.row{display:grid; grid-template-columns:8px 2.6em minmax(0,1fr); gap:0 10px; width:100%;
+  text-align:left; font:inherit; font-size:14px; line-height:1.4; color:var(--ink);
+  background:none; border:0; border-bottom:1px solid var(--hair); padding:7px 8px 7px 0;
+  cursor:pointer}
+.row .tick{align-self:stretch; border:1px solid var(--ink); min-height:14px}
+.row .num{font-weight:700}
+.row .tag{grid-column:3; font-size:11.5px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase}
+.row .tag:empty{display:none}
+.row:hover .ttl{text-decoration:underline; text-underline-offset:3px}
+.row:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.row[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.row[aria-pressed="true"] .tick{border-color:var(--paper)}
+.row[aria-pressed="true"] .ttl{text-decoration:none}
+li.faded .row{opacity:.32}
+li.hidden, .grp.hidden{display:none}
+.none{font-size:14px; margin:0}
+
+/* the topic card, opened under the chosen row */
+.inline{display:none}
+.inline.open{display:block; background:#fff; border:1px solid var(--ink);
+  padding:2px 14px 6px; margin:6px 0 14px}
+
+
+/* the topic details */
+.info{margin-top:16px; border-top:1px dashed var(--hair); padding-top:14px}
+.inline .info{margin-top:10px; border-top:0; padding-top:0}
+.info h2{font-size:17px; font-weight:700; margin:0 0 4px; line-height:1.3}
+.info .t{font-size:13px; color:var(--ink2); margin-bottom:10px}
+.info p{margin:0 0 14px; font-size:14px}
+.info .read{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+.info .read a{font-size:13.5px; color:var(--ink); text-decoration:none;
+  border:1.3px solid var(--ink); padding:4px 10px}
+.info .read a:first-child{background:var(--ink); color:var(--paper)}
+.info .read a:hover, .info .read a:focus-visible{text-decoration:underline; text-underline-offset:3px}
+.meta a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--ink)}
+.info .files{font-size:12.5px; color:var(--ink2); line-height:1.7; word-break:break-all}
+.info .rel{margin-top:14px; font-size:13.5px}
+.info .rel > div{margin-bottom:12px}
+.info .rel b{display:block; margin-bottom:4px; font-size:12px; letter-spacing:.12em;
+  text-transform:uppercase}
+.info .rel button{display:block; font:inherit; font-size:13.5px; color:var(--ink2);
+  background:none; border:0; padding:2px 0; text-align:left; cursor:pointer}
+.info .rel button:hover{color:var(--ink); text-decoration:underline}
+.info .rel span{display:block; color:var(--ink2)}
+
+footer{display:flex; justify-content:space-between; align-items:center; gap:16px;
+  flex-wrap:wrap; border-top:2px solid var(--rule); padding:18px 0 56px;
+  font-size:13.5px; color:var(--ink2)}
+footer a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--ink)}
+.pageno{font-family:'Special Elite',monospace; letter-spacing:.1em}
+
+@media (max-width:720px){
+  header{padding:28px 0 14px}
+  .head{grid-template-columns:auto minmax(0,1fr)}
+  .links{grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; align-items:center;
+    gap:8px 18px; padding-top:0}
+  .find{width:100%}
+  .spacer{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="head">
+    <img class="logo" src="logo/logo-photocopy.png" width="138" height="138"
+         alt="Bioinformatics logo: an engraved drawing of a cell on a hexagon, version 2">
+    <div>
+      <h1>Bioinformatics, one method at a time</h1>
+      <p class="sub">a runnable curriculum, in Python and R</p>
+      <span class="stamp" id="stamp">Copy / all lessons</span>
+    </div>
+    <nav class="links" aria-label="Project and author links">
+      <a href="https://github.com/bhagesh-h/Bioinformatics-v2/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Repository</a>
+      <a href="https://github.com/bhagesh-h/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>bhagesh-h</a>
+      <a href="https://www.linkedin.com/in/bhagesh-hunakunti/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><title>LinkedIn</title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>LinkedIn</a>
+    </nav>
+  </div>
+  <p class="lede">A course on the analysis of biological data in <strong>Python and R</strong>, where every
+     lesson can be run. Each lesson explains the biology and the mathematics in simple words, names the
+     paper behind each step, works on open data, and checks its result against something that is known.</p>
+  <p class="meta" id="meta">Pick a topic, then read the lesson, already run, right here in the browser.
+     New to sequencing data? Start with
+     <a href="python/foundations/02_sequencing_technologies.html">02</a>.
+     New to statistics? See <a href="https://bhagesh-h.github.io/Bioinformatics/">Statistics for Bioinformatics</a>.
+     Reading: <a href="contents.html">all topics and terms</a>
+     &middot; <a href="guide/how-to-study.html">how to study</a>
+     &middot; <a href="guide/getting-started.html">getting started</a>.</p>
+</header>
+
+<div class="bar" id="bar">
+  <button class="key" data-track="foundations" aria-pressed="true"><span class="dot t-foundations"></span>Foundations</button>
+  <button class="key" data-track="dna" aria-pressed="true"><span class="dot t-dna"></span>DNA</button>
+  <button class="key" data-track="rna" aria-pressed="true"><span class="dot t-rna"></span>RNA and chromatin</button>
+  <button class="key" data-track="proteins" aria-pressed="true"><span class="dot t-proteins"></span>Proteins, cells and platforms</button>
+  <span class="spacer"></span>
+  <span class="group">Group by
+    <span class="seg" role="group" aria-label="Group topics by">
+      <button type="button" data-group="stage" aria-pressed="true">stage</button><button type="button" data-group="track" aria-pressed="false">track</button>
+    </span>
+  </span>
+  <input class="find" id="find" type="search" placeholder="Find a topic..." aria-label="Find a topic">
+</div>
+
+<div class="layout">
+  <main class="contents" id="contents" aria-label="Course contents"></main>
+</div>
+
+<footer>
+  <span>Released under the GNU General Public License v3.0.</span>
+  <span class="pageno">- 1 -</span>
+  <a href="https://github.com/bhagesh-h/Bioinformatics-v2/" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+</footer>
+
+</div>
+<script>
+const DATA = __DATA__;
+const TRACKS = ["foundations","dna","rna","proteins"];
+const LABEL  = {foundations:"Foundations", dna:"DNA", rna:"RNA and chromatin", proteins:"Proteins, cells and platforms"};
+const STAGES = DATA.stages;
+
+const byId = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const byKey = Object.fromEntries(DATA.nodes.map(n => [n.key, n.id]));
+const up = {}, down = {};                       // direct prerequisites / direct dependents
+DATA.nodes.forEach(n => { up[n.id] = []; down[n.id] = []; });
+DATA.edges.filter(e => e.kind === "dep").forEach(e => { up[e.to].push(e.from); down[e.from].push(e.to); });
+
+const nMod = DATA.nodes.length;             // counts come from the data, so they cannot go stale
+document.getElementById("stamp").textContent = `Copy / ${nMod} lessons`;
+
+const contents = document.getElementById("contents");
+const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+let sel = null, groupBy = "stage", query = "";
+const off = new Set();
+
+// ---------------------------------------------------------------- contents list
+function groups() {
+  if (groupBy === "stage")
+    return STAGES.map((s, i) => ({ title: `${i + 1}. ${s.name}`, ids: s.ids }));
+  return TRACKS.map(t => ({ title: LABEL[t], ids: DATA.nodes.filter(n => n.track === t).map(n => n.id) }));
+}
+function rowHTML(id) {
+  const n = byId[id];
+  return `<li data-id="${id}">
+    <button class="row" type="button" data-id="${id}" aria-pressed="false">
+      <span class="tick t-${n.track}"></span><span class="num">${n.key}</span>
+      <span class="ttl">${n.title}</span><span class="tag"></span>
+    </button>
+    <div class="inline" id="inline-${id}"></div>
+  </li>`;
+}
+function renderList() {
+  contents.innerHTML = groups().map(g =>
+    `<section class="grp"><h3>${g.title} <span class="n">(${g.ids.length})</span></h3>
+       <ol class="mods">${g.ids.map(rowHTML).join("")}</ol></section>`).join("")
+    + `<p class="none" id="none" hidden>No topic matches.</p>`;
+  contents.querySelectorAll(".row").forEach(b =>
+    b.addEventListener("click", () => select(b.dataset.id === sel ? null : b.dataset.id)));
+  applyView(); renderInfo();
+}
+
+
+// ---------------------------------------------------------------- selection
+function closure(id, dir) {
+  const seen = new Set();
+  (function walk(i) { dir[i].forEach(j => { if (!seen.has(j)) { seen.add(j); walk(j); } }); })(id);
+  return seen;
+}
+function matches(n) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  return [n.key, n.title, n.topic, n.desc, n.id.replace(/_/g, " ")].some(v => (v || "").toLowerCase().includes(q));
+}
+function applyView() {
+  const related = sel ? new Set([sel, ...closure(sel, up), ...closure(sel, down)]) : null;
+  const needs = new Set(sel ? up[sel] : []), usedBy = new Set(sel ? down[sel] : []);
+  let shown = 0;
+  contents.querySelectorAll("li[data-id]").forEach(li => {
+    const id = li.dataset.id, n = byId[id];
+    const hide = off.has(n.track) || !matches(n);
+    li.classList.toggle("hidden", hide);
+    li.classList.toggle("faded", !!related && !related.has(id));
+    if (!hide) shown++;
+    const row = li.querySelector(".row");
+    row.setAttribute("aria-pressed", String(id === sel));
+    row.querySelector(".tag").textContent = needs.has(id) ? "needed first" : usedBy.has(id) ? "builds on it" : "";
+  });
+  contents.querySelectorAll(".grp").forEach(g =>
+    g.classList.toggle("hidden", !g.querySelector("li:not(.hidden)")));
+  document.getElementById("none").hidden = shown > 0;
+}
+function names(ids) {
+  return ids.length
+    ? ids.map(i => `<button type="button" data-go="${i}">${byId[i].key} &nbsp;${byId[i].title}</button>`).join("")
+    : `<span>none</span>`;
+}
+function infoHTML(id) {
+  const n = byId[id];
+  return `<div class="info">
+     <h2>${n.key} &nbsp;${n.title}</h2>
+     <div class="t">${n.topic} &nbsp;/ ${LABEL[n.track]}</div>
+     <p>${n.desc || ""}</p>
+     <div class="read"><a href="${n.lang}/${n.track}/${n.id}.html">Read the lesson (${n.lang === "r" ? "R" : "Python"})</a><a href="topics/${n.math}.html">The topic in short</a></div>
+     <div class="files">${n.file}</div>
+     <div class="rel">
+       <div><b>Needs</b>${names(up[id])}</div>
+       <div><b>Needed by</b>${names(down[id])}</div>
+     </div></div>`;
+}
+function renderInfo() {
+  contents.querySelectorAll(".inline").forEach(d => { d.classList.remove("open"); d.innerHTML = ""; });
+  if (!sel) return;
+  const target = document.getElementById(`inline-${sel}`);
+  if (!target) return;
+  target.innerHTML = infoHTML(sel);
+  target.classList.add("open");
+  target.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+    select(b.dataset.go); scrollToRow(b.dataset.go);
+  }));
+}
+function scrollToRow(id) {
+  const row = contents.querySelector(`.row[data-id="${id}"]`);
+  if (row && !row.closest(".hidden")) row.scrollIntoView({ block: "nearest", behavior: smooth });
+}
+function select(id) {
+  sel = id;
+  applyView(); renderInfo();
+  const url = location.pathname + location.search + (sel ? `#${byId[sel].key}` : "");
+  history.replaceState(null, "", url);
+}
+
+// ---------------------------------------------------------------- controls
+document.querySelectorAll(".key").forEach(b => b.addEventListener("click", () => {
+  const t = b.dataset.track;
+  off.has(t) ? off.delete(t) : off.add(t);
+  b.setAttribute("aria-pressed", String(!off.has(t)));
+  applyView();
+}));
+document.querySelectorAll("[data-group]").forEach(b => b.addEventListener("click", () => {
+  groupBy = b.dataset.group;
+  document.querySelectorAll("[data-group]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderList();
+}));
+document.getElementById("find").addEventListener("input", e => { query = e.target.value.trim(); applyView(); });
+
+renderList();
+const fromHash = byKey[decodeURIComponent(location.hash.slice(1))];   // e.g. index.html#20
+if (fromHash) { select(fromHash); scrollToRow(fromHash); }
+</script>
+</body>
+</html>

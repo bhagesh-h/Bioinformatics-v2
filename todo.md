@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 657 | |
-| Papers stored as PDF | 553 (498 original or open copies, 55 made from PMC text, without figures) | 104 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 322 | |
-| Figures chosen, licence and image checked | 261 | placing them |
+| Papers found and checked (title, first author, year) | 664 | |
+| Papers stored as PDF | 559 (504 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 328 | |
+| Figures chosen, licence and image checked | 265 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
-| Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 11: assembly, crispr, epigenome, hic, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 27 | 22 |
+| Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Software images built | 12: assembly, crispr, epigenome, hic, metagenome, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 31 | 18 |
 
 ## Rules for every module
 
@@ -54,8 +54,9 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 6. Write the lesson around the results that were really obtained. **Go easy on the computer:** `tools/run.sh` allows 4 cores and 12 GB, gives way to other programs, and runs at most two course jobs at the same time. Look at the free memory before a larger job, and choose data that fits.
 7. Copy the figures: `python3 tools/paper_figure.py get NN <paper> <figure number>`.
 8. Check, then tick the boxes.
-9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
-10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** Work in progress goes to the branch `dev`: `tools/push_dev.sh "what is new"`. Each finished lesson becomes its own feature branch with a pull request to `main`: `tools/push_lesson.sh <lesson>`. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
+9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. It also clears the test results of finished modules in `work/`. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
+10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** All work goes to the branch `dev`: `tools/push_dev.sh "what is new"`. No other branches. One single pull request from `dev` to `main` is made only when the user asks for it. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
+11. **README, `docs/` and the web site follow [the statistics course](../learn/README.md) exactly**: README as contents page, topic pages, term pages, guide pages, home page and lesson bar in the same design. After each lesson: `python3 tools/build_docs.py` (topic pages, tables, README lists), new words get a page in `docs/terms/`, `python3 tools/check_docs.py`, and `python3 tools/build_html.py` to look at the site in `html/`. `tools/push_dev.sh` runs the first and the check by itself.
 
 `tools/fetch_data.py`, `tools/slice_data.sh` and `tools/export_bioc_data.R` are not used by any lesson. They only keep addresses and cutting commands that move into the notebooks one by one, and they go when the last one has moved.
 
@@ -74,6 +75,7 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 - **Simple words, short sentences.** One idea per sentence. Explain a technical term the first time it appears. After a formula, give a small example with numbers.
 - **No em dashes.** Use a full stop, a comma, a colon or brackets. Write ranges as "10 to 20". `tools/render.sh` stops if it finds a dash of this kind in a lesson.
 - **No AI slop.** No dramatic openings, no praise for the method, no filler ("it is worth noting", "crucially"), no clever closing lines, no "not X, but Y" for effect. If a sentence teaches nothing, delete it.
+- **Check the language before a lesson is pushed:** `python3 tools/check_language.py modules/NN_name/lesson.ipynb`. It lists filler words, sentences with more than 32 words, and dashes. Rewrite what it finds, unless it is a technical term ("robust" in statistics) or a list. The script checks only the style. Whether a statement is true is checked against its source.
 - **Nothing made up.** Every fact comes from a source that was opened (paper, manual, data page) and is named beside it, or was measured in the lesson itself. If it cannot be checked, leave it out. If only the abstract was read, say so. This also holds for numbers, figure descriptions and reasons ("this is because").
 
 **Each lesson contains**
@@ -102,8 +104,8 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 - [x] **Format of the lessons.** Jupyter for Python, R Markdown for R, both rendered as HTML. They download their own data.
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
-- [ ] **Paywalled papers.** 104 papers need your login at the university library.
-- [ ] **Large downloads.** Module 29 needs a 6 GB index, module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
+- [ ] **Paywalled papers.** 105 papers need your login at the university library.
+- [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
 ## Order of work
@@ -119,37 +121,28 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 - [ ] **Wave 7, joining everything:** 36, 38
 - [ ] **Wave 8, platforms, imaging, editing:** 39, 40, 49, 41, 42, 43, 44, 45, 46, 47
 - [ ] **At the end:** README with reading order, glossary linked to the statistics course, table "which method for which question", link and citation check
-- [ ] **Last of all:** [the course page](#the-course-page), once every lesson is rendered and tested
+- [ ] **Last of all:** the last checks of [the course page](#the-course-page), once every lesson is rendered and tested
 
 Modules that need others first: 35 after 14; 49 after 40; 38 after 24; 09 after 08; 25 is better after 24; 13 after 12; 20 to 22 after 19.
 
 ## The course page
 
-A start page like the one of `/home/bhagesh/Documents/code/learn` (`html/index.html` there). **Do not start before all lessons are done.**
+The README, `docs/` and the web site exist and grow with every lesson. They follow [the statistics course](../learn/README.md) in structure and design (rule 11).
 
-**Before it starts**
+**What exists**
+
+- [x] Home page with a search field and a switch between reading order and kind of data, written by `tools/build_site.py` from `tools/course.py`.
+- [x] A topic page for each module that has a lesson, written by `tools/build_docs.py` from the lessons; term pages in `docs/terms/`; guide pages in `docs/guide/`.
+- [x] Lesson pages with links to the home page and to the previous and next lesson, the same for Jupyter and R Markdown.
+- [x] `tools/check_docs.py` checks the links and the course map.
+
+**Last checks, once every lesson is done**
 
 - [ ] Every lesson has been run from an empty work folder in its image, without errors.
-- [ ] Every lesson has its HTML page, with all figures inside the file.
-- [ ] The checks in every lesson pass, and the text follows the rules above.
-
-**What the page has**
-
-- [ ] Title, one short paragraph on what the course is, and where a beginner should start.
-- [ ] All modules as a numbered list in groups, each with its number and title. A click opens the lesson.
-- [ ] A mark for the kind of data (for example DNA, RNA, regulation, proteins, imaging), with a legend.
-- [ ] A switch to group by reading order or by kind of data, and a search field "Find a topic".
-- [ ] For modules with several lessons (14a, 14b), a link to each, marked Python or R.
-- [ ] Links to the README, the glossary, the table "which method for which question" and the paper list.
-
-**How it is built**
-
-- [ ] `tools/build_site.py` writes `html/index.html` from the module list in `papers/plan.txt`, so page and plan cannot differ. Models: `tools/build_site.py`, `tools/build_html.py` and `docs/_template.html` in `learn`.
-- [ ] The rendered lessons are copied into `html/`, and links between them are adjusted.
-- [ ] Every lesson gets a link back to the start page, and to the previous and next lesson. Jupyter and R Markdown pages get the same links.
-- [ ] Checks: every link works, every module of the plan is on the page, the search finds each module, and the page is readable on a phone.
-- [ ] Before publishing: no paper PDFs and no raw data in `html/`, and source and licence below every figure.
-- [ ] Publishing on GitHub Pages, as `learn` does, only after you say so.
+- [ ] Every module of the plan is on the home page, and the search finds it.
+- [ ] The pages are readable on a phone.
+- [ ] No paper PDFs and no raw data in `html/`; source and licence below every figure.
+- [ ] One pull request from `dev` to `main`, only when the user asks. The site is published from `main` with GitHub Pages (repository setting Pages, source "GitHub Actions").
 
 ## Shared data
 
@@ -157,12 +150,12 @@ One folder on disk serves all modules in the row.
 
 | Data set | Modules |
 |---|---|
+| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 09, 17, 24, 25, 47, 49 |
 | `reference/Ecoli-K12-MG1655_GCF_000005845.2` | 02, 03, 04, 08, 09, 39, 40, 41 |
-| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 17, 24, 25, 47, 49 |
 | `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217` | 01, 02, 03, 04, 08, 41 |
+| `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata` | 03, 09, 14, 42 |
 | `chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN` | 24, 25, 38, 47 |
 | `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019` | 02, 08, 41 |
-| `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata` | 03, 14, 42 |
 | `somatic_variants/Fang2021_HCC1395-SEQC2_v1.2.1` | 06, 07 |
 | `population_genetics/Auton2015_1000G-phase3-chr22` | 11, 12 |
 | `gwas/Willer2013_LDL-GLGC` | 12, 13 |
@@ -183,8 +176,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
-| [08 Genome assembly](#08-genome-assembly) | 14 | 9 | 3 of 3 on disk | assembly |
-| [09 Genome annotation](#09-genome-annotation) | 9 | 5 | 1 of 1 on disk | assembly |
+| [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 3 of 3 on disk | assembly |
+| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 3 of 3 on disk | assembly |
 | [10 Phylogenetics](#10-phylogenetics) | 16 | 10 | 0 of 1 on disk | popgen |
 | [11 Population genetics](#11-population-genetics) | 13 | 7 | 0 of 1 on disk | popgen |
 | [12 Genome-wide association studies](#12-genome-wide-association-studies) | 16 | 13 | 0 of 3 on disk | popgen |
@@ -203,8 +196,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
 | [26 DNA methylation](#26-dna-methylation) | 24 | 20 | 0 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
-| [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 16 | 12 | 2 of 2 on disk | r |
-| [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 14 | 14 | 0 of 2 on disk | metagenome (to build) |
+| [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
+| [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
 | [30 Pathogen genomics](#30-pathogen-genomics) | 11 | 11 | 1 of 1 on disk | pathogen (to build) |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
@@ -702,15 +695,16 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | Short reads | [Pevzner2001](https://doi.org/10.1073/pnas.171285098)\*, [Bankevich2012](https://doi.org/10.1089/cmb.2012.0021)\* |
 | Hybrid, for bacteria | [Wick2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Wick2017_Unicycler-Resolving-bacterial-genome-assemblies-from-short-and-long-se.pdf) |
 | Long reads | [Kolmogorov2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Kolmogorov2019_Assembly-of-long-error-prone-reads-using-repeat-graphs.pdf), [Cheng2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Cheng2021_Haplotype-resolved-de-novo-assembly-using-phased-assembly-graphs-with.pdf) |
+| Error or true difference between two stocks of a strain | [Freddolino2012](https://doi.org/10.1128/jb.06087-11)\* |
 | Quality: contiguity, completeness, correctness | [Gurevich2013](https://doi.org/10.1093/bioinformatics/btt086)\*, [Simao2015](https://doi.org/10.1093/bioinformatics/btv351)\*, [Manni2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Manni2021_BUSCO-Update-Novel-and-Streamlined-Workflows-along-with-Broader-and-De.pdf), [Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf) |
 | Standards and complete genomes | [Rhie2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2021_Towards-complete-and-error-free-genome-assemblies-of-all-vertebrate-sp.pdf), [Nurk2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Nurk2022_The-complete-sequence-of-a-human-genome.pdf), [Liao2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Liao2023_A-draft-human-pangenome-reference.pdf) |
 
 **Figures to reuse**
 
-- Wick2017, Figure 1 (CC BY): Key steps in the Unicycler pipeline.
-- Rhie2020, Figure 2 (CC BY): Merqury assembly spectrum plots for evaluating k-mer completeness. K-mers are colored by their presence in ...
 - Nurk2022, Figure 2 (CC BY): High-resolution assembly string graph of the CHM13 genome.(A) Bandage (60) visualization, where nodes ...
-- Rhie2021, Figure 2 (CC BY): Impact of repeats and heterozygosity on assembly quality.a, Correlation between scaffold NG50 and genome size ...
+- Ranallo2020, Figure 1 (CC BY): GenomeScope plots for heterozygous species.K-mer spectra and fitted models for (a) diploid Arabidopsis ...
+- Wick2017, Figure 1 (CC BY): Key steps in the Unicycler pipeline.
+- Rhie2020, Figure 1 (CC BY): Merqury copy number spectrum plots for haploid and diploid assemblies of an Arabidopsis thaliana F1 hybrid ...
 
 **Data**
 
@@ -720,14 +714,14 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 **To do**
 
-- [ ] Fetch by hand: Pevzner2001, Bankevich2012, Gurevich2013, Simao2015, Marcais2011
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `assembly`, module Dockerfile on top
-- [ ] Analysis: E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Pevzner2001, Bankevich2012, Gurevich2013, Simao2015, Marcais2011, Freddolino2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `assembly`, module Dockerfile on top
+- [x] Analysis: 08a: words, graph, genome size and the best possible assembly of E. coli K-12. 08b: SPAdes, hifiasm and Flye on real reads; QUAST; each difference checked in the raw reads; Merqury QV; planted errors; how much depth is needed.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 14 papers of module 08</summary>
+<details><summary>All 15 papers of module 08</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -745,6 +739,7 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | [Marcais2011](https://doi.org/10.1093/bioinformatics/btr011)\* | [A fast, lock-free approach for efficient parallel counting of occurrences of k-mers](https://doi.org/10.1093/bioinformatics/btr011) | Bioinformatics (Oxford, England), 2011 | original | no |
 | [Ranallo2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Ranallo2020_GenomeScope-2-0-and-Smudgeplot-for-reference-free-profiling-of-polyplo.pdf) | [GenomeScope 2.0 and Smudgeplot for reference-free profiling of polyploid genomes](https://doi.org/10.1038/s41467-020-14998-3) | Nature communications, 2020 | original | PDF, CC BY |
 | [Liao2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Liao2023_A-draft-human-pangenome-reference.pdf) | [A draft human pangenome reference](https://doi.org/10.1038/s41586-023-05896-x) | Nature, 2023 | resource | PDF, CC BY |
+| [Freddolino2012](https://doi.org/10.1128/jb.06087-11)\* | [Newly identified genetic variations in common Escherichia coli MG1655 stock cultures](https://doi.org/10.1128/jb.06087-11) | Journal of bacteriology, 2012 | resource | no |
 
 </details>
 
@@ -760,32 +755,39 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 | Step | Papers |
 |---|---|
-| Bacteria: gene finding | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf) |
+| Bacteria: gene finding | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf), [Nakagawa2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Nakagawa2017_Comparative-genomic-analysis-of-translation-initiation-mechanisms-for.pdf) |
 | Bacteria: full annotation | [Seemann2014](https://doi.org/10.1093/bioinformatics/btu153)\*, [Schwengers2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Schwengers2021_Bakta-rapid-and-standardized-annotation-of-bacterial-genomes-via-align.pdf), [Tatusova2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Tatusova2016_NCBI-prokaryotic-genome-annotation-pipeline.pdf) |
-| Eukaryotes: models | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\*, [Stanke2003](https://doi.org/10.1093/bioinformatics/btg1080)\* |
+| Names from relatives, and how they go wrong | [Zallot2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Zallot2016_Functional-Annotations-of-Paralogs-A-Blessing-and-a-Curse.pdf) |
+| Eukaryotes: models | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\*, [Stanke2003](https://doi.org/10.1093/bioinformatics/btg1080)\*, [Scalzitti2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Scalzitti2020_A-benchmark-study-of-ab-initio-gene-prediction-methods-in-diverse-euka.pdf) |
 | Eukaryotes: RNA and protein evidence | [Gabriel2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Gabriel2024_BRAKER3-Fully-automated-genome-annotation-using-RNA-seq-and-protein-ev.pdf), [Yandell2012](https://doi.org/10.1038/nrg3174)\* |
 | Reference annotation | [Frankish2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Frankish2021_GENCODE-2021.pdf) |
 
 **Figures to reuse**
 
 - Hyatt2010, Figure 2 (CC BY): Illustration of the dynamic programming connections in Prodigal. The red arrows represent gene connections, ...
+- Nakagawa2017, Figure 3 (CC BY): Average Gibbs energy changes of SD and non-SD genes in bacteria and archaea. The Gibbs energy changes, ΔG, of ...
+- Zallot2016, Figure 2 (CC BY): Differential gene loss can obscure the identification of paralogous genes. (A) A hypothetical example showing ...
 - Schwengers2021, Figure 1 (CC BY): Overview of the Bakta annotation workflow.
 - Gabriel2024, Figure 1 (CC BY-NC): Schematic view of the BRAKER3 pipeline. Required inputs are genomic sequences, short-read RNA-seq data, and a ...
+- Scalzitti2020, Figure 5 (CC BY): Overall performance of the five gene prediction programs, using the 889 Confirmed sequences with 150 bp ...
+- Griffith2015rnaseq, Figure 1 (CC BY): An overview of the central dogma of molecular biology.The flow of genetic information from double-stranded ...
 
 **Data**
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
 
 **To do**
 
 - [ ] Fetch by hand: Seemann2014, Stanke2003, Yandell2012, Burge1997
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `assembly`, module Dockerfile on top
-- [ ] Analysis: Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `assembly`, module Dockerfile on top
+- [x] Analysis: 09a: an own gene finder for E. coli and Prodigal, both compared with RefSeq. 09b: Prokka, the E-value by hand, and how good a name is when only distant relatives are known. 09c: human genes with introns; an own hidden Markov model learned on chr20 and tested on chr22, without and with introns seen in RNA reads. BRAKER3 is explained, not run.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 9 papers of module 09</summary>
+<details><summary>All 12 papers of module 09</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -798,6 +800,9 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | [Frankish2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Frankish2021_GENCODE-2021.pdf) | [GENCODE 2021](https://doi.org/10.1093/nar/gkaa1087) | Nucleic acids research, 2021 | resource | PDF |
 | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\* | [Prediction of complete gene structures in human genomic DNA](https://doi.org/10.1006/jmbi.1997.0951) | Journal of molecular biology, 1997 | statistics | no |
 | [Tatusova2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Tatusova2016_NCBI-prokaryotic-genome-annotation-pipeline.pdf) | [NCBI prokaryotic genome annotation pipeline](https://doi.org/10.1093/nar/gkw569) | Nucleic acids research, 2016 | original | PDF |
+| [Scalzitti2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Scalzitti2020_A-benchmark-study-of-ab-initio-gene-prediction-methods-in-diverse-euka.pdf) | [A benchmark study of ab initio gene prediction methods in diverse eukaryotic organisms](https://doi.org/10.1186/s12864-020-6707-9) | BMC genomics, 2020 | benchmark | PDF, CC BY |
+| [Nakagawa2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Nakagawa2017_Comparative-genomic-analysis-of-translation-initiation-mechanisms-for.pdf) | [Comparative genomic analysis of translation initiation mechanisms for genes lacking the Shine-Dalgarno sequence in prokaryotes](https://doi.org/10.1093/nar/gkx124) | Nucleic acids research, 2017 | original | PDF, CC BY |
+| [Zallot2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Zallot2016_Functional-Annotations-of-Paralogs-A-Blessing-and-a-Curse.pdf) | [Functional Annotations of Paralogs: A Blessing and a Curse](https://doi.org/10.3390/life6030039) | Life (Basel, Switzerland), 2016 | review | PDF, CC BY |
 
 </details>
 
@@ -2099,6 +2104,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 |---|---|
 | Reads to sequence variants | [Callahan2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Callahan2016_DADA2-High-resolution-sample-inference-from-Illumina-amplicon-data.pdf), [Callahan2016wf](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Callahan2016wf_Bioconductor-Workflow-for-Microbiome-Data-Analysis-from-raw-reads-to-c.pdf), [Callahan2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Callahan2017_Exact-sequence-variants-should-replace-operational-taxonomic-units-in.pdf) |
 | Platform | [Bolyen2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Bolyen2019_Reproducible-interactive-scalable-and-extensible-microbiome-data-scien_from-PMC-XML.pdf), [McMurdie2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/McMurdie2013_phyloseq-an-R-package-for-reproducible-interactive-analysis-and-graphi.pdf) |
+| What the variable regions can tell | [Johnson2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Johnson2019_Evaluation-of-16S-rRNA-gene-sequencing-for-species-and-strain-level-mi.pdf) |
 | Taxonomy | [Wang2007](https://doi.org/10.1128/aem.00062-07)\*, [Quast2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Quast2013_The-SILVA-ribosomal-RNA-gene-database-project-improved-data-processing.pdf) |
 | Contaminants | [Salter2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Salter2014_Reagent-and-laboratory-contamination-can-critically-impact-sequence-ba.pdf), [Davis2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Davis2018_Simple-statistical-identification-and-removal-of-contaminant-sequences.pdf) |
 | Composition and depth | [Gloor2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Gloor2017_Microbiome-Datasets-Are-Compositional-And-This-Is-Not-Optional.pdf), [McMurdie2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/McMurdie2014_Waste-not-want-not-why-rarefying-microbiome-data-is-inadmissible.pdf) |
@@ -2113,28 +2119,28 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Figures to reuse**
 
+- Johnson2019, Figure 1 (CC BY): In-silico comparison of 16S rRNA variable regions. a Shannon entropy across the 16S gene based on the ...
 - Callahan2017, Figure 1 (CC BY): The extent of the validity of de novo OTUs, closed-reference OTUs and ASVs determined from a focal data set.
 - Gloor2017, Figure 1 (CC BY): High-throughput sequencing data are compositional. (A) illustrates that the data observed after sequencing a ...
-- Davis2018, Figure 1 (CC BY): Mixture model of contaminants and non-contaminants in MGS experiments. Contaminant DNA is expected to be ...
+- Lin2020, Figure 1 (CC BY): The distinction between absolute abundances and relative abundances.As shown in this figure, all taxa (in ...
 - Salter2014, Figure 1 (CC BY): Summary of 16S rRNA gene sequencing taxonomic assignment from ten-fold diluted pure cultures and controls. ...
-- Nearing2022, Figure 1 (CC BY): Variation in the proportion of significant features depending on the differential abundance method and ...
-- Lin2020, Figure 2 (CC BY): The bias introduced by cross-sample variations in sampling fractions.Sampling fraction is defined as the ...
+- Davis2018, Figure 1 (CC BY): Mixture model of contaminants and non-contaminants in MGS experiments. Contaminant DNA is expected to be ...
 
 **Data**
 
-- `amplicon/Kozich2013_MiSeq-SOP_mothur`: 16S V4 reads, stool of mice early and late after weaning, and a mock community. Source: mothur MiSeq SOP. *on disk (36.9 MB)*
-- `amplicon/Quast2013_SILVA-138.1_zenodo-4587955`: SILVA training set for DADA2. Source: Zenodo 4587955. *on disk (137.3 MB)*
+- `amplicon/Kozich2013_MiSeq-SOP_mothur`: 16S V4 reads, stool of mice early and late after weaning, and a mock community. Source: mothur MiSeq SOP. *not fetched*
+- `amplicon/Quast2013_SILVA-138.1_zenodo-4587955`: SILVA training set for DADA2. Source: Zenodo 4587955. *not fetched*
 
 **To do**
 
 - [ ] Fetch by hand: Kozich2013, Wang2007, Lozupone2005, Knight2018
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: MiSeq SOP with DADA2; the mock community as truth; early against late mice with three abundance methods.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `r`, module Dockerfile on top
+- [x] Analysis: 28a: MiSeq SOP with DADA2; the mock community as truth for raw reads, OTUs and ASVs; p-value and classifier by hand. 28b: diversity, distances and PERMANOVA by hand; planted changes in real samples show which abundance method can be trusted; early against late samples of one mouse. 28c: contamination in 569 mouth swabs and controls with decontam, both tests by hand.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 16 papers of module 28</summary>
+<details><summary>All 17 papers of module 28</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2154,6 +2160,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Lozupone2005](https://doi.org/10.1128/aem.71.12.8228-8235.2005)\* | [UniFrac: a new phylogenetic method for comparing microbial communities](https://doi.org/10.1128/aem.71.12.8228-8235.2005) | Applied and environmental microbiology, 2005 | original | no |
 | [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\* | [Best practices for analysing microbiomes](https://doi.org/10.1038/s41579-018-0029-9) | Nature reviews. Microbiology, 2018 | guideline | no |
 | [Salter2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Salter2014_Reagent-and-laboratory-contamination-can-critically-impact-sequence-ba.pdf) | [Reagent and laboratory contamination can critically impact sequence-based microbiome analyses](https://doi.org/10.1186/s12915-014-0087-z) | BMC biology, 2014 | benchmark | PDF, CC BY |
+| [Johnson2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/28_amplicon_microbiome/Johnson2019_Evaluation-of-16S-rRNA-gene-sequencing-for-species-and-strain-level-mi.pdf) | [Evaluation of 16S rRNA gene sequencing for species and strain-level microbiome analysis](https://doi.org/10.1038/s41467-019-13036-1) | Nature communications, 2019 | benchmark | PDF, CC BY |
 
 </details>
 
@@ -2169,8 +2176,8 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 | Step | Papers |
 |---|---|
-| Overview | [Quince2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Quince2017_Shotgun-metagenomics-from-sampling-to-analysis.pdf), [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\* |
-| Classify reads | [Wood2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2019_Improved-metagenomic-analysis-with-Kraken-2.pdf), [Lu2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2017_Bracken-estimating-species-abundance-in-metagenomics-data.pdf), [Lu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2022_Metagenome-analysis-using-the-Kraken-software-suite_from-PMC-XML.pdf) |
+| Overview | [Quince2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Quince2017_Shotgun-metagenomics-from-sampling-to-analysis.pdf), [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\*, [Sharpton2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Sharpton2014_An-introduction-to-the-analysis-of-shotgun-metagenomic-data.pdf) |
+| Classify reads | [Wood2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2014_Kraken-ultrafast-metagenomic-sequence-classification-using-exact-align.pdf), [Wood2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2019_Improved-metagenomic-analysis-with-Kraken-2.pdf), [Lu2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2017_Bracken-estimating-species-abundance-in-metagenomics-data.pdf), [Lu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Lu2022_Metagenome-analysis-using-the-Kraken-software-suite_from-PMC-XML.pdf) |
 | Marker genes and function | [BlancoMiguez2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/BlancoMiguez2023_Extending-and-improving-metagenomic-taxonomic-profiling-with-uncharact.pdf), [Beghini2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Beghini2021_Integrating-taxonomic-functional-and-strain-level-profiling-of-diverse.pdf) |
 | Assemble and bin | [Li2015megahit](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Li2015megahit_MEGAHIT-an-ultra-fast-single-node-solution-for-large-and-complex-metag.pdf), [Kang2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Kang2019_MetaBAT-2-an-adaptive-binning-algorithm-for-robust-and-efficient-genom.pdf) |
 | Judge and name bins | [Parks2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Parks2015_CheckM-assessing-the-quality-of-microbial-genomes-recovered-from-isola.pdf), [Chklovski2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Chklovski2023_CheckM2-a-rapid-scalable-and-accurate-tool-for-assessing-microbial-gen.pdf), [Chaumeil2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Chaumeil2020_GTDB-Tk-a-toolkit-to-classify-genomes-with-the-Genome-Taxonomy-Databas.pdf), [Bowers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Bowers2017_Minimum-information-about-a-single-amplified-genome-MISAG-and-a-metage.pdf) |
@@ -2182,26 +2189,25 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Figures to reuse**
 
-- Wood2019, Figure 1 (CC BY): Differences in operation between the two versions of Kraken. a Both versions of Kraken begin classifying a ...
+- Sharpton2014, Figure 2 (CC BY): Analytical strategies to determine which taxa are present in a metagenome. A metagenome (colored lines, left) ...
+- Wood2014, Figure 1 (CC BY): The Kraken sequence classification algorithm. To classify a sequence, each k-mer in the sequence is mapped to ...
 - Lu2017, Figure 1 (CC BY): Schematic showing a partial taxonomic tree for the Mycobacteriaceae family.
 - Bowers2017, Figure 2 (CC BY): Generation of SAGs and MAGs.Flow diagram outlining the typical pipeline for the production of both SAGs and ...
 - Parks2015, Figure 2 (CC BY-NC): CheckM consists of a workflow for precomputing lineage-specific marker genes for each branch within a ...
-- Nicholls2019, Figure 2 (CC BY): Proportion of sequenced bases assigned by minimap2 to each of the 10 organisms that were sequenced (x-axis), ...
 
 **Data**
 
-- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (21 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
-- `metagenomics/Kraken2-standard-8GB_20250402`: Kraken 2 and Bracken index, standard collection capped at 8 GB. Source: genome-idx (Ben Langmead). *not fetched*
+- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (527 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `metagenome`, module Dockerfile on top
-- [ ] Analysis: Zymo mock: Kraken 2 and Bracken against the known mixture; MEGAHIT, MetaBAT 2 and CheckM2. Needs a 6 GB index: ask before downloading.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `metagenome`, module Dockerfile on top
+- [x] Analysis: Zymo mock: a small Kraken 2 collection built in the lesson, compared with the known mixture; Bracken; a species missing from the collection; MEGAHIT, own binning against MetaBAT 2, completeness from marker genes; what a second sample adds (made from the first one).
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 14 papers of module 29</summary>
+<details><summary>All 16 papers of module 29</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2219,6 +2225,8 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Bowers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Bowers2017_Minimum-information-about-a-single-amplified-genome-MISAG-and-a-metage.pdf) | [Minimum information about a single amplified genome (MISAG) and a metagenome-assembled genome (MIMAG) of bacteria and archaea](https://doi.org/10.1038/nbt.3893) | Nature biotechnology, 2017 | guideline | PDF, CC BY |
 | [Meyer2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Meyer2022_Critical-Assessment-of-Metagenome-Interpretation-the-second-round-of-c.pdf) | [Critical Assessment of Metagenome Interpretation: the second round of challenges](https://doi.org/10.1038/s41592-022-01431-4) | Nature methods, 2022 | benchmark | PDF, CC BY |
 | [Nicholls2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Nicholls2019_Ultra-deep-long-read-nanopore-sequencing-of-mock-microbial-community-s.pdf) | [Ultra-deep, long-read nanopore sequencing of mock microbial community standards](https://doi.org/10.1093/gigascience/giz043) | GigaScience, 2019 | data | PDF, CC BY |
+| [Wood2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Wood2014_Kraken-ultrafast-metagenomic-sequence-classification-using-exact-align.pdf) | [Kraken: ultrafast metagenomic sequence classification using exact alignments](https://doi.org/10.1186/gb-2014-15-3-r46) | Genome biology, 2014 | method | PDF, CC BY |
+| [Sharpton2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/29_shotgun_metagenomics/Sharpton2014_An-introduction-to-the-analysis-of-shotgun-metagenomic-data.pdf) | [An introduction to the analysis of shotgun metagenomic data](https://doi.org/10.3389/fpls.2014.00209) | Frontiers in plant science, 2014 | review | PDF, CC BY |
 
 Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029-9)\*
 
@@ -3527,7 +3535,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ## Papers to download by hand
 
-These 104 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
+These 105 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
 
 | Key | Module | Title | DOI | Free in PMC |
 |---|---|---|---|---|
@@ -3635,6 +3643,7 @@ These 104 papers have no open PDF that a program may download. Open the DOI with
 | Zhang2013 | 26 | Genome-wide DNA methylation analysis identifies hypomethylated genes regulated by FOXP3 in human regulatory T cells | [10.1182/blood-2013-02-481788](https://doi.org/10.1182/blood-2013-02-481788) | [PMC3798997](https://pmc.ncbi.nlm.nih.gov/articles/PMC3798997/) |
 | Heyn2012 | 26 | Distinct DNA methylomes of newborns and centenarians | [10.1073/pnas.1120658109](https://doi.org/10.1073/pnas.1120658109) | [PMC3387108](https://pmc.ncbi.nlm.nih.gov/articles/PMC3387108/) |
 | Stergachis2020 | 49 | Single-molecule regulatory architectures captured by chromatin fiber sequencing | [10.1126/science.aaz1646](https://doi.org/10.1126/science.aaz1646) |  |
+| Freddolino2012 | 08 | Newly identified genetic variations in common Escherichia coli MG1655 stock cultures | [10.1128/jb.06087-11](https://doi.org/10.1128/jb.06087-11) | [PMC3256642](https://pmc.ncbi.nlm.nih.gov/articles/PMC3256642/) |
 
 - [ ] Download the papers above
 - [ ] Write `tools/register_pdf.py` for them

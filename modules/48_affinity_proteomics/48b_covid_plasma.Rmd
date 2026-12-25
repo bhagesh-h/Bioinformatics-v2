@@ -1,0 +1,629 @@
+---
+title: "48b · Plasma proteins in COVID-19: Olink in real patients"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Which proteins in blood plasma differ between people with and without COVID-19, and between severe and less severe cases? And would another method find the same?
+
+**What you need**
+
+* the image `goldstandard/m48-r:1.0`, built from `modules/48_affinity_proteomics/Dockerfile`;
+* about 8 minutes on four cores and 5 GB of memory;
+* no other files. This document downloads its own data (83 MB).
+
+```bash
+env/build.sh r                                                          # Bioconductor, once
+docker build -t goldstandard/m48-r:1.0 modules/48_affinity_proteomics   # this module, with OlinkAnalyze
+DATA_RW=1 tools/render.sh m48-r modules/48_affinity_proteomics/48b_covid_plasma.Rmd
+```
+
+**How we check the answers**
+
+* Filbin *et al.* (2021) published their data and all their results. We compare protein by protein;
+* they found 251, 694 and 767 proteins that differ between severe and less severe patients on days 0, 3 and 7. We must come close;
+* the same samples were measured with a second method, SomaScan. A real difference should show up in both.
+
+Part a (`48a_from_barcode_reads_to_npx`) explains how the values (NPX) are made.
+
+## The biology
+
+**The study.** 384 people came to the emergency room of a hospital in Boston with trouble breathing, early in the pandemic. 306 had COVID-19. Blood was taken on day 0, and again on days 3 and 7 from those who were still in hospital.
+
+**What should we see?** Three kinds of proteins:
+
+* **signals against a virus.** Infected cells send out interferons. These switch on proteins such as CXCL10, which calls immune cells;
+* **inflammation**, such as IL6;
+* **proteins that leak out of damaged tissue.** KRT19 belongs inside the cells that line the lung and other organs. In plasma it is a sign that such cells die.
+
+**Plasma proteins also depend on age, sex and other illnesses.** This is important: if the two groups differ in age, we find age and not the virus.
+
+![A large study of plasma proteins](figures/Sun2023_fig1.jpg)
+
+**Figure 1. Plasma proteins of 54,219 people (UK Biobank), measured with Olink.** a: how the people were chosen, and the eight panels of proteins. b: the ages of the groups. c: illnesses that are more common in this sample than in the whole UK Biobank (red), because a part of the people was chosen on purpose. d: two proteins against age, women in red and men in blue. Left: the hormone FSH rises in women at about 50. Right: glycodelin falls in women at the same time.
+
+**What to take from it:** look at d. Two people of 45 and 60 years can have very different values and both are healthy. So age and sex belong in the model.
+
+*Source: Fig. 1 of Sun et al. (2023), Nature 622:329, [10.1038/s41586-023-06592-6](https://doi.org/10.1038/s41586-023-06592-6). CC BY.*
+
+**A second method: SomaScan.** Here no antibodies are used. For each protein there is one short DNA strand (an **aptamer**) that folds so that it fits to the protein (Gold *et al.*, 2010). Olink needs two binders for a signal, SomaScan one.
+
+![Olink and SomaScan compared](figures/Eldjarn2023_fig1.jpg)
+
+**Figure 2. Do the two methods agree?** Left: how much do repeated measurements of the same sample differ (coefficient of variation, CV)? Smaller is better. SomaScan (orange) is more exact than Olink (blue), with a median of 9.9 % against 16.5 %. Right: the same proteins in the same 1,514 people from Iceland, measured with both methods. Each count is a protein, the position is the correlation between the methods.
+
+**What to take from it:** there are two hills. For one group of proteins the methods agree well (0.5 to 0.8). For the other the correlation is about 0, so at least one method does not measure what its label says, or both measure different forms of the protein. **A label is a claim, not a proof.**
+
+*Source: Fig. 1 of Eldjarn et al. (2023), Nature 622:348, [10.1038/s41586-023-06563-x](https://doi.org/10.1038/s41586-023-06563-x). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 read and look | table, missing people, values under the limit | OlinkAnalyze |
+| 2 one protein, two groups | t test by hand and with `olink_ttest` | OlinkAnalyze |
+| 3 age and other illnesses | linear model | Filbin *et al.* 2021 |
+| 4 the same person again | why a mixed model is needed | |
+| 5 severity and time | `olink_lmer`, compared with the paper | Filbin *et al.* 2021 |
+| 6 day by day | `olink_lmer_posthoc`, who is missing | Filbin *et al.* 2021 |
+| 7 the second method | correlation with SomaScan | Eldjarn *et al.* 2023 |
+| 8 does it confirm? | the same test in both methods | |
+
+## The mathematics
+
+**t test.** The difference of two means, divided by its standard error:
+
+$$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}$$
+
+NPX is a log2 value, so a difference of 2.42 is a factor of $2^{2.42} = 5.4$.
+
+**Linear model.** The value of person $j$ is a sum of parts:
+
+$$\mathrm{NPX}_j = \beta_0 + \beta_1 \cdot \mathrm{COVID}_j + \beta_2 \cdot \mathrm{age}_j + \beta_3 \cdot \mathrm{heart\ disease}_j + \dots + \varepsilon_j$$
+
+$\beta_1$ is the difference between two people who are the same in everything else.
+
+**Mixed model.** For several samples of one person, we add a part $u_j$ that belongs to the person:
+
+$$\mathrm{NPX}_{jt} = \text{severity} + \text{day} + \text{severity} \times \text{day} + \text{age and illnesses} + u_j + \varepsilon_{jt}, \qquad u_j \sim N(0, \sigma_u^2)$$
+
+The share $\sigma_u^2 / (\sigma_u^2 + \sigma^2)$ says how similar two samples of one person are. **Example:** for KRT19 it is $1.13 / (1.13 + 0.76) = 0.60$. Three samples of one person are then worth only $3 / (1 + 2 \cdot 0.60) = 1.4$ independent samples. A simple model counts them as 3.
+
+**The interaction** severity × day asks: is the difference between the groups larger on some days than on others?
+
+**Many tests.** 1,429 proteins are tested, so all p-values are corrected (Benjamini-Hochberg, module 14).
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(OlinkAnalyze)
+  library(data.table)
+  library(readxl)
+  library(lmerTest)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE))
+    stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    have <- unname(tools::sha256sum(part))
+    if (have != want) stop("checksum of ", name, " is ", have)
+    file.rename(part, file)
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `clinical.xlsx` | age group, illnesses, how severe | Filbin *et al.* 2021, Mendeley Data nf853r8xsj (CC BY 4.0) |
+| `olink.xlsx` | NPX of the Olink Explore 1536 panels | the same |
+| `somascan.xlsx` | the SomaScan values, log2 | the same |
+| `olink_assays.xlsx` | protein names, limits of detection | the same |
+| `olink_models.xlsx` | the results of the authors | the same |
+
+```{r data}
+co <- "proteomics/Filbin2021_COVID-plasma-Olink-SomaScan_mendeley-nf853r8xsj"
+m <- "https://data.mendeley.com/public-files/datasets/nf853r8xsj/files/"
+f_cl <- fetch(co, "clinical.xlsx",
+    paste0(m, "e81b51ed-8f29-4f2b-bccc-5b3364341e92/file_downloaded"),
+    "345055012aec785288ec8023ab7333c587ce327b0fa39942cb0ef4eda0ce61fa")
+f_ol <- fetch(co, "olink.xlsx",
+    paste0(m, "430eabd8-9b62-4e5f-b7c4-75ac26567c2f/file_downloaded"),
+    "2bc99110e86067647ef62e47b1c36e0006fc37f9029d8eb6cb7b377f45deb3e5")
+f_so <- fetch(co, "somascan.xlsx",
+    paste0(m, "1bc0ffe4-13c1-4809-927d-07dcffe11c15/file_downloaded"),
+    "eac4aeafc8ae1ac808d0946a59e64be26ef22968893e1fa603ffed2344fc25c4")
+f_mo <- fetch(co, "olink_models.xlsx",
+    paste0(m, "d2f8d12e-ea33-4336-bc86-4ca393adcc93/file_downloaded"),
+    "450d8971267f98aa3042006a0e8c265b7ae7b0d8588b80e6b6f437804b81bf57")
+f_as <- fetch(co, "olink_assays.xlsx",
+    paste0(m, "5cf61188-4534-4e86-9114-72a833bfeddd/file_downloaded"),
+    "25cd29b49f6656899047f75f8af9519d769f640427eb87b1f6d3b94a87f5665a")
+```
+
+## Step 1. Read and look
+
+"Severe" means as in the paper: the person needed a ventilator or died within 28 days.
+
+```{r tidy}
+cl <- as.data.table(read_excel(f_cl, 1, na = c("", "NA")))
+setnames(cl, make.names(names(cl)))
+cl[,
+    severity := factor(fifelse(Acuity.max <= 2, "severe", "not severe"),
+        c("not severe", "severe"))]
+wide <- suppressMessages(as.data.table(read_excel(f_ol, 1, na = c("", "NA"))))
+setnames(wide, 1:2, c("SampleID", "Day"))
+info <- as.data.table(read_excel(f_as, 1, skip = 1, na = c("", "NA")))
+info <- info[,
+    .(OlinkID, Assay, UniProt, Panel, Panel_Version = as.character(Panel_Version),
+        MissingFreq = as.numeric(MissingFreq), LOD = as.numeric(LOD))]
+long <- melt(wide, id.vars = c("SampleID", "Day"), variable.name = "OlinkID",
+    value.name = "NPX", variable.factor = FALSE)
+long[, `:=`(NPX = as.numeric(NPX), Public.ID = as.integer(sub("_.*", "", SampleID)))]
+long <- merge(long, unique(info, by = "OlinkID"), by = "OlinkID")
+long <- merge(long, cl, by = "Public.ID")
+long[, `:=`(PlateID = "not given", QC_Warning = "Pass", Time = factor(paste0("D", Day)))]
+cat(uniqueN(long$OlinkID), "proteins,", uniqueN(long$SampleID), "samples,",
+    uniqueN(long$Public.ID), "people,", sum(is.na(long$NPX)), "missing values\n")
+S <- unique(long[, .(SampleID, Public.ID, Time, COVID, severity, Acuity.max)])
+who <- S[,
+    .(`no COVID` = sum(COVID == 0),
+        `COVID, not severe` = sum(COVID == 1 & severity == "not severe"),
+        `COVID, severe` = sum(COVID == 1 & severity == "severe")), Time]
+knitr::kable(who)
+```
+
+**What you see.** On day 0 nearly everybody was measured. On day 7 only 139 samples are left, and more than half are from severe cases. Those who went home gave no more blood. **DE** means an extra sample when something happened. Remember this table for step 6.
+
+```{r look, fig.width=10, fig.height=4}
+z <- long[Time == "D0"]
+log0 <- suppressMessages(check_npx(tibble::as_tibble(z)))
+mis <- unique(z[, .(OlinkID, MissingFreq)])
+cat("proteins with more than half of the samples under the limit of detection:",
+    mis[, sum(MissingFreq > .5)], "of", nrow(mis), "\n")
+z[, group := fifelse(COVID == 0, "no COVID", as.character(severity))]
+p <- olink_pca_plot(tibble::as_tibble(z), check_log = log0, color_g = "group", quiet = TRUE)[[1]]
+h <- ggplot(mis, aes(100 * MissingFreq)) +
+  geom_histogram(binwidth = 5, boundary = 0, fill = blue, colour = "white") +
+  labs(x = "samples under the limit of detection, %", y = "proteins")
+h + p
+```
+
+**What you see.**
+
+* **Left:** most proteins are above the limit of detection in nearly all people. For 266 of 1,429 more than half of the samples are under it.
+* **Right:** a PCA of day 0. The groups overlap, but the severe cases lie more to the right. No sample is far away from the others.
+
+## Step 2. With and without COVID-19
+
+```{r covid}
+z[, status := factor(fifelse(COVID == 1, "positive", "negative"), c("positive", "negative"))]
+one <- z[Assay == "CXCL10"]
+a <- one[COVID == 1, NPX]
+b <- one[COVID == 0, NPX]
+se <- sqrt(var(a) / length(a) + var(b) / length(b))
+cat("CXCL10: mean", round(mean(a), 2), "with COVID,", round(mean(b), 2),
+    "without; difference", round(mean(a) - mean(b), 2), "+-", round(se, 2), "; t =",
+    round((mean(a) - mean(b)) / se, 2), "\n")
+tt <- as.data.table(suppressMessages(olink_ttest(tibble::as_tibble(z), variable = "status", check_log = log0)))
+print(tt[Assay == "CXCL10", .(Assay, estimate, statistic, p.value, Adjusted_pval)])
+```
+
+**What you see.** CXCL10 is 2.42 units higher with COVID-19, so more than five times. Our t value is the one of `olink_ttest()`.
+
+## Step 3. Age and other illnesses
+
+The control group is not a group of healthy people. They also came with trouble breathing, for other reasons. So we put age and the known illnesses into the model.
+
+```{r covidlm}
+Y <- dcast(z, Public.ID ~ OlinkID, value.var = "NPX", fun.aggregate = mean)
+who0 <- cl[match(Y$Public.ID, Public.ID)]
+Y <- t(as.matrix(Y[, -1]))
+X <- model.matrix(~ COVID + factor(Age.cat) + HEART + LUNG + KIDNEY + DIABETES + HTN + IMMUNO,
+    who0)
+fit <- limma::lmFit(Y, X)
+tval <- fit$coefficients[, "COVID"] / (fit$stdev.unscaled[, "COVID"] * fit$sigma)
+R <- data.table(OlinkID = rownames(fit), ours = fit$coefficients[, "COVID"],
+    p = 2 * pt(-abs(tval), fit$df.residual))
+R[, q := p.adjust(p, "BH")]
+ph <- as.data.table(read_excel(f_mo, "posthoc"))
+setnames(ph,
+    c("OlinkID", "Assay", "contrast", "paper", "se", "df", "t", "p", "q_paper", "sig"))
+R <- merge(R,
+    ph[, .(OlinkID, Assay, paper = as.numeric(paper), q_paper = as.numeric(q_paper))],
+    by = "OlinkID")
+R <- merge(R, tt[, .(OlinkID, simple = estimate, q_simple = Adjusted_pval)], by = "OlinkID")
+knitr::kable(R[,
+        .(model = c("t test", "with age and illnesses", "paper"),
+            `under 5 % FDR` = c(sum(q_simple < .05), sum(q < .05), sum(q_paper < .05)),
+                               `also in the paper` = c(sum(q_simple < .05 & q_paper < .05),
+                                   sum(q < .05 & q_paper < .05), NA),
+            `correlation with the paper` = c(cor(simple, paper), cor(ours, paper), NA))],
+    digits = 3)
+knitr::kable(R[order(p)][1:8, .(protein = Assay, `t test` = simple, ours, paper)], digits = 2)
+```
+
+**What you see.**
+
+* With age and illnesses in the model we find 655 proteins, and 583 of them are among the 602 of the paper. Our effects correlate with theirs with 0.994.
+* They cannot be fully equal. The paper also used sex, ethnicity and blood fat, and the age in finer steps. These are not in the public files, to protect the patients.
+* The strongest proteins are answers to a virus: CXCL10, DDX58 (it notices the RNA of a virus) and IFNL1 (an interferon).
+
+```{r confound}
+R[, moved := simple - ours]
+knitr::kable(R[order(-abs(moved))][1:5,
+        .(protein = Assay, `t test` = simple, q_simple, ours, q, paper)], digits = 3)
+cmp <- z[Assay == "NPPB", .(NPX = mean(NPX), people = .N), .(HEART)]
+print(cmp)
+print(unique(z[, .(Public.ID, COVID, HEART)])[, .(`with heart disease, %` = 100 * mean(HEART)),
+      COVID])
+```
+
+**What you see.** Which effects changed most when we added age and illnesses?
+
+* NPPB and NTproBNP come from a stressed heart. The simple test says "much lower in COVID-19" ($-1.8$ and $-1.9$).
+* But 29 % of the control group has a heart disease, and only 16 % of the COVID-19 group. With heart disease NPPB is 2.8 units higher.
+* **So a large part of the effect came from the control group, and not from the virus.** In the model it shrinks to $-1.3$ and $-1.4$, close to the paper.
+* FABP1 is no longer found at all.
+
+```{r volcano, fig.width=9, fig.height=4.2}
+top <- R[order(p)][1:12]
+v <- olink_volcano_plot(tibble::as_tibble(tt), olinkid_list = top$OlinkID) + labs(title = "t test, drawn by OlinkAnalyze")
+w <- ggplot(R, aes(paper, ours)) +
+  geom_abline(colour = grey) +
+  geom_point(size = .7, alpha = .5, colour = blue) +
+  geom_text_repel(data = top, aes(label = Assay), size = 2.6) +
+  labs(x = "effect in the paper, NPX", y = "our effect, NPX")
+v + w
+```
+
+**What you see.** Left: the t test as `olink_volcano_plot()` draws it. Right: our model against the paper. The points lie on the line.
+
+## Step 4. The same person again
+
+Up to four samples come from one person. What happens if we forget this? We take 40 proteins, give the label "severe" to random people, and test. Nothing is true now, so 5 % of the p-values should be under 0.05.
+
+```{r repeated}
+u <- long[COVID == 1]
+u[, `:=`(Person = factor(Public.ID), Age = factor(Age.cat))]
+for (k in c("HEART", "LUNG", "KIDNEY", "DIABETES", "HTN", "IMMUNO")) set(u, j = k,
+    value = factor(u[[k]]))
+one <- u[Assay == "KRT19"]
+f1 <- lmer(NPX ~ Time * severity + (1 | Person), one)
+vc <- as.data.frame(VarCorr(f1))$vcov
+cat("KRT19: variance between people", round(vc[1], 2), ", within a person", round(vc[2], 2),
+    ", share between people", round(vc[1] / sum(vc), 2), "\n")
+set.seed(4)
+pick <- sample(unique(u$OlinkID), 40)
+people <- unique(u[, .(Person, severity)])
+null <- rbindlist(lapply(1:10,
+    function(r) {
+      fake <- copy(people)[, severity := sample(severity)]
+      x <- merge(u[OlinkID %in% pick, .(Person, Time, OlinkID, NPX)], fake, by = "Person")
+      x[,
+          {
+            a <- summary(lm(NPX ~ Time + severity, .SD))$coefficients["severitysevere", 4]
+            b <- summary(suppressMessages(lmer(NPX ~ Time + severity + (1 | Person), .SD)))$coefficients[
+                "severitysevere", 5]
+            .(lm = a, lmer = b)
+          }, OlinkID]
+    }))
+knitr::kable(null[,
+      .(model = c("lm, forgets the person", "lmer, with the person"),
+          `p under 0.05, %` = 100 * c(mean(lm < .05), mean(lmer < .05)))])
+```
+
+**What you see.** The simple model reports 11 % instead of 5 %, more than twice as many errors. The mixed model stays at about 4 %. **One person with three samples is not three people.**
+
+## Step 5. Severe and less severe cases over time
+
+```{r lmer}
+keep <- tibble::as_tibble(u)
+logu <- suppressMessages(check_npx(keep))
+cov <- c("Age", "HEART", "LUNG", "KIDNEY", "DIABETES", "HTN", "IMMUNO")
+mm <- as.data.table(suppressWarnings(suppressMessages(olink_lmer(keep, variable = c("Time", "severity"), random = "Person",
+            covariates = cov, check_log = logu, verbose = FALSE))))
+glob <- as.data.table(read_excel(f_mo, "Global F-test"))
+glob[,
+    term := c(Timepoint = "Time", Severity = "severity",
+        `Timepoint:Severity` = "Time:severity")[term]]
+G <- merge(mm[, .(OlinkID, term, q = Adjusted_pval)],
+    glob[, .(OlinkID, term, q_paper = as.numeric(Adjusted_pval))], by = c("OlinkID", "term"))
+knitr::kable(G[, .(ours = sum(q < .05), paper = sum(q_paper < .05), both = sum(q < .05 & q_paper < .05)),
+      term])
+```
+
+**What you see.** For 1,429 proteins:
+
+* 1,026 have a difference between the groups that changes with time. The paper has 1,023, and 1,020 are the same.
+* Time and severity also agree well. Small differences come from the information that is not public (step 3).
+
+## Step 6. Day by day
+
+The model says that something differs. The next step asks for each day how much, with a correction for all comparisons (Tukey).
+
+```{r posthoc}
+po <- as.data.table(suppressWarnings(suppressMessages(olink_lmer_posthoc(keep, variable = c("Time", "severity"), random = "Person",
+            covariates = cov, effect = c("Time", "severity"), check_log = logu,
+            verbose = FALSE))))
+```
+
+```{r days}
+ip <- as.data.table(read_excel(f_mo, "Significant Interaction"))
+setnames(ip, 6:7, c("contrast", "estimate"))
+days <- c("D0", "D3", "D7")
+A <- rbindlist(lapply(days,
+    function(d) {
+      o <- po[contrast == paste(d, "not severe -", d, "severe"),
+          .(OlinkID, Assay, ours = -estimate, q = Adjusted_pval)]
+      h <- ip[contrast == paste0(d, ",1-2 - ", d, ",3-5"),
+          .(OlinkID, paper = as.numeric(estimate), q_paper = as.numeric(Adjusted_pval))]
+      cbind(day = d, merge(o, h, by = "OlinkID"))
+    }))
+knitr::kable(A[,
+        .(proteins = .N, ours = sum(q < .05), paper = sum(q_paper < .05),
+            both = sum(q < .05 & q_paper < .05),
+            `paper, different names` = uniqueN(Assay[q_paper < .05]),
+            correlation = cor(ours, paper)), day], digits = 3)
+top <- A[day == "D7"][order(q)][1:200][order(-abs(ours))][1:8, Assay]
+knitr::kable(dcast(A[Assay %in% top], Assay ~ day, value.var = "ours", fun.aggregate = mean),
+    digits = 2)
+```
+
+**What you see.**
+
+* Severe cases differ in more and more proteins: about 240 on day 0, 700 on day 3 and 770 on day 7.
+* The paper says 251, 694 and 767. We get exactly these numbers from their table if we count names. Some proteins are in the table more than once: IL6, CXCL8 and TNF are measured in all four panels.
+* Our effects have a correlation of 0.997 or more with theirs.
+* Day 7: SFRP1, PLA2G2A, REG1B and PTN are 7 to 9 times higher in severe cases (2.8 to 3.2 units).
+
+```{r lines, fig.width=9, fig.height=3.4}
+pick <- c("KRT19", "IL6", "CXCL10", "AREG")
+g <- u[Assay %in% pick & Time != "DE", .(NPX = mean(NPX), se = sd(NPX) / sqrt(.N)),
+    .(Assay, Time, severity)]
+ggplot(g, aes(Time, NPX, colour = severity, group = severity)) +
+  geom_line() +
+  geom_errorbar(aes(ymin = NPX - 1.96 * se, ymax = NPX + 1.96 * se), width = .1) +
+  geom_point() +
+  facet_wrap(~Assay, nrow = 1, scales = "free_y") +
+  scale_colour_manual(values = c(blue, orange)) +
+  labs(x = "day in hospital", colour = NULL)
+print(u[Assay %in% "IL6", .N, .(OlinkID, Panel)][, .(OlinkID, Panel, N)])
+sel <- u[Assay == "KRT19" & Time == "D0", .(Person, severity, NPX)]
+sel[, later := Person %in% u[Time == "D7", Person]]
+knitr::kable(sel[, .(people = .N, `KRT19 on day 0` = mean(NPX)),
+        .(severity, `still there on day 7` = later)][order(severity)], digits = 2)
+```
+
+**What you see.**
+
+* **CXCL10** falls in both groups with time. **IL6** rises until day 3 in the severe cases only. **KRT19** is higher in the severe cases from the first day.
+* **Look at the last table before you explain the lines.** The less severe patients who were still in hospital on day 7 had more KRT19 on day 0 (3.02) than those who had left (2.23). So the blue points on day 7 show another, sicker group than those on day 0. The mixed model helps, because it knows who the person is. But it cannot bring back the people who left.
+
+```{r triple}
+w3 <- dcast(u[Assay %in% c("IL6", "CXCL8", "TNF") & Time == "D0"], Person ~ Assay + Panel,
+    value.var = "NPX")
+C3 <- cor(w3[, -1], method = "spearman", use = "pairwise")
+same <- outer(sub("_.*", "", colnames(C3)), sub("_.*", "", colnames(C3)), "==") & upper.tri(C3)
+cat("the same protein in the four panels, Spearman:", round(range(C3[same]), 2), "\n")
+```
+
+**What you see.** IL6, CXCL8 and TNF are measured four times, once in each panel. If the values are good, the four must agree. They do, with correlations of 0.77 to 1. This is a free quality check in each Olink Explore data set.
+
+## Step 7. Would another method see the same?
+
+We join both methods by the UniProt number of the protein, and take one sample per person (day 0).
+
+```{r soma, fig.width=9, fig.height=3.8}
+so <- suppressMessages(as.data.table(read_excel(f_so, 1, .name_repair = "minimal")))
+setnames(so, 1:3, c("Public.ID", "day", "barcode"))
+id <- names(so)[-(1:3)]
+s0 <- unique(so[day == "0"], by = "Public.ID")
+o0 <- dcast(long[Time == "D0"], Public.ID ~ OlinkID, value.var = "NPX", fun.aggregate = mean)
+both <- intersect(s0$Public.ID, o0$Public.ID)
+Ms <- as.matrix(s0[match(both, Public.ID), -(1:3)])
+mode(Ms) <- "numeric"
+Mo <- as.matrix(o0[match(both, Public.ID), -1])
+i1 <- info[!duplicated(OlinkID) & OlinkID %in% colnames(Mo)]
+pr <- rbindlist(lapply(seq_len(nrow(i1)),
+    function(k) {
+      j <- which(id == i1$UniProt[k])
+      if (length(j)) data.table(OlinkID = i1$OlinkID[k], Assay = i1$Assay[k],
+          UniProt = i1$UniProt[k], miss = i1$MissingFreq[k], j = j)
+    }))
+rk <- function(m) apply(m, 2, rank, na.last = "keep")
+Ro <- rk(Mo)
+Rs <- rk(Ms)
+pr[, rho := mapply(function(a, b) cor(Ro[, a], Rs[, b], use = "complete.obs"), OlinkID, j)]
+set.seed(8)
+rnd <- mapply(function(a, b) cor(Ro[, a], Rs[, b], use = "complete.obs"), sample(pr$OlinkID),
+    pr$j)
+cat(length(both), "people;", nrow(pr), "pairs of", uniqueN(pr$UniProt), "proteins\n")
+cat("Spearman: median", round(median(pr$rho), 2), "; middle half",
+    round(quantile(pr$rho, c(.25, .75)), 2), "; pairs above 0.7:",
+    round(100 * mean(pr$rho > .7)), "%; below 0.2:", round(100 * mean(pr$rho < .2)),
+    "%; pairs drawn by chance", round(median(rnd), 2), "\n")
+pr[, detected := cut(100 * miss, c(-1, 5, 50, 100), c("under 5 %", "5 to 50 %", "over 50 %"))]
+knitr::kable(pr[, .(pairs = .N, `median correlation` = median(rho)),
+        .(`under the limit in Olink` = detected)][order(`under the limit in Olink`)],
+    digits = 2)
+h <- ggplot(rbind(pr[, .(rho, what = "same protein")],
+    data.table(rho = rnd, what = "two different proteins")), aes(rho, fill = what)) +
+  geom_histogram(binwidth = .05, boundary = 0, position = "identity", alpha = .6) +
+  scale_fill_manual(values = c(blue, grey), name = NULL) +
+  labs(x = "Spearman correlation, Olink with SomaScan", y = "pairs") +
+  theme(legend.position = "top")
+ex <- pr[Assay %in% c("CRP", "KRT19", "IL6", "CXCL10", "NTproBNP", "TNF", "GDF15", "AREG")]
+knitr::kable(ex[, .(protein = Assay, rho)], digits = 2)
+a <- pr[order(-rho)][1]
+b <- pr[miss < .05][order(abs(rho))][1]
+pt <- rbindlist(lapply(list(a, b),
+      function(q) data.table(what = sprintf("%s, %.2f", q$Assay, q$rho), x = Mo[, q$OlinkID],
+          y = Ms[, q$j])))
+h +
+  ggplot(pt, aes(x, y)) +
+    geom_point(size = .6, colour = blue) +
+    facet_wrap(~what, scales = "free") +
+    labs(x = "Olink, NPX", y = "SomaScan, log2") +
+    plot_layout(widths = c(1, 1.4))
+```
+
+**What you see.**
+
+* The median correlation is 0.48. Pairs that we drew by chance give 0.04. But it depends on the protein: 30 % are above 0.7 and 27 % are below 0.2.
+* The plot looks like Figure 2: two hills. Eldjarn *et al.* found a median of 0.33, and 0.36 for the proteins of this panel.
+* If a protein is mostly under the limit of detection, the correlation is low (0.27). But this explains only a part. BAG3 is nearly always above the limit, and its correlation is 0.
+* **CXCL10 (0.93) and IL6 (0.91) are safe. KRT19 (0.32) is not**, although it is one of the best markers in step 6. This does not say which method is right.
+
+## Step 8. Is the result confirmed?
+
+For each method alone we compare severe and less severe cases on day 0 (rank test).
+
+```{r agree}
+sev <- cl[match(both, Public.ID), .(COVID, severity)]
+k <- sev$COVID == 1
+d_of <- function(M) colMeans(M[k & sev$severity == "severe", ], na.rm = TRUE) - colMeans(
+    M[k & sev$severity != "severe", ], na.rm = TRUE)
+p_of <- function(M) apply(M, 2,
+    function(v) wilcox.test(v[k & sev$severity == "severe"], v[k & sev$severity != "severe"])$p.value)
+eo <- d_of(Mo)
+es <- d_of(Ms)
+qo <- p.adjust(suppressWarnings(p_of(Mo[, unique(pr$OlinkID)])), "BH")
+qs <- p.adjust(suppressWarnings(p_of(Ms[, unique(pr$j)])), "BH")
+names(qs) <- unique(pr$j)
+pr[, `:=`(eo = eo[OlinkID], es = es[j], qo = qo[OlinkID], qs = qs[as.character(j)])]
+pr[, band := cut(rho, c(-1, .2, .5, 1), c("under 0.2", "0.2 to 0.5", "over 0.5"))]
+knitr::kable(pr[,
+        .(pairs = .N, `found with Olink` = sum(qo < .05),
+            `found with both` = sum(qo < .05 & qs < .05 & sign(eo) == sign(es)),
+                                `confirmed, %` = 100 * sum(qo < .05 & qs < .05 & sign(eo) == sign(es)) / sum(qo < .05),
+            `opposite direction, both found` = sum(qo < .05 & qs < .05 & sign(eo) != sign(es))),
+        .(correlation = band)][order(correlation)], digits = 0)
+cat("found and higher in severe patients: Olink", round(100 * pr[qo < .05, mean(eo > 0)]),
+    "%, SomaScan", round(100 * pr[qs < .05, mean(es > 0)]), "%\n")
+Mc <- Mo - apply(Mo, 1, median, na.rm = TRUE)
+ec <- d_of(Mc)[unique(pr$OlinkID)]
+qc <- p.adjust(suppressWarnings(p_of(Mc[, unique(pr$OlinkID)])), "BH")
+cat("Olink after taking away the median of each sample:", sum(qc < .05), "found,",
+    round(100 * mean(ec[qc < .05] > 0)),
+    "% higher; same direction as SomaScan when both find it:",
+    round(100 * pr[qo < .05 & qs < .05, mean(sign(eo) == sign(es))]), "% before,",
+    round(100 * mean(sign(ec[pr$OlinkID]) == sign(pr$es) & qc[pr$OlinkID] < .05 & pr$qs < .05) / mean(qc[pr$OlinkID] < .05 & pr$qs < .05)),
+    "% after\n")
+pr[, spread := apply(Mo, 2, sd, na.rm = TRUE)[OlinkID]]
+pr[,
+    third := cut(spread, quantile(spread, 0:3 / 3), c("small", "middle", "large"),
+        include.lowest = TRUE)]
+knitr::kable(pr[,
+        .(pairs = .N, `typical spread, NPX` = median(spread),
+            `median correlation` = median(rho)), .(`differences between people` = third)][order(`differences between people`)],
+    digits = 2)
+```
+
+**What you see.**
+
+* If the methods agree about people (above 0.5), 48 % of the Olink findings are confirmed. Under 0.2 only 31 % are, and even more pairs point in **opposite directions**.
+* **Something does not fit:** of the proteins that Olink finds, 94 % are higher in severe cases. With SomaScan it is 55 %.
+* A reason is the normalisation. The SomaScan values were scaled so that each sample fits to a reference population (Filbin *et al.*, 2021). NPX is not scaled in this way. If we take away the median of each sample from the Olink values, only 44 % are higher.
+* So severe patients have more of most proteins in the Olink data. Is this biology (damaged cells leak, the kidneys filter less) or a technical effect? The data alone do not say. **But you must know that the normalisation decides about "up" and "down".**
+* The larger the real differences between people, the better the methods agree (0.36, 0.49, 0.64). In healthy people, who differ less, expect lower correlations.
+
+## Pitfalls
+
+* **Forgetting that samples belong to people** (step 4).
+* **A control group with other illnesses** (step 3).
+* **Reading a time line as if the same people were there on each day** (step 6).
+* **Counting a protein more than once**, because it is in several panels (step 6).
+* **Trusting the name of the assay** (step 7).
+* **Comparing results of two methods without asking how each was normalised** (step 8).
+* **Calling a marker a cause.** KRT19 shows that cells die, it does not kill them.
+
+## Checklist for your own data
+
+* [ ] There is a table with people per group and day, and I know why samples are missing.
+* [ ] Age, sex and the important illnesses are in the model.
+* [ ] Repeated samples are handled with a mixed model.
+* [ ] The number of proteins is given without doubles.
+* [ ] Values under the limit of detection are reported for the proteins that I name.
+* [ ] The normalisation is written down (plate control or intensity).
+* [ ] Important proteins were confirmed with a second method.
+
+## Exercises
+
+1. A protein has an NPX of 6.1 in severe cases and 3.6 in the others. How many times more is this?
+2. In step 4, fit KRT19 with and without the person. How does the t value change?
+3. In step 7, keep only proteins that are nearly always above the limit. Is the correlation good now?
+4. In step 3 we blamed heart disease for the difference in NPPB. Is NPPB also higher with heart disease if we look only at people with COVID-19?
+
+<details><summary>Solutions (2 to 4 from running them)</summary>
+
+1. $2^{6.1 - 3.6} = 2^{2.5} = 5.7$ times.
+
+```{r solution}
+x <- merge(u[Assay == "KRT19", .(Person, Time, severity, NPX)], unique(u[, .(Person)]),
+    by = "Person")
+cat("2. KRT19, severe: lm t =",
+    round(summary(lm(NPX ~ Time + severity, x))$coefficients["severitysevere", 3], 1),
+    "lmer t =",
+    round(summary(lmer(NPX ~ Time + severity + (1 | Person), x))$coefficients["severitysevere",
+            4], 1), "\n")
+b <- pr[miss < .05]
+cat("3. pairs with Olink nearly always above the limit:", nrow(b), "median",
+    round(median(b$rho), 2), "\n")
+cat("4. NPPB between people with and without heart disease in COVID only:",
+    round(z[Assay == "NPPB" & COVID == 1, mean(NPX[HEART == 1]) - mean(NPX[HEART == 0])], 2),
+    "\n")
+```
+
+2. Without the person t is 14.6, with the person 12.1. The effect is large, so it stays. A weak effect would be lost.
+3. The median is 0.53 instead of 0.48. So most of the disagreement has other reasons.
+4. Yes, by 2.6 units. So it is the heart disease, and not only the group.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The data, the models, the comparison values | Filbin *et al.* 2021, [10.1016/j.xcrm.2021.100287](https://doi.org/10.1016/j.xcrm.2021.100287) |
+| A large study, Figure 1 | Sun *et al.* 2023, [10.1038/s41586-023-06592-6](https://doi.org/10.1038/s41586-023-06592-6) |
+| Olink and SomaScan, Figure 2 | Eldjarn *et al.* 2023, [10.1038/s41586-023-06563-x](https://doi.org/10.1038/s41586-023-06563-x) |
+| SomaScan | Gold *et al.* 2010, [10.1371/journal.pone.0015004](https://doi.org/10.1371/journal.pone.0015004) |
+| Functions | OlinkAnalyze 5.1.0, [CRAN](https://cran.r-project.org/package=OlinkAnalyze) |
