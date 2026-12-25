@@ -1,0 +1,685 @@
+---
+title: "13b · From a region to a variant and a gene"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A GWAS finds a region, not a cause. On chromosome 1 hundreds of variants near the gene *SORT1* are linked to LDL cholesterol. Which of them does the work? And which gene does it change?
+
+**What you need**
+
+* the image `goldstandard/m13-r:1.0`, built from `modules/13_post_gwas/Dockerfile`;
+* about 5 minutes on four cores and 6 GB of memory;
+* no other files. This document downloads its own data. From the two very large files it takes only the region that we need (8 MB).
+
+```bash
+env/build.sh r                                                # Bioconductor, once
+docker build -t goldstandard/m13-r:1.0 modules/13_post_gwas   # this module
+DATA_RW=1 tools/render.sh m13-r modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd
+```
+
+**How we check the answers**
+
+* for this region the laboratory work was done. Musunuru *et al.* (2010) showed that the variant **rs12740374** creates a binding site for the protein C/EBP and changes how much *SORT1* the liver makes. So we know what the statistics should find;
+* we plant causes on real genotypes and count how often a method finds them;
+* we write each method ourselves and compare it with the packages `susieR` and `coloc`.
+
+## The biology
+
+**Why a region and not a variant.** Neighbouring variants are inherited together (LD, module 12). If one of them changes cholesterol, all its close neighbours look guilty as well. **Fine-mapping** asks how the guilt should be shared among them. The answer is a **credible set**: a short list that contains the cause with a chosen probability, for example 95 %.
+
+**Why a gene is hard to name.** Most variants found by GWAS do not change a protein. Many change how much of a gene is made, and often only in one tissue. Such a variant is called an **eQTL** (expression quantitative trait locus). The gene does not have to be the nearest one.
+
+So we take two studies: one on the trait, one on the expression of genes. If both have a signal in the same region, there are two possible reasons:
+
+![The hypotheses of colocalisation](figures/Giambartolomei2014_fig1.jpg)
+
+**Figure 1. One region, two studies.** Eight variants in a row. Red: association with the expression of a gene. Blue: association with a trait (biomarker). The rows of 0 and 1 show which variant is the cause. **H1 or H2:** only one of the two has a cause here. **H3:** both have a cause, but these are different variants. **H4:** one variant causes both.
+
+**What to take from it:** in H3 and in H4 both studies have a clear signal in the region. An overlap alone says nothing. Only in H4 do the two curves have the same shape. Only then is the gene a good candidate.
+
+*Source: Fig. 1 of Giambartolomei et al. (2014), PLoS Genetics 10:e1004383, [10.1371/journal.pgen.1004383](https://doi.org/10.1371/journal.pgen.1004383). CC BY.*
+
+![A negative and a positive example](figures/Giambartolomei2014_fig2.jpg)
+
+**Figure 2. The same with real data.** Left: LDL cholesterol (A) and the expression of the gene *FRK* (B). Right: total cholesterol (C) and the expression of *SDC1* (D). The colour shows the LD ($r^2$) with the best variant of each panel.
+
+**What to take from it:** on the left the peaks lie about 110,000 letters apart, and the method says "different variants" (PP3 = 99 %). On the right both peaks sit at the same place, and it says "the same variant" (PP4 = 82 %).
+
+*Source: Fig. 2 of Giambartolomei et al. (2014), as above. CC BY.*
+
+![One turned letter gives a false result](figures/Zou2022_fig1.jpg)
+
+**Figure 3. A small mistake with a large effect.** Simulated data. The red triangle is the real cause. For the yellow variant, the study and the LD panel count different letters. A: the test statistics. B: the result of fine-mapping, with a false second set (green) that holds the yellow variant, with a probability of 1. C: each statistic against the value that its neighbours predict. D: the result after the repair.
+
+**What to take from it:** the mistake cannot be seen in A. In C it is easy to see: the yellow point is far from the line. We do this test in step 4.
+
+*Source: Fig. 1 of Zou et al. (2022), PLoS Genetics 18:e1010299, [10.1371/journal.pgen.1010299](https://doi.org/10.1371/journal.pgen.1010299). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 region | LDL results of the region with their LD | Willer *et al.* 2013; Auton *et al.* 2015 |
+| 2 one cause | credible sets by hand, tested with planted causes | Giambartolomei *et al.* 2014 (Bayes factor) |
+| 3 several causes | SuSiE by hand and with `susieR` | Wang *et al.* 2020; Zou *et al.* 2022 |
+| 4 mistakes | wrong LD panel, turned letters | Zou *et al.* 2022 |
+| 5 real data | fine-mapping of LDL at *SORT1* | Musunuru *et al.* 2010 as the truth |
+| 6 which gene? | colocalisation with expression in the liver | Giambartolomei *et al.* 2014; GTEx 2020; Kerimov *et al.* 2021 |
+| 7 how sure? | planted shared and separate causes | |
+
+## The mathematics
+
+**Bayes factor.** For each variant we have an effect with its standard error $s$, and $z$ = effect divided by $s$. How much better does "this variant has an effect" explain the data than "it has none"? If real effects are spread around 0 with variance $W$, then with $r = W/(W+s^2)$
+
+$$ \log \mathrm{BF} = \tfrac{1}{2}\left[\log(1-r) + r z^2\right] $$
+
+**Example** with $W = 0.15^2$ and $s = 0.0025$: $r = 0.9997$. For $z = 5$ we get $\log \mathrm{BF} = 8.40$, a BF of about 4,460. For $z = 4$ it is 3.90, a BF of about 50.
+
+**Posterior inclusion probability (PIP).** If exactly one variant in the region is the cause, and each is equally likely before we look, then
+
+$$ \mathrm{PIP}_j = \frac{\mathrm{BF}_j}{\sum_k \mathrm{BF}_k} $$
+
+If the region has only the two variants of the example, the first has a PIP of $4460/(4460+50) = 0.99$. For a **95 % credible set**, sort the variants by PIP and take the best ones until the sum reaches 0.95.
+
+**SuSiE** (Sum of Single Effects) allows several causes. It writes the effects as a sum of $L$ parts, and each part has exactly one cause. It fits one part to what the other parts leave over, then the next one, and repeats this until nothing changes. Each part gives its own credible set. A set whose variants are not well correlated with each other is thrown away.
+
+**Colocalisation.** Let $a_j$ and $b_j$ be the Bayes factors of variant $j$ in the two studies. The support for each hypothesis is
+
+$$ H_0: 1 \qquad H_1: p_1 \sum_j a_j \qquad H_2: p_2 \sum_j b_j $$
+$$ H_3: p_1 p_2 \sum_{j \neq k} a_j b_k \qquad H_4: p_{12} \sum_j a_j b_j $$
+
+Divide each by the sum of all five, and you get probabilities (PP0 to PP4). $p_1$ and $p_2$ are the chances, before we look, that a variant acts on the first or the second trait (here $10^{-4}$). $p_{12}$ is the chance that it acts on both. The program `coloc` uses $10^{-5}$ if you say nothing. Giambartolomei *et al.* used $10^{-6}$ in the paper. We test both.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+  library(Rsamtools)
+  library(GenomicRanges)
+  library(susieR)
+  library(coloc)
+  library(org.Hs.eg.db)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want, region = NULL) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE))
+    stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    if (is.null(region)) download.file(url, part, mode = "wb", quiet = TRUE)
+    # only this region
+    else {
+      old <- setwd(tempdir())
+      on.exit(setwd(old))
+      con <- gzfile(part, "w")
+      writeLines(scanTabix(TabixFile(url), param = region)[[1]], con)
+      close(con)
+    }
+    file.rename(part, file)
+    have <- unname(tools::md5sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  # for a region: checksum of the text
+  checked <- if (is.null(region)) file else {
+    tmp <- tempfile()
+    con <- gzfile(file)
+    writeLines(readLines(con), tmp)
+    close(con)
+    tmp
+  }
+  have <- unname(tools::sha256sum(checked))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| LDL cholesterol | results of up to 173,000 people for this region | Willer *et al.* 2013 |
+| 1000 Genomes | genotypes of 2,504 people for this region | Auton *et al.* 2015 |
+| expression in the liver | association of each variant with each gene, 208 people | GTEx 2020, computed again in the same way as other studies by the eQTL Catalogue (Kerimov *et al.* 2021) |
+| genes | their positions | UCSC, `ncbiRefSeqSelect` |
+
+LDL and 1000 Genomes use version hg19 of the genome, the expression data use hg38. Within this region the two differ by a fixed number of letters. We check this with the letters of the variants in step 6.
+
+```{r data}
+from <- 109.3e6
+to <- 110.5e6
+shift <- 542622   # the region on genome version hg19; on hg38 all positions are smaller by this number
+kg <- "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/"
+eq <- "https://ftp.ebi.ac.uk/pub/databases/spot/eQTL/sumstats/QTS000015/"
+f_ldl   <- fetch("gwas/Willer2013_LDL-GLGC", "jointGwasMc_LDL.txt.gz",
+    "http://csg.sph.umich.edu/willer/public/lipids2013/jointGwasMc_LDL.txt.gz",
+    "ddf75ed591ffcce8c3e81ae2f4c77f4428cd7dbf4628b24467aa8cf6e85e3dce")
+f_gene  <- fetch("gwas/Willer2013_LDL-GLGC", "ncbiRefSeqSelect_hg19.txt.gz",
+    "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqSelect.txt.gz",
+    "efe060c0c623c9f9286120e251158b9cabf47e3ae91220f1ad77d6c7654a65c9")
+f_panel <- fetch("population_genetics/Auton2015_1000G-phase3-chr22", "samples.panel",
+    paste0(kg, "integrated_call_samples_v3.20130502.ALL.panel"),
+    "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858")
+f_vcf   <- fetch("gwas/SORT1-region_1000G-GTEx", "1000G_chr1_109.3-110.5Mb.vcf.gz",
+    paste0(kg, "ALL.chr1.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"),
+    "a0c6ebc1eb970ff5db9fbdde9e9453a42d8129238b9d70d63a86ba53729fa5d1",
+    GRanges("1", IRanges(from, to)))
+f_liver <- fetch("gwas/SORT1-region_1000G-GTEx", "GTEx_liver_QTD000266.tsv.gz",
+    paste0(eq, "QTD000266/QTD000266.all.tsv.gz"),
+    "c101bac1ea9c2dad2177f6f727bb4dd43305aa7a5c92a742a7531df18fbb403f",
+    GRanges("1", IRanges(from - shift, to - shift)))
+people <- fread(f_panel, select = 1:4, header = TRUE, fill = TRUE)
+setnames(people, c("sample", "pop", "super_pop", "gender"))
+v <- fread(f_vcf, header = FALSE)
+v <- v[nchar(V4) == 1 & nchar(V5) == 1 & !duplicated(V2) & !duplicated(V2, fromLast = TRUE)]
+G <- t(as.matrix(v[, -(1:9)]))
+G <- matrix((substr(G, 1, 1) == "1") + (substr(G, 3, 3) == "1"), nrow(G))
+panel <- v[, .(pos = V2, ref = V4, alt = V5)]
+eur <- people$super_pop == "EUR"
+panel$freq <- colMeans(G[eur, ]) / 2
+ok <- pmin(panel$freq, 1 - panel$freq) >= .01
+G <- G[, ok]
+panel <- panel[ok]
+ldl <- fread(f_ldl)
+setnames(ldl, c("hg18", "hg19", "snp", "a1", "a2", "beta", "se", "n", "p", "freq1kg"))
+ldl[, p := as.numeric(p)]
+ldl <- ldl[grepl("^chr1:", hg19)]
+ldl[, pos := as.integer(sub("chr1:", "", hg19))]
+ldl <- ldl[pos >= from & pos <= to]
+gene <- fread(f_gene, header = FALSE)[V3 == "chr1" & V5 >= from & V5 <= to,
+    .(name = V13, start = V5, end = V6, strand = V4)]
+cat(nrow(panel), "variants of 1000 Genomes in Europeans,", nrow(ldl), "with an LDL result,",
+    nrow(gene), "genes\n")
+```
+
+## Step 1. The region
+
+We bring all results to the same letter as in the 1000 Genomes, and compute the LD in 503 Europeans.
+
+```{r step1}
+d <- merge(ldl, panel, by = "pos")
+d[, `:=`(a1 = toupper(a1), a2 = toupper(a2))]
+d[, side := fifelse(a1 == alt & a2 == ref, 1, fifelse(a1 == ref & a2 == alt, -1, NA_real_))]
+cat("letters do not fit:", sum(is.na(d$side)), "\n")
+d <- d[!is.na(side)]
+d[, z := side * beta / se]
+d[, i := match(pos, panel$pos)]
+std <- function(X) {
+  X <- sweep(X, 2, colMeans(X))
+  sweep(X, 2, pmax(sqrt(colMeans(X^2)), 1e-9), "/")
+}
+ld <- function(who, cols) {
+  X <- std(G[who, cols])
+  crossprod(X) / nrow(X)
+}
+R <- ld(eur, d$i)
+top <- which.max(abs(d$z))
+d[, r2 := R[top, ]^2]
+cat("best variant:", d$snp[top], "z =", round(d$z[top], 1),
+    "; variants tested in more than 150,000 people:", sum(d$n > 150000), "of", nrow(d), "\n")
+print(d[order(-abs(z))][1:8,
+      .(snp, pos, alt, freq = round(freq, 2), z = round(z, 1), n, r2 = round(r2, 2))])
+genes_plot <- function(show = gene) {
+  g <- copy(show)[order(start)]
+  g[, row := rep_len(1:4, .N)]
+  ggplot(g) +
+    geom_segment(aes(start / 1e6, row, xend = end / 1e6, yend = row), linewidth = 2,
+        colour = grey) +
+    geom_text(aes((start + end) / 2e6, row + .45, label = name), size = 2.1) +
+    coord_cartesian(xlim = c(from, to) / 1e6) +
+    theme_void()
+}
+p1 <- ggplot(d, aes(pos / 1e6, z^2 / (2 * log(10)), colour = r2)) +
+  geom_point(size = .9) +
+  scale_colour_viridis_c(direction = -1) +
+  geom_text_repel(data = d[top], aes(label = snp), colour = ink, size = 3) +
+  labs(x = NULL, y = "strength, about -log10 p", colour = "r² with best") +
+  coord_cartesian(xlim = c(from, to) / 1e6)
+p1 / genes_plot() + plot_layout(heights = c(2, 1))
+```
+
+**What you see.**
+
+* A tower of results around 109.82 million. The best variant is **rs12740374**, but five others are nearly as strong ($|z|$ between 34 and 37). Four of them have an $r^2$ of 0.9 or more with it.
+* The variants lie between *CELSR2* and *PSRC1*. *SORT1* is the next gene to the right.
+* Look at `n`: rs7528419 has an $r^2$ of 1.00 with the best variant, but $z$ is only −28.6. It was tested in 115,000 people, the best one in 173,000. **A variant can look weaker only because fewer people were tested.** This will matter in step 5.
+* Most of the 1,040 variants were tested in far fewer people. Only 227 were tested in more than 150,000.
+
+## Step 2. Credible sets, if there is one cause
+
+We plant one cause at a random place, make the GWAS result from the real LD, and build the 95 % set. We do this 300 times for each size of the study.
+
+```{r step2}
+# log Bayes factor of each variant, Wakefield
+abf <- function(z, se, W = .15^2) {
+  r <- W / (W + se^2)
+  .5 * (log(1 - r) + r * z^2)
+}
+pip1 <- function(z, se, W = .15^2) {
+  l <- abf(z, se, W)
+  exp(l - max(l)) / sum(exp(l - max(l)))
+}
+cset <- function(p, level = .95) {
+  o <- order(-p)
+  o[seq_len(which(cumsum(p[o]) >= level)[1])]
+}
+set.seed(1)
+use <- which(pmin(panel$freq, 1 - panel$freq) >= .05)
+Re <- ld(eur, use)
+Ch <- std(G[eur, use])
+ne <- sum(eur)
+noise <- function(k = 1) crossprod(Ch, matrix(rnorm(ne * k), ne)) / sqrt(ne)
+t0 <- Sys.time()
+rows <- list()
+for (N in c(5000, 20000, 100000, 500000)) for (r in 1:300) {
+  c0 <- sample(length(use), 1)
+  b <- .05
+  z <- as.vector(sqrt(N) * b * Re[, c0] + noise())
+  if (max(abs(z)) < 5.45) {
+    rows[[length(rows) + 1]] <- data.table(N, hit = FALSE)
+    next
+  }
+  p <- pip1(z, rep(1 / sqrt(N), length(z)))
+  s <- cset(p)
+  rows[[length(rows) + 1]] <- data.table(N, hit = TRUE, best = which.max(abs(z)) == c0,
+      covered = c0 %in% s, size = length(s), pip = p[c0])
+}
+S2 <- rbindlist(rows, fill = TRUE)
+S2[, N := format(N, big.mark = ",", scientific = FALSE, trim = TRUE)]
+knitr::kable(S2[,
+                .(`studies with a hit, %` = 100 * mean(hit),
+                    `best variant is causal, %` = 100 * mean(best, na.rm = TRUE),
+                    `set contains the cause, %` = 100 * mean(covered, na.rm = TRUE),
+                    `size of the set, median` = as.double(median(size, na.rm = TRUE)),
+                    `sets with one variant, %` = 100 * mean(size == 1, na.rm = TRUE)), by = N],
+    digits = 0)
+cat(round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
+```
+
+**What you see.**
+
+* With 5,000 people the effect is almost never found.
+* **The best variant is often not the cause.** With 20,000 people it is the cause in 40 % of the studies, and even with 500,000 only in 55 %. Some variants are perfect copies of each other, and no number of people can separate them.
+* The credible set keeps its promise: it contains the cause in 98 to 99 % of the studies. (With 5,000 people only a few studies have a hit, so the 80 % is not reliable.)
+* More people make the set smaller: from 8 variants to 2.
+
+## Step 3. Two causes: SuSiE
+
+```{r step3}
+# SuSiE by hand: L single effects. Each one explains what the others leave over.
+susie_small <- function(z, R, N, L = 5, steps = 50, V = rep(50 / N, L)) {
+  J <- length(z)
+  b <- z / sqrt(N)
+  alpha <- matrix(1 / J, L, J)
+  mu <- matrix(0, L, J)
+  for (s in 1:steps) {
+    old <- alpha
+    for (l in 1:L) {
+      rest <- as.vector(b - R %*% (colSums(alpha * mu) - alpha[l, ] * mu[l, ]))
+      zz <- rest * sqrt(N)
+      lbf <- function(v) .5 * (log(1 / (1 + N * v)) + zz^2 * N * v / (1 + N * v))
+      f <- function(lv) {
+        x <- lbf(exp(lv))
+        max(x) + log(mean(exp(x - max(x))))
+      }
+      o <- optimize(f, c(-25, 0), maximum = TRUE)
+      V[l] <- if (o$objective > 0) exp(o$maximum) else 0
+      x <- lbf(V[l])
+      alpha[l, ] <- exp(x - max(x)) / sum(exp(x - max(x)))
+      mu[l, ] <- rest * N * V[l] / (1 + N * V[l])
+    }
+    if (max(abs(alpha - old)) < 1e-4) break
+  }
+  sets <- lapply(which(V > 1e-9), function(l) cset(alpha[l, ]))
+  pure <- sapply(sets, function(s) min(abs(R[s, s])))
+  list(pip = 1 - apply(1 - alpha[V > 1e-9, , drop = FALSE], 2, prod),
+      sets = unique(sets[pure > .5]), steps = s)
+}
+set.seed(2)
+N <- 100000
+rows <- list()
+KEEP <- NULL
+t0 <- Sys.time()
+for (r in 1:60) {
+  c2 <- sample(length(use), 2)
+  b <- c(.05, .04) * sample(c(-1, 1), 2, TRUE)
+  z <- as.vector(sqrt(N) * (Re[, c2] %*% b) + noise())
+  own <- susie_small(z, Re, N)
+  pkg <- susie_rss(z, Re, n = N, L = 5)
+  one <- cset(pip1(z, rep(1 / sqrt(N), length(z))))
+  ps <- pkg$sets$cs
+  rows[[r]] <- data.table(r2 = Re[c2[1], c2[2]]^2, own_sets = length(own$sets),
+      pkg_sets = length(ps), own_found = mean(c2 %in% unlist(own$sets)),
+      pkg_found = mean(c2 %in% unlist(ps)), one_found = mean(c2 %in% one),
+      own_false = sum(!sapply(own$sets, function(s) any(c2 %in% s))),
+      pkg_false = sum(!sapply(ps, function(s) any(c2 %in% s))),
+      pip_cor = cor(own$pip, pkg$pip))
+  if (is.null(KEEP) && length(ps) == 2 && Re[c2[1], c2[2]]^2 < .3) KEEP <- list(z = z,
+      pkg = pkg, c2 = c2)
+}
+S3 <- rbindlist(rows)
+print(S3[,
+            .(`causes in a set, one-cause model` = mean(one_found),
+                `our SuSiE` = mean(own_found), susieR = mean(pkg_found),
+                `sets, ours` = mean(own_sets), `sets, susieR` = mean(pkg_sets),
+                `false sets, ours` = sum(own_false), `false sets, susieR` = sum(pkg_false),
+                `PIP correlation` = median(pip_cor))])
+cat(round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
+x <- data.table(pos = panel$pos[use], z = KEEP$z, pip = KEEP$pkg$pip, set = "none")
+for (k in seq_along(KEEP$pkg$sets$cs)) x$set[KEEP$pkg$sets$cs[[k]]] <- paste("set", k)
+q <- x[KEEP$c2]
+cols <- c(none = grey, `set 1` = blue, `set 2` = orange)
+a <- ggplot(x[order(set != "none")], aes(pos / 1e6, abs(z), colour = set)) +
+  geom_point(size = .8) +
+  geom_point(data = q, shape = 5, size = 4, colour = ink) +
+  scale_colour_manual(values = cols) +
+  labs(x = "chromosome 1, million letters", y = "|z|")
+b <- ggplot(x[order(set != "none")], aes(pos / 1e6, pip, colour = set)) +
+  geom_point(size = .8) +
+  geom_point(data = q, shape = 5, size = 4, colour = ink) +
+  scale_colour_manual(values = cols, guide = "none") +
+  labs(x = "chromosome 1, million letters", y = "PIP")
+a + b
+```
+
+**What you see.**
+
+* With two causes in the region, the model with one cause finds only one of them (47 % of all causes).
+* SuSiE finds 96 %. Our small version gives the same as `susieR` (the PIPs have a correlation of 1.00000).
+* 6 of about 120 sets are false.
+* In the plot the diamonds are the planted causes. On the right the blue cause has a PIP of only 0.05, because about 20 variants are copies of it. **A low PIP does not mean "not the cause". Look at the set, not at single variants.**
+
+## Step 4. What goes wrong with the wrong LD
+
+One planted cause, five ways to get the LD.
+
+```{r step4}
+set.seed(4)
+groups <- list(`Europe, the right one` = eur,
+    `Europe, 100 people` = people$sample %in% sample(people$sample[eur], 100),
+    `East Asia` = people$super_pop == "EAS", Africa = people$super_pop == "AFR")
+poly <- use[Reduce(`&`, lapply(groups, function(g) apply(G[g, use], 2, sd) > 0))]
+k <- match(poly, use)
+Rs <- lapply(groups, function(g) ld(g, poly))
+rows <- list()
+N <- 100000
+t0 <- Sys.time()
+for (r in 1:25) {
+  c1 <- sample(length(k), 1)
+  z <- as.vector(sqrt(N) * .05 * Re[k, k[c1]] + noise()[k])
+  for (g in names(Rs)) {
+    s <- tryCatch(suppressWarnings(susie_rss(z, Rs[[g]], n = N, L = 5)),
+        error = function(e) NULL)
+    lam <- suppressWarnings(estimate_s_rss(z, Rs[[g]], n = N))
+    cs <- s$sets$cs
+    rows[[length(rows) + 1]] <- data.table(panel = g, L = 5, sets = length(cs),
+        found = c1 %in% unlist(cs), false = sum(!sapply(cs, function(x) c1 %in% x)), lam)
+  }
+  f <- which(abs(Rs[[1]][, c1]) > .5 & abs(Rs[[1]][, c1]) < .95)
+  f <- if (length(f)) f[sample.int(length(f), 1)] else sample(length(k), 1)
+  zf <- z
+  zf[f] <- -zf[f]
+  s <- suppressWarnings(susie_rss(zf, Rs[[1]], n = N, L = 5))
+  cs <- s$sets$cs
+  kr <- suppressWarnings(kriging_rss(zf, Rs[[1]], n = N))$conditional_dist
+  rows[[length(rows) + 1]] <- data.table(panel = "one letter turned", L = 5,
+      sets = length(cs), found = c1 %in% unlist(cs),
+      false = sum(!sapply(cs, function(x) c1 %in% x)),
+      lam = suppressWarnings(estimate_s_rss(zf, Rs[[1]], n = N)),
+      flip_in_set = f %in% unlist(cs), flip_seen = kr$logLR[f] > 2 & abs(kr$z[f]) > 2,
+      seen_wrongly = sum(kr$logLR[-f] > 2 & abs(kr$z[-f]) > 2))
+  if (r == 1) KR <- list(kr = kr, f = f)
+}
+S4 <- rbindlist(rows, fill = TRUE)
+knitr::kable(S4[,
+                .(`cause in a set, %` = 100 * mean(found), `sets per study` = mean(sets),
+                    `false sets per study` = mean(false), `lambda, disagreement` = mean(lam)),
+        by = panel], digits = 3)
+print(S4[panel == "one letter turned",
+            .(`turned variant lands in a set, %` = 100 * mean(flip_in_set),
+                `test finds it, %` = 100 * mean(flip_seen),
+                `others marked` = mean(seen_wrongly))])
+cat(round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
+ggplot(KR$kr, aes(condmean, z)) +
+  geom_abline(colour = ink, linewidth = .3) +
+  geom_point(size = .7, colour = grey) +
+  geom_point(data = KR$kr[KR$f, ], colour = orange, size = 3) +
+  labs(x = "z expected from the neighbours", y = "z in the study")
+```
+
+**What you see.**
+
+* With the right LD we get one set per study, and it contains the cause in 96 % of them.
+* With only 100 Europeans, or with people from another part of the world, we get four to five sets per study, and most are false. The cause itself is found less often.
+* **One turned letter among many hundred variants** gives false sets as well, and the turned variant always lands in one of them.
+* The last column measures how badly the statistics and the LD fit ($\lambda$, close to 0 is good). It is 0 for the right panel, and between 0.2 and 0.55 for all the others. So the problem can be seen without knowing the truth.
+* The plot shows one study with a turned letter. The orange point is far from the line. The test of Zou *et al.* found the turned variant in every study, and marked no other one.
+
+## Step 5. LDL cholesterol at *SORT1*
+
+Now the real data. We do not have the genotypes of the 173,000 people, so we use the 503 Europeans. That is a risk, as step 4 showed.
+
+```{r step5}
+full <- which(d$n > 150000 & pmin(d$freq, 1 - d$freq) >= .01)
+cat(length(full), "variants measured in nearly everybody\n")
+lead <- which.max(abs(d$z))
+near <- which(abs(d$pos - d$pos[lead]) < 1.5e5)
+real <- list(`all variants` = near, `well measured only` = intersect(near, full))
+for (w in names(real)) {
+  k <- real[[w]]
+  N <- round(median(d$n[k]))
+  lam <- estimate_s_rss(d$z[k], R[k, k], n = N)
+  cat("\n", w, ":", length(k), "variants, disagreement lambda", signif(lam, 2), "\n")
+  for (L in c(1, 5)) {
+    s <- suppressWarnings(susie_rss(d$z[k], R[k, k], n = N, L = L))
+    cat("  L =", L, ":", length(s$sets$cs), "sets\n")
+    for (cs in s$sets$cs) cat("     ",
+        paste0(d$snp[k][cs], " (", round(s$pip[cs], 2), ")", collapse = ", "), "\n")
+  }
+}
+k <- near[order(-abs(d$z[near]))][1:12]
+print(d[k, .(snp, pos, ref, alt, z = round(z, 1), n, r2 = round(r2, 3))])
+N <- median(d$n[near])
+one <- pip1(d$z[near], d$se[near])
+o <- order(-one)[1:5]
+print(data.table(snp = d$snp[near][o], pip = signif(one[o], 3)))
+```
+
+**What you see.**
+
+* **All variants:** the disagreement is 0.53, as bad as with the wrong population in step 4. With $L = 5$ the program reports three sets with a PIP of 1, all in the same tower. Do not believe them. The reason was visible in step 1: variants were tested in different numbers of people, so their $z$ values do not fit together.
+* **Only variants tested in nearly everybody:** the disagreement falls to 0.07. With one cause, the set has two variants: **rs12740374 with 0.92** and rs660240 with 0.08. The first is the variant that Musunuru *et al.* proved in the laboratory. They also had six variants that could not be told apart in Europeans. In 9,000 African Americans, who have less LD here, rs12740374 alone was the best.
+* With $L = 5$ there are further sets, also here. They may be real second causes. But our panel has only 503 people and the signal is very strong, so small errors in the LD are enough to make them. We do not claim them.
+* The model with one cause needs no LD at all, and it gives the same answer here (last table).
+
+## Step 6. Which gene?
+
+Now the same region in the liver. For each gene we ask: is the LDL variant also the variant that changes the expression?
+
+```{r step6}
+cols <- c("trait", "chromosome", "position", "ref", "alt", "variant", "ma_samples", "maf",
+    "pvalue", "beta", "se", "type", "ac", "an", "r2", "object", "gene_id", "median_tpm",
+    "rsid")
+liver <- fread(f_liver, header = FALSE)
+setnames(liver, cols)
+liver <- liver[type == "SNP"][, pos := position + shift]
+liver <- liver[!duplicated(liver, by = c("trait", "pos"))]
+liver <- merge(liver, panel, by = "pos", suffixes = c("", ".kg"))
+cat("letters agree with 1000 Genomes:", 100 * liver[, mean(ref == ref.kg & alt == alt.kg)],
+    "%\n")
+liver <- liver[ref == ref.kg & alt == alt.kg]
+symbol <- mapIds(org.Hs.eg.db, unique(liver$trait), "SYMBOL", "ENSEMBL")   # names of the genes
+liver[, gene := fcoalesce(unname(symbol[trait]), trait)]
+logsum <- function(x) max(x) + log(sum(exp(x - max(x))))   # log(sum(exp(x))) without overflow
+logdiff <- function(a, b) a + log(pmax(1 - exp(b - a), 1e-300))   # log(exp(a) - exp(b))
+own_coloc <- function(l1, l2, p1 = 1e-4, p2 = 1e-4, p12 = 1e-5) {
+  # l1, l2: log Bayes factors of the variants
+  h <- c(H0 = 0, H1 = log(p1) + logsum(l1), H2 = log(p2) + logsum(l2),
+      H3 = log(p1) + log(p2) + logdiff(logsum(l1) + logsum(l2), logsum(l1 + l2)),
+      H4 = log(p12) + logsum(l1 + l2))
+  exp(h - logsum(h))
+}
+one_gene <- function(g) {
+  m <- merge(d[, .(pos, b1 = side * beta, s1 = se)],
+      liver[gene == g, .(pos, b2 = beta, s2 = se)], by = "pos")
+  if (nrow(m) < 100) return(NULL)
+  own <- own_coloc(abf(m$b1 / m$s1, m$s1), abf(m$b2 / m$s2, m$s2))
+  part <- function(b, s) list(beta = b, varbeta = s^2, type = "quant", sdY = 1,
+      snp = as.character(m$pos))
+  invisible(capture.output(pkg <- suppressWarnings(coloc.abf(part(m$b1, m$s1), part(m$b2, m$s2)))$summary))
+  best2 <- which.max(abs(m$b2 / m$s2))
+  best1 <- which.max(abs(m$b1 / m$s1))
+  data.table(gene = g, `z, its best variant` = (m$b2 / m$s2)[best2],
+      `z, best LDL variant` = (m$b2 / m$s2)[best1],
+      `r2 of the two` = ld(eur, match(m$pos[c(best2, best1)], panel$pos))[1, 2]^2, t(own),
+      `H4, coloc` = pkg[["PP.H4.abf"]])
+}
+CO <- rbindlist(lapply(unique(liver$gene), one_gene))
+cat(nrow(CO), "genes; largest difference between our H4 and coloc:",
+    signif(max(abs(CO$H4 - CO$`H4, coloc`)), 1), "\n")
+knitr::kable(CO[abs(`z, its best variant`) > 4.5][order(-H4, -H3)],
+    digits = c(0, 1, 1, 3, 3, 3, 3, 3, 3, 3))
+```
+
+```{r step6b}
+lead <- d$pos[which.max(abs(d$z))]
+lines <- rbind(d[, .(pos, z, what = "LDL cholesterol")],
+                   liver[gene %in% c("SORT1", "PSRC1", "SYPL2"),
+                       .(pos, z = beta / se, what = paste(gene, "in the liver"))])
+lines[, what := factor(what, unique(what))]
+lines <- merge(lines, d[, .(pos, r2)], by = "pos")
+ggplot(lines[abs(pos - lead) < 4e5], aes(pos / 1e6, abs(z), colour = r2)) +
+  geom_point(size = .6) +
+  geom_vline(xintercept = lead / 1e6, linetype = 2, linewidth = .3) +
+  facet_wrap(~what, ncol = 1, scales = "free_y") +
+  scale_colour_viridis_c(direction = -1) +
+  labs(x = "chromosome 1, million letters", y = "|z|", colour = "r² with\nbest LDL")
+```
+
+**What you see.**
+
+* Our own computation agrees with the package.
+* **Three genes share the variant with LDL: *SORT1*, *PSRC1* and *CELSR2*,** each with a probability of 1.000. For *SORT1* the signal is strongest, and its best variant is again rs12740374. Giambartolomei *et al.* found the same three genes, with a larger liver study (and *PSMA5* in addition, which has no strong signal here).
+* The other genes also have eQTLs, but these are other variants: the $r^2$ with the LDL variant is close to 0. For *SYPL2* the method says "different variants" with a probability of 1.000. This also agrees with the paper. In the plot, the peak of *SYPL2* lies far to the right.
+* *SYPL2* has $z = 5.4$ at the best LDL variant. If you only look this variant up in a list of eQTLs, you will call *SYPL2* a candidate. This would be wrong.
+* **Colocalisation cannot choose among the three genes.** One variant changes all of them. Musunuru *et al.* saw the same: the rare letter raises *SORT1* and *PSRC1* more than 12-fold in the liver. They solved it with experiments in mice: a change of *Sort1* in the liver changed the cholesterol in the blood.
+
+## Step 7. How far can we trust colocalisation?
+
+```{r step7}
+set.seed(7)
+rows <- list()
+N1 <- 170000   # people in the GWAS
+for (r in 1:300) for (world in c("same variant", "two variants, r2 < 0.2", "two variants, r2 0.5 to 0.8")) for (n2 in c(208, 5000)) {
+  c1 <- sample(length(use), 1)
+  r2 <- Re[, c1]^2
+  other <- switch(world, `same variant` = c1, `two variants, r2 < 0.2` = which(r2 < .2),
+      which(r2 > .5 & r2 < .8))
+  if (!length(other)) next
+  c2 <- other[sample.int(length(other), 1)]
+  z1 <- sqrt(N1) * .05 * Re[, c1] + noise()
+  z2 <- sqrt(n2) * sqrt(.1) * Re[, c2] + noise()   # explains 10 % of the expression
+  l1 <- abf(z1, 1 / sqrt(N1))
+  l2 <- abf(z2, 1 / sqrt(n2))
+  for (p12 in c(1e-5, 1e-6)) {
+    h <- own_coloc(l1, l2, p12 = p12)
+    rows[[length(rows) + 1]] <- data.table(world, `people with expression` = n2, p12,
+        H3 = h[["H3"]], H4 = h[["H4"]])
+  }
+}
+S7 <- rbindlist(rows)
+S7 <- S7[,
+    .(`says shared, %` = 100 * mean(H4 > .8), `says different, %` = 100 * mean(H3 > .8),
+        `cannot say, %` = 100 * mean(H4 <= .8 & H3 <= .8)),
+    by = .(world, `people with expression`, p12)]
+S7[, p12 := format(p12)]
+knitr::kable(S7[order(world, `people with expression`)], digits = 0)
+```
+
+**What you see.** "Says shared" means PP4 above 0.8.
+
+In the first world one variant causes both. In the other two there are two separate causes. Each variant explains 10 % of the expression.
+
+* **One shared cause, 208 people:** with $p_{12} = 10^{-5}$ it is found in 89 % of the runs, with $10^{-6}$ only in 40 %. The rest is "cannot say". With 5,000 people it is found in 100 and 82 %.
+* **Two causes with low LD:** the method never says "shared". With 208 people it often cannot decide, with 5,000 it is always right.
+* **Two causes with an $r^2$ of 0.5 to 0.8, 208 people:** with $10^{-5}$ it says "shared" in 30 % of the runs, which is **wrong**. With $10^{-6}$ this falls to 4 %.
+* So a high PP4 from a small expression study can also mean "a close neighbour". At *SORT1* this is unlikely: the best variant is the same one in both studies, and PP4 stays above 0.99 with both values (exercise 4).
+
+## Pitfalls
+
+* **Naming the nearest gene.**
+* **Naming the best variant.** It is often not the cause (step 2).
+* **Using an LD panel of other people, or a small one** (step 4).
+* **Using variants that were tested in very different numbers of people** (step 5).
+* **Looking up the best variant in an eQTL list, and calling it proof** (step 6, *SYPL2*).
+* **Reading a low PP4 as "different variants".** Look at PP3. If PP1 is high, the expression study was just too small.
+* **Forgetting that the cause may not be in the data.** If it was not measured, the credible set names a neighbour (exercise 3).
+
+## Checklist for your own data
+
+- [ ] All letters were compared with the LD panel, and turned ones corrected.
+- [ ] The LD panel fits the people of the GWAS and is large. Best is the LD of the study itself.
+- [ ] The disagreement between $z$ and LD was measured and looked at.
+- [ ] Variants with far fewer people were removed.
+- [ ] The number of causes that was allowed ($L$) is reported.
+- [ ] For colocalisation: PP0 to PP4 are reported, with the values of $p_1$, $p_2$ and $p_{12}$.
+- [ ] The tissue makes sense for the trait.
+- [ ] Both curves were plotted.
+
+## Exercises
+
+1. A region has three variants with Bayes factors of 900, 80 and 20. What are the PIPs? Which variants are in the 95 % set?
+2. In step 5, change $W$ for the model with one cause from $0.15^2$ to $0.05^2$ and $0.5^2$. Does the answer change?
+3. Remove rs12740374 from the data of step 5. What does the method say?
+4. In step 6, use $p_{12} = 10^{-6}$. Which results change?
+
+<details><summary>Solutions (2 to 4 from running them)</summary>
+
+1. The sum is 1,000, so 0.90, 0.08 and 0.02. The first two give 0.98, so the set has two variants. The first alone (0.90) is not enough.
+2. No. The PIP of rs12740374 is 0.921, 0.922 and 0.922. With so many people the prior does not matter.
+3. It names the next variant, rs660240, with a PIP of 0.98. The set has one variant, it looks very sure, and it is wrong. **No statistic can find a variant that is not in the data.** The disagreement stays at 0.07, so this test does not warn us either.
+4. *SORT1*, *PSRC1* and *CELSR2* stay above 0.997, and *SYPL2* stays at 0. Only the unclear genes move. For *GSTM1* the PP4 falls from 0.05 to 0.005 (with $10^{-4}$ it would be 0.34). If the result depends on this number, the data are too weak.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Colocalisation, Figures 1 and 2 | Giambartolomei *et al.* 2014, [10.1371/journal.pgen.1004383](https://doi.org/10.1371/journal.pgen.1004383) |
+| SuSiE | Wang *et al.* 2020, [10.1111/rssb.12388](https://doi.org/10.1111/rssb.12388) |
+| SuSiE from summary results, checks, Figure 3 | Zou *et al.* 2022, [10.1371/journal.pgen.1010299](https://doi.org/10.1371/journal.pgen.1010299) |
+| The proof for rs12740374 | Musunuru *et al.* 2010, [10.1038/nature09266](https://doi.org/10.1038/nature09266) |
+| LDL results | Willer *et al.* 2013, [10.1038/ng.2797](https://doi.org/10.1038/ng.2797) |
+| Expression in tissues | GTEx Consortium 2020, [10.1126/science.aaz1776](https://doi.org/10.1126/science.aaz1776) |
+| eQTL Catalogue | Kerimov *et al.* 2021, [10.1038/s41588-021-00924-w](https://doi.org/10.1038/s41588-021-00924-w) |
+| Genotypes | Auton *et al.* 2015, [10.1038/nature15393](https://doi.org/10.1038/nature15393) |
