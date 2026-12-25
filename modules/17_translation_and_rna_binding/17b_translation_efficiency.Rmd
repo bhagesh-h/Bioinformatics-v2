@@ -1,0 +1,547 @@
+---
+title: "17b · Translation efficiency: which genes are read more, and which less?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A cell can make more of a protein in two ways: it makes more messenger RNA, or it reads each messenger RNA more often. How do we tell the two apart, and how do we test it?
+
+**What you need**
+
+* the image `goldstandard/m17-r:1.0`, built from `modules/17_translation_and_rna_binding/Dockerfile`;
+* about 1 minute on four cores and 12 GB of memory;
+* lesson 17a for the footprints themselves. The lesson downloads its own data (about 170 MB, most of it shared with 17a).
+
+```bash
+env/build.sh r                                                                 # the tools, once
+docker build -t goldstandard/m17-r:1.0 modules/17_translation_and_rna_binding
+DATA_RW=1 tools/render.sh m17-r modules/17_translation_and_rna_binding/17b_translation_efficiency.Rmd
+```
+
+**How we check the answers**
+
+* our counts for yeast are compared with the counts of the authors;
+* the gene GCN4 must be read more in starved cells. The paper reports a sevenfold rise;
+* for human fibroblasts, the authors published their result lists. We must get the same genes;
+* at the end we make data ourselves. There we know the truth for each gene, and can count the mistakes of four methods.
+
+## The biology
+
+Ribosome profiling counts the ribosomes on all messenger RNAs of a gene. RNA sequencing counts the messenger RNAs. The first number divided by the second one is the **translation efficiency**: how many ribosomes sit on one messenger RNA, compared with other genes.
+
+![Classes of regulation](figures/Chothani2019_fig1.jpg)
+
+**Figure 1. How a gene can change.** **A:** RNA sequencing (blue) covers the whole messenger RNA, ribosome profiling (pink) only the part that is read. **B:** a gene with four times more messenger RNA. Each one still carries one ribosome. The efficiency (TE) stays the same. **C:** a gene with the same messenger RNA, but three ribosomes on it. The efficiency rises to three. **D:** all combinations. The small panels show how mRNA (blue), footprints (grey) and efficiency (red) move, and which of them is significant (`sig`). **E:** the same classes in data made by the computer. Each point is a gene.
+
+**What to take from it:** four words are used for the classes.
+
+| class | messenger RNA | efficiency | result |
+|---|---|---|---|
+| **forwarded** | changes | the same | the footprints follow the messenger RNA |
+| **exclusive** | the same | changes | only the reading changes |
+| **buffered** | changes | changes in the other direction | the reading works against the messenger RNA |
+| **intensified** | changes | changes in the same direction | both add up |
+
+*Source: Fig. 1 of Chothani et al. (2019), Current Protocols in Molecular Biology 129:e108, [10.1002/cpmb.108](https://doi.org/10.1002/cpmb.108). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 count | reads in the coding part of each gene | Ingolia *et al.* 2009 |
+| 2 efficiency | footprints divided by messenger RNA | Ingolia *et al.* 2009 |
+| 3 one known gene | GCN4 | Ingolia *et al.* 2009 |
+| 4 test | a model with an interaction | Chothani *et al.* 2019; DESeq2: Love *et al.* 2014 |
+| 5 classes | forwarded, exclusive, buffered, intensified | Chothani *et al.* 2019 |
+| 6 which method is right | data with known truth | our own simulation |
+
+Another program for the same question is Xtail (Xiao *et al.*, 2016). We do not run it here.
+
+## The mathematics
+
+**1. The efficiency.** A gene has $F$ footprints and $M$ pieces of messenger RNA. The samples have $N_F$ and $N_M$ reads in total. Then
+
+$$TE = \frac{F / N_F}{M / N_M}$$
+
+The length of the gene is not needed, because it is the same above and below the line.
+
+**Example (GCN4, second fed sample, step 3):** $F = 117$, $N_F = 2.92$ million, $M = 2075$, $N_M = 3.33$ million. So $TE = 40.1 / 623 = 0.06$. The gene is almost silent.
+
+**2. The change as an interaction.** For the test, all counts of a gene go into one model:
+
+$$\log_2 \mu = \beta_0 + \beta_{\text{donor}} + \beta_{\text{time}}\, t + \beta_{\text{type}}\, r + \beta_{TE}\; t \cdot r$$
+
+$\mu$ is the expected count. $t$ is 0 before and 1 after the treatment. $r$ is 0 for messenger RNA and 1 for footprints. Now we look at the change from before to after:
+
+* messenger RNA ($r = 0$): $\beta_{\text{time}}$
+* footprints ($r = 1$): $\beta_{\text{time}} + \beta_{TE}$
+
+The difference between the two is $\beta_{TE}$. **It is the change of the efficiency, on the log2 scale.** The term $t \cdot r$ is called the **interaction**. The test asks if it is zero.
+
+**3. The noise of a ratio.** A change of the efficiency is made from four counts. Each one brings its own noise. If there were only counting noise, the standard error of the natural logarithm would be about
+
+$$\sqrt{\tfrac{1}{F_1} + \tfrac{1}{M_1} + \tfrac{1}{F_2} + \tfrac{1}{M_2}}$$
+
+**Example (GCN4, first repeat, whole gene, step 3):** $\sqrt{1/61 + 1/750 + 1/110 + 1/460} = 0.17$. This is a factor of $e^{0.17} = 1.19$. The smallest count decides. Real repeats differ more than this, so we need several of them.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(DESeq2)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+green <- "#1baf7a"
+violet <- "#8a5cd1"
+grey <- "#bdbdbd"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE)) stop("cannot write to ", dirname(file),
+              ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    file.rename(part, file)
+    have <- unname(tools::sha256sum(file))
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+sapply(c("DESeq2", "data.table"), function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| yeast, GEO GSE13750 | footprints and messenger RNA; 2 samples from rich food (`fed`), 2 after 20 minutes without amino acids (`starved`) | Ingolia *et al.* 2009 |
+| counts of the authors | two files with counts per gene, to compare | the same |
+| human fibroblasts | tables of counts; cells of 4 donors, before and 24 hours after the signal TGFB1 | Chothani *et al.* 2019, GitHub `SGDDNB/translational_regulation` |
+
+```{r data_yeast}
+folder <- "translation/Ingolia2009_yeast-footprints_GSE13750"
+samples <- list(footprint_fed_1 = c("GSM346111_fp_rich1_chr_best.txt.gz",
+          "4638cd11a2dbf802891a65b7cacb49e91a3a0372f7e28c86faa4b6b78a609c68"),
+      footprint_fed_2 = c("GSM346114_fp_rich2_chr_best.txt.gz",
+          "7d45382169bfc2ee865682f8c8edde2060b1ed215230ab2dc8b8abf6f3b52c52"),
+      footprint_starved_1 = c("GSM346115_fp_noaa1_chr_best.txt.gz",
+          "f72e6625cf2e968f08c3b2b2cec022b86ec667a0c8dd9ae1c9b6894b55058717"),
+      footprint_starved_2 = c("GSM346116_fp_noaa2_chr_best.txt.gz",
+          "eaefcf43a8e707dc1f66faa4d45252d0aef580924cd0aef6490d03a195722576"),
+      mRNA_fed_1 = c("GSM346117_mrna_rich1_chr_best.txt.gz",
+          "655527c173a34a67a3e3c2e72399672406c12506d9aaa06a27b9a38d4aef5f5c"),
+      mRNA_fed_2 = c("GSM346118_mrna_rich2_chr_best.txt.gz",
+          "75731626c843fcfc7759fbe9592b201776381d5fd67748386a171d20eb607f3b"),
+      mRNA_starved_1 = c("GSM346120_mrna_noaa1_chr_best.txt.gz",
+          "53b220741ad2814d7bd4c350477b9198637ed4f8c5ab93e2f36c11860b0cf83d"),
+      mRNA_starved_2 = c("GSM346122_mrna_noaa2_chr_best.txt.gz",
+          "af28824f41f475bac98fe0d5023b026413e037a53b3329668935aa09f34faa2e"))
+gsm <- function(f) sprintf("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM346nnn/%s/suppl/%s",
+    sub("_.*", "", f), f)
+reads_file <- sapply(samples, function(s) fetch(folder, s[1], gsm(s[1]), s[2]))
+f_quant <- c(footprint = fetch(folder, "GSM346114_fp_rich1_quant.txt.gz",
+        gsm("GSM346114_fp_rich1_quant.txt.gz"),
+        "462d9a2d4a035e28c75ebb2bfe09d62e9bed43695b0087fea56c6a7071f5ac53"),
+      mRNA = fetch(folder, "GSM346117_mrna_rich1_quant.txt.gz",
+          gsm("GSM346117_mrna_rich1_quant.txt.gz"),
+          "907ddaf47268ea6f36e2363c74a8c001ba48d1dc34617c1461ad5923e57def5b"))
+ucsc <- "https://hgdownload.soe.ucsc.edu/goldenPath/sacCer2/database/"
+f_genes <- fetch(folder, "sgdGene.txt.gz", paste0(ucsc, "sgdGene.txt.gz"),
+    "a0bb0286f9fc5db03597ddbe971b7c738f9d0d7dd02ec17ffdf73eeda708501b")
+f_names <- fetch(folder, "sgdToName.txt.gz", paste0(ucsc, "sgdToName.txt.gz"),
+    "d7ef2076e03ee3ddbfbce93650236cd2fc55b7f492b167f5a5e5d129afbdc883")
+```
+
+## Step 1. Count the reads of each gene
+
+We leave out the first 15 codons, because ribosomes pile up there (17a, step 3). Two parts of the genome file are shifted by a few letters. We repair this as in 17a.
+
+```{r count}
+genes <- fread(f_genes, select = c(2:4, 7:8, 9:11),
+    col.names = c("id", "chr", "strand", "from", "to", "exons", "starts", "ends"))[chr != "chrM"]
+genes <- fread(f_names, header = FALSE, col.names = c("id", "name"))[genes, on = "id"]
+genes[is.na(name), name := id]
+coding <- function(skip) {
+  # the coding parts of all genes without the first `skip` letters
+  p <- genes[,
+      .(lo = as.integer(strsplit(starts, ",")[[1]]) + 1L,
+          hi = as.integer(strsplit(ends, ",")[[1]])), by = .(id, chr, strand)]
+  p[strand == "+", lo := fifelse(lo == min(lo), lo + skip, lo), by = id]
+  p[strand == "-", hi := fifelse(hi == max(hi), hi - skip, hi), by = id]
+  setkey(p[hi > lo], chr, strand, lo, hi)
+}
+read_sample <- function(file) {
+  x <- fread(cmd = paste("zcat", file, "| grep -v '^#'"), blank.lines.skip = TRUE,
+      select = c(1:2, 4:7), col.names = c("seq", "n", "chr", "a", "b", "len"))
+  x <- x[!(duplicated(seq) | duplicated(seq, fromLast = TRUE))]   # only reads with one place
+  x[, `:=`(strand = fifelse(a < b, "+", "-"), mid = as.integer(round((a + b) / 2)))]
+  x[chr == "chrIV" & a > 383299, mid := mid + 1L]   # the repair from lesson 17a
+  x[chr == "chrX" & a > 599595, mid := mid - 3L]
+  x[, .(n = sum(n)), by = .(chr, strand, mid)][, mid2 := mid]
+}
+reads <- lapply(reads_file, read_sample)
+count_all <- function(parts) {
+  one <- function(x) foverlaps(x, parts, by.x = c("chr", "strand", "mid", "mid2"),
+      nomatch = 0)[, .(n = sum(n)), by = id]
+  w <- dcast(rbindlist(lapply(reads, one), idcol = "sample"), id ~ sample, value.var = "n",
+      fill = 0)
+  as.matrix(w[, -1], rownames.value = w$id)
+}
+parts <- coding(45L)   # 45 letters = 15 codons
+size <- parts[, .(size = sum(hi - lo + 1)), by = id]
+Y <- count_all(parts)
+cat(nrow(Y), "genes, reads per sample in millions:\n")
+print(round(colSums(Y) / 1e6, 2))
+theirs <- lapply(f_quant, function(f) fread(cmd = paste("zcat", f)))
+agree <- function(col, q) {
+  k <- intersect(rownames(Y), q$yorf[q$count > 50])
+  cor(log2(Y[k, col] + 1), log2(q$count[match(k, q$yorf)] + 1))
+}
+round(sapply(theirs, function(q) sapply(colnames(Y), agree, q)), 3)
+```
+
+**What you see.** The first table has the reads per sample in millions. The second one compares our counts with two files of the authors (correlation of the logarithms, for genes with more than 50 reads). Our counts for `mRNA_fed_1` fit their messenger RNA file with 0.996. Their footprint file has `rich1` in its name, but it fits our second fed sample best, with 0.986. **So our counting works.** It also shows: a file name is not a proof. A short comparison is.
+
+## Step 2. The efficiency of each gene
+
+```{r te, fig.width=8, fig.height=3.2}
+rpk <- Y / (size$size[match(rownames(Y), size$id)] / 1e3)
+rpkm <- t(t(rpk) / colSums(Y)) * 1e6
+ok <- rowSums(Y >= 30) == 8
+te <- log2(rpkm[, 1:4]) - log2(rpkm[, 5:8])   # footprints / mRNA
+colnames(te) <- sub("footprint_", "", colnames(te))
+cat(sum(ok), "genes with at least 30 reads in each sample\n")
+print(round(cor(te[ok, ]), 2))
+fed <- rowMeans(te[ok, 1:2])
+cat("translation efficiency of fed cells: 1 % of the genes below",
+    round(2^quantile(fed, 0.01), 2), ", 99 % below", round(2^quantile(fed, 0.99), 2),
+    ", ratio", round(2^diff(quantile(fed, c(0.01, 0.99)))), "; lowest to highest",
+    round(2^diff(range(fed))), "\n")
+gn <- setNames(genes$name, genes$id)
+fed_cells <- data.table(mRNA = rowMeans(log2(rpkm[ok, 5:6])),
+    footprints = rowMeans(log2(rpkm[ok, 1:2])), te = fed)
+a <- ggplot(fed_cells, aes(mRNA, footprints)) +
+  geom_point(size = 0.4, colour = blue, alpha = 0.5) +
+  geom_abline(colour = ink) +
+  labs(x = "mRNA, log2 RPKM", y = "footprints, log2 RPKM",
+      title = "A  Fed cells, one point = one gene")
+b <- ggplot(fed_cells, aes(te)) +
+  geom_histogram(binwidth = 0.25, fill = blue, colour = "white") +
+  labs(x = "translation efficiency, log2", y = "genes",
+      title = "B  Footprints divided by mRNA")
+a + b
+```
+
+**What you see.** The table has the correlation of the efficiency between samples. Repeats agree with 0.88 (fed) and 0.91 (starved).
+
+**A:** genes with more messenger RNA have more footprints. But around the line there is a wide band. **B:** the width of this band. The middle 98 % of the genes cover a factor of 29. From the lowest to the highest gene it is a factor of 244. The paper reports a range of roughly 100. The value depends on where one cuts the ends.
+
+**A gene with much messenger RNA does not have to make much protein.**
+
+## Step 3. One known gene: GCN4
+
+GCN4 is kept silent in fed cells and is read when amino acids are missing (17a, step 5).
+
+```{r gcn4}
+id <- genes[name == "GCN4"]$id
+lib <- colSums(Y)
+whole <- count_all(coding(0L))
+change <- function(counts) {
+  d <- counts[id, ] / lib
+  efficiency <- (d[3:4] / d[7:8]) / (d[1:2] / d[5:6])
+  m <- function(p) mean(d[p])
+  c(mRNA = m(7:8) / m(5:6), footprints = m(3:4) / m(1:2),
+      efficiency = (m(3:4) / m(7:8)) / (m(1:2) / m(5:6)),
+      `efficiency, repeat 1` = efficiency[[1]], `efficiency, repeat 2` = efficiency[[2]])
+}
+rbind(`whole gene` = whole[id, ], `without 15 codons` = Y[id, ])
+round(rbind(`whole gene` = change(whole), `without 15 codons` = change(Y)), 1)
+```
+
+**What you see.** The first table has the raw counts. In the second one, each number is starved divided by fed. The messenger RNA of GCN4 stays almost the same (0.9). The footprints rise 4.1 times. So the efficiency rises 4.7 times.
+
+The paper says sevenfold. Why do we get less? Look at the last two columns. The first repeat gives 2.7, the second one 8.2. **The two repeats differ by a factor of three.** The seven of the paper lies between them. The direction is certain, the exact number is not. The first codons also matter: without them we get 3.6, because in the starved cells many ribosomes sit at the start of the gene.
+
+## Step 4. Test all genes
+
+Now we use DESeq2 (see module 14) with the interaction from the mathematics part. The two kinds of data get their own size factors, because they are different experiments.
+
+```{r yeast_test, fig.width=8, fig.height=4}
+col <- data.frame(type = factor(sub("_.*", "", colnames(Y)), c("mRNA", "footprint")),
+    food = factor(sub(".*_(.*)_.*", "\\1", colnames(Y)), c("fed", "starved")))
+dds <- DESeqDataSetFromMatrix(Y[rowSums(Y) >= 40, ], col, ~ type + food + type:food)
+sizeFactors(dds) <- 1
+for (t in levels(col$type)) sizeFactors(dds)[col$type == t] <- estimateSizeFactorsForMatrix(counts(dds)[, col$type == t])
+dds <- DESeq(dds, quiet = TRUE)
+ry <- as.data.table(as.data.frame(results(dds, name = "typefootprint.foodstarved")),
+    keep.rownames = "id")
+ry[, `:=`(gene = gn[id], mRNA = results(dds, name = "food_starved_vs_fed")$log2FoldChange)]
+ry[, footprints := mRNA + log2FoldChange]
+cat(sum(ry$padj < 0.05, na.rm = TRUE), "of", sum(!is.na(ry$padj)),
+    "genes change their efficiency\n")
+ry[order(pvalue)][1:10,
+    .(gene, mRNA = round(mRNA, 2), footprints = round(footprints, 2),
+        efficiency = round(log2FoldChange, 2), padj = format(padj, digits = 2))]
+ry[gene == "GCN4",
+    .(gene, times = round(2^log2FoldChange, 1), rank = match(id, ry[order(pvalue)]$id), padj)]
+rp <- grepl("^RP[LS][0-9]", ry$gene)
+cat(sum(rp), "ribosomal protein genes, middle change (log2): mRNA",
+    round(median(ry$mRNA[rp]), 2), ", footprints", round(median(ry$footprints[rp]), 2),
+    ", efficiency", round(median(ry$log2FoldChange[rp]), 2), "\n")
+ry[,
+    group := fcase(rp, "ribosomal protein gene", !is.na(padj) & padj < 0.05,
+        "efficiency changes", default = "other gene")]
+ry[, group := factor(group, c("other gene", "efficiency changes", "ribosomal protein gene"))]
+ggplot(ry[!is.na(padj)][order(group)], aes(mRNA, footprints, colour = group)) +
+  geom_point(size = 0.7) +
+  geom_abline(colour = ink) +
+  scale_colour_manual(values = c(grey, orange, blue), name = NULL) +
+  geom_point(data = ry[gene == "GCN4"], colour = ink, size = 2) +
+  annotate("label", x = -2.2, y = 4.6, label = "GCN4", size = 3.2) +
+  annotate("segment", x = -2, y = 4.15, xend = ry[gene == "GCN4"]$mRNA - 0.05,
+      yend = ry[gene == "GCN4"]$footprints + 0.15, colour = ink) +
+  labs(x = "change of mRNA, log2", y = "change of footprints, log2") +
+  theme(legend.position = "top")
+```
+
+**What you see.** 175 of 5,448 genes change their efficiency. GCN4 is one of them. It has rank 46, so it is not at the top of the list. The paper says that one third of the genes changed. That is a different way of counting. With two repeats, our test is careful and finds only the strong ones.
+
+In the picture, each point is a gene. On the line, footprints follow the messenger RNA. Above the line, the gene is read more than before. The blue points are genes for the proteins of the ribosome. Their messenger RNA falls to less than half (−1.14 on the log2 scale), and the footprints fall with it (−1.11). **So these genes are forwarded.** Only 44 of them are here, partly because yeast has many of these genes twice, and we use only reads with one place.
+
+## Step 5. Repeat a published analysis: fibroblasts and TGFB1
+
+Fibroblasts make connective tissue. The signal TGFB1 switches them on. The authors give the counts, their code and their results.
+
+```{r data_fib}
+f2 <- "translation/Chothani2019_deltaTE-fibroblasts_github"
+raw <- "https://raw.githubusercontent.com/SGDDNB/translational_regulation/5812738bcd4219d1163eda26ece346fd491babf6/"
+want <- c("sample_data/ribo_counts.txt" = "502f7b0f54d117f4409c4d098852455214324b32d8223ae60ddfd04977172b47",
+      "sample_data/rna_counts.txt" = "d128aa3165f757e1322e466897b2bc4ba1989d22b2d5a5313cf06c10fff3df8e",
+      "sample_data/sample_info.txt" = "956f28bcb38870712ac013132b636bb4150c9340d079da17628778431f4cbae9",
+      "sample_data/Results/fold_changes/deltaTE.txt" = "0b7cb11f308308023f03f0c66b3db613dbb4e10f1b4df35680ed8b2f7da67d08",
+      "sample_data/Results/gene_lists/DTEGs.txt" = "5fb93fd2794a50e47f157ea67b3d976cf599456989e9a586314ab099d7294c59")
+fib <- sapply(names(want), function(n) fetch(f2, basename(n), paste0(raw, n), want[[n]]))
+names(fib) <- basename(names(want))
+ribo <- as.matrix(read.delim(fib["ribo_counts.txt"]))
+rna <- as.matrix(read.delim(fib["rna_counts.txt"]))
+who <- read.delim(fib["sample_info.txt"])
+info <- data.frame(type = factor(who$SeqType, c("RNA", "RIBO")),
+    time = factor(ifelse(who$Condition == 1, "before", "after"), c("before", "after")),
+    donor = factor(who$Batch))
+stopifnot(identical(rownames(ribo), rownames(rna)))
+all <- cbind(ribo, rna)
+colnames(all) <- paste(info$type, info$time, info$donor)
+print(table(info$type, info$time))
+cat(nrow(all), "genes,", ncol(all), "samples\n")
+```
+
+```{r fib_test}
+fit <- function(counts, info, design) DESeq(DESeqDataSetFromMatrix(counts, info, design),
+    quiet = TRUE)
+both <- fit(all, info, ~ donor + time + type + time:type)
+te_fib <- results(both, name = "timeafter.typeRIBO")
+pub <- read.delim(fib["deltaTE.txt"])
+k <- !is.na(pub$padj) & !is.na(te_fib$padj)
+listed <- readLines(fib["DTEGs.txt"])
+ours <- rownames(te_fib)[which(te_fib$padj < 0.05)]
+c(`correlation of the changes` = cor(pub$log2FoldChange[k], te_fib$log2FoldChange[k]),
+    `in the published list` = length(listed), `in ours` = length(ours),
+    both = length(intersect(ours, listed)))
+```
+
+**What you see.** The correlation with the published changes is 1. They list 1,009 genes, we find 1,009, and they are the same ones. **The analysis can be repeated exactly.**
+
+Is this number really just a ratio of ratios? We calculate it by hand from the normalised counts.
+
+```{r by_hand}
+nf <- t(t(all) / sizeFactors(both))
+one <- "ENSG00000108821"   # COL1A1, the main collagen of fibroblasts
+g <- rownames(te_fib)[order(te_fib$pvalue)][1:3]
+hand <- function(g) {
+  v <- rowsum(nf[g, ], paste(info$type, info$time)) / 4
+  log2((v["RIBO after", ] / v["RIBO before", ]) / (v["RNA after", ] / v["RNA before", ]))
+}
+data.table(gene = c(g, one), `by hand` = round(sapply(c(g, one), hand), 2),
+    DESeq2 = round(te_fib[c(g, one), "log2FoldChange"], 2),
+    padj = signif(te_fib[c(g, one), "padj"], 2))
+```
+
+**What you see.** By hand and by DESeq2 the numbers are almost the same. The first three genes have the smallest p-values. The last one is the collagen gene COL1A1. Its change is larger (−1.37) than for the others, but it is **not** significant (0.14). The donors differ too much. **A large change is not a proof.**
+
+Now the classes. For this we also test the footprints alone and the messenger RNA alone.
+
+```{r classes, fig.width=6.5, fig.height=4.5}
+r_ribo <- results(fit(ribo, info[info$type == "RIBO", ], ~ donor + time),
+    name = "time_after_vs_before")
+r_rna <- results(fit(rna, info[info$type == "RNA", ], ~ donor + time),
+    name = "time_after_vs_before")
+yes <- function(r) !is.na(r$padj) & r$padj < 0.05
+kind <- function(te, ribo, rna) fcase(is.na(te$padj) | is.na(ribo$padj) | is.na(rna$padj),
+    "not tested", yes(te) & yes(rna) & te$log2FoldChange * rna$log2FoldChange > 0 & yes(ribo),
+    "intensified", yes(te) & yes(rna), "buffered", yes(te) & yes(ribo), "exclusive",
+    yes(rna) & yes(ribo), "forwarded", default = "other")
+cl <- data.table(gene = rownames(all), mRNA = r_rna$log2FoldChange,
+    footprints = r_ribo$log2FoldChange, class = kind(te_fib, r_ribo, r_rna))
+print(cl[, .N, by = class][order(-N)])
+pal <- c(forwarded = blue, exclusive = orange, buffered = violet, intensified = green)
+ggplot(cl[class %in% c("other", "not tested")], aes(mRNA, footprints)) +
+  geom_point(size = 0.3, colour = grey) +
+  geom_point(data = cl[!class %in% c("other", "not tested")], aes(colour = class),
+      size = 0.8) +
+  scale_colour_manual(values = pal, name = NULL) +
+  geom_abline() +
+  coord_equal(xlim = c(-4, 5), ylim = c(-4, 5)) +
+  labs(x = "change of mRNA, log2", y = "change of footprints, log2")
+```
+
+**What you see.** 1,041 forwarded and 468 buffered genes. Both numbers are the same as in the published lists. Most changes of the messenger RNA are simply passed on (blue, along the line). The buffered genes (violet) lie near the horizontal zero: the messenger RNA changes, but the number of ribosomes hardly does. The grey points far away from the middle are mostly genes with few reads. About half of all genes are `not tested`, because they have too few reads for at least one of the three tests.
+
+**With RNA sequencing alone, we would report the buffered genes as changed, and never see the exclusive ones.**
+
+## Step 6. Which method makes the fewest mistakes?
+
+Now we make counts for 8,000 genes on the computer. The levels, the donors and the noise are taken from the fibroblasts. But we decide which gene changes. Then we try four methods.
+
+```{r simulate}
+set.seed(1)
+expr <- which(rowMeans(nf) > 10 & !is.na(dispersions(both)))
+pick <- sample(expr, 8000)
+truth <- data.table(class = sample(c("none", "forwarded", "exclusive", "buffered", "intensified"), 8000, TRUE,
+      c(0.70, 0.12, 0.08, 0.06, 0.04)))
+lf <- function(n) sample(c(-1, 1), n, TRUE) * runif(n, 0.6, 2)
+truth[, a := lf(.N)][,
+    `:=`(mRNA = fifelse(class %in% c("none", "exclusive"), 0, a),
+        te = fcase(class == "exclusive", lf(.N), class == "buffered", -a,
+            class == "intensified", a * 0.7, default = 0))]
+cf <- coef(both)[pick, ]
+disp <- dispersions(both)[pick]
+X0 <- model.matrix(~ donor + time + type + time:type, info)
+cf[, "time_after_vs_before"] <- truth$mRNA
+cf[, "timeafter.typeRIBO"] <- truth$te
+mu <- 2^(cf %*% t(X0))
+sim <- matrix(rnbinom(length(mu), mu = mu, size = 1 / disp), nrow(mu),
+    dimnames = list(paste0("g", 1:8000), colnames(all)))
+real <- truth$te != 0
+S1 <- results(fit(sim, info, ~ donor + time + type + time:type), name = "timeafter.typeRIBO")
+S2 <- results(fit(sim, info, ~ time + type + time:type), name = "timeafter.typeRIBO")
+sr <- results(fit(sim[, info$type == "RIBO"], info[info$type == "RIBO", ], ~ donor + time),
+    name = "time_after_vs_before")
+sm <- results(fit(sim[, info$type == "RNA"], info[info$type == "RNA", ], ~ donor + time),
+    name = "time_after_vs_before")
+cpm <- t(t(sim) / colSums(sim)) * 1e6
+ratio <- log2(cpm[, info$type == "RIBO"] + 0.5) - log2(cpm[, info$type == "RNA"] + 0.5)
+after <- info$time[info$type == "RIBO"] == "after"
+rt <- rowMeans(ratio[, after]) - rowMeans(ratio[, !after])
+calls <- list(`interaction, with donor` = yes(S1), `interaction, donor forgotten` = yes(S2),
+    `ratio changes more than 2-fold` = abs(rt) > 1,
+    `footprints significant, mRNA not` = yes(sr) & !yes(sm))
+score <- rbindlist(lapply(calls,
+        function(v) data.table(called = sum(v),
+            `found, % of the real ones` = round(100 * mean(v[real])),
+            `wrong, % of the calls` = round(100 * mean(!real[v])))), idcol = "method")
+score
+```
+
+**What you see.**
+
+* **The interaction with the donor** finds 83 % of the genes with a real change. 5 % of its calls are wrong. This is what we asked for (`padj < 0.05`).
+* **The same model without the donor** finds only 65 %. The differences between the people now look like noise.
+* **The ratio alone** (more than twofold) finds 59 %. Its calls are mostly right here, but it gives no p-value, and it misses all smaller changes.
+* **"The footprints are significant, the messenger RNA is not"** finds 41 %, and 12 % of its calls are wrong.
+
+The last method looks logical and is wrong. Why?
+
+```{r trap}
+v <- calls[["footprints significant, mRNA not"]]
+print(table(`what they really are` = truth$class[v]))
+cat("buffered genes found by this rule:", round(100 * mean(v[truth$class == "buffered"])),
+    "%, by the interaction:", round(100 * mean(calls[[1]][truth$class == "buffered"])), "%\n")
+```
+
+**What you see.** Some of the called genes are really forwarded, or do not change at all. In a forwarded gene both change, but the messenger RNA has just missed the limit of 0.05. **"Not significant" does not mean "no change".** And buffered genes are never found, because there the footprints stay the same. The interaction finds 87 % of them.
+
+## Pitfalls
+
+* **To compare two lists of significant genes.** Test the difference itself, with the interaction.
+* **To forget the donor or the batch.** In these data the donors make about 25 % of the variance (Chothani *et al.*, 2019).
+* **To count footprints outside the coding part.** The messenger RNA must be counted in the same part.
+* **To read the efficiency as an absolute number.** It only compares genes inside one experiment. Exercise 2 shows what this hides.
+* **To believe that more ribosomes always mean more protein.** A slow or stopped ribosome also leaves a footprint.
+
+## Checklist
+
+* [ ] Footprints and messenger RNA come from the same cells.
+* [ ] Both are counted in the coding part, without the first codons.
+* [ ] There are more than two repeats of each kind (exercise 1).
+* [ ] The design has the interaction, and the donor or batch.
+* [ ] The classes come from three tests: footprints, messenger RNA, efficiency.
+* [ ] A known gene behaves as expected.
+
+## Exercises
+
+1. Take only two of the four donors in the simulation. How many real changes are still found?
+2. Suppose that starvation lowers the footprints of **all** genes to one third. Does the test see it?
+3. The messenger RNA of a gene rises fourfold, its footprints twofold. What is the change of the efficiency, and what is the class?
+
+<details><summary>Solutions (1 and 2 from running them)</summary>
+
+```{r ex1}
+w <- fit(sim[, info$donor %in% 1:2], droplevels(info[info$donor %in% 1:2, ]),
+    ~ donor + time + type + time:type)
+v <- yes(results(w, name = "timeafter.typeRIBO"))
+c(`found, %` = round(100 * mean(v[real])), `wrong, %` = round(100 * mean(!real[v])))
+```
+
+1. 64 % instead of 83 %. The share of wrong calls stays about the same. **Few repeats do not make the test wrong, they make it blind.**
+
+```{r ex2}
+global <- Y
+global[, 3:4] <- round(global[, 3:4] / 3)   # every footprint count falls to a third
+g2 <- DESeqDataSetFromMatrix(global[rowSums(global) >= 40, ], col, ~ type + food + type:food)
+sizeFactors(g2) <- 1
+for (t in levels(col$type)) sizeFactors(g2)[col$type == t] <- estimateSizeFactorsForMatrix(counts(g2)[, col$type == t])
+g2 <- DESeq(g2, quiet = TRUE)
+cat("middle change of the efficiency, before:", round(median(ry$log2FoldChange), 2),
+    " after:", round(median(results(g2)$log2FoldChange), 2), "\n")
+```
+
+2. No. The middle change is almost zero before and after. The size factors take the difference away. **Sequencing gives shares, not amounts.** To see a change of all genes, one has to add a known amount of foreign RNA before the sequencing (a spike-in).
+
+3. $2 / 4 = 0.5$, so −1 on the log2 scale. If all is significant, the gene is buffered: the reading works against the messenger RNA.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Yeast data, efficiency, GCN4 | Ingolia *et al.* 2009, [10.1126/science.1168978](https://doi.org/10.1126/science.1168978) |
+| Interaction model, classes, fibroblasts, Figure 1 | Chothani *et al.* 2019, [10.1002/cpmb.108](https://doi.org/10.1002/cpmb.108) |
+| DESeq2 | Love *et al.* 2014, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8) |
+| Xtail | Xiao *et al.* 2016, [10.1038/ncomms11194](https://doi.org/10.1038/ncomms11194) |
