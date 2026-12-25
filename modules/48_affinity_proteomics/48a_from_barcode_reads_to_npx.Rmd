@@ -1,0 +1,671 @@
+---
+title: "48a · Olink: from barcode reads to NPX"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Olink measures thousands of proteins in one drop of blood plasma. The result is a table with values called NPX. How are these numbers made, and what can go wrong on the way?
+
+**What you need**
+
+* the image `goldstandard/m48-r:1.0`, built from `modules/48_affinity_proteomics/Dockerfile`. It holds Olink's own R package `OlinkAnalyze` 5.1.0;
+* about 2 minutes on one core and 3 GB of memory;
+* no data files. We make the reads ourselves, and the package brings two example runs.
+
+```bash
+env/build.sh r                                                          # Bioconductor, once
+docker build -t goldstandard/m48-r:1.0 modules/48_affinity_proteomics   # this module, with OlinkAnalyze
+tools/render.sh m48-r modules/48_affinity_proteomics/48a_from_barcode_reads_to_npx.Rmd
+```
+
+**How we check the answers**
+
+* we choose the amount of each protein ourselves and hide it in a FASTQ file. At the end we must find it again;
+* we calculate each step by hand and compare it with `OlinkAnalyze`;
+* we add a known shift to a second run and see if the bridge samples remove it.
+
+Part b (`48b_covid_plasma`) uses real plasma of patients with COVID-19.
+
+## The biology
+
+**Why blood plasma?** Plasma contains proteins that belong there, such as hormones and signals of the immune system. It also contains proteins that leak out of damaged tissue. So it can tell something about the whole body.
+
+**Why is it hard?** The most common protein in plasma is more than ten billion times more common than the rarest ones (Wik *et al.*, 2021). A method that sees only the common ones misses the signals.
+
+**The proximity extension assay (PEA).** For each protein there are two antibodies. Each carries a short DNA tail. If both sit on the same protein molecule, the two tails touch and pair. An enzyme (a DNA polymerase) then makes one new piece of DNA. The amount of this DNA tells how much protein there was.
+
+![The proximity extension assay](figures/Lundberg2011_fig1.jpg)
+
+**Figure 1. One protein, two antibodies.** From left to right: two antibodies with DNA tails; both bind the same protein (black ball) and the tails pair; the polymerase fills in the missing part (dashed line); the finished DNA; the DNA is counted, here with a qPCR machine.
+
+**What to take from it:** the protein itself is never counted. The new DNA is counted. It can only be made if two different antibodies are close to each other.
+
+*Source: Figure 1 of Lundberg et al. (2011), Nucleic Acids Research 39:e102, [10.1093/nar/gkr424](https://doi.org/10.1093/nar/gkr424). CC BY-NC.*
+
+**Why two antibodies are better than one.** An antibody sometimes binds a wrong protein (**cross-reaction**). If we measure many proteins in one tube with one antibody each, such errors add up. In PEA a wrong binding gives a signal only if the right partner is next to it.
+
+![Many proteins in one tube](figures/Assarsson2014_fig1.jpg)
+
+**Figure 2. Many proteins at the same time.** A: antibody pairs for many proteins (here red, green and blue) are mixed with the sample. B: each pair finds its protein. The tails of one colour fit only to each other, and they are extended. C: all DNA pieces are copied together. D: DNA that is not needed is removed by an enzyme. E: each colour is measured alone.
+
+**What to take from it:** a red antibody next to a blue one gives no usable product. This is why one drop is enough for many proteins.
+
+*Source: Figure 1 of Assarsson et al. (2014), PLoS ONE 9:e95192, [10.1371/journal.pone.0095192](https://doi.org/10.1371/journal.pone.0095192). CC BY.*
+
+**Reading by sequencing.** In the newer version (Olink Explore) the DNA is not measured with qPCR but sequenced (Wik *et al.*, 2021). Each read carries three codes:
+
+* the **forward barcode**: which protein, from the first antibody;
+* the **reverse barcode**: which protein, from the second antibody;
+* the **sample index**: which sample.
+
+So we only have to count. Rare and common proteins cannot be measured in the same tube, because the common ones would use up all reads. So the sample is diluted in several steps (1:1, 1:10, 1:100, 1:1000), and proteins of similar amount are measured together in one **block**.
+
+**The controls.** Each plate has extra wells and each well has extra assays:
+
+| control | what it is | used for |
+|---|---|---|
+| extension control | an antibody with both tails, always close together, same amount in each well | divide by it, to remove differences between wells |
+| incubation control | antibodies for a protein that humans do not have (GFP), fixed amount | does the binding step work? |
+| amplification control | a finished piece of DNA, fixed amount | does the copying step work? |
+| plate control (3 wells) | a pool of plasma, the same on each plate | set all plates to the same level |
+| negative control (3 wells) | buffer without plasma | background, limit of detection |
+| sample control (2 wells) | another pool of plasma | how well do repeated measurements agree? |
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 plant | barcodes, plates and known amounts | Wik *et al.* 2021 |
+| 2 count | FASTQ to a table of counts | Wik *et al.* 2021 |
+| 3 NPX | extension control, log2, plate control | Wik *et al.* 2021 |
+| 4 check each well | internal controls, number of reads | Wik *et al.* 2021 |
+| 5 limit of detection | what is only background? | `olink_lod` in OlinkAnalyze |
+| 6 repeat | the coefficient of variation | Wik *et al.* 2021 |
+| 7 plan the plates | cases and controls on each plate | Wik *et al.* 2021; `olink_plate_randomizer` |
+| 8 read and check | a file from Olink, outliers | OlinkAnalyze |
+| 9 join two runs | bridge samples | `olink_normalization` in OlinkAnalyze |
+
+**Olink's own programs.** In a real project you do not do steps 2 to 4 yourself. The program **NPX Map** (with windows, or for the command line) reads the FASTQ files of the sequencer and writes a table with counts and NPX. **NPX Signature** does the same for the qPCR machine. Both are on [olink.com/software/download](https://olink.com/software/download), and the page says that you need a licence. So this lesson does not use them. Their output table is what `read_npx()` of the free package `OlinkAnalyze` reads. Here you see what happens inside.
+
+## The mathematics
+
+**NPX** means Normalized Protein eXpression. For protein $i$ in sample $j$:
+
+$$\mathrm{ExtNPX}_{ij} = \log_2 \frac{\mathrm{count}_{ij}}{\mathrm{count\ of\ the\ extension\ control}_j}, \qquad \mathrm{NPX}_{ij} = \mathrm{ExtNPX}_{ij} - \mathrm{median}_{\,\mathrm{plate\ controls}}(\mathrm{ExtNPX}_i)$$
+
+**Example** (IL6 in the first well of our plate 1, see step 3): 2,052 reads for IL6 and 872 for the extension control. $\log_2(2052 / 872) = 1.23$. The three plate controls have 1.08, 0.97 and 1.04, so the median is 1.04. NPX $= 1.23 - 1.04 = 0.19$. The sample has $2^{0.19} = 1.14$ times as much IL6 as the pool of plasma.
+
+**One step of NPX is a factor of two.** NPX 3 against NPX 1 is a factor of $2^{2} = 4$.
+
+**Intensity normalisation** is an extra step for several plates. It sets the median of each protein to the same value on each plate:
+
+$$\mathrm{NPX}^{\mathrm{int}}_{ij} = \mathrm{NPX}_{ij} - \mathrm{median}_{\mathrm{plate}}(\mathrm{NPX}_i) + \mathrm{median}_{\mathrm{all}}(\mathrm{NPX}_i)$$
+
+**Limit of detection (LOD).** From the negative controls (at least 10 wells over all plates):
+
+$$\mathrm{LOD}_i = \mathrm{median}(\mathrm{NPX}_i) + \max(0.2,\; 3 \cdot \mathrm{SD}(\mathrm{NPX}_i))$$
+
+If no negative control has more than 150 reads, a count is used as limit: 150, or two times the largest count of the negative controls, whichever is larger. **Example:** the largest count is 10. $\max(150, 20) = 150$ reads.
+
+**Coefficient of variation (CV).** NPX is a logarithm, so we calculate back. With $s$ as the SD of repeated NPX values:
+
+$$\mathrm{CV} = \sqrt{e^{(s \ln 2)^2} - 1}$$
+
+**Example:** $s = 0.12$ gives $\sqrt{e^{0.0069} - 1} = 0.083$, or 8.3 %.
+
+**Bridge samples.** The same samples are measured in run 1 and in run 2. For each protein:
+
+$$\mathrm{shift}_i = \mathrm{median}_{\,\mathrm{bridge}\ j}(\mathrm{NPX}^{(1)}_{ij} - \mathrm{NPX}^{(2)}_{ij})$$
+
+We add this shift to all values of run 2.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(OlinkAnalyze)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+  library(ggrepel)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+work <- "/work/48_affinity_proteomics"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+```
+
+## Step 1. Plant known amounts
+
+Our small Olink has 20 proteins and 3 internal controls. Each protein gets two barcodes, and each well gets an index. Any two codes differ in at least 3 letters, as in Wik *et al.* (2021).
+
+```{r plan}
+set.seed(48)
+bases <- c("A", "C", "G", "T")
+new_codes <- function(n, len, apart = 3) {
+  keep <- matrix(sample(bases, len, TRUE), 1)
+  while (nrow(keep) < n) {
+    x <- sample(bases, len, TRUE)
+    if (min(colSums(t(keep) != x)) >= apart) keep <- rbind(keep, x)
+  }
+  apply(keep, 1, paste, collapse = "")
+}
+protein <- c("CRP", "IL6", "TNF", "CXCL8", "CXCL10", "IL10", "CCL2", "KRT18", "MB", "TNNI3",
+    "LEP", "GH1", "PRL", "MMP9", "SELE", "EPO", "GDF15", "FGF21", "CD14", "ALB")
+control <- c("Extension control", "Incubation control", "Amplification control")
+assays <- data.table(assay = c(protein, control))
+codes <- new_codes(2 * nrow(assays), 12)
+assays[, `:=`(FBC = codes[1:.N], RBC = codes[.N + 1:.N])]
+wells <- data.table(well = 1:40,
+                        type = rep(
+                            c("SAMPLE", "PLATE_CONTROL", "NEGATIVE_CONTROL", "SAMPLE_CONTROL"),
+                            c(32, 3, 3, 2)))
+wells[, index := new_codes(.N, 12)]
+hyb <- paste(sample(bases, 30, TRUE), collapse = "")
+print(assays[c(1:2, 21:23)])
+cat("letters in one read:", 12 + 30 + 12 + 12, "\n")
+```
+
+**What you see.** A read has 66 letters, as in the paper: forward barcode, a fixed middle part (where the two tails pair), reverse barcode, sample index. The paper does not give the length of each part. We chose 12, 30, 12 and 12.
+
+Now four plates with 32 samples each: half healthy, half ill. We choose the true amount of each protein. Five proteins change in ill people. Then we add everything that disturbs a real experiment.
+
+```{r truth}
+plates <- 4
+D <- CJ(plate = 1:plates, well = 1:40, assay = assays$assay, sorted = FALSE)
+D <- merge(D, wells[, .(well, type)], by = "well")
+D[, id := paste0("P", plate, "_", well)]
+D[type != "SAMPLE",
+    id := paste0(
+        c(PLATE_CONTROL = "PC", NEGATIVE_CONTROL = "NC", SAMPLE_CONTROL = "SC")[type], well,
+        "_P", plate)]
+people <- unique(D[type == "SAMPLE", .(id, plate)])
+people[, group := sample(rep(c("healthy", "ill"), length.out = .N)), by = plate]
+D <- merge(D, people[, .(id, group)], by = "id", all.x = TRUE)
+effect <- c(CRP = 2, IL6 = 1.5, CXCL10 = 1, GDF15 = 0.7, LEP = -0.8)
+glue <- setNames(runif(20, -1.5, 3), protein)
+blank <- setNames(rep(4, 20), protein)
+blank[c("MB", "TNNI3")] <- 150
+glue["EPO"] <- -6
+D[, true := 0]
+D[type == "SAMPLE" & assay %in% protein, true := rnorm(.N, 0, 0.6)]
+D[group == "ill" & assay %in% names(effect), true := true + effect[assay]]
+shift <- CJ(plate = 1:plates, assay = protein)
+shift[, shift := rnorm(.N, 0, 0.5)]
+D <- merge(D, shift, by = c("plate", "assay"), all.x = TRUE)
+D[, volume := exp(rnorm(1, 0, 0.25)), by = id]
+noise <- 0.12
+D[,
+    mu := fifelse(assay %in% protein,
+                          400 * 2^(true + glue[assay] + shift + rnorm(.N, 0, noise)) *                     (type != "NEGATIVE_CONTROL") + blank[assay] * 2^rnorm(
+                              .N, 0, 0.3), 1000 * 2^rnorm(.N, 0, 0.05)) * volume]
+D[id == "P2_7" & assay == "Extension control", mu := mu / 2]
+D[id == "P3_12", mu := mu * 0.1]
+D[, count := rpois(.N, mu)]
+print(D[type == "SAMPLE" & plate == 1 & assay == "IL6"][1:3,
+      .(id, group, true, shift, volume, count)])
+```
+
+**What you see.** For each value we know the truth (`true`). What disturbs it:
+
+* `shift`: each protein is a little stronger or weaker on each plate;
+* `volume`: each well gets a little more or less material;
+* each antibody pair has its own strength (`glue`). EPO has a very weak pair;
+* there is some background even without protein (`blank`), more for MB and TNNI3;
+* two wells are broken: in `P2_7` only half of the extension control was added, and `P3_12` got 10 % of the material.
+
+## Step 2. From FASTQ to counts
+
+We write the reads of plate 1 into a FASTQ file. 2 % of them join two antibodies that do not belong together, and 0.3 % of the letters are wrong.
+
+```{r fastq}
+P1 <- D[plate == 1]
+i <- rep(seq_len(nrow(P1)), P1$count)
+a <- match(P1$assay[i], assays$assay)
+b <- a
+wrong <- runif(length(i)) < 0.02
+b[wrong] <- sample(nrow(assays), sum(wrong), TRUE)
+reads <- paste0(assays$FBC[a], hyb, assays$RBC[b], wells$index[P1$well[i]])
+error <- 0.003
+n_err <- rbinom(length(reads), 66, error)
+for (k in seq_len(max(n_err))) {
+  w <- which(n_err >= k)
+  at <- sample(66, length(w), TRUE)
+  substr(reads[w], at, at) <- sample(bases, length(w), TRUE)
+}
+reads <- sample(reads)
+fq <- file.path(work, "plate1.fastq.gz")
+con <- gzfile(fq, "w")
+writeLines(paste0("@read", seq_along(reads), "\n", reads, "\n+\n", strrep("I", 66)), con)
+close(con)
+cat(length(reads), "reads,", round(file.size(fq) / 1e6, 1), "MB\n")
+cat(readLines(fq, n = 4), sep = "\n")
+```
+
+```{r count}
+s <- fread(cmd = paste("zcat", fq), header = FALSE, sep = "\n")[[1]]
+s <- s[seq(2, length(s), 4)]
+parts <- data.table(FBC = substr(s, 1, 12), RBC = substr(s, 43, 54),
+    index = substr(s, 55, 66))
+nearest <- function(x, codes) {
+  u <- unique(x)
+  M <- do.call(rbind, strsplit(codes, ""))
+  hit <- match(u, codes)
+  for (j in which(is.na(hit))) {
+    d <- rowSums(M != rep(strsplit(u[j], "")[[1]], each = nrow(M)))
+    if (min(d) <= 1) hit[j] <- which.min(d)
+  }
+  hit[match(x, u)]
+}
+count_reads <- function(how) {
+  f <- if (how == "exact") match else nearest
+  r <- parts[, .(f = f(FBC, assays$FBC), r = f(RBC, assays$RBC), w = f(index, wells$index))]
+  known <- r[!is.na(f) & !is.na(r) & !is.na(w)]
+  list(tab = known[f == r, .N, .(assay = assays$assay[f], well = w)],
+             line = data.table(codes = how, reads = nrow(r),
+                 `codes known, %` = 100 * nrow(known) / nrow(r),
+                 `wrong pair, %` = 100 * known[, mean(f != r)], used = known[, sum(f == r)]))
+}
+ex <- count_reads("exact")
+one <- count_reads("one letter wrong allowed")
+knitr::kable(rbind(ex$line, one$line), digits = 1, format.args = list(big.mark = ","))
+cmp <- merge(P1[, .(assay, well, planted = count)], one$tab, by = c("assay", "well"),
+    all.x = TRUE)
+cmp[is.na(N), N := 0]
+cat("correlation of our counts with the planted counts:", round(cor(cmp$planted, cmp$N), 5),
+    "\n")
+cat("largest wrong count if any two codes may pair:",
+        parts[, .(f = match(FBC, assays$FBC), r = match(RBC, assays$RBC))][f != r, .N,
+            .(f, r)][, max(N)], "\n")
+```
+
+**What you see.**
+
+* **Look at the codes, not at the genome.** There is no alignment. Cut the read at fixed places and look up the three codes.
+* If each code must fit exactly, we lose 8 % of the reads. With one wrong letter allowed we lose only 0.1 %. This is safe, because the codes differ in at least 3 letters: a code with one error is still closest to its own.
+* 1.9 % of the reads have two codes that do not belong together. They are thrown away. **This is the second advantage of two antibodies: wrong pairs can be seen and removed.** With one code per read they would be counted.
+* Our counts are the planted ones (correlation 1).
+
+For plates 2 to 4 we use the counts directly, to save time.
+
+## Step 3. From counts to NPX
+
+```{r npx}
+D[plate == 1, count := cmp[.SD, on = c("assay", "well"), N]]
+D[, ext := count[assay == "Extension control"], by = id]
+D[, ExtNPX := log2(pmax(count, 1) / ext)]
+D[, NPX := ExtNPX - median(ExtNPX[type == "PLATE_CONTROL"]), by = .(plate, assay)]
+X <- D[assay %in% protein]
+one_well <- X[id == "P1_1" & assay == "IL6"]
+pc <- X[plate == 1 & type == "PLATE_CONTROL" & assay == "IL6"]
+print(one_well[, .(id, assay, count, ext, ExtNPX, NPX)])
+print(pc[, .(id, count, ext, ExtNPX)])
+S <- X[type == "SAMPLE" & assay != "EPO"]
+S[, base := NPX - true]
+steps <- rbind(S[, .(v = log2(count) - true), .(assay)][, .(step = "log2 of the count", sd = sd(v)),
+          assay],
+      S[, .(v = ExtNPX - true), .(assay)][,
+          .(step = "divided by the extension control", sd = sd(v)), assay],
+      S[, .(v = NPX - true), .(assay)][,
+          .(step = "minus the plate control = NPX", sd = sd(v)), assay])
+knitr::kable(steps[, .(`error, log2 units` = median(sd)), step], digits = 2)
+```
+
+```{r npxplot, fig.width=9, fig.height=3.4}
+g <- D[assay == "IL6" & type == "SAMPLE"]
+L <- rbind(g[, .(plate, true, y = log2(count), step = "log2 of the count")],
+    g[, .(plate, true, y = ExtNPX, step = "after the extension control")],
+    g[, .(plate, true, y = NPX, step = "after the plate control: NPX")])
+L[, step := factor(step, unique(step))]
+ggplot(L, aes(true, y, colour = factor(plate))) +
+  geom_point(size = 1.2) +
+  facet_wrap(~step, scales = "free_y") +
+  scale_colour_manual(values = c(blue, orange, "#1a9f76", ink)) +
+  labs(x = "planted amount of IL6 (log2)", y = NULL, colour = "plate")
+```
+
+**What you see.**
+
+* **Left:** the counts follow the truth, but there is a lot of noise. The error is 0.63 log2 units.
+* **Middle:** the extension control removes the differences between wells (0.45). The plates still differ: each colour has its own line.
+* **Right:** the plate control removes the differences between plates. The error is 0.18.
+* A part of the error stays. It comes from the binding itself and from the plate control, which is measured with noise too.
+
+**NPX says nothing about which protein is more common.** Look at the plate controls:
+
+```{r relative}
+two <- X[type == "PLATE_CONTROL",
+    .(`median count` = as.numeric(median(count)), `median NPX` = median(NPX)), assay]
+knitr::kable(two[assay %in% c("CRP", "IL6", "TNF", "EPO")], digits = 2)
+```
+
+**What you see.** All medians are 0, because we set them to 0. EPO has about 12 reads and IL6 about 2,560. So "NPX of IL6 is 2 and NPX of CRP is 1" does not mean that there is more IL6 than CRP. Compare one protein between samples, never two proteins with each other.
+
+## Step 4. Is each well good?
+
+The incubation and the amplification control have the same amount in each well. So their NPX must be the same everywhere. Wik *et al.* (2021) accept a well if both are within 0.3 of the middle of the plate and if the mean count is at least 500.
+
+```{r wells}
+Q <- D[type == "SAMPLE" & assay != "Extension control"]
+Q[, middle := median(NPX), by = .(plate, assay)]
+W1 <- dcast(Q[assay %in% control], id ~ assay, value.var = c("NPX", "middle"))
+W1 <- data.table(id = W1$id,
+    incubation = W1$`NPX_Incubation control` - W1$`middle_Incubation control`,
+    amplification = W1$`NPX_Amplification control` - W1$`middle_Amplification control`)
+W1 <- merge(W1, Q[assay %in% protein, .(`mean count` = mean(count)), id])
+W1[, warning := abs(incubation) > 0.3 | abs(amplification) > 0.3 | `mean count` < 500]
+knitr::kable(W1[warning == TRUE], digits = 2)
+bad <- W1[warning == TRUE, id]
+S[, bad := id %in% bad]
+knitr::kable(S[, .(`mean error, log2 units` = mean(NPX - true - median(S$NPX - S$true))),
+        .(id = fifelse(bad, id, "all other samples"))], digits = 2)
+```
+
+**What you see.**
+
+* `P2_7` is found: both controls are about 1 too high. The reason is the extension control. We divide by it, and it had only half of its value, so **all** proteins of this well are about one unit too high (0.85).
+* `P3_12` is found by its few reads (149 per protein).
+* `P4_5` gets a warning, but we did nothing to it. It is just chance, and its proteins are fine (error 0.05). A warning says "look here", not "delete".
+
+## Step 5. What is only background?
+
+```{r lod, message=FALSE}
+K <- D[assay %in% c(protein, "Extension control")]
+K[, number := match(assay, assays$assay)]
+E <- tibble::as_tibble(K[,
+      .(SampleID = id, SampleType = type, WellID = as.character(well),
+          PlateID = paste0("Plate", plate), DataAnalysisRefID = "D1",
+          OlinkID = sprintf("OID%05d", 90000 + number), UniProt = sprintf("P%05d", number),
+          Assay = assay,
+          AssayType = fifelse(assay == "Extension control", "ext_ctrl", "assay"),
+          Panel = "Planted", Block = "1", Count = as.integer(count), ExtNPX, NPX,
+          Normalization = "Plate control", PCNormalizedNPX = NPX, AssayQC = "PASS",
+          SampleQC = "PASS")])
+log_e <- check_npx(E)
+lod <- as.data.table(olink_lod(E, check_log = log_e, lod_method = "NCLOD"))
+nc <- X[type == "NEGATIVE_CONTROL"]
+hand <- nc[,
+    .(most = max(count), by_npx = median(NPX) + max(0.2, 3 * sd(NPX)),
+        by_count = max(150, 2 * max(count))), assay]
+pcs <- X[type == "PLATE_CONTROL", .(pc = median(ExtNPX)), .(plate, assay)]
+H <- merge(merge(X, hand, by = "assay"), pcs, by = c("plate", "assay"))
+H[, lod := fifelse(most > 150, by_npx, log2(by_count / ext) - pc)]
+both <- merge(H[, .(SampleID = id, Assay = assay, lod)], lod[, .(SampleID, Assay, LOD)],
+    by = c("SampleID", "Assay"))
+cat("largest difference between our limit and olink_lod:",
+    signif(both[, max(abs(lod - LOD))], 2), "\n")
+print(hand[assay %in% c("CRP", "IL6", "EPO", "MB")])
+low <- H[type == "SAMPLE",
+    .(`median count` = as.numeric(median(count)),
+        `under the limit, %` = 100 * mean(NPX < lod)), assay][order(-`under the limit, %`)]
+knitr::kable(low[1:6], digits = 0)
+```
+
+**What you see.**
+
+* Our limit and `olink_lod()` are the same (difference 0).
+* CRP, IL6 and EPO have almost no reads in the negative controls. For them the limit is 150 reads. MB has up to 253 reads there, so its limit comes from the NPX formula.
+* All EPO values are under the limit. Its antibody pair is too weak. MB has more reads than CD14, but also more background, so 83 % of its values are under the limit.
+* **This is normal in real data too.** In the UK Biobank, 73 % of the proteins had fewer than 30 % of samples under the limit (Sun *et al.*, 2023). So about a quarter had more.
+* Do not delete these values. If a protein is under the limit in all healthy people and above it in the ill ones, this is a result. Report the share for each protein. In the UK Biobank study the values under the limit were kept for the tests.
+
+## Step 6. If we measure again, do we get the same?
+
+```{r cv}
+cv <- function(sd2) 100 * sqrt(exp((log(2)^2) * sd2) - 1)
+rep_ <- X[type == "SAMPLE_CONTROL"]
+intra <- rep_[, .(v = var(NPX)), .(assay, plate)][, .(intra = cv(mean(v))), assay]
+inter <- rep_[, .(inter = cv(var(NPX))), assay]
+V <- merge(intra, inter)
+print(V[order(-intra)][1:3])
+cat("median CV within a plate:", round(median(V$intra), 1), "%, between plates:",
+    round(median(V$inter), 1), "%\n")
+cat("planted noise of", noise, "log2 units is a CV of", round(cv(noise^2), 1), "%\n")
+```
+
+**What you see.** We planted a noise of 8.3 %, and the sample controls show 10 to 11 %. The extension control, the plate control and the counting of few reads add a little. EPO is far worse (40 %), because it has only 12 reads. In the paper the values are 7.8 % within a run and 10.6 % between runs, for values above the limit of detection (Wik *et al.*, 2021).
+
+## Step 7. Plan the plates
+
+What if all healthy people are on plates 1 and 2, and all ill ones on 3 and 4? We try both plans 1,000 times. The true effect is 1.
+
+```{r design}
+design <- function(balanced, n = 32, plates = 4, delta = 1, p_shift = 0.5, runs = 1000) {
+  plate <- rep(1:plates, each = n)
+  out <- replicate(runs,
+      {
+        ill <- if (balanced) rep(rep(0:1, n / 2), plates) else as.integer(plate > plates / 2)
+        y <- rnorm(n * plates, 0, 0.7) + delta * ill + rnorm(plates, 0, p_shift)[plate]
+        z <- y - ave(y, plate, FUN = median) + median(y)
+        c(mean(y[ill == 1]) - mean(y[ill == 0]), mean(z[ill == 1]) - mean(z[ill == 0]))
+      })
+  data.table(plates = if (balanced) "healthy and ill on every plate" else "healthy and ill on different plates",
+      values = c("as measured", "after intensity normalisation"),
+      `mean effect` = rowMeans(out), `spread of the effect` = apply(out, 1, sd))
+}
+set.seed(5)
+knitr::kable(rbind(design(TRUE), design(FALSE)), digits = 2)
+```
+
+**What you see.**
+
+* **Mixed plates:** the mean is right and the spread is small (0.13).
+* **Separate plates, as measured:** right on average, but the spread is four times larger (0.51). In one experiment you cannot tell the illness from the plates.
+* **Separate plates with intensity normalisation: the effect is gone (0.00).** The step sets the median of each plate to the same value, and here the plate **is** the illness. The small spread (0.09) makes this error look trustworthy.
+* So this step is allowed only if the samples were spread over the plates by chance (Wik *et al.*, 2021).
+
+`OlinkAnalyze` can make the plan. All samples of one person should be on the same plate, so that a change over time is not mixed with a plate.
+
+```{r randomise, message=FALSE}
+d1 <- as.data.table(npx_data1)[!grepl("CONTROL", SampleID)]
+man <- tibble::as_tibble(unique(d1[, .(SampleID, SubjectID = Subject, Treatment, Site, Time)]))
+cat(nrow(man), "samples of", length(unique(man$SubjectID)), "people\n")
+r <- olink_plate_randomizer(man, PlateSize = 96, SubjectColumn = "SubjectID", num_ctrl = 8,
+    seed = 1)
+r <- as.data.table(r)
+print(dcast(r, plate ~ Treatment, fun.aggregate = length, value.var = "SampleID"))
+cat("people whose samples are on more than one plate:",
+    r[, uniqueN(plate), SubjectID][, sum(V1 > 1)], "\n")
+```
+
+```{r displayplate, fig.width=9, fig.height=4}
+olink_display_plate_layout(tibble::as_tibble(r), fill.color = "Treatment", PlateSize = 96,
+    num_ctrl = 8)
+```
+
+**What you see.** 156 samples of 52 people. No person is split over two plates. But look at the table: plate 1 has 45 treated samples and 36 untreated ones, plate 2 has 24 and 51. Chance is not always even. Look at the plan before you start, and try another seed if a group is badly spread.
+
+## Step 8. Read a file from Olink and check it
+
+A real file is read with `read_npx("file.parquet")`. The package brings two example runs, `npx_data1` and `npx_data2`. They are not real patients, but they have the real form: one row for each sample and protein.
+
+```{r check, message=FALSE, warning=FALSE}
+log1 <- check_npx(npx_data1)
+log2_ <- check_npx(npx_data2)
+print(log1$sample_id_dups)
+run1 <- clean_npx(npx_data1, check_log = log1)
+run2 <- clean_npx(npx_data2, check_log = log2_)
+cat(nrow(npx_data1), "rows before,", nrow(run1), "after\n")
+warn <- as.data.table(run1)[QC_Warning == "Warning", uniqueN(SampleID)]
+cat("samples with a warning in run 1:", warn, "of", length(unique(run1$SampleID)), "\n")
+```
+
+**What you see.** `check_npx()` found two sample names that occur more than once (the controls). `clean_npx()` removed these rows. This is a small step, but a double name can later join the wrong samples.
+
+```{r qc, message=FALSE, warning=FALSE, fig.width=10, fig.height=4}
+x <- as.data.table(run1)[Panel == "Olink Inflammation"]
+q <- x[, .(IQR = IQR(NPX, na.rm = TRUE), median = median(NPX, na.rm = TRUE)),
+    .(SampleID, QC_Warning)]
+q[, out := abs(IQR - mean(IQR)) > 3 * sd(IQR) | abs(median - mean(median)) > 3 * sd(median)]
+cat("our outliers:", q[out == TRUE, SampleID], "\n")
+p <- olink_qc_plot(tibble::as_tibble(x))
+o <- as.data.table(p$data)
+cat("olink_qc_plot:", unique(o[Outlier == 1, SampleID]), "\n")
+p2 <- olink_pca_plot(tibble::as_tibble(x), color_g = "QC_Warning", quiet = TRUE)
+p + p2[[1]]
+```
+
+**What you see.**
+
+* **Left:** each point is a sample. The height is the spread of its values (IQR), the position from left to right is its median. The dashed lines are 3 standard deviations away from the mean. We calculated the same rule ourselves, and both find the sample `A48`.
+* **Right:** a PCA. No sample is far away from the others, and the samples with a warning (red) lie in the cloud.
+
+## Step 9. Join two runs with bridge samples
+
+NPX is relative to the plate control. If a second run uses another pool of plasma, its values are shifted, and each protein has its own shift. To join the runs, some samples are measured in both. These are the **bridge samples**. We plant an extra shift in run 2 and try to remove it.
+
+```{r bridge, message=FALSE, warning=FALSE}
+bridge <- setdiff(intersect(run1$SampleID, run2$SampleID),
+    c("CONTROL_SAMPLE_AS 1", "CONTROL_SAMPLE_AS 2"))
+cat(length(bridge), "samples were measured in both runs\n")
+set.seed(9)
+ids <- unique(run2$OlinkID)
+planted <- setNames(rnorm(length(ids), 0, 1), ids)
+run2s <- run2
+run2s$NPX <- run2s$NPX + planted[run2s$OlinkID]
+A <- as.data.table(run1)[SampleID %in% bridge, .(SampleID, OlinkID, NPX)]
+B <- as.data.table(run2s)[SampleID %in% bridge, .(SampleID, OlinkID, NPX)]
+W <- merge(A, B, by = c("SampleID", "OlinkID"))
+adj <- W[, .(adj = median(NPX.x - NPX.y)), OlinkID]
+print(W[OlinkID == ids[1]][1:4])
+norm <- as.data.table(olink_normalization(df1 = run1, df2 = run2s, overlapping_samples_df1 = bridge,
+      df1_project_nr = "run1", df2_project_nr = "run2", reference_project = "run1"))
+pk <- unique(norm[Project == "run2", .(OlinkID, Adj_factor)])
+k <- merge(adj, pk, by = "OlinkID")
+cat("largest difference between our factor and olink_normalization:",
+    signif(k[, max(abs(adj - Adj_factor))], 2), "\n")
+un <- merge(A, as.data.table(run2)[SampleID %in% bridge, .(SampleID, OlinkID, NPX)],
+    by = c("SampleID", "OlinkID"))[, .(own = median(NPX.x - NPX.y)), OlinkID]
+k <- merge(k, un, by = "OlinkID")
+k[, back := own - adj]
+cat("planted shift against the shift that we removed: correlation",
+    round(cor(planted[k$OlinkID], k$back), 4), "\n")
+cat("the two runs already differed before we planted anything: median size",
+    round(median(abs(k$own)), 2), "\n")
+```
+
+```{r bridgeplot, fig.width=9, fig.height=3.6}
+pc_of <- function(z) {
+  w <- dcast(z, SampleID + Project ~ OlinkID, value.var = "NPX", fun.aggregate = mean)
+  m <- as.matrix(w[, -(1:2)])
+  m <- m[, colSums(is.na(m)) == 0]
+  p <- prcomp(m, scale. = TRUE)
+  data.table(w[, 1:2], p$x[, 1:2], part = 100 * p$sdev[1]^2 / sum(p$sdev^2))
+}
+before <- rbind(as.data.table(run1)[, .(SampleID, OlinkID, NPX, Project = "run1")],
+    as.data.table(run2s)[, .(SampleID, OlinkID, NPX, Project = "run2")])
+pp <- rbind(pc_of(before)[, when := "before"],
+    pc_of(norm[, .(SampleID, OlinkID, NPX, Project)])[, when := "after"])
+pp[, when := factor(when, c("before", "after"))]
+pp[, isb := SampleID %in% bridge]
+ggplot(pp, aes(PC1, PC2, colour = Project)) +
+  geom_line(data = pp[isb == TRUE], aes(group = SampleID), colour = grey, linewidth = .3) +
+  geom_point(size = 1) +
+  facet_wrap(~when) +
+  scale_colour_manual(values = c(blue, orange)) +
+  labs(colour = NULL)
+```
+
+**What you see.**
+
+* Our factor and the one of `olink_normalization()` are the same.
+* The planted shift is removed (correlation 1).
+* **Left:** before the step, the first axis of the PCA only shows the run. The grey lines join the two measurements of the same sample. **Right:** after the step the runs lie on top of each other, and the lines are gone, because both measurements are at the same place.
+* This is too perfect. In these example data the difference between the runs is the same for each bridge sample. Real measurements have noise. How many bridge samples do we need then?
+
+```{r howmany}
+set.seed(3)
+one <- sqrt(log(1 + 0.165^2)) / log(2)
+hm <- rbindlist(lapply(c(1, 2, 4, 8, 16, 24),
+    function(n) {
+      e <- replicate(4000, median(rnorm(n, 0, one * sqrt(2))))
+      data.table(`bridge samples` = n, `typical error of the factor` = sd(e))
+    }))
+cat("CV of 16.5 % is", round(one, 3), "log2 units\n")
+knitr::kable(hm, digits = 2)
+```
+
+**What you see.** We used the median CV of 16.5 % that Eldjarn *et al.* (2023) found for Olink Explore 3072. With one bridge sample the shift is wrong by about 0.34, with 8 by 0.14, with 16 by 0.10. After 16 it gets better only slowly. Olink recommends 8 to 16 (help page of `olink_bridge_selector`). This function also chooses them: samples with few values under the limit that cover the whole range.
+
+```{r selector, message=FALSE}
+sel <- olink_bridge_selector(run1, sample_missing_freq = 0.1, n = 8)
+knitr::kable(sel, digits = 3)
+```
+
+## Pitfalls
+
+* **Comparing two proteins by their NPX** (step 3).
+* **Healthy and ill people on different plates** (step 7).
+* **Intensity normalisation without spreading the samples by chance** (step 7).
+* **Joining two runs without bridge samples.** The illness and the run cannot be separated afterwards.
+* **Deleting values under the limit without a word** (step 5).
+* **Deleting each sample with a warning without looking** (step 4).
+
+## Checklist for your own data
+
+* [ ] The samples were spread over the plates by chance, and I looked at the plan.
+* [ ] All samples of one person are on the same plate.
+* [ ] I know which normalisation was used (column `Normalization`).
+* [ ] The internal controls were checked for each well.
+* [ ] The share of values under the limit is reported for each protein.
+* [ ] The CV within and between plates is reported.
+* [ ] Runs were joined with 8 or more bridge samples.
+* [ ] The versions of OlinkAnalyze and of the Olink software are written down.
+
+## Exercises
+
+1. A protein has 800 reads, the extension control 500. The three plate controls have ExtNPX values of -0.5, -0.4 and 0.1. What is the NPX?
+2. In step 3, use the mean of the plate controls instead of the median. What changes for the error if one of the three wells is broken (10 times too high)?
+3. In step 9, use only 2 of the 16 bridge samples and add a noise of 0.236 to each value of run 2. How far is the shift from the right one?
+
+<details><summary>Solutions (2 and 3 from running them)</summary>
+
+1. ExtNPX $= \log_2(800/500) = 0.68$. The median of the plate controls is -0.4. NPX $= 0.68 + 0.4 = 1.08$.
+
+```{r solution}
+set.seed(2)
+true_pc <- 0
+wells3 <- matrix(rnorm(3 * 5000, true_pc, noise), 3)
+wells3[1, ] <- wells3[1, ] + log2(10)
+cat("2. mean:", round(mean(abs(colMeans(wells3))), 2), " median:",
+    round(mean(abs(apply(wells3, 2, median))), 2), "\n")
+off <- replicate(500,
+    {
+      two <- sample(bridge, 2)
+      w <- W[SampleID %in% two]
+      a <- w[, .(adj = median(NPX.x - (NPX.y + rnorm(.N, 0, 0.236)))), OlinkID]
+      mean(abs(a$adj - adj$adj[match(a$OlinkID, adj$OlinkID)]))
+    })
+cat("3. mean distance from the right shift:", round(mean(off), 2), "\n")
+```
+
+2. The mean is wrong by 1.11 log2 units, the median by only 0.10. One broken well cannot move the median of three.
+3. 0.13 log2 units on average.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The method, Figure 1 | Lundberg *et al.* 2011, [10.1093/nar/gkr424](https://doi.org/10.1093/nar/gkr424) |
+| Many proteins in one tube, Figure 2 | Assarsson *et al.* 2014, [10.1371/journal.pone.0095192](https://doi.org/10.1371/journal.pone.0095192) |
+| Sequencing, NPX, controls, limits for good wells | Wik *et al.* 2021, [10.1016/j.mcpro.2021.100168](https://doi.org/10.1016/j.mcpro.2021.100168) |
+| Values under the limit in a large study | Sun *et al.* 2023, [10.1038/s41586-023-06592-6](https://doi.org/10.1038/s41586-023-06592-6) |
+| CV of Olink Explore 3072 | Eldjarn *et al.* 2023, [10.1038/s41586-023-06563-x](https://doi.org/10.1038/s41586-023-06563-x) |
+| Functions and their rules | OlinkAnalyze 5.1.0, [CRAN](https://cran.r-project.org/package=OlinkAnalyze) |
