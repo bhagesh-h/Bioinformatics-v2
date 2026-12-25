@@ -1,0 +1,355 @@
+---
+title: "15b · Isoforms, part B: do the shares change?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Two groups of samples. A gene can change its amount, or it can change the mixture of its isoforms. How do we find the second kind of change?
+
+**What you need**
+
+* the image `goldstandard/m15-r:1.0`, built from `modules/15_isoforms_and_splicing/Dockerfile.r`;
+* about two minutes on four cores;
+* the counts from `15a_find_and_count_isoforms.ipynb`, for step 6 only. The other data are part of the Bioconductor package `pasilla`.
+
+```bash
+env/build.sh r                                                                                                       # Bioconductor, once
+docker build -f modules/15_isoforms_and_splicing/Dockerfile.r -t goldstandard/m15-r:1.0 modules/15_isoforms_and_splicing   # this module
+tools/render.sh m15-r modules/15_isoforms_and_splicing/15b_do_the_shares_change.Rmd                                    # run it, write the HTML
+```
+
+**How we check the answer**
+
+* the published result for the gene *Ten-m* (Anders *et al.*, 2012);
+* one test calculated by hand;
+* a comparison in which there is nothing to find;
+* the sequins of part A. Their shares changed by known amounts.
+
+## The biology
+
+The cell decides at every exon: use it or skip it. **Splicing factors** are proteins that take part in this decision. They bind to the RNA near an exon and help or block the splicing machine.
+
+![Splicing factors decide about exon 11 of the insulin receptor](figures/Liu2022splicing_fig4.jpg)
+
+**Figure 1. Proteins that decide about one exon.** Top: a part of the RNA of the insulin receptor gene *INSR* before splicing, with exons 10, 11 and 12. An intron starts with GU (5'ss) and ends with AG (3'ss). U1 and U2 are parts of the splicing machine. U1 sits at the start of the intron, U2 at the branch point (BPS). The green box names four splicing factors that act here. Solid line: exon 11 is skipped, this gives IR-A. Dashed lines: exon 11 is kept, this gives IR-B. Bottom: the two finished messages.
+
+**What to take from it:** if the amount of a splicing factor changes, the share of the isoforms changes in all genes that it controls. The amount of these genes can stay the same.
+
+*Source: Fig. 4 of Liu et al. (2022), Genes 13:401, [10.3390/genes13030401](https://doi.org/10.3390/genes13030401). CC BY.*
+
+One of the four factors is **NOVA1**. The fruit fly has a relative of it, called **pasilla**. Brooks *et al.* knocked pasilla down in fly cells, which means that they lowered its amount, and sequenced the RNA. The authors of DEXSeq used these data to show their method (Anders *et al.*, 2012). We repeat their analysis.
+
+Two kinds of change have to be kept apart:
+
+| | what changes | example |
+|---|---|---|
+| **differential expression** | the amount of the gene | 100 A + 100 B becomes 200 A + 200 B |
+| **differential usage** | the share of its isoforms or exons | 100 A + 100 B becomes 150 A + 50 B |
+
+## The workflow and its sources
+
+![Ways to test isoforms and genes](figures/Love2018_fig1.jpg)
+
+**Figure 2. Which tool for which question.** Salmon counts isoforms, tximport brings the counts into R. Left (DTU, differential transcript usage): DRIMSeq or DEXSeq test whether the shares change, and stageR turns the results into a list of genes and isoforms. Right (DGE, differential gene expression): DESeq2 or edgeR test the amount of the gene, as in module 14. Bold text: the recommended kind of counts for each way.
+
+**What to take from it:** both questions start from the same counts. They need different tests, and different counts: for shares use counts that do not grow with the length of the isoform (`scaledTPM`).
+
+*Source: Fig. 1 of Love et al. (2018), F1000Research 7:952, [10.12688/f1000research.15398.3](https://doi.org/10.12688/f1000research.15398.3). CC BY.*
+
+| Step | Tool | Why this one | Setting that matters | Source |
+|---|---|---|---|---|
+| Count exons | DEXSeq scripts | needs no list of complete isoforms | bins, see below | Anders 2012 |
+| Test exons | DEXSeq | uses replicates | `condition:exon` in the model | Anders 2012 |
+| Test isoforms | DRIMSeq | tests all isoforms of a gene together | filter first | Nowicka 2016, Love 2018 |
+| From genes to isoforms | stageR | controls the errors in both steps | gene first, then isoform | Van den Berge 2017 |
+| Test junctions | rMATS, LeafCutter | sees new exons and introns | not run here | Shen 2014‡, Li 2018 |
+
+## The mathematics
+
+**1. Counting bins.** Exons of different isoforms can overlap. DEXSeq cuts them into pieces so that each piece is either inside an exon or not.
+
+![How exons are cut into bins](figures/Anders2012_fig1.jpg)
+
+**Figure 3. From isoforms to counting bins.** Top three rows (light): three isoforms of an invented gene. Its first exon starts at two different places, and the middle exon is missing in the second isoform. Bottom row (dark): the counting bins. The first exon is cut into two bins at the place where the shorter version starts.
+
+**What to take from it:** we count reads per bin. A read that lies over two bins counts for both.
+
+*Source: Fig. 1 of Anders et al. (2012), Genome Research 22:2008, [10.1101/gr.133744.111](https://doi.org/10.1101/gr.133744.111). CC BY-NC.*
+
+**2. Usage as an interaction.** For one bin we compare two numbers in every sample: reads in **this** bin and reads in the **rest** of the gene. The counts follow a negative binomial distribution, as in module 14. For the expected count $\mu$ we write
+
+$$\log \mu = \underbrace{\text{sample}}_{\text{amount of the gene in this sample}} + \underbrace{\text{exon}}_{\text{this bin or the rest}} + \underbrace{\text{exon} : \text{condition}}_{\text{does the usage change?}}$$
+
+*Example.* Untreated: 50 reads in this bin, 1000 in the rest. Treated: 20 in this bin, 2000 in the rest. The gene doubled. The ratio was 0.05 and is now 0.01. So the usage of this bin fell to one fifth, and this is what the interaction measures: $\log_2(0.01/0.05) = -2.3$. The change of the whole gene goes into the sample term and does no harm.
+
+**3. The test.** We fit the model twice, with and without the last term. $D$ is the difference of the two deviances (how badly each model fits). If nothing changes, $D$ follows a $\chi^2$ distribution with one degree of freedom.
+
+**4. Shares of isoforms: the Dirichlet-multinomial.** DRIMSeq takes the total $n$ of a gene as given and asks how it is divided. If all replicates had exactly the same share $\pi$, the count of an isoform would have the variance $n\pi(1-\pi)$. Real replicates differ, so there is one more number per gene, the **precision** $\gamma$:
+
+$$\text{Var} = n\,\pi\,(1-\pi)\,\frac{n+\gamma}{1+\gamma}$$
+
+*Example.* $n = 1000$ and $\pi = 0.3$. With equal replicates the standard deviation is $\sqrt{210} = 14.5$ reads. With $\gamma = 50$ it is $\sqrt{210 \cdot 1050/51} = 66$ reads. If we forget this, small differences look important.
+
+**5. Two stages.** A gene has several isoforms, so there are several p-values per gene. stageR first asks: does *anything* change in this gene? Only for these genes it asks: which isoform? This controls the share of wrong genes in the final list (Van den Berge *et al.*, 2017).
+
+## Set up
+
+```{r setup, warning=FALSE}
+library(DEXSeq); library(DRIMSeq); library(stageR); library(DESeq2); library(BiocParallel)
+threads <- as.integer(Sys.getenv("THREADS", "4")); BP <- MulticoreParam(threads)
+WORK <- file.path(Sys.getenv("GOLDSTANDARD_WORK", "/work"), "15_isoforms_and_splicing"); DATA <- Sys.getenv("GOLDSTANDARD_DATA", "/data")
+BLUE <- "#257de0"; ORANGE <- "#f47230"; GREY <- "#a8a8a8"
+for (p in c("DEXSeq", "DRIMSeq", "stageR", "DESeq2", "pasilla")) cat(p, as.character(packageVersion(p)), "\n")
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| exon counts of 7 samples | fly cells, 3 with pasilla knocked down, 4 untreated | package `pasilla`, made from GEO GSE18508 |
+| `Dmel.BDGP5.25.62.DEXSeq.chr.gff` | the counting bins | package `pasilla` |
+| isoform counts of the sequins | mixture V1 (3 samples) and V2 (3 samples) | part A |
+
+```{r data, warning=FALSE}
+dir <- system.file("extdata", package = "pasilla")
+s <- read.csv(file.path(dir, "pasilla_sample_annotation.csv")); rownames(s) <- s$file
+s$type <- factor(sub("-", "_", s$type)); s$condition <- factor(s$condition, c("untreated", "treated"))
+s[, c("condition", "type", "total.number.of.reads")]
+```
+
+The samples were sequenced in two ways, single reads and pairs. Both groups have both kinds. We put this into the model, so that it cannot be mistaken for an effect of pasilla.
+
+```{r read, warning=FALSE}
+full    <- ~ sample + exon + type:exon + condition:exon
+reduced <- ~ sample + exon + type:exon
+all <- DEXSeqDataSetFromHTSeq(file.path(dir, paste0(rownames(s), ".txt")), sampleData = s[, c("condition", "type")], design = full,
+                              flattenedfile = file.path(dir, "Dmel.BDGP5.25.62.DEXSeq.chr.gff"))
+x <- all[rowSums(featureCounts(all)) >= 10, ]
+cat(nrow(all), "bins,", nrow(x), "with at least 10 reads, in", length(unique(groupIDs(x))), "genes\n")
+```
+
+## Step 1: test every bin
+
+The order is the same as in DESeq2: size factors, dispersions, test. The last line calculates fold changes of the *usage*.
+
+```{r dexseq}
+x <- estimateSizeFactors(x)
+x <- estimateDispersions(x, formula = full, BPPARAM = BP)
+x <- testForDEU(x, reducedModel = reduced, fullModel = full, BPPARAM = BP)
+x <- estimateExonFoldChanges(x, fitExpToVar = "condition", BPPARAM = BP)
+r <- DEXSeqResults(x); hit <- which(r$padj < .1)
+cat(length(hit), "bins in", length(unique(r$groupID[hit])), "genes at a false discovery rate of 10 %\n")
+```
+
+**What you see.** The paper found 259 bins in 159 genes with the same limit. Today's version of DEXSeq finds more in the same counts. It estimates the dispersions with the code of DESeq2, which came out in 2014. So write down the version of the package, always.
+
+## Step 2: the published example, Ten-m
+
+The gene *Ten-m* (`FBgn0004449`) is Figure 3 of the paper:
+
+![Ten-m in the paper](figures/Anders2012_fig3.jpg)
+
+**Figure 4. The result in the paper.** Top: the fitted values of the model for each bin, red with pasilla knocked down, blue untreated. Middle: the counts of the single samples. Bottom: the gene, with bins as boxes. In bin E004 the red lines lie far below the blue ones. In all other bins they lie together.
+
+**What to take from it:** the gene itself does not change. One exon is used less when pasilla is missing.
+
+*Source: Fig. 3 of Anders et al. (2012), Genome Research 22:2008, [10.1101/gr.133744.111](https://doi.org/10.1101/gr.133744.111). CC BY-NC.*
+
+Now ours:
+
+```{r tenm, fig.width=8, fig.height=5}
+plotDEXSeq(r, "FBgn0004449", fitExpToVar = "condition", norCounts = TRUE, legend = TRUE, cex.axis = 1.1, cex = 1.1, lwd = 2, color = c(ORANGE, BLUE))
+```
+
+```{r tenm-table}
+z <- as.data.frame(r[r$groupID == "FBgn0004449", c("featureID", "exonBaseMean", "log2fold_treated_untreated", "pvalue", "padj")])
+z[c(5:9), ] |> transform(pvalue = signif(pvalue, 2), padj = signif(padj, 2)) |> print(digits = 3, row.names = FALSE)
+```
+
+**What you see.** The same picture. The paper reports p = 2.1e-11 for this bin, we get 1.4e-12. The bin has another name: the paper counts from one end of the gene (E004 of 10), the package from the other end (E007 of 10). The usage falls to about a quarter ($2^{-2.15} = 0.23$).
+
+## Step 3: the same test by hand
+
+One bin, seven samples, two rows per sample. This is an ordinary generalised linear model with the dispersion of DEXSeq.
+
+```{r by-hand}
+i <- which(r$groupID == "FBgn0004449" & r$featureID == "E007"); n <- ncol(x) / 2
+h <- data.frame(count = counts(x)[i, ], sample = factor(rep(1:n, 2)), exon = factor(rep(c("this", "rest"), each = n), c("rest", "this")),
+                condition = rep(s$condition, 2), type = rep(s$type, 2), size = rep(sizeFactors(x)[1:n], 2))
+tapply(h$count / h$size, list(h$exon, h$condition), mean) |> round(1)
+nb <- MASS::negative.binomial(1 / dispersions(x)[i])
+f1 <- glm(count ~ sample + exon + type:exon + condition:exon + offset(log(size)), nb, h)
+f0 <- glm(count ~ sample + exon + type:exon + offset(log(size)), nb, h)
+D <- f0$deviance - f1$deviance
+cat("\nD =", round(D, 2), "  p by hand =", pchisq(D, 1, lower.tail = FALSE), "  p of DEXSeq =", r$pvalue[i], "\n")
+```
+
+**What you see.** The same p-value. In the table at the top, *this* bin falls to one fifth. The *rest* of the gene falls to 0.89, so the usage falls to 0.20/0.89 = 0.23.
+
+## Step 4: a test with nothing to find
+
+We compare untreated with untreated. Every hit is false. The paper did the same with samples 1 and 3 against 2 and 4, and found 8 genes. There are two ways to divide the four samples so that each group has one sample of each type.
+
+```{r null}
+mock <- function(a) {
+  k <- all[, all$condition == "untreated"]; k$condition <- factor(ifelse(k$sample %in% paste0("untreated", a, "fb"), "a", "b")); k$sample <- droplevels(factor(k$sample))
+  k <- estimateSizeFactors(k[rowSums(featureCounts(k)) >= 10, ]); k <- estimateDispersions(k, formula = full, BPPARAM = BP, quiet = TRUE)
+  q <- DEXSeqResults(testForDEU(k, reducedModel = reduced, fullModel = full, BPPARAM = BP)); ok <- which(q$padj < .1)
+  c(`bins tested` = sum(!is.na(q$padj)), `false bins` = length(ok), `false genes` = length(unique(q$groupID[ok])))
+}
+rbind(`1 and 3 against 2 and 4` = mock(c(1, 3)), `1 and 4 against 2 and 3` = mock(c(1, 4))) |> print()
+```
+
+**What you see.** 23 and 76 false genes, against 269 genes in the real comparison. The number depends on how the four samples are divided. So the real list surely holds wrong genes too, and possibly more than the promised 10 %. Treat it as a list of candidates.
+
+## Step 5: amount or usage?
+
+We test the amount of each gene with DESeq2 on the gene counts of the same samples, and compare the two lists.
+
+```{r amount}
+g <- as.matrix(read.delim(file.path(dir, "pasilla_gene_counts.tsv"), row.names = 1)); cd <- s; rownames(cd) <- sub("fb$", "", rownames(cd))
+rg <- DESeq2::results(DESeq(DESeqDataSetFromMatrix(g[, rownames(cd)], cd, ~ type + condition), quiet = TRUE), alpha = .1)
+usage <- unique(r$groupID[hit]); amount <- rownames(rg)[which(rg$padj < .1)]
+tested <- intersect(unique(r$groupID[!is.na(r$padj)]), rownames(rg)[!is.na(rg$padj)])
+table(`usage changes` = tested %in% usage, `amount changes` = tested %in% amount) |> print()
+cat("\npasilla itself (FBgn0261552): amount x", round(2^rg["FBgn0261552", "log2FoldChange"], 2), "\nTen-m (FBgn0004449):          amount x", round(2^rg["FBgn0004449", "log2FoldChange"], 2), "\n")
+```
+
+**What you see**
+
+* **Most genes with a changed usage do not change their amount**: 150 of 244. An analysis of gene counts misses them.
+* Most genes with a changed amount do not change their usage: 1072 of 1166.
+* pasilla itself falls to 27 % of its amount. The knock-down worked. *Ten-m* hardly changes.
+
+**A trap: merged genes.** If two genes overlap, DEXSeq cannot say which gene a read belongs to. It puts both into one entry, with a `+` in the name. If one of the two changes its amount, it looks like a change of usage.
+
+```{r merged}
+o <- r[order(r$pvalue), ]; merged <- grepl("+", r$groupID, fixed = TRUE)
+cat("merged entries: ", round(100 * mean(grepl("+", unique(r$groupID), fixed = TRUE)), 1), "% of all genes,", round(100 * mean(grepl("+", usage, fixed = TRUE)), 1), "% of the hits,", sum(grepl("+", o$groupID[1:10], fixed = TRUE)), "of the 10 best bins\n\n")
+two <- "FBgn0025111+FBgn0003360"; cat(two, "in DEXSeq, bin by bin:\n")
+as.data.frame(r[which(r$groupID == two & r$padj < 1e-10), c("featureID", "log2fold_treated_untreated", "padj")]) |> print(digits = 2, row.names = FALSE)
+cat("\nthe same two genes in DESeq2, one by one:\n"); as.data.frame(rg[strsplit(two, "+", fixed = TRUE)[[1]], c("log2FoldChange", "padj")]) |> print(digits = 3)
+```
+
+**What you see.** Merged entries are rare among all genes (3 %), but 6 of the 10 best bins come from them. In our example DEXSeq reports some bins as strongly up and others as strongly down. The gene counts show why: one gene goes up 7-fold, and its neighbour goes down 9-fold. Two genes that change their amount are enough to explain this. No change of splicing is needed. Look at every merged hit, or leave these genes out.
+
+## Step 6: known changes, the sequins
+
+In part A, salmon counted the isoforms of the sequins in three samples with mixture V1 and three with V2. We know all true shares.
+
+The counts are made from TPM, scaled to the number of reads (`scaledTPM` in Figure 2). Then DRIMSeq filters: every gene needs 10 reads in all six samples. An isoform needs 10 reads and a share of 10 % in at least three samples.
+
+```{r sequins}
+name <- c(paste0("Hct116_", 3:5), paste0("HEYA8_", 1:3)); file <- file.path(WORK, "salmon", name, "quant.sf"); if (!all(file.exists(file))) stop("run 15a_find_and_count_isoforms.ipynb first")
+q <- lapply(file, read.delim); tpm <- sapply(q, `[[`, "TPM"); dimnames(tpm) <- list(q[[1]]$Name, name)
+cts <- sweep(tpm, 2, sapply(q, function(z) sum(z$NumReads)) / colSums(tpm), "*"); gene <- sub("_[0-9]+$", "", rownames(cts))
+known <- as.data.frame(readRDS(file.path(DATA, "isoforms/Chen2025_SG-NEx-sequins/data/spike_in.rds")))
+share <- function(v) v / ave(v, gene, FUN = sum)
+true <- sapply(c(V1 = "sequinMixAV1", V2 = "sequinMixAV2"), function(m) { k <- known[known$spike_in == m, ]; share(k$conc[match(rownames(cts), k$tx_name)]) })
+
+group <- data.frame(sample_id = name, group = factor(rep(c("V1", "V2"), each = 3)))
+d <- dmDSdata(data.frame(gene_id = gene, feature_id = rownames(cts), cts), group); before <- length(d)
+d <- dmFilter(d, min_samps_gene_expr = 6, min_gene_expr = 10, min_samps_feature_expr = 3, min_feature_expr = 10, min_samps_feature_prop = 3, min_feature_prop = .1)
+cat(before, "genes, after the filter", length(d), "genes with", nrow(counts(d)), "isoforms\n")
+```
+
+Most genes are lost here. The two mixtures were made so that the *amount* of the genes differs strongly too. Many genes are rich in one mixture and almost missing in the other. Without reads there is no share.
+
+```{r dtu, warning=FALSE}
+set.seed(1); X <- model.matrix(~ group, group)
+d <- dmTest(dmFit(dmPrecision(d, X, BPPARAM = BP), X, BPPARAM = BP), coef = "groupV2", BPPARAM = BP)
+gp <- DRIMSeq::results(d); fp <- DRIMSeq::results(d, level = "feature")
+
+cd <- counts(d); m <- round(as.matrix(cd[, name]))                                   # the same counts for DEXSeq: an isoform takes the place of an exon
+e <- DEXSeqDataSet(m, group, ~ sample + exon + group:exon, cd$feature_id, cd$gene_id); e <- estimateDispersions(estimateSizeFactors(e), quiet = TRUE)
+eq <- perGeneQValue(DEXSeqResults(testForDEU(e, reducedModel = ~ sample + exon), independentFiltering = FALSE))
+
+screen <- setNames(gp$pvalue, gp$gene_id); confirm <- matrix(fp$pvalue, dimnames = list(fp$feature_id, "p")); screen[is.na(screen)] <- 1; confirm[is.na(confirm)] <- 1
+st <- stageRTx(pScreen = screen, pConfirmation = confirm, pScreenAdjusted = FALSE, tx2gene = data.frame(fp$feature_id, fp$gene_id))
+st <- getAdjustedPValues(stageWiseAdjustment(st, method = "dtu", alpha = .05), order = FALSE, onlySignificantGenes = FALSE)
+
+found <- rowMeans(apply(cts[, 4:6], 2, share)) - rowMeans(apply(cts[, 1:3], 2, share)); first <- tapply(cd$feature_id, cd$gene_id, `[`, 1)
+out <- data.frame(gene = names(first), known = (true[, 2] - true[, 1])[match(first, rownames(cts))], found = found[match(first, rownames(cts))])
+out$DRIMSeq <- signif(gp$adj_pvalue[match(out$gene, gp$gene_id)], 2); out$DEXSeq <- signif(eq[out$gene], 2)
+out <- out[order(abs(out$known)), ]; print(out, digits = 2, row.names = FALSE)
+cat("\nfound against known change: r =", round(cor(out$known, out$found, use = "complete"), 2), "\nstageR:", length(unique(st$geneID[which(st$gene < .05)])), "genes pass the first stage, and", sum(st$transcript < .05 & st$gene < .05, na.rm = TRUE), "isoforms the second\n")
+```
+
+```{r dtu-plot, fig.width=5, fig.height=4.4}
+par(mar = c(4.2, 4.2, 1, 1)); plot(out$known, out$found, pch = 19, col = ifelse(abs(out$known) < .05, ORANGE, BLUE), xlab = "known change of the share, V2 minus V1", ylab = "found change", xlim = c(-1, 1), ylim = c(-1, 1), las = 1, bty = "l")
+abline(0, 1, col = GREY); abline(h = c(-.1, .1), col = GREY, lty = 2); legend("topleft", c("changed", "not changed (below 0.05)"), pch = 19, col = c(BLUE, ORANGE), bty = "n")
+```
+
+`known` and `found` are the changes of the share of the first isoform. One gene (`R2_26`) has no known value, because the table of the paper lacks one of its amounts. stageR confirms both isoforms of every gene that passes. This must be so: with two isoforms, one share cannot rise without the other one falling. The second stage becomes useful with three isoforms or more.
+
+**What you see**
+
+* **All nine genes with a known change are found**, and the found change follows the known one (r = 0.94). In part A the short reads were wrong by a factor of 4 in a single sample. Here the errors mostly cancel, because they are the same in both groups.
+* **Four genes did not change, and all four are called significant as well.** Their p-values go down to 1e-12. But the found change is small: 6 to 9 percentage points.
+* Why? The three samples of a group got the same mixture. They hardly differ, so the test sees every small shift. But the two groups come from different cell lines, and the sample table of SG-NEx gives them different years (2019 and 2021). A small difference in the preparation is enough for a small shift.
+* The dashed lines show the remedy: **ask for a change of at least 10 percentage points.** Then the nine true genes stay and the four false ones go.
+
+**What to take from it:** a small p-value says that a difference is there. It does not say that it is large, and not where it comes from. Always look at the size of the change as well.
+
+## Pitfalls
+
+* **Merged genes** look like changed usage (step 5).
+* **No filter, many false results.** Isoforms with almost no reads disturb the test (Love *et al.*, 2018).
+* **Different preparation in the two groups** cannot be repaired by statistics.
+* **A bin is not an isoform.** DEXSeq names the exon. Which isoform it belongs to, you have to look up.
+* **A hit is not yet a change in the protein.** The exon can lie outside the coding part.
+* **New exons are not seen** by tools that count on known exons. Use junction methods or long reads (part A).
+
+## Checklist for your own data
+
+- [ ] I decided before the test: amount, usage, or both.
+- [ ] At least three replicates per group. More is better.
+- [ ] Known disturbing factors (batch, library type, donor) are in the model.
+- [ ] Genes and isoforms with few reads were removed before the test.
+- [ ] I set a limit for the size of the change, not only for the p-value.
+- [ ] I checked merged genes by eye.
+- [ ] I looked at the best hits as plots, and at the reads in a genome browser.
+- [ ] I tested the most important hits with a second method, for example RT-PCR.
+
+## Exercises
+
+1. Leave the library type out of the model (`~ sample + exon + condition:exon`). How many bins do you find?
+2. Untreated: 80 reads in a bin, 800 in the rest of the gene. Treated: 40 in the bin, 400 in the rest. Does the usage change? Does the amount change?
+3. How many of the bins from step 1 remain if you also ask for a usage change of at least 2-fold?
+4. Calculate the standard deviation of the count for $n = 500$, $\pi = 0.5$, first with equal replicates, then with $\gamma = 20$.
+
+<details><summary>Solutions (from running them)</summary>
+
+1. 211 bins in 151 genes instead of 390 in 269. The difference between single reads and pairs now counts as noise. More noise means fewer hits.
+2. The usage does not change: 80/800 and 40/400 are both 0.1. The amount falls to one half.
+3. 205 bins in 155 genes. In the other 185 bins the change is significant, but smaller.
+4. Equal replicates: $\sqrt{500 \cdot 0.5 \cdot 0.5} = 11.2$. With $\gamma = 20$: $\sqrt{125 \cdot 520/21} = 55.6$, five times as much.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Splicing factors | Liu *et al.* 2022, [10.3390/genes13030401](https://doi.org/10.3390/genes13030401) |
+| DEXSeq, analysis of the pasilla data | Anders *et al.* 2012, [10.1101/gr.133744.111](https://doi.org/10.1101/gr.133744.111) |
+| Workflow for isoform usage | Love *et al.* 2018, [10.12688/f1000research.15398.3](https://doi.org/10.12688/f1000research.15398.3) |
+| DRIMSeq | Nowicka & Robinson 2016, [10.12688/f1000research.8900.2](https://doi.org/10.12688/f1000research.8900.2) |
+| stageR | Van den Berge *et al.* 2017, [10.1186/s13059-017-1277-0](https://doi.org/10.1186/s13059-017-1277-0) |
+| DESeq2 | Love *et al.* 2014, [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8) |
+| Junction methods | rMATS: Shen *et al.* 2014‡, [10.1073/pnas.1419161111](https://doi.org/10.1073/pnas.1419161111). LeafCutter: Li *et al.* 2018, [10.1038/s41588-017-0004-9](https://doi.org/10.1038/s41588-017-0004-9) |
+| Data of the sequins | Chen *et al.* 2025, [10.1038/s41592-025-02623-4](https://doi.org/10.1038/s41592-025-02623-4) |
+
+‡ Read as abstract only, on [PubMed](https://pubmed.ncbi.nlm.nih.gov/).
