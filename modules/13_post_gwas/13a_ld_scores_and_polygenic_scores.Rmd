@@ -1,0 +1,604 @@
+---
+title: "13a · After a GWAS: is the signal real, and can it predict?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A GWAS gives a table with millions of p-values. Many are a little too small. Is this an error, or do many variants each have a small effect? And if they do, can we add them up and predict the trait of a person?
+
+**What you need**
+
+* the image `goldstandard/m13-r:1.0`, built from `modules/13_post_gwas/Dockerfile`;
+* about 8 minutes on four cores, 8 GB of memory, and 1 GB of free space in `/work`;
+* no other files. This document downloads its own data (0.6 GB; most of it is shared with modules 11 and 12 and with part c).
+
+```bash
+env/build.sh r                                                # Bioconductor, once
+docker build -t goldstandard/m13-r:1.0 modules/13_post_gwas   # this module
+DATA_RW=1 tools/render.sh m13-r modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd
+```
+
+**How we check the answers**
+
+* we compute LD scores from the genotypes and compare them with the published ones;
+* we plant "many small causes", "an error" and "both" on real genotypes, and see if the method can tell them apart;
+* for the prediction we know the true genetic value of each person, because we planted it.
+
+Part b (`13b_fine_mapping_and_colocalisation`) looks into one region. Part c (`13c_mendelian_randomisation`) asks whether one trait causes another.
+
+## The biology
+
+**A trait with thousands of causes.** For most common traits no single gene decides. Thousands of variants each push the value a little up or down. Such a trait is called **polygenic**. In a very large GWAS this lifts the test statistics of a large part of the genome, because nearly every variant has a neighbour that does something.
+
+Module 12 measured the inflation with $\lambda$. But $\lambda$ cannot say where the inflation comes from. Hidden ancestry gives a high $\lambda$, and a polygenic trait does the same.
+
+**The idea of LD score regression** (Bulik-Sullivan *et al.*, 2015). Some variants have many neighbours that travel with them. Others have few. If the inflation comes from real effects, then a variant with many neighbours shows more, because it collects the effects of all of them. If the inflation comes from ancestry, the number of neighbours does not matter.
+
+**A polygenic score** adds up the effects of all risk letters of one person:
+
+![How a polygenic score is computed](figures/Marees2018_fig4.jpg)
+
+**Figure 1. A polygenic score with three variants.** Top: the GWAS gives a weight and a risk letter for each variant. Middle: the genotypes of ten people. Bottom: for each risk letter that a person carries we add the weight. The sum is the score (PRS, polygenic risk score).
+
+**What to take from it:** person 7 has AA at the first variant, which gives 0.2 + 0.2. At the second variant they have no C, so 0. At the third they have GG, 0.1 + 0.1. The sum is 0.6, the highest score. The computation is simple. The hard part is which variants to take, and which weights.
+
+*Source: Fig. 4 of Marees et al. (2018), International Journal of Methods in Psychiatric Research 27:e1608, [10.1002/mpr.1608](https://doi.org/10.1002/mpr.1608). CC BY-NC.*
+
+![Polygenic scores for eight diseases with several methods](figures/Prive2020_fig4.jpg)
+
+**Figure 2. How well do such scores work?** Eight diseases in the UK Biobank. Each colour is a method. The height is the AUC: the chance that a random patient has a higher score than a random healthy person. 0.5 means guessing. (BRCA: breast cancer, CAD: coronary artery disease, MDD: depression, PRCA: prostate cancer, RA: rheumatoid arthritis, T1D and T2D: diabetes.)
+
+**What to take from it:** for most diseases the AUC is between 0.58 and 0.7. This is better than guessing, but far from a diagnosis. The disease matters more than the method.
+
+*Source: Fig. 4 of Privé, Arbel and Vilhjálmsson (2020), Bioinformatics 36:5424, [10.1093/bioinformatics/btaa1029](https://doi.org/10.1093/bioinformatics/btaa1029). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 LD scores | how many neighbours does a variant have? | Bulik-Sullivan *et al.* 2015 |
+| 2 test the method | planted causes against planted errors | Bulik-Sullivan *et al.* 2015 |
+| 3 real results | LDL cholesterol and coronary artery disease | Willer *et al.* 2013; van der Harst and Verweij 2018 |
+| 4 polygenic scores | clumping, limits, shrinking; other populations | Choi *et al.* 2020; Privé *et al.* 2020 |
+| 5 a trap | testing the score in the people it was made from | Choi *et al.* 2020 |
+
+For Bulik-Sullivan *et al.* and Choi *et al.* we read the preprints.
+
+## The mathematics
+
+**The LD score** of variant $j$ is the sum of its $r^2$ with all variants $k$ nearby, itself included:
+
+$$ \ell_j = \sum_k r_{jk}^2 $$
+
+A small sample gives $r^2$ values that are too high. With $n$ people we correct each one: $r^2 - (1-r^2)/(n-2)$.
+
+**The regression.** Let $N$ be the number of people, $M$ the number of variants, $h^2$ the part of the trait that these variants explain, and $a$ the strength of confounding. Then the expected test statistic is
+
+$$ E[\chi^2_j] = \frac{N h^2}{M}\,\ell_j + N a + 1 $$
+
+This is a straight line. The **slope** comes from real effects. The **intercept** is 1 if there is no confounding, and larger if there is.
+
+**Example:** variants with an LD score of 10 have a mean $\chi^2$ of 1.10, those with 60 have 1.35. The slope is $0.25/50 = 0.005$ and the intercept is $1.10 - 0.05 = 1.05$. With $N = 100{,}000$ and $M = 1{,}173{,}569$ we get $h^2 = 0.005 \cdot 1173569/100000 = 0.059$.
+
+**Weights and errors.** Variants with a high LD score vary more, and they are counted several times because they share their neighbours. So they get less weight. The error comes from a **jackknife**: leave out one of 200 blocks of the genome, compute again, and see how much the result moves.
+
+**Polygenic score.** For person $i$ with $x_{ij}$ copies of a letter:
+
+$$ S_i = \sum_j w_j\, x_{ij} $$
+
+* **Clumping and a limit:** take the best variant, remove its neighbours, take the next one, and so on. Keep only those below a p-value limit. The weight is the estimated effect.
+* **Shrinking with LD:** use all variants, but correct for neighbours and for noise. If all variants have small effects, the best weights are
+
+$$ w = \left(R + \frac{M}{N h^2} I\right)^{-1} \hat b $$
+
+$R$ is the table of correlations between variants, $\hat b$ are the estimated effects. This is the simplest version of LDpred (called "inf"). **Example with one variant** ($R = 1$, $M = N h^2$): the weight is $\hat b/2$. Half of what we see is noise.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+work <- "/work/13_post_gwas"
+dir.create(work, showWarnings = FALSE, recursive = TRUE)
+fetch <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE))
+    stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    download.file(url, part, mode = "wb", quiet = TRUE)
+    have <- unname(tools::sha256sum(part))
+    if (have != want) stop("checksum of ", name, " is ", have)
+    file.rename(part, file)
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| 1000 Genomes | chromosome 22 of 2,504 people | Auton *et al.* 2015 |
+| LDL cholesterol | results for 2.4 million variants, up to 173,082 people | Willer *et al.* 2013 |
+| coronary artery disease | results for 7.9 million variants, 122,733 patients and 424,528 others | van der Harst and Verweij 2018, GWAS Catalog GCST005194 |
+| LD scores | computed from Europeans of the 1000 Genomes | Zenodo 8182036, for the method of Bulik-Sullivan *et al.* 2015 |
+
+```{r data}
+kg <- "population_genetics/Auton2015_1000G-phase3-chr22"
+url <- "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/"
+f_vcf   <- fetch(kg, "chr22.vcf.gz",
+    paste0(url, "ALL.chr22.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"),
+    "a90c16c4ff2b3196476d506ae13cb3047fae8670163c7c932c4b0239aef3daf5")
+f_panel <- fetch(kg, "samples.panel",
+    paste0(url, "integrated_call_samples_v3.20130502.ALL.panel"),
+    "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858")
+f_ldl   <- fetch("gwas/Willer2013_LDL-GLGC", "jointGwasMc_LDL.txt.gz",
+    "http://csg.sph.umich.edu/willer/public/lipids2013/jointGwasMc_LDL.txt.gz",
+    "ddf75ed591ffcce8c3e81ae2f4c77f4428cd7dbf4628b24467aa8cf6e85e3dce")
+f_cad   <- fetch("gwas/VanDerHarst2018_CAD_GCST005194", "CAD_META.gz",
+        "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST005001-GCST006000/GCST005194/CAD_META.gz",
+    "cdbc8e3f82968fbd15074c13259a7c300a516d2705e7c5f742614bf6bcaa38e2")
+f_ldsc  <- fetch("gwas/LDscores_1000G-EUR_zenodo-8182036", "eur_w_ld_chr.tar.gz",
+    "https://zenodo.org/records/8182036/files/eur_w_ld_chr.tar.gz",
+    "9537f00eb0d163a935aaa2cf04b358b7cf21852279b9c7925802526f6060b069")
+people <- fread(f_panel, select = 1:4, header = TRUE, fill = TRUE)
+setnames(people, c("sample", "pop", "super_pop", "gender"))
+```
+
+We keep variants with a frequency of at least 5 % in Europeans and cut the chromosome into 40 blocks.
+
+```{r genotypes}
+# Perl keeps variants of single letters with a frequency of 1 % or more, and writes one line of 5,008 letters 0/1 per variant.
+f_info <- file.path(work, "chr22.info")
+f_hap <- file.path(work, "chr22.hap")
+if (!file.exists(f_hap)) {
+  writeLines('while (<STDIN>) { next if /^#/; my @f = split /\\t/, $_, 10; next if length($f[3]) != 1 or length($f[4]) != 1;
+    my ($af) = $f[7] =~ /(?:^|;)AF=([0-9.e-]+)/; next if $af < 0.01 or $af > 0.99;
+    my $g = $f[9]; $g =~ tr/01//cd; next if length($g) != 5008; print STDERR "$f[1]\\t$f[3]\\t$f[4]\\n"; print $g; }',
+      file.path(work, "read.pl"))
+  stopifnot(system(sprintf("gzip -dc %s | perl %s > %s.part 2> %s", f_vcf, file.path(work, "read.pl"),
+          f_hap, f_info)) == 0)
+  file.rename(paste0(f_hap, ".part"), f_hap)
+}
+snp <- fread(f_info, col.names = c("pos", "ref", "alt"),
+    colClasses = c("integer", "character", "character"))
+hap <- matrix(readBin(f_hap, "raw", file.size(f_hap)), nrow = 5008)
+stopifnot(ncol(hap) == nrow(snp))
+ok <- !(duplicated(snp$pos) | duplicated(snp$pos, fromLast = TRUE))
+hap <- hap[, ok]
+snp <- snp[ok]
+geno <- function(cols, who) {
+  h1 <- hap[2 * who - 1, cols, drop = FALSE]
+  h2 <- hap[2 * who, cols, drop = FALSE]
+  (as.integer(h1) - 48L) + (as.integer(h2) - 48L) -> g
+  dim(g) <- dim(h1)
+  g
+}
+eur <- which(people$super_pop == "EUR")
+freq <- colMeans(geno(seq_len(nrow(snp)), eur)) / 2
+keep <- pmin(freq, 1 - freq) >= .05
+hap <- hap[, keep]
+snp <- snp[keep]
+snp[, `:=`(freq = freq[keep], block = as.integer(cut(seq_len(.N), 40)))]
+blocks <- split(seq_len(nrow(snp)), snp$block)
+cat(nrow(snp), "variants with a frequency of 5 % or more in", length(eur), "Europeans;",
+    length(blocks), "blocks of about", round(nrow(snp) / 40), "variants and",
+    round(diff(range(snp$pos)) / 40e6, 1), "Mb\n")
+```
+
+## Step 1. LD scores
+
+```{r step1}
+std <- function(G) {
+  G <- sweep(G, 2, colMeans(G))
+  s <- sqrt(colMeans(G^2))
+  sweep(G, 2, pmax(s, 1e-9), "/")
+}
+n <- length(eur)
+t0 <- Sys.time()
+# LD score: for each variant the sum of r2 with all variants up to 1 Mb away, corrected for the small sample
+X <- std(geno(seq_len(nrow(snp)), eur))
+snp[, `:=`(l2 = NA_real_, l2_hm3 = NA_real_)]
+untar(f_ldsc, exdir = work)
+pub <- fread(file.path(work, "eur_w_ld_chr/22.l2.ldscore.gz"))
+listed <- snp$pos %in% pub$BP   # the published scores count only HapMap 3 variants
+for (b in blocks) {
+  near <- which(snp$pos >= min(snp$pos[b]) - 1e6 & snp$pos <= max(snp$pos[b]) + 1e6)
+  r2 <- (crossprod(X[, b], X[, near]) / n)^2
+  r2 <- r2 - (1 - r2) / (n - 2)
+  r2[abs(outer(snp$pos[b], snp$pos[near], "-")) > 1e6] <- 0
+  snp$l2[b] <- rowSums(r2)
+  snp$l2_hm3[b] <- rowSums(r2[, listed[near]])
+}
+m <- merge(snp, pub, by.x = "pos", by.y = "BP")
+cat(sprintf("%.0f s; %d variants in both lists; correlation %.3f; median, ours %.0f, published %.0f; ours with all %d variants %.0f\n",
+      as.numeric(Sys.time() - t0, units = "secs"), nrow(m), cor(m$l2_hm3, m$L2),
+      median(m$l2_hm3), median(m$L2), nrow(snp), median(m$l2)))
+p1 <- ggplot(m, aes(L2, l2_hm3)) +
+  geom_point(size = .4, colour = blue) +
+  geom_abline(colour = ink) +
+  labs(x = "LD score, published", y = "LD score, ours")
+p2 <- ggplot(snp, aes(pos / 1e6, l2)) +
+  geom_point(size = .2, colour = grey) +
+  labs(x = "chromosome 22, million letters", y = "LD score")
+p1 + p2 + plot_layout(widths = c(1, 1.6))
+```
+
+**What you see.**
+
+* Our scores agree with the published ones (correlation 0.996). The points lie along the diagonal, ours a little lower (the medians are 14 and 15). The published scores count only the variants of the HapMap 3 list, so we do the same for this comparison.
+* Right: with all our variants the score changes a lot along the chromosome. Around 42 million letters it is above 500, in other places it is close to 1. The method lives from these differences.
+
+## Step 2. Can the method tell causes from errors?
+
+We make up results of a GWAS with 10,000 people. The LD is real, the effects are ours. In the world "confounding" all statistics are inflated by the same factor, and no variant does anything.
+
+```{r step2}
+ld_regression <- function(chi2, l2, N, M, group, steps = 3) {
+  fit <- function(use) {
+    h <- 0
+    a <- 1
+    for (i in seq_len(steps)) {
+      w <- 1 / (pmax(l2, 1) * (a + pmax(h, 0) * N * l2 / M)^2)
+      k <- lm.wfit(cbind(1, l2)[use, ], chi2[use], w[use])$coefficients
+      a <- k[[1]]
+      h <- k[[2]] * mean(M / N)
+    }
+    c(intercept = a, h2 = h)
+  }
+  est <- fit(rep(TRUE, length(chi2)))
+  g <- unique(group)
+  jack <- t(sapply(g, function(k) fit(group != k)))
+  se <- apply(jack, 2, function(x) sqrt((length(g) - 1) * mean((x - mean(x))^2)))
+  c(est[1], se = se[[1]], est[2], se_h2 = se[[2]])
+}
+lambda <- function(x) median(x) / qchisq(.5, 1)
+set.seed(1)
+N <- 10000
+M <- nrow(snp)
+full <- numeric(M)
+# r2 inside the block, as our invented population has it
+for (b in blocks) full[b] <- rowSums((crossprod(X[, b]) / n)^2)
+draw_z <- function(beta, N, scale = 1) {
+  z <- numeric(M)
+  for (b in blocks) z[b] <- sqrt(N) * crossprod(X[, b], X[, b] %*% beta[b]) / n + scale * crossprod(
+      X[, b], rnorm(n)) / sqrt(n)
+  z
+}
+worlds <- list("nothing" = c(0, 0), "many small causes" = c(.05, 0), "confounding" = c(0, .4),
+    "both" = c(.05, .4))
+out <- list()
+KEEP <- list()
+for (w in names(worlds)) for (r in 1:20) {
+  h <- worlds[[w]][1]
+  a <- worlds[[w]][2]
+  beta <- if (h > 0) rnorm(M, 0, sqrt(h / M)) else numeric(M)
+  z <- draw_z(beta, N, sqrt(1 + a))
+  e <- ld_regression(z^2, full, N, M, snp$block)
+  KEEP[[w]] <- (if (r == 1) 0 else KEEP[[w]]) + z^2 / 20
+  out[[length(out) + 1]] <- data.table(world = w, true_h2 = h, true_intercept = 1 + a,
+      lambda = lambda(z^2), mean = mean(z^2), intercept = e[[1]], h2 = e[[3]])
+}
+S2 <- rbindlist(out)
+S2[, world := factor(world, names(worlds))]
+knitr::kable(S2[,
+                .(`planted h2` = true_h2[1], `planted intercept` = true_intercept[1],
+                    lambda = mean(lambda), `mean chi2` = mean(mean),
+                    intercept = mean(intercept), `sd of intercept` = sd(intercept),
+                    h2 = mean(h2), `sd of h2` = sd(h2)), by = world], digits = 3)
+bin <- function(chi2, l2, k = 25) {
+  g <- cut(l2, quantile(l2, seq(0, 1, length = k + 1)), include.lowest = TRUE)
+  data.table(l2 = tapply(l2, g, mean), chi2 = tapply(chi2, g, mean))
+}
+d <- rbindlist(lapply(names(worlds)[2:3], function(w) cbind(bin(KEEP[[w]], full), world = w)))
+ggplot(d, aes(l2, chi2, colour = world)) +
+  geom_hline(yintercept = 1, colour = ink, linewidth = .3) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, formula = y ~ x, linewidth = .5) +
+  scale_colour_manual(values = c(blue, orange)) +
+  labs(x = "LD score", y = "mean chi-square, 20 runs", colour = NULL)
+```
+
+**What you see.**
+
+* Look at $\lambda$ for "many small causes" and for "confounding": 1.45 and 1.42. **$\lambda$ cannot tell them apart.**
+* The intercept can. It is 1.01 for real effects and 1.39 for the error (planted: 1 and 1.4).
+* If both are present, it finds both parts: intercept 1.44, $h^2$ 0.045 (planted: 1.4 and 0.05).
+* In the plot, real effects give a rising line. The error gives a flat one that lies too high.
+* A single chromosome is not much. The spread of the intercept is about 0.05. With a whole genome it is much smaller (step 3).
+
+In step 2 we made the error with the formula of the method. That is a friendly test. So here is an error from real life: 503 real Europeans and a trait that is 1 unit higher in Finland. No variant acts.
+
+```{r step2b}
+# Real people and a real difference: a trait that is higher in Finland. No variant acts.
+fin <- people$pop[eur] == "FIN"
+out <- replicate(40,
+        {
+          y <- fin * 1 + rnorm(n)
+          y <- (y - mean(y)) / sqrt(mean((y - mean(y))^2))
+          x2 <- as.vector(crossprod(X, y))^2 / n
+          e <- ld_regression(x2, snp$l2, n, M, snp$block)
+          c(lambda = lambda(x2), mean = mean(x2), e[1], e[3])
+        })
+print(round(rowMeans(out), 3))
+print(round(apply(out, 1, sd), 3))
+```
+
+**What you see.** The first line is the mean of 40 traits, the second one the spread. The mean $\chi^2$ is 1.35. Most of the excess goes into the intercept (1.27), as it should. A smaller part goes into the slope, but the uncertainty is large here: $h^2$ is 0.18 ± 0.17.
+
+## Step 3. LDL cholesterol and coronary artery disease
+
+```{r step3}
+ld <- rbindlist(lapply(1:22,
+      function(k) fread(file.path(work, sprintf("eur_w_ld_chr/%d.l2.ldscore.gz", k)))))
+M22 <- sum(sapply(1:22,
+      function(k) scan(file.path(work, sprintf("eur_w_ld_chr/%d.l2.M_5_50", k)), quiet = TRUE)))
+ldl <- fread(f_ldl)
+setnames(ldl, c("hg18", "hg19", "SNP", "a1", "a2", "beta", "se", "n", "p", "freq"))
+ldl[, p := as.numeric(p)]
+cad <- fread(f_cad,
+        select = c("oldID", "Allele1", "Allele2", "Freq1", "Effect", "StdErr", "P-value",
+            "CHR", "BP"))
+setnames(cad, c("SNP", "a1", "a2", "freq", "beta", "se", "p", "chr", "pos"))
+cat(nrow(ld), "variants with an LD score,", M22, "common variants in the genome;", nrow(ldl),
+    "for LDL,", nrow(cad), "for CAD\n")
+tests <- list("LDL, arrays only" = ldl[n < 120000, .(SNP, chi2 = (beta / se)^2, N = n)],
+    "LDL, with Metabochip variants" = ldl[, .(SNP, chi2 = (beta / se)^2, N = n)],
+        "LDL, from the p-values" = ldl[n < 120000 & p > 0,
+            .(SNP, chi2 = qchisq(p, 1, lower.tail = FALSE), N = n)],
+    "coronary artery disease" = cad[, .(SNP, chi2 = (beta / se)^2, N = 547261)])
+REG <- list()
+rows <- lapply(names(tests),
+        function(k) {
+          d <- merge(tests[[k]], ld, by = "SNP")
+          d <- d[chi2 < 80 & N > .67 * quantile(N, .9)]
+          setorder(d, CHR, BP)
+          d[, g := as.integer(cut(seq_len(.N), 200))]
+          REG[[k]] <<- d
+          e <- ld_regression(d$chi2, d$L2, d$N, M22, d$g)
+          data.table(study = k, variants = nrow(d), lambda = lambda(d$chi2),
+              `mean chi2` = mean(d$chi2), intercept = e[[1]], se = e[[2]], h2 = e[[3]],
+              `se of h2` = e[[4]])
+        })
+knitr::kable(rbindlist(rows), digits = 3)
+d <- rbindlist(lapply(names(tests)[c(1, 4)],
+      function(k) cbind(bin(REG[[k]]$chi2, REG[[k]]$L2, 40), study = k)))
+ggplot(d, aes(l2, chi2, colour = study)) +
+  geom_point() +
+  geom_hline(yintercept = 1, linewidth = .3) +
+  scale_colour_manual(values = c(orange, blue)) +
+  labs(x = "LD score", y = "mean chi-square", colour = NULL)
+```
+
+**What you see.**
+
+* **Coronary artery disease:** $\lambda$ is 1.36. In module 12 we would have been worried. But the intercept is 0.99 ± 0.01. So the inflation comes from many small effects, and not from ancestry. The mean $\chi^2$ rises in a straight line with the LD score.
+* **LDL:** the intercept is 0.96, which is below 1. This does not mean "better than perfect". Willer *et al.* divided the statistics of each study by its $\lambda$. This took away real signal. If we use the p-values, which were corrected once more, the intercept falls to 0.88. **So the intercept also shows if somebody corrected too much.**
+* With the Metabochip variants the intercept is higher. This array was made from regions that were already suspected, so its variants do not fit the model. Leave them out.
+* We removed variants with $\chi^2$ above 80, because single very strong regions such as *APOE* bend the line. So this $h^2$ is the part of the many small effects. For the disease it is given on the scale of the study (0 or 1), and cannot be compared directly with LDL.
+
+This answers the question from module 12: the remaining $\lambda$ of LDL is not a sign of ancestry.
+
+## Step 4. Polygenic scores
+
+We plant a trait that is 40 % genetic, with 100 or 5,000 causes. The GWAS is done in Europeans, with 5,000, 50,000 or 500,000 people. Then we compute scores for 250 other Europeans and for the four other groups. **The perfect score would reach 0.40.** The causes have the same effect in everybody.
+
+```{r step4}
+set.seed(4)
+half <- sample(eur)
+A <- half[1:253]
+B <- half[254:503]
+groups <- c(list(`Europe, other people` = B),
+        lapply(setNames(nm = c("SAS", "AMR", "EAS", "AFR")),
+            function(g) which(people$super_pop == g)))
+fr <- sapply(c("EUR", "SAS", "AMR", "EAS", "AFR"),
+    function(g) colMeans(geno(seq_len(M), which(people$super_pop == g))) / 2)
+pick <- seq(1, M, by = 3)
+m <- length(pick)
+shared <- which(apply(pmin(fr, 1 - fr)[pick, ], 1, min) >= .01)
+small <- split(seq_len(m), cut(seq_len(m), 40))
+GA <- geno(pick, A)
+sdA <- apply(GA, 2, sd)
+XA <- std(GA)
+nA <- length(A)   # every third variant, to save time
+GG <- lapply(groups, function(w) geno(pick, w))
+GG$A <- GA
+score_people <- function(w, who) {
+  nz <- which(w != 0)
+  if (!length(nz)) return(numeric(nrow(GG[[who]])))
+  as.vector(GG[[who]][, nz, drop = FALSE] %*% w[nz])
+}
+R_block <- lapply(small, function(b) crossprod(XA[, b]) / nA)
+E_block <- lapply(R_block, eigen, symmetric = TRUE)
+clump <- function(z, limit = .1) {
+  keep <- logical(m)
+  for (k in seq_along(small)) {
+    b <- small[[k]]
+    dead <- logical(length(b))
+    for (i in order(-abs(z[b]))) {
+      if (dead[i]) next
+      if (abs(z[b[i]]) < 1) break
+      keep[b[i]] <- TRUE
+      dead <- dead | R_block[[k]][i, ]^2 > limit
+    }
+  }
+  keep
+}
+h2 <- .4
+cuts <- c(5e-8, 1e-6, 1e-4, 1e-3, .01, .05, .3)
+rows <- list()
+t0 <- Sys.time()
+for (causes in c(100, 5000)) for (rep in 1:10) {
+  cause <- sample(shared, causes)
+  b_std <- numeric(m)
+  b_std[cause] <- rnorm(causes)
+  g <- numeric(nA)
+  for (b in small) g <- g + XA[, b] %*% b_std[b]
+  b_std <- b_std * sqrt(h2 / mean((g - mean(g))^2))
+  truth <- lapply(names(groups), function(w) score_people(b_std / sdA, w))
+  names(truth) <- names(groups)
+  for (N in c(5000, 50000, 500000)) {
+    z <- numeric(m)
+    for (k in seq_along(small)) {
+      b <- small[[k]]
+      z[b] <- sqrt(N) * R_block[[k]] %*% b_std[b] + crossprod(XA[, b], rnorm(nA)) / sqrt(nA)
+    }
+    bh <- z / sqrt(N)
+    p <- 2 * pnorm(-abs(z))
+    cl <- clump(z)
+    shrink <- numeric(m)
+    for (k in seq_along(small)) {
+      b <- small[[k]]
+      e <- E_block[[k]]
+      shrink[b] <- e$vectors %*% (crossprod(e$vectors, bh[b]) / (pmax(e$values, 0) + m / (N * h2)))
+    }
+    W <- c(list("all variants, no treatment" = bh),
+        setNames(lapply(cuts, function(x) bh * (cl & p < x)), paste0("clumped, p < ", cuts)),
+        list("shrunk with LD" = shrink))
+    for (w in names(W)) for (g in names(groups)) {
+      s <- score_people(W[[w]] / sdA, g)
+      rows[[length(rows) + 1]] <- data.table(causes, N, method = w, group = g,
+          r2 = if (sd(s) > 0) h2 * cor(s, truth[[g]])^2 else 0)
+    }
+  }
+}
+S4 <- rbindlist(rows)
+cat(round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
+a <- S4[group == "Europe, other people", .(r2 = mean(r2)), by = .(causes, N, method)]
+knitr::kable(dcast(a, factor(method, unique(method)) ~ causes + N, value.var = "r2"),
+    digits = 3)
+best <- a[method != "all variants, no treatment", .SD[which.max(r2)], by = .(causes, N)]
+tr <- merge(S4, best[, .(causes, N, method)], by = c("causes", "N", "method"))[,
+    .(r2 = mean(r2)), by = .(causes, N, group)]
+tr[, rel := 100 * r2 / r2[group == "Europe, other people"], by = .(causes, N)]
+knitr::kable(dcast(tr, factor(group, names(groups)) ~ causes + N, value.var = "rel"),
+    digits = 0)
+```
+
+**What you see: which method** (columns: number of causes, then number of people in the GWAS)
+
+* **Without any treatment** the score is bad and does not get much better with more people. Blocks with many neighbours are counted many times.
+* **Few causes and few people:** clumping with a strict limit is best (0.27 against 0.19).
+* **Many causes:** the best limit depends on the size of the study. With 5,000 people it is 0.05 or higher, with 50,000 the limits from 0.001 on are equally good. No limit fits always.
+* **Shrinking with LD** wins if there are many causes, or if the study is large. With 500,000 people it reaches 0.37 of 0.40. Clumping stops at about 0.26, because it throws away second causes in the same region.
+
+**What you see: other people** (second table, in % of the accuracy in Europeans)
+
+* The same score is worse in people of other ancestry, and worst in Africans: between 54 and 83 %.
+* Here all causes and effects are the same in everybody. **The loss comes only from different frequencies and different LD.** In real life differences of environment come on top.
+* So a score that works in Europeans must not be used for others without a test. Choi *et al.* (2020) give the same warning.
+
+## Step 5. The trap: the same people twice
+
+Now the trait is pure chance. We do a GWAS in 253 people and compute the score. Then we test it in the same people, and in others.
+
+```{r step5}
+set.seed(5)
+res <- replicate(20,
+        {
+          y <- rnorm(length(A))
+          y <- (y - mean(y)) / sd(y)
+          z <- as.vector(crossprod(XA, y)) / sqrt(nA)
+          p <- 2 * pnorm(-abs(z))
+          cl <- clump(z)
+          yB <- rnorm(length(B))
+          r <- sapply(c(1e-4, 1e-3, .01, .05, .3),
+                        function(x) {
+                          w <- z * (cl & p < x) / sdA
+                          if (all(w == 0)) return(c(0, 0))
+                          c(cor(score_people(w, "A"), y)^2,
+                              cor(score_people(w, "Europe, other people"), yB)^2)
+                        })
+          r
+        })
+x <- apply(res, 1:2, mean)
+dimnames(x) <- list(c("same people", "other people"),
+    paste("p <", c(1e-4, 1e-3, .01, .05, .3)))
+print(round(x, 3))
+pbest <- apply(res[2, , ], 2, max)
+cat("other people, best of the five limits:", round(mean(pbest), 3), "\n")
+```
+
+**What you see.** In the same people the score seems to explain up to 91 % of a trait that has **no** genetic cause. In other people it explains 0.5 %, which is chance for 250 people ($1/250 = 0.4\,\%$). If you try five limits and report the best, chance alone gives 1 %.
+
+The people of the GWAS and the people of the test must not overlap, and they should not be relatives (Choi *et al.*, 2020). This is also easy to miss if both come from a large consortium.
+
+## Pitfalls
+
+* **Correcting every $\lambda$ away.** This removes real signal (step 3).
+* **LD scores of the wrong population.** The scores must fit to the people of the GWAS.
+* **Mixing arrays made for suspected regions with others** (step 3).
+* **Choosing the p-value limit in the test people** (step 5).
+* **Reading a score as a diagnosis** (Figure 2).
+* **Using a European score for everybody** (step 4).
+
+## Checklist for your own data
+
+- [ ] The statistics are not corrected with $\lambda$, or you know that they are.
+- [ ] LD scores come from people of similar ancestry.
+- [ ] Intercept, slope and their errors are reported, not only $\lambda$.
+- [ ] No person is in both the GWAS and the test of the score, and no close relatives.
+- [ ] Letters of GWAS and test data were compared, and unclear A/T and C/G variants removed.
+- [ ] The limit was chosen in one group of people and tested in another.
+- [ ] The ancestry of all groups is reported, and the accuracy for each group.
+
+## Exercises
+
+1. Variants with an LD score of 20 have a mean $\chi^2$ of 1.3, those with 120 have 1.8. What are intercept and slope? Is there confounding?
+2. Compute the score of person 8 in Figure 1.
+3. In step 3, do not remove variants with $\chi^2$ above 80. What happens to LDL?
+4. In step 4, use the LD of other Europeans or of East Asians for the shrinking. What happens to the score?
+
+<details><summary>Solutions (3 and 4 from running them)</summary>
+
+1. Slope $0.5/100 = 0.005$, intercept $1.3 - 0.1 = 1.2$. Yes, there seems to be confounding.
+2. AA gives 0.4, CC gives −0.6, CG gives 0.1. The sum is −0.1.
+3. The largest $\chi^2$ is now 3,410. The intercept becomes 1.04, but its error grows from 0.01 to 0.07, and $h^2$ is 0.06 ± 0.04. A few very strong regions make the line useless. For the disease the change is small.
+4. We ran it for 5,000 causes. With 50,000 people in the GWAS the accuracy is 0.31 with the right LD, 0.23 with the LD of 250 other Europeans and 0.12 with the LD of East Asians. With 500,000 people it is 0.37, 0.17 and 0.05. **So with the wrong LD the score gets worse when the study gets larger.** Clumping with $p < 0.01$ gives 0.22 and 0.24, so it is the safer choice if you have no good LD panel.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| LD score regression | Bulik-Sullivan *et al.* 2015, [10.1038/ng.3211](https://doi.org/10.1038/ng.3211) (we read the preprint) |
+| Polygenic scores, step by step | Choi *et al.* 2020, [10.1038/s41596-020-0353-1](https://doi.org/10.1038/s41596-020-0353-1) (we read the preprint) |
+| LDpred2, Figure 2 | Privé *et al.* 2020, [10.1093/bioinformatics/btaa1029](https://doi.org/10.1093/bioinformatics/btaa1029) |
+| Figure 1 | Marees *et al.* 2018, [10.1002/mpr.1608](https://doi.org/10.1002/mpr.1608) |
+| What to report about a score | Wand *et al.* 2021, [10.1038/s41586-021-03243-6](https://doi.org/10.1038/s41586-021-03243-6) |
+| LDL results | Willer *et al.* 2013, [10.1038/ng.2797](https://doi.org/10.1038/ng.2797) |
+| Coronary artery disease results | van der Harst and Verweij 2018, [10.1161/circresaha.117.312086](https://doi.org/10.1161/circresaha.117.312086) |
+| Genotypes | Auton *et al.* 2015, [10.1038/nature15393](https://doi.org/10.1038/nature15393) |
