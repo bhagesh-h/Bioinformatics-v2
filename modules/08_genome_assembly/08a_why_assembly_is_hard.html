@@ -258,7 +258,7 @@ docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </
 <td>our own code</td>
 </tr>
 <tr>
-<td>4 who is guilty?</td>
+<td>4 look at the repeats</td>
 <td>which repeats break the assembly</td>
 <td>annotation of the genome, NCBI</td>
 </tr>
@@ -942,7 +942,7 @@ Read Error Rate               1.80465%          1.80465%
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><strong>What you see.</strong> With words of 15 letters, the genome falls into 352,951 pieces. With 21 letters it is 4,462, with 127 letters 383. <strong>127 is the longest word that the assembler SPAdes can use</strong> (Wick <em>et al.</em>, 2017). So even with perfect short reads and endless depth, <em>E. coli</em> does not become one piece. This is not the fault of the program.</p>
 <p>From 251 to 1,001 letters the N50 hardly moves. Then, at 2,001, it jumps to 3.2 million. The longest exact repeat has 3,027 letters. <strong>Reads that are longer than this, and without errors, give one circle.</strong></p>
-<h2 id="Step-4.-Who-is-guilty?">Step 4. Who is guilty?<a class="anchor-link" href="#Step-4.-Who-is-guilty?">¶</a></h2>
+<h2 id="Step-4.-Which-repeats-break-the-assembly?">Step 4. Which repeats break the assembly?<a class="anchor-link" href="#Step-4.-Which-repeats-break-the-assembly?">¶</a></h2>
 </div>
 </div>
 </div>
@@ -1155,7 +1155,7 @@ Read Error Rate               1.80465%          1.80465%
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=cell19"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><strong>What you see.</strong> At 2,001 letters only three repeated pieces are left, all of them ribosomal RNA. They cut the circle into three parts. The small part of 42,373 letters lies between two copies.</p>
-<p><strong>So the ribosomal RNA is the last lock of a bacterial genome, and long reads are the key.</strong> In 08b we test this with real reads.</p>
+<p><strong>So the ribosomal RNA is the last repeat that breaks this genome. Reads that are longer than it can pass it.</strong> In 08b we test this with real reads.</p>
 <h2 id="Pitfalls">Pitfalls<a class="anchor-link" href="#Pitfalls">¶</a></h2><ul>
 <li><strong>To blame the program.</strong> Compare with the best that is possible for this read length.</li>
 <li><strong>To take the longest possible word every time.</strong> Long words need more depth, and one error spoils more of them. SPAdes uses several lengths one after the other.</li>
