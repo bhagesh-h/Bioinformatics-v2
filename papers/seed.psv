@@ -657,3 +657,8 @@ Akbari2021|49|original|2021|Megabase-scale methylation phasing using nanopore lo
 Kolmogorov2023|49|protocol|2023|Scalable Nanopore sequencing of human genomes provides a comprehensive view of haplotype-resolved variation and methylation
 Cheetham2022|49|original|2022|Methylartist: tools for visualizing modified bases from nanopore sequence data
 Sigurpalsdottir2024|49|benchmark|2024|A comparison of methods for detecting DNA methylation from long-read sequencing of human genomes
+Freddolino2012|08|resource|2012|Newly identified genetic variations in common Escherichia coli MG1655 stock cultures
+Huang2016features|09|review|2016|Well-characterized sequence features of eukaryote genomes and implications for ab initio gene prediction
+Scalzitti2020|09|benchmark|2020|A benchmark study of ab initio gene prediction methods in diverse eukaryotic organisms
+Nakagawa2017|09|original|2017|Comparative genomic analysis of translation initiation mechanisms for genes lacking the Shine-Dalgarno sequence in prokaryotes
+Zallot2016|09|review|2016|Functional Annotations of Paralogs: A Blessing and a Curse

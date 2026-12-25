@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **28 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-24. **29 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-24. **28 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 657 | |
-| Papers stored as PDF | 553 (498 original or open copies, 55 made from PMC text, without figures) | 104 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 322 | |
+| Papers found and checked (title, first author, year) | 662 | |
+| Papers stored as PDF | 557 (502 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 326 | |
 | Figures chosen, licence and image checked | 261 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 11: assembly, crispr, epigenome, hic, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 28 | 21 |
+| Modules written | 29 | 20 |
 
 ## Rules for every module
 
@@ -103,7 +103,7 @@ State of 2026-12-24. **28 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [x] **Format of the lessons.** Jupyter for Python, R Markdown for R, both rendered as HTML. They download their own data.
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
-- [ ] **Paywalled papers.** 104 papers need your login at the university library.
+- [ ] **Paywalled papers.** 105 papers need your login at the university library.
 - [ ] **Large downloads.** Module 29 needs a 6 GB index, module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
@@ -184,8 +184,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
-| [08 Genome assembly](#08-genome-assembly) | 14 | 9 | 3 of 3 on disk | assembly |
-| [09 Genome annotation](#09-genome-annotation) | 9 | 5 | 1 of 1 on disk | assembly |
+| [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 3 of 3 on disk | assembly |
+| [09 Genome annotation](#09-genome-annotation) | 13 | 9 | 1 of 1 on disk | assembly |
 | [10 Phylogenetics](#10-phylogenetics) | 16 | 10 | 0 of 1 on disk | popgen |
 | [11 Population genetics](#11-population-genetics) | 13 | 7 | 0 of 1 on disk | popgen |
 | [12 Genome-wide association studies](#12-genome-wide-association-studies) | 16 | 13 | 0 of 3 on disk | popgen |
@@ -703,15 +703,16 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | Short reads | [Pevzner2001](https://doi.org/10.1073/pnas.171285098)\*, [Bankevich2012](https://doi.org/10.1089/cmb.2012.0021)\* |
 | Hybrid, for bacteria | [Wick2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Wick2017_Unicycler-Resolving-bacterial-genome-assemblies-from-short-and-long-se.pdf) |
 | Long reads | [Kolmogorov2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Kolmogorov2019_Assembly-of-long-error-prone-reads-using-repeat-graphs.pdf), [Cheng2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Cheng2021_Haplotype-resolved-de-novo-assembly-using-phased-assembly-graphs-with.pdf) |
+| Error or true difference between two stocks of a strain | [Freddolino2012](https://doi.org/10.1128/jb.06087-11)\* |
 | Quality: contiguity, completeness, correctness | [Gurevich2013](https://doi.org/10.1093/bioinformatics/btt086)\*, [Simao2015](https://doi.org/10.1093/bioinformatics/btv351)\*, [Manni2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Manni2021_BUSCO-Update-Novel-and-Streamlined-Workflows-along-with-Broader-and-De.pdf), [Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf) |
 | Standards and complete genomes | [Rhie2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2021_Towards-complete-and-error-free-genome-assemblies-of-all-vertebrate-sp.pdf), [Nurk2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Nurk2022_The-complete-sequence-of-a-human-genome.pdf), [Liao2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Liao2023_A-draft-human-pangenome-reference.pdf) |
 
 **Figures to reuse**
 
-- Wick2017, Figure 1 (CC BY): Key steps in the Unicycler pipeline.
-- Rhie2020, Figure 2 (CC BY): Merqury assembly spectrum plots for evaluating k-mer completeness. K-mers are colored by their presence in ...
 - Nurk2022, Figure 2 (CC BY): High-resolution assembly string graph of the CHM13 genome.(A) Bandage (60) visualization, where nodes ...
-- Rhie2021, Figure 2 (CC BY): Impact of repeats and heterozygosity on assembly quality.a, Correlation between scaffold NG50 and genome size ...
+- Ranallo2020, Figure 1 (CC BY): GenomeScope plots for heterozygous species.K-mer spectra and fitted models for (a) diploid Arabidopsis ...
+- Wick2017, Figure 1 (CC BY): Key steps in the Unicycler pipeline.
+- Rhie2020, Figure 1 (CC BY): Merqury copy number spectrum plots for haploid and diploid assemblies of an Arabidopsis thaliana F1 hybrid ...
 
 **Data**
 
@@ -721,14 +722,14 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 **To do**
 
-- [ ] Fetch by hand: Pevzner2001, Bankevich2012, Gurevich2013, Simao2015, Marcais2011
+- [ ] Fetch by hand: Pevzner2001, Bankevich2012, Gurevich2013, Simao2015, Marcais2011, Freddolino2012
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `assembly`, module Dockerfile on top
-- [x] Analysis: E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
+- [x] Analysis: 08a: words, graph, genome size and the best possible assembly of E. coli K-12. 08b: SPAdes, hifiasm and Flye on real reads; QUAST; each difference checked in the raw reads; Merqury QV; planted errors; how much depth is needed.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 14 papers of module 08</summary>
+<details><summary>All 15 papers of module 08</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -746,6 +747,7 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | [Marcais2011](https://doi.org/10.1093/bioinformatics/btr011)\* | [A fast, lock-free approach for efficient parallel counting of occurrences of k-mers](https://doi.org/10.1093/bioinformatics/btr011) | Bioinformatics (Oxford, England), 2011 | original | no |
 | [Ranallo2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Ranallo2020_GenomeScope-2-0-and-Smudgeplot-for-reference-free-profiling-of-polyplo.pdf) | [GenomeScope 2.0 and Smudgeplot for reference-free profiling of polyploid genomes](https://doi.org/10.1038/s41467-020-14998-3) | Nature communications, 2020 | original | PDF, CC BY |
 | [Liao2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Liao2023_A-draft-human-pangenome-reference.pdf) | [A draft human pangenome reference](https://doi.org/10.1038/s41586-023-05896-x) | Nature, 2023 | resource | PDF, CC BY |
+| [Freddolino2012](https://doi.org/10.1128/jb.06087-11)\* | [Newly identified genetic variations in common Escherichia coli MG1655 stock cultures](https://doi.org/10.1128/jb.06087-11) | Journal of bacteriology, 2012 | resource | no |
 
 </details>
 
@@ -780,13 +782,13 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 **To do**
 
 - [ ] Fetch by hand: Seemann2014, Stanke2003, Yandell2012, Burge1997
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `assembly`, module Dockerfile on top
-- [ ] Analysis: Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `assembly`, module Dockerfile on top
+- [x] Analysis: Prodigal and Prokka on the module 08 assembly; compare starts and stops with RefSeq. BRAKER3 is explained, not run.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 9 papers of module 09</summary>
+<details><summary>All 13 papers of module 09</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -799,6 +801,10 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 | [Frankish2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Frankish2021_GENCODE-2021.pdf) | [GENCODE 2021](https://doi.org/10.1093/nar/gkaa1087) | Nucleic acids research, 2021 | resource | PDF |
 | [Burge1997](https://doi.org/10.1006/jmbi.1997.0951)\* | [Prediction of complete gene structures in human genomic DNA](https://doi.org/10.1006/jmbi.1997.0951) | Journal of molecular biology, 1997 | statistics | no |
 | [Tatusova2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Tatusova2016_NCBI-prokaryotic-genome-annotation-pipeline.pdf) | [NCBI prokaryotic genome annotation pipeline](https://doi.org/10.1093/nar/gkw569) | Nucleic acids research, 2016 | original | PDF |
+| [Huang2016features](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Huang2016features_Well-characterized-sequence-features-of-eukaryote-genomes-and-implicat.pdf) | [Well-characterized sequence features of eukaryote genomes and implications for ab initio gene prediction](https://doi.org/10.1016/j.csbj.2016.07.002) | Computational and structural biotechnology journal, 2016 | review | PDF, CC BY |
+| [Scalzitti2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Scalzitti2020_A-benchmark-study-of-ab-initio-gene-prediction-methods-in-diverse-euka.pdf) | [A benchmark study of ab initio gene prediction methods in diverse eukaryotic organisms](https://doi.org/10.1186/s12864-020-6707-9) | BMC genomics, 2020 | benchmark | PDF, CC BY |
+| [Nakagawa2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Nakagawa2017_Comparative-genomic-analysis-of-translation-initiation-mechanisms-for.pdf) | [Comparative genomic analysis of translation initiation mechanisms for genes lacking the Shine-Dalgarno sequence in prokaryotes](https://doi.org/10.1093/nar/gkx124) | Nucleic acids research, 2017 | original | PDF, CC BY |
+| [Zallot2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Zallot2016_Functional-Annotations-of-Paralogs-A-Blessing-and-a-Curse.pdf) | [Functional Annotations of Paralogs: A Blessing and a Curse](https://doi.org/10.3390/life6030039) | Life (Basel, Switzerland), 2016 | review | PDF, CC BY |
 
 </details>
 
@@ -3528,7 +3534,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ## Papers to download by hand
 
-These 104 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
+These 105 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
 
 | Key | Module | Title | DOI | Free in PMC |
 |---|---|---|---|---|
@@ -3636,6 +3642,7 @@ These 104 papers have no open PDF that a program may download. Open the DOI with
 | Zhang2013 | 26 | Genome-wide DNA methylation analysis identifies hypomethylated genes regulated by FOXP3 in human regulatory T cells | [10.1182/blood-2013-02-481788](https://doi.org/10.1182/blood-2013-02-481788) | [PMC3798997](https://pmc.ncbi.nlm.nih.gov/articles/PMC3798997/) |
 | Heyn2012 | 26 | Distinct DNA methylomes of newborns and centenarians | [10.1073/pnas.1120658109](https://doi.org/10.1073/pnas.1120658109) | [PMC3387108](https://pmc.ncbi.nlm.nih.gov/articles/PMC3387108/) |
 | Stergachis2020 | 49 | Single-molecule regulatory architectures captured by chromatin fiber sequencing | [10.1126/science.aaz1646](https://doi.org/10.1126/science.aaz1646) |  |
+| Freddolino2012 | 08 | Newly identified genetic variations in common Escherichia coli MG1655 stock cultures | [10.1128/jb.06087-11](https://doi.org/10.1128/jb.06087-11) | [PMC3256642](https://pmc.ncbi.nlm.nih.gov/articles/PMC3256642/) |
 
 - [ ] Download the papers above
 - [ ] Write `tools/register_pdf.py` for them

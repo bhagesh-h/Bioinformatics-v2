@@ -106,10 +106,11 @@ S Look at the k-mers first|Marcais2011 Ranallo2020
 S Short reads|Pevzner2001 Bankevich2012
 S Hybrid, for bacteria|Wick2017
 S Long reads|Kolmogorov2019 Cheng2021
+S Error or true difference between two stocks of a strain|Freddolino2012
 S Quality: contiguity, completeness, correctness|Gurevich2013 Simao2015 Manni2021 Rhie2020
 S Standards and complete genomes|Rhie2021 Nurk2022 Liao2023
-F Wick2017:1 Rhie2020:2 Nurk2022:2 Rhie2021:2
-X E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
+F Nurk2022:2 Ranallo2020:1 Wick2017:1 Rhie2020:1
+X 08a: words, graph, genome size and the best possible assembly of E. coli K-12. 08b: SPAdes, hifiasm and Flye on real reads; QUAST; each difference checked in the raw reads; Merqury QV; planted errors; how much depth is needed.
 @09 Genome annotation|assembly
 Q Where are the genes in a new genome?
 B Open reading frames, start sites, operons; exons and introns, splice sites, UTRs.

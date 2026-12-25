@@ -22,7 +22,7 @@ To read a lesson without running it, download its HTML page and open it in a bro
 
 ## Lessons
 
-58 lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
+60 lessons are written. New ones are prepared on the branch `dev`. Each finished lesson comes to `main` with its own pull request, so a link below works on `main` once the lesson is merged.
 
 | Lesson | Module | Title | Language | HTML |
 |---|---|---|---|---|
@@ -37,6 +37,8 @@ To read a lesson without running it, download its HTML page and open it in a bro
 | 07a | Structural and copy-number variants | [Structural variants: finding changes that are longer than a read](modules/07_structural_variants/07a_finding_structural_variants.ipynb) | Python | [page](modules/07_structural_variants/07a_finding_structural_variants.html) |
 | 07b | Structural and copy-number variants | [Structural variants: when are two the same, how common are they, what do they do?](modules/07_structural_variants/07b_comparing_and_interpreting.ipynb) | Python | [page](modules/07_structural_variants/07b_comparing_and_interpreting.html) |
 | 08a | Genome assembly | [Genome assembly: why is it hard?](modules/08_genome_assembly/08a_why_assembly_is_hard.ipynb) | Python | [page](modules/08_genome_assembly/08a_why_assembly_is_hard.html) |
+| 08b | Genome assembly | [Three real assemblies, and how to judge them](modules/08_genome_assembly/08b_three_assemblies.ipynb) | Python | [page](modules/08_genome_assembly/08b_three_assemblies.html) |
+| 09a | Genome annotation | [Where are the genes? A gene finder for bacteria](modules/09_genome_annotation/09a_finding_genes_in_bacteria.ipynb) | Python | [page](modules/09_genome_annotation/09a_finding_genes_in_bacteria.html) |
 | 10a | Phylogenetics | [From sequences to a tree](modules/10_phylogenetics/10a_from_sequences_to_a_tree.ipynb) | Python | [page](modules/10_phylogenetics/10a_from_sequences_to_a_tree.html) |
 | 10b | Phylogenetics | [Which tree is right, and how sure are we?](modules/10_phylogenetics/10b_which_tree_is_right.ipynb) | Python | [page](modules/10_phylogenetics/10b_which_tree_is_right.html) |
 | 11a | Population genetics | [Diversity: what chance and history do to genomes](modules/11_population_genetics/11a_diversity_and_the_coalescent.ipynb) | Python | [page](modules/11_population_genetics/11a_diversity_and_the_coalescent.html) |
