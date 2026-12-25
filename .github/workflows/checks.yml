@@ -1,0 +1,24 @@
+name: checks
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    name: pages and links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Standard library only, so there is nothing to install. The lessons
+      # themselves are too long to run on every push.
+      - name: Consistency checks
+        run: python3 tools/check_docs.py

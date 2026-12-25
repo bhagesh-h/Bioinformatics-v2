@@ -6,7 +6,7 @@
 # Inside: /course = this repository, /data = the open data (read-only unless DATA_RW=1), /work = scratch space
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DATA="${GOLDSTANDARD_DATA:-/home/bhagesh/Documents/data/OpenAccess}"
+DATA="${GOLDSTANDARD_DATA:-$HOME/Documents/data/OpenAccess}"; [ -n "${GOLDSTANDARD_DATA:-}" ] || [ -d "$DATA" ] || DATA="$HOME/course_data"; mkdir -p "$DATA"
 WORK="${GOLDSTANDARD_WORK:-$ROOT/work}"; mkdir -p "$WORK"
 IMAGE="$1"; shift
 MODE=ro; [ "${DATA_RW:-0}" = 1 ] && MODE=rw

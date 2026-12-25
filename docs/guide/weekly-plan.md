@@ -1,0 +1,41 @@
+# A weekly plan
+
+Three lessons a week, in the [reading order](reading-order.md). Move at your own
+pace: some lessons are much longer than others.
+
+<!-- BEGIN crossref:weeks -->
+| Week | Lessons, in order | Topics |
+|---|---|---|
+| 1 | 01, 02, 03 | Reproducible workflows, Sequencing technologies, Read quality control |
+| 2 | 04, 05a, 05b | Sequence alignment, Germline small variants |
+| 3 | 06a, 06b | Somatic variants and cancer genomes |
+| 4 | 07a, 07b | Structural and copy-number variants |
+| 5 | 08a, 08b | Genome assembly |
+| 6 | 09a, 09b, 09c | Genome annotation |
+| 7 | 10a, 10b | Phylogenetics |
+| 8 | 11a, 11b | Population genetics |
+| 9 | 12a, 12b, 12c | Genome-wide association studies |
+| 10 | 13a, 13b, 13c | After a GWAS |
+| 11 | 28a, 28b, 28c | Amplicon microbiome (16S) |
+| 12 | 29a, 14a, 14b | Shotgun metagenomics, Bulk RNA-seq |
+| 13 | 35, 18 | Functional enrichment, Microarrays |
+| 14 | 15a, 15b | Isoforms, splicing and long-read RNA |
+| 15 | 16a, 16b, 16c | Small RNA |
+| 16 | 17a, 17b, 17c | Translation and RNA-binding proteins |
+| 17 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |
+| 18 | 21a, 21b | Single-cell multimodal data |
+| 19 | 22a, 22b | Spatial transcriptomics |
+| 20 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
+| 21 | 25a, 25b, 25c | ATAC-seq |
+| 22 | 26a, 26b, 26c | DNA methylation |
+| 23 | 26d | DNA methylation |
+| 24 | 27a, 27b, 27c | Hi-C and the 3D genome |
+| 25 | 31a, 31b, 31c | Proteomics |
+| 26 | 48a, 48b | Affinity proteomics: Olink |
+<!-- END crossref:weeks -->
+
+## Look back every week
+
+Start each week with 15 minutes on an older lesson, one from two or three weeks
+ago. Without opening it, write down its question, its method, how the result was
+checked, and its main trap. Then open it and check.

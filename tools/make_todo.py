@@ -119,6 +119,7 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 8. Check, then tick the boxes.
 9. Free the space: `python3 tools/clean_data.py --delete` removes a data set once every module that uses it is finished. **Never clear anything in `OpenAccess/cytometry` or `OpenAccess/Olink`.** The script refuses these two folders.
 10. **Push to [GitHub](https://github.com/bhagesh-h/Bioinformatics-v2).** All work goes to the branch `dev`: `tools/push_dev.sh "what is new"`. No other branches. One single pull request from `dev` to `main` is made only when the user asks for it. Large files, data, paper PDFs and paper texts stay in `.gitignore`; the script stops at files above 10 MB. Commit messages and pull requests describe the lesson only: no `Co-Authored-By` line, no mention of an assistant.
+11. **README, `docs/` and the web site follow [the statistics course](../learn/README.md) exactly**: README as contents page, topic pages, term pages, guide pages, home page and lesson bar in the same design. After each lesson: `python3 tools/build_docs.py` (topic pages, tables, README lists), new words get a page in `docs/terms/`, `python3 tools/check_docs.py`, and `python3 tools/build_html.py` to look at the site in `html/`. `tools/push_dev.sh` runs the first and the check by itself.
 
 `tools/fetch_data.py`, `tools/slice_data.sh` and `tools/export_bioc_data.R` are not used by any lesson. They only keep addresses and cutting commands that move into the notebooks one by one, and they go when the last one has moved.
 
@@ -183,37 +184,28 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 - [ ] **Wave 7, joining everything:** 36, 38
 - [ ] **Wave 8, platforms, imaging, editing:** 39, 40, 49, 41, 42, 43, 44, 45, 46, 47
 - [ ] **At the end:** README with reading order, glossary linked to the statistics course, table "which method for which question", link and citation check
-- [ ] **Last of all:** [the course page](#the-course-page), once every lesson is rendered and tested
+- [ ] **Last of all:** the last checks of [the course page](#the-course-page), once every lesson is rendered and tested
 
 Modules that need others first: 35 after 14; 49 after 40; 38 after 24; 09 after 08; 25 is better after 24; 13 after 12; 20 to 22 after 19.
 
 ## The course page
 
-A start page like the one of `/home/bhagesh/Documents/code/learn` (`html/index.html` there). **Do not start before all lessons are done.**
+The README, `docs/` and the web site exist and grow with every lesson. They follow [the statistics course](../learn/README.md) in structure and design (rule 11).
 
-**Before it starts**
+**What exists**
+
+- [x] Home page with a search field and a switch between reading order and kind of data, written by `tools/build_site.py` from `tools/course.py`.
+- [x] A topic page for each module that has a lesson, written by `tools/build_docs.py` from the lessons; term pages in `docs/terms/`; guide pages in `docs/guide/`.
+- [x] Lesson pages with links to the home page and to the previous and next lesson, the same for Jupyter and R Markdown.
+- [x] `tools/check_docs.py` checks the links and the course map.
+
+**Last checks, once every lesson is done**
 
 - [ ] Every lesson has been run from an empty work folder in its image, without errors.
-- [ ] Every lesson has its HTML page, with all figures inside the file.
-- [ ] The checks in every lesson pass, and the text follows the rules above.
-
-**What the page has**
-
-- [ ] Title, one short paragraph on what the course is, and where a beginner should start.
-- [ ] All modules as a numbered list in groups, each with its number and title. A click opens the lesson.
-- [ ] A mark for the kind of data (for example DNA, RNA, regulation, proteins, imaging), with a legend.
-- [ ] A switch to group by reading order or by kind of data, and a search field "Find a topic".
-- [ ] For modules with several lessons (14a, 14b), a link to each, marked Python or R.
-- [ ] Links to the README, the glossary, the table "which method for which question" and the paper list.
-
-**How it is built**
-
-- [ ] `tools/build_site.py` writes `html/index.html` from the module list in `papers/plan.txt`, so page and plan cannot differ. Models: `tools/build_site.py`, `tools/build_html.py` and `docs/_template.html` in `learn`.
-- [ ] The rendered lessons are copied into `html/`, and links between them are adjusted.
-- [ ] Every lesson gets a link back to the start page, and to the previous and next lesson. Jupyter and R Markdown pages get the same links.
-- [ ] Checks: every link works, every module of the plan is on the page, the search finds each module, and the page is readable on a phone.
-- [ ] Before publishing: no paper PDFs and no raw data in `html/`, and source and licence below every figure.
-- [ ] Publishing on GitHub Pages, as `learn` does, only after you say so.
+- [ ] Every module of the plan is on the home page, and the search finds it.
+- [ ] The pages are readable on a phone.
+- [ ] No paper PDFs and no raw data in `html/`; source and licence below every figure.
+- [ ] One pull request from `dev` to `main`, only when the user asks. The site is published from `main` with GitHub Pages (repository setting Pages, source "GitHub Actions").
 
 ## Shared data
 

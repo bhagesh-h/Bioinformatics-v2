@@ -72,3 +72,6 @@ papers/abstracts.tsv
 *.sra
 *.pt
 *.ckpt
+
+# The web site is built with tools/build_html.py, not committed
+/html/
