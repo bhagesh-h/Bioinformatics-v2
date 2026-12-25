@@ -1,0 +1,507 @@
+---
+title: "26c · DNA methylation: arrays"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** An array measures the methylation of 450,000 chosen CpGs without any sequencing. How does this work, what must be cleaned, and which CpGs differ between two kinds of T cells?
+
+**What you need**
+
+* the image `goldstandard/m26-r:1.0`, built from `modules/26_dna_methylation/Dockerfile.r`;
+* about 5 minutes and 8 GB of memory;
+* no other files. The data are part of the R package `methylationArrayAnalysis`, which is in the image.
+
+```bash
+env/build.sh r                                                     # the packages, once
+docker build -t goldstandard/m26-r:1.0 -f modules/26_dna_methylation/Dockerfile.r modules/26_dna_methylation
+tools/render.sh m26-r modules/26_dna_methylation/26c_arrays.Rmd
+```
+
+**How we check the answers**
+
+* we follow the published workflow of Maksimovic *et al.* (2016), and compare our counts with the printed ones;
+* we build beta, M, the detection p-value and the program DMRcate ourselves;
+* the biology is known. Regulatory T cells are recognised by missing methylation at the gene *FOXP3*, and *TIGIT* is a published finding from these data (Zhang *et al.*, 2013 ‡).
+
+## The biology
+
+**The cells.** Regulatory T cells (Treg) hold back the immune system and prevent autoimmune disease (Zhang *et al.*, 2013 ‡). We compare them with naive T cells, which have not yet met their target. The cells come from three people. A part of the cells was also activated.
+
+**The array.** The DNA is treated with bisulfite as in part a. So a methylated C stays C, and an unmethylated C becomes T. On the array sit small beads. Each bead carries a probe of 50 letters that fits next to one CpG.
+
+![The two kinds of probes](figures/Maksimovic2016_fig1.jpg)
+
+**Figure 1. How a bead sees methylation.** (a) **Type I** has two kinds of beads for each CpG. The probe on bead M ends with a G and fits only if the C is still there (methylated). The probe on bead U ends with an A and fits only if the C has become a T. If the probe fits, one coloured letter is added. Both beads of a pair have the same colour, and we compare their brightness. (b) **Type II** has one kind of bead. The probe ends just before the CpG. The added letter itself gives the answer: a green G for methylated, a red A for unmethylated.
+
+**What to take from it:** the two types measure in different ways, so their numbers are not directly comparable. We see this in step 3, and must correct it.
+
+*Source: Fig. 1 of Maksimovic et al. (2016), F1000Research 5:1281, [10.12688/f1000research.8839.3](https://doi.org/10.12688/f1000research.8839.3). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 read | from two colours to beta and M | Maksimovic *et al.* 2016 |
+| 2 quality | is the signal above the background? | Maksimovic *et al.* 2016 |
+| 3 normalise | make samples and probe types comparable | Maksimovic *et al.* 2016 |
+| 4 filter | remove probes that cannot be trusted | Maksimovic *et al.* 2016 |
+| 5 beta or M? | which scale is good for a test? | Du *et al.* 2010 |
+| 6 overview | what separates the samples? | Maksimovic *et al.* 2016 |
+| 7 test each CpG | limma | Maksimovic *et al.* 2016 |
+| 8 regions | DMRcate, also by hand | Peters *et al.* 2015 |
+| 9 known genes | *TIGIT* and *FOXP3* | Zhang *et al.* 2013 ‡ |
+| 10 groups of genes | why genes with many probes cheat | Maksimovic *et al.* 2016 |
+
+‡ We could only read the abstract of this paper.
+
+## The mathematics
+
+**Beta and M.** With the brightness $M_{\text{eth}}$ and $U$ of the two signals:
+
+$$\beta = \frac{M_{\text{eth}}}{M_{\text{eth}} + U + 100} \qquad\qquad M = \log_2 \frac{M_{\text{eth}}}{U}$$
+
+Beta is the methylated share, from 0 to 1. The 100 keeps very weak signals from giving wild numbers. **Example:** 3,000 and 1,000 give $\beta = 0.73$ and $M = 1.58$. The two are connected by
+
+$$M = \log_2 \frac{\beta}{1 - \beta}$$
+
+![Beta against M](figures/Du2010_fig1.jpg)
+
+**Figure 2. The same information on two scales.** Horizontal: M. Vertical: beta. The red circles: $M = 0$ is half methylated, $M = 2$ is 80 %, $M = -2$ is 20 %. In the middle the curve is nearly a straight line. At both ends beta hardly moves, while M still changes a lot.
+
+**What to take from it:** beta is easy to understand, so we use it for pictures. M stretches the ends, and this makes the scatter more equal. That is what a test needs.
+
+*Source: Fig. 1 of Du et al. (2010), BMC Bioinformatics 11:587, [10.1186/1471-2105-11-587](https://doi.org/10.1186/1471-2105-11-587). CC BY.*
+
+**The detection p-value** asks: is this brightness more than background? The array has probes that fit nowhere. Their middle value $m$ and spread $s$ describe the background. The p-value is the chance that a normal distribution with $m$ and $s$ gives a value as high as the one we see.
+
+**DMRcate.** Each CpG has a t-value from limma. DMRcate takes $t^2$ and adds up the neighbours with a bell-shaped weight:
+
+$$S_i = \sum_j K_{ij}\, t_j^2, \qquad K_{ij} = \exp\left(-\frac{(x_i - x_j)^2}{2\sigma^2}\right), \qquad \sigma = \frac{\lambda}{C} = \frac{1000}{2} = 500 \text{ bases}$$
+
+**Example:** a CpG at a distance of 500 bases counts $e^{-0.5} = 0.61$, one at 1,000 bases $e^{-2} = 0.14$. Without any effect, each $t^2$ has the mean 1. So $S_i$ is compared with a $\chi^2$ distribution whose scale and degrees of freedom are chosen to fit the number of neighbours: scale $a = \sum K^2 / \sum K$ and degrees of freedom $b = (\sum K)^2 / \sum K^2$. A CpG alone has $a = b = 1$. A CpG with many close neighbours has a larger $b$.
+
+## Set up
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(minfi)
+  library(limma)
+  library(missMethyl)
+  library(DMRcate)
+  library(IlluminaHumanMethylation450kanno.ilmn12.hg19)
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+sapply(c("minfi", "limma", "missMethyl", "DMRcate"),
+    function(p) as.character(packageVersion(p)))
+```
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| 10 arrays | naive and Treg cells, resting and activated, of three people | Zhang *et al.* 2013 ‡, GEO GSE49667 |
+| 1 array | an unrelated sample of bad quality, added as a test | Maksimovic *et al.* 2016 |
+| probe list | probes that fit to several places | in the same package |
+
+```{r data}
+from <- system.file("extdata", package = "methylationArrayAnalysis")
+targets <- read.metharray.sheet(from, pattern = "SampleSheet.csv", verbose = FALSE)
+rg <- read.metharray.exp(targets = targets)
+targets$ID <- paste(targets$Sample_Group, targets$Sample_Name, sep = ".")
+sampleNames(rg) <- targets$ID
+targets[, c("Sample_Name", "Sample_Source", "Sample_Group", "Slide", "Array")]
+dim(rg)
+```
+
+**What you see.** Eleven arrays with 622,399 bead addresses each. The last sample, `birth`, does not belong to the study.
+
+## Step 1. From two colours to beta and M
+
+```{r beta}
+ann <- as.data.frame(getAnnotation(IlluminaHumanMethylation450kanno.ilmn12.hg19))
+red <- getRed(rg)
+green <- getGreen(rg)
+raw <- preprocessRaw(rg)
+t2 <- getProbeInfo(rg, type = "II")
+t1g <- getProbeInfo(rg, type = "I-Green")
+t1r <- getProbeInfo(rg, type = "I-Red")
+c(II = nrow(t2), I_green = nrow(t1g), I_red = nrow(t1r))
+Me <- rbind(green[t2$AddressA, ], green[t1g$AddressB, ], red[t1r$AddressB, ])
+Un <- rbind(red[t2$AddressA, ], green[t1g$AddressA, ], red[t1r$AddressA, ])
+rownames(Me) <- rownames(Un) <- c(t2$Name, t1g$Name, t1r$Name)
+o <- rownames(raw)
+identical(unname(Me[o, ] + 0), unname(getMeth(raw) + 0))
+identical(unname(Un[o, ] + 0), unname(getUnmeth(raw) + 0))
+beta <- Me / (Me + Un + 100)
+max(abs(beta[o, ] - getBeta(raw, offset = 100)), na.rm = TRUE)
+mvalue <- log2(Me / Un)[o, ]
+ok <- is.finite(mvalue)
+max(abs(mvalue - getM(raw))[ok])
+```
+
+**What you see.** 350,036 CpGs use type II, and 135,476 type I (46,289 with green and 89,187 with red light). **Our beta and M are exactly those of the package minfi.**
+
+## Step 2. Quality
+
+```{r detection}
+detP <- detectionP(rg)
+neg <- getControlAddress(rg, controlType = "NEGATIVE")
+s <- 1
+rb <- red[neg, s]
+gb <- green[neg, s]
+p_own <- c(pnorm(red[t2$AddressA, s] + green[t2$AddressA, s], median(rb) + median(gb),
+        mad(rb) + mad(gb), lower.tail = FALSE),
+      pnorm(green[t1g$AddressA, s] + green[t1g$AddressB, s], 2 * median(gb), 2 * mad(gb),
+          lower.tail = FALSE),
+      pnorm(red[t1r$AddressA, s] + red[t1r$AddressB, s], 2 * median(rb), 2 * mad(rb),
+          lower.tail = FALSE))
+names(p_own) <- c(t2$Name, t1g$Name, t1r$Name)
+max(abs(p_own[rownames(detP)] - detP[, s]))
+data.frame(sample = colnames(detP), mean_p = signif(colMeans(detP), 2),
+    failed = colSums(detP > 0.01))
+```
+
+**What you see.**
+
+* Our detection p-value is the same as in minfi.
+* **The sample `birth.11` fails:** 79,873 probes do not stand out from the background. In the other samples it is 146 to 345. We remove it.
+
+## Step 3. Normalise
+
+```{r norm}
+keep_s <- colMeans(detP) < 0.05
+rg <- rg[, keep_s]
+targets <- targets[keep_s, ]
+detP <- detP[, keep_s]
+q <- preprocessQuantile(rg, verbose = FALSE)
+dim(q)
+type <- ann[rownames(raw), "Type"]
+tab <- function(b, nm) {
+  b <- b[rowSums(is.na(b)) == 0, ]
+  ty <- ann[rownames(b), "Type"]
+  pk <- function(v) {
+    d <- density(v, from = 0, to = 1)
+    c(low = d$x[d$x < .5][which.max(d$y[d$x < .5])],
+        high = d$x[d$x > .5][which.max(d$y[d$x > .5])])
+  }
+  a <- pk(b[ty == "I", 1])
+  z <- pk(b[ty == "II", 1])
+  data.frame(data = nm, I_low = a[1], I_high = a[2], II_low = z[1], II_high = z[2],
+      row.names = NULL)
+}
+rbind(tab(getBeta(raw), "raw"), tab(getBeta(q), "quantile"))
+```
+
+```{r shapes, fig.width=9, fig.height=3.2}
+shape <- function(b, title) {
+  s <- data.table(b = b[, 1], type = ann[rownames(b), "Type"])[!is.na(b)]
+  ggplot(s, aes(b, colour = type)) +
+    geom_density(linewidth = .8) +
+    scale_colour_manual(values = c(I = blue, II = orange), name = "probe type") +
+    labs(x = "beta", y = "density", title = title)
+}
+shape(getBeta(raw), "raw") +
+  shape(getBeta(q), "after quantile normalisation") +
+  plot_layout(guides = "collect")
+round(100 * tapply(ann$Relation_to_Island == "Island", ann$Type, mean))
+```
+
+**What you see.**
+
+* **Left: the raw peaks of the two types are at different places.** Unmethylated CpGs are at 0.04 with type I and at 0.08 with type II. Methylated ones are at 0.95 and 0.89.
+* Right: after normalisation the peaks are closer (0.09 and 0.09, 0.92 and 0.89).
+* The heights stay different. That is right: 57 % of the type I probes sit in CpG islands, but only 21 % of type II.
+* This method (quantile normalisation) fits cells that are similar overall, like ours. If the whole genome differs, as between tumour and normal, another method is recommended, `preprocessFunnorm` (Maksimovic *et al.*, 2016).
+
+## Step 4. Remove probes that cannot be trusted
+
+```{r filter}
+detP <- detP[rownames(q), ]
+a <- rowSums(detP < 0.01) == ncol(q)
+f <- q[a, ]
+n1 <- nrow(f)
+f <- dropLociWithSnps(f)
+n2 <- nrow(f)
+cross <- read.csv(file.path(from, "48639-non-specific-probes-Illumina450k.csv"))
+f <- f[!rownames(f) %in% cross$TargetID, ]
+c(start = nrow(q), signal = n1, no_SNP = n2, one_place = nrow(f))
+mv <- getM(f)
+bv <- getBeta(f)
+```
+
+**What you see.** Three filters: a weak signal in any sample (977 probes), a known variant in the DNA at the CpG (17,184), and a probe that fits to several places (27,433). **439,918 CpGs are left, the same number as in the paper.** The data come from men only, so the X chromosome can stay.
+
+## Step 5. Beta or M?
+
+```{r spread, fig.width=9, fig.height=3.4}
+naive <- targets$Sample_Group == "naive"
+sp <- data.table(b = rowMeans(bv[, naive]), sb = apply(bv[, naive], 1, sd),
+    m = rowMeans(mv[, naive]), sm = apply(mv[, naive], 1, sd))
+line <- function(x, s, lab, ylab) {
+  g <- cut(x, 30)
+  d <- data.table(x, s, g)[, .(x = mean(x), s = median(s), n = .N), by = g][n > 200]
+  ggplot(d, aes(x, s)) +
+    geom_line(colour = blue) +
+    geom_point(colour = blue) +
+    ylim(0, NA) +
+    labs(x = lab, y = ylab)
+}
+line(sp$b, sp$sb, "beta", "typical sd of beta") + line(sp$m, sp$sm, "M", "typical sd of M")
+```
+
+**What you see.**
+
+* **Left: on the beta scale the scatter depends on the level.** It is 0.01 near 0 and 1, and 0.04 in the middle. A test that expects equal scatter is misled.
+* Right: on the M scale the scatter is nearly the same between -3 and 3. At the far ends it is higher. So M is better, but not perfect. Du *et al.* (2010) found the same.
+
+## Step 6. Overview
+
+```{r mds, fig.width=9, fig.height=3.6}
+far <- order(apply(mv, 1, var), decreasing = TRUE)[1:1000]
+pc <- prcomp(t(mv[far, ]))
+share <- round(100 * pc$sdev^2 / sum(pc$sdev^2))
+w <- data.table(pc$x[, 1:3], cell = targets$Sample_Group, person = targets$Sample_Source)
+pl <- function(a, b) ggplot(w, aes(.data[[a]], .data[[b]], colour = cell, shape = person)) +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c(naive = blue, act_naive = "#8ab8ef", rTreg = orange, act_rTreg = "#f7b48f")) +
+  labs(x = sprintf("%s (%d %%)", a, share[as.integer(substr(a, 3, 3))]),
+      y = sprintf("%s (%d %%)", b, share[as.integer(substr(b, 3, 3))]))
+pl("PC1", "PC2") + pl("PC1", "PC3") + plot_layout(guides = "collect")
+```
+
+**What you see.** Each point is one sample, placed by its 1,000 most variable CpGs.
+
+* **Left, from left to right: naive, activated naive, Treg, activated Treg.** The kind of cell is the largest difference.
+* **Left, from top to bottom: the three people.** The second and third largest differences come from the person (shape of the point).
+* So the person must be part of the model.
+
+## Step 7. Test each CpG
+
+```{r limma}
+cell <- factor(targets$Sample_Group)
+who <- factor(targets$Sample_Source)
+design <- model.matrix(~ 0 + cell + who)
+colnames(design) <- c(levels(cell), levels(who)[-1])
+cm <- makeContrasts(naive - rTreg, naive - act_naive, rTreg - act_rTreg,
+    act_naive - act_rTreg, levels = design)
+fit <- eBayes(contrasts.fit(lmFit(mv, design), cm))
+found <- summary(decideTests(fit))
+found
+paper <- matrix(c(1618, 436897, 1403, 400, 439291, 227, 0, 439918, 0, 559, 438440, 919), 3)
+found - paper
+top <- topTable(fit, coef = 1, number = Inf)
+head(cbind(ann[rownames(top), c("chr", "pos", "UCSC_RefGene_Name")],
+        round(top[, c("logFC", "t")], 2), adj.P.Val = signif(top$adj.P.Val, 2)), 6)
+```
+
+**What you see.**
+
+* 1,618 CpGs are lower in naive cells than in Treg, 1,405 are higher. **The second table is our result minus the published one: all numbers are the same, except for 2 CpGs.**
+* **Activation changes 627 CpGs in naive cells, and not a single one in Treg cells.** Zhang *et al.* (2013) ‡ reported the same with other settings (466 and none).
+
+```{r choices}
+fitb <- eBayes(contrasts.fit(lmFit(bv, design), cm))
+summary(decideTests(fitb))
+d0 <- model.matrix(~ 0 + cell)
+colnames(d0) <- levels(cell)
+fit0 <- eBayes(contrasts.fit(lmFit(mv, d0),
+      makeContrasts(naive - rTreg, naive - act_naive, rTreg - act_rTreg,
+          act_naive - act_rTreg, levels = d0)))
+summary(decideTests(fit0))
+```
+
+**What you see.** The same test with two changes:
+
+* First table, beta instead of M: 6,558 CpGs instead of 3,023. More is not better. The scatter is not equal on this scale (step 5), and we have no way here to say which of the additional ones are true.
+* Second table, without the person in the model: 2,934. Here the loss is small. The more people differ, the more it matters.
+
+## Step 8. Regions
+
+```{r dmr}
+an <- cpg.annotate(object = mv, datatype = "array", what = "M",
+    analysis.type = "differential", design = design, contrasts = TRUE, cont.matrix = cm,
+    coef = "naive - rTreg", arraytype = "450K")
+dm <- dmrcate(an, lambda = 1000, C = 2)
+r <- extractRanges(dm, genome = "hg19")
+length(r)
+r <- r[order(r$min_smoothed_fdr, -r$no.cpgs)]
+r8 <- as.data.frame(r)[1:8, ]
+data.frame(r8[, c("seqnames", "start", "width", "no.cpgs")], smoothed_FDR = format(signif(r8$min_smoothed_fdr, 1)),
+    mean_difference = round(r8$meandiff, 2), genes = r8$overlapping.genes)
+```
+
+```{r dmrhand}
+o <- order(ann[rownames(mv), "chr"], ann[rownames(mv), "pos"])
+pr <- rownames(mv)[o]
+ch <- ann[pr, "chr"]
+ps <- ann[pr, "pos"]
+t2v <- top[pr, "t"]^2
+S <- t2v
+W1 <- W2 <- rep(1, length(pr))
+sigma <- 1000 / 2
+for (g in 1:2000) {
+  i <- seq_len(length(pr) - g)
+  j <- i + g
+  near <- which(ch[i] == ch[j] & ps[j] - ps[i] <= 5 * sigma)
+  if (!length(near)) break
+  i <- near
+  j <- near + g
+  k <- exp(-((ps[j] - ps[i]) / sigma)^2 / 2)
+  S[i] <- S[i] + k * t2v[j]
+  S[j] <- S[j] + k * t2v[i]
+  W1[i] <- W1[i] + k
+  W1[j] <- W1[j] + k
+  W2[i] <- W2[i] + k^2
+  W2[j] <- W2[j] + k^2
+}
+pv <- pchisq(S / (W2 / W1), df = W1^2 / W2, lower.tail = FALSE)
+fdr <- p.adjust(pv, "BH")
+n_sig <- sum(top$adj.P.Val < 0.05)
+is <- which(fdr <= sort(fdr)[n_sig])
+new <- c(TRUE, diff(ps[is]) > 1000 | ch[is][-1] != ch[is][-length(is)])
+mine <- data.table(ch = ch[is], ps = ps[is], id = cumsum(new))[,
+    .(chr = ch[1], a = ps[1], b = ps[.N], n = .N), by = id][n >= 2]
+c(largest_window = g, own = nrow(mine), program = length(r),
+    same = sum(paste(mine$chr, mine$a, mine$b) %in% paste(seqnames(r), start(r), end(r))))
+```
+
+**What you see.**
+
+* DMRcate finds 545 regions. **Our own version of the formula above finds exactly the same 545.**
+* **The first one lies at *TIGIT***. This is the gene that Zhang *et al.* (2013) ‡ describe in detail.
+
+## Step 9. The known genes
+
+```{r genes, fig.width=9, fig.height=3.4}
+near_gene <- function(chr, a, b, title) {
+  k <- which(ann[rownames(bv), "chr"] == chr & ann[rownames(bv), "pos"] >= a & ann[rownames(bv), "pos"] <= b)
+  d <- melt(data.table(x = ann[rownames(bv), "pos"][k], bv[k, ]), id = "x")
+  d[, cell := sub("\\..*", "", variable)]
+  ggplot(d[cell %in% c("naive", "rTreg")],
+      aes(x / 1e6, 100 * value, colour = cell, group = variable)) +
+    geom_line(alpha = .6) +
+    geom_point(size = 1.5) +
+    scale_colour_manual(values = c(naive = blue, rTreg = orange), name = NULL) +
+    ylim(0, 100) +
+    labs(x = paste(chr, "million bases"), y = "methylated, %", title = title)
+}
+tg <- grep("TIGIT", r$overlapping.genes)[1]
+near_gene("chr3", start(r)[tg] - 1500, end(r)[tg] + 1500, "TIGIT") +
+  near_gene("chrX", 49114000, 49123500, "FOXP3") + plot_layout(guides = "collect")
+k <- rownames(bv)[ann[rownames(bv), "chr"] == "chr3" & ann[rownames(bv), "pos"] >= start(r)[tg] & ann[
+      rownames(bv), "pos"] <= end(r)[tg]]
+round(100 * rbind(naive = range(bv[k, naive]),
+      rTreg = range(bv[k, targets$Sample_Group == "rTreg"])))
+fox <- grep("(^|;)FOXP3(;|$)", ann[rownames(bv), "UCSC_RefGene_Name"])
+x <- rownames(bv)[fox]
+f3 <- data.frame(position = ann[x, "pos"],
+    part = sub(";.*", "", ann[x, "UCSC_RefGene_Group"]),
+    naive = round(100 * rowMeans(bv[x, naive])),
+    rTreg = round(100 * rowMeans(bv[x, targets$Sample_Group == "rTreg"])),
+    rank = match(x, rownames(top)), FDR = signif(top[x, "adj.P.Val"], 1))
+f3[order(f3$position), ]
+c(among = nrow(top))
+```
+
+**What you see.**
+
+* ***TIGIT*:** in the region, the single values lie between 69 and 92 % in naive cells, and between 21 and 71 % in Treg cells. At each CpG the two groups are clearly apart.
+* ***FOXP3*:** Treg cells can be recognised by missing methylation at this gene. The CpG at 49,118,313 falls from 94 to 34 %. **It is number 12 of 439,918.** Most of the other *FOXP3* probes are lower in Treg cells too.
+* So the method finds what we knew before. This is the best argument for the rest of the list.
+
+## Step 10. Groups of genes, and a trap
+
+```{r go}
+sig <- rownames(top)[top$adj.P.Val < 0.05]
+g1 <- gometh(sig, rownames(top), collection = "GO")
+g2 <- gometh(sig, rownames(top), collection = "GO", prior.prob = FALSE)
+tg1 <- topGSA(g1, 6)
+data.frame(term = tg1$TERM, genes = tg1$N, found = tg1$DE, FDR = format(signif(tg1$FDR, 1)))
+c(with_correction = sum(g1$FDR < .05), without = sum(g2$FDR < .05))
+gn <- strsplit(ann[rownames(top), "UCSC_RefGene_Name"], ";")
+gl <- unique(data.table(probe = rep(rownames(top), lengths(gn)), gene = unlist(gn)))
+gl[, hit := probe %in% sig]
+pg <- gl[, .(probes = .N, hit = any(hit)), by = gene]
+pg[,
+    group := cut(probes, c(0, 5, 10, 20, 40, 2000),
+        labels = c("1 to 5", "6 to 10", "11 to 20", "21 to 40", "over 40"))]
+pg[order(group), .(genes = .N, with_a_hit = round(100 * mean(hit), 1)), by = group]
+```
+
+**What you see.**
+
+* The changed CpGs lie near genes of the immune system. That fits.
+* **The trap:** some genes have 3 probes on the array, others over 40. The last table shows that only 2.4 % of the genes with 1 to 5 probes have a hit, but 27 % of those with over 40. **More probes, more chances.** Without a correction, groups of genes with many probes look important: 820 groups instead of 357.
+* The function `gometh` knows the number of probes and corrects for it.
+
+## Pitfalls
+
+* **To test the array layout instead of the biology.** If all patients are on one slide and all controls on another, slide and disease cannot be separated.
+* **To look only at the p-value.** A change of 2 points can be significant and mean nothing (exercise 2).
+* **To forget the sex.** In mixed groups, the X and Y chromosomes separate men and women. Then remove their probes.
+* **To keep probes with a variant.** They measure the DNA letter and not the mark (exercise 3).
+* **Mixed cells.** Here the cells were sorted. In whole blood, a difference can simply mean "more of this kind of cell". This is the topic of part d.
+
+## Checklist
+
+* [ ] Failed samples and failed probes were removed, and the numbers are reported.
+* [ ] Groups are spread over slides and positions.
+* [ ] The normalisation fits the question.
+* [ ] Tests use M, reports show beta.
+* [ ] The model contains the person or other known sources of variation.
+* [ ] Tests of gene groups correct for the number of probes.
+
+## Exercises
+
+1. A CpG has the signals 900 (methylated) and 8,000 (unmethylated). What are beta and M?
+2. How many of the 3,023 CpGs change by more than 10 points, and by more than 20?
+3. What happens if we skip the filters of step 4?
+
+<details><summary>Solutions (2 and 3 from running them)</summary>
+
+1. $\beta = 900 / 9000 = 0.10$, $M = \log_2(900/8000) = -3.2$.
+
+```{r exercises}
+db <- rowMeans(bv[, naive]) - rowMeans(bv[, targets$Sample_Group == "rTreg"])
+c(sig = length(sig), above_10_points = sum(abs(db[sig]) > .1),
+    above_20_points = sum(abs(db[sig]) > .2))
+bad <- rownames(q)[!rownames(q) %in% rownames(f)]
+s0 <- eBayes(contrasts.fit(lmFit(getM(q), design), cm))
+all0 <- topTable(s0, coef = 1, number = Inf)
+c(without_filter = sum(all0$adj.P.Val < .05),
+    of_these_in_the_filter_list = sum(rownames(all0)[all0$adj.P.Val < .05] %in% bad))
+```
+
+2. 2,851 change by more than 10 points, and 1,833 by more than 20.
+3. The test finds 3,068 CpGs, and 156 of them are on the filter list. So 5 % of the findings would not be trustworthy.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| The workflow and its numbers, Figure 1 | Maksimovic *et al.* 2016, [10.12688/f1000research.8839.3](https://doi.org/10.12688/f1000research.8839.3) |
+| Beta and M, Figure 2 | Du *et al.* 2010, [10.1186/1471-2105-11-587](https://doi.org/10.1186/1471-2105-11-587) |
+| DMRcate | Peters *et al.* 2015, [10.1186/1756-8935-8-6](https://doi.org/10.1186/1756-8935-8-6) |
+| The data, *FOXP3* and *TIGIT* ‡ | Zhang *et al.* 2013, [10.1182/blood-2013-02-481788](https://doi.org/10.1182/blood-2013-02-481788) |
