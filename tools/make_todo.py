@@ -137,6 +137,7 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 - **Simple words, short sentences.** One idea per sentence. Explain a technical term the first time it appears. After a formula, give a small example with numbers.
 - **No em dashes.** Use a full stop, a comma, a colon or brackets. Write ranges as "10 to 20". `tools/render.sh` stops if it finds a dash of this kind in a lesson.
 - **No AI slop.** No dramatic openings, no praise for the method, no filler ("it is worth noting", "crucially"), no clever closing lines, no "not X, but Y" for effect. If a sentence teaches nothing, delete it.
+- **Check the language before a lesson is pushed:** `python3 tools/check_language.py modules/NN_name/lesson.ipynb`. It lists filler words, sentences with more than 32 words, and dashes. Rewrite what it finds, unless it is a technical term ("robust" in statistics) or a list. The script checks only the style. Whether a statement is true is checked against its source.
 - **Nothing made up.** Every fact comes from a source that was opened (paper, manual, data page) and is named beside it, or was measured in the lesson itself. If it cannot be checked, leave it out. If only the abstract was read, say so. This also holds for numbers, figure descriptions and reasons ("this is because").
 
 **Each lesson contains**

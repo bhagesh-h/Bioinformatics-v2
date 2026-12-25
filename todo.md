@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-24. **28 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -40,7 +40,7 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 83 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 11: assembly, crispr, epigenome, hic, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 27 | 22 |
+| Modules written | 28 | 21 |
 
 ## Rules for every module
 
@@ -74,6 +74,7 @@ State of 2026-12-24. **27 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 10,
 - **Simple words, short sentences.** One idea per sentence. Explain a technical term the first time it appears. After a formula, give a small example with numbers.
 - **No em dashes.** Use a full stop, a comma, a colon or brackets. Write ranges as "10 to 20". `tools/render.sh` stops if it finds a dash of this kind in a lesson.
 - **No AI slop.** No dramatic openings, no praise for the method, no filler ("it is worth noting", "crucially"), no clever closing lines, no "not X, but Y" for effect. If a sentence teaches nothing, delete it.
+- **Check the language before a lesson is pushed:** `python3 tools/check_language.py modules/NN_name/lesson.ipynb`. It lists filler words, sentences with more than 32 words, and dashes. Rewrite what it finds, unless it is a technical term ("robust" in statistics) or a list. The script checks only the style. Whether a statement is true is checked against its source.
 - **Nothing made up.** Every fact comes from a source that was opened (paper, manual, data page) and is named beside it, or was measured in the lesson itself. If it cannot be checked, leave it out. If only the abstract was read, say so. This also holds for numbers, figure descriptions and reasons ("this is because").
 
 **Each lesson contains**
@@ -721,11 +722,11 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 **To do**
 
 - [ ] Fetch by hand: Pevzner2001, Bankevich2012, Gurevich2013, Simao2015, Marcais2011
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `assembly`, module Dockerfile on top
-- [ ] Analysis: E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `assembly`, module Dockerfile on top
+- [x] Analysis: E. coli K-12 from Illumina (SPAdes) and from HiFi (Flye, hifiasm); QUAST against the known genome, plus Merqury QV.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
 <details><summary>All 14 papers of module 08</summary>
 

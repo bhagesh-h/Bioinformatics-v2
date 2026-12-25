@@ -30,7 +30,7 @@ docker build -f modules/14_bulk_rnaseq/Dockerfile.r -t goldstandard/m14-r:1.0 mo
 DATA_RW=1 tools/render.sh m14-r modules/14_bulk_rnaseq/14b_counts_to_results.Rmd                       # run it, write the HTML
 ```
 
-**How we check the answer.** Three tests, each with an outcome we know in advance: genes that the original study confirmed by qRT-PCR, a comparison in which there is nothing to find, and the spike-ins of part A.
+**How we check the answer.** We use three tests, and we know the outcome of each in advance. The first uses genes that the original study confirmed by qRT-PCR. The second is a comparison in which there is nothing to find. The third uses the spike-ins of part A.
 
 ## The biology
 
@@ -38,7 +38,7 @@ Dexamethasone is a synthetic glucocorticoid, used against asthma. It crosses the
 
 ![How the glucocorticoid receptor switches genes on and off](figures/EscoterTorres2019_fig3.jpg)
 
-**Figure 1. How dexamethasone changes gene activity.** Top left: the drug (GCs, Dex) passes through the cell membrane and binds its receptor (GR), which until then is held in the cytoplasm by heat shock proteins (Hsp). GR then enters the nucleus. The five small scenes on the DNA show how it can act there: by binding its own sites (GRE) as a pair, by binding next to other factors (composite GRE), by binding negative sites (nGRE), by holding on to factors that already sit on the DNA (tethering), or by taking their place (competition). A bent arrow means that the gene is switched on, a blocked line that it is switched off. Top right: bacterial LPS starts inflammation through NF-κB and AP-1, the two factors that GR interferes with. **Our cells were not given LPS**, so that branch is background here.
+**Figure 1. How dexamethasone changes gene activity.** Top left: the drug (GCs, Dex) passes through the cell membrane and binds its receptor (GR), which until then is held in the cytoplasm by heat shock proteins (Hsp). GR then enters the nucleus. The five small scenes on the DNA show how it can act there. It binds its own sites (GRE) as a pair. It binds next to other factors (composite GRE). It binds negative sites (nGRE). It holds on to factors that already sit on the DNA (tethering). Or it takes their place (competition). A bent arrow means that the gene is switched on, a blocked line that it is switched off. Top right: bacterial LPS starts inflammation through NF-κB and AP-1, the two factors that GR interferes with. **Our cells were not given LPS**, so that branch is background here.
 
 **What to take from it:** one drug, one receptor, but some genes go up and others go down. That is why we test in both directions.
 
@@ -292,7 +292,7 @@ cat("raw p < 0.05, swapped labels:        ", fake["raw", ], " expected by chance
 
 ## What the design is worth, and whether the tool matters
 
-First the same test without the donor term. Then the same question put to the two other standard methods: edgeR with quasi-likelihood (Chen *et al.*, 2016) and limma-voom (Law *et al.*, 2014), here through `voomLmFit`, which the package now recommends over `voom`.
+First the same test without the donor term. Then we ask the two other standard methods the same question: edgeR with quasi-likelihood (Chen *et al.*, 2016) and limma-voom (Law *et al.*, 2014), here through `voomLmFit`, which the package now recommends over `voom`.
 
 ```{r compare}
 sig <- function(p, ids) ids[!is.na(p) & p < .05]

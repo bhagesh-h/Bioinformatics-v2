@@ -63,7 +63,7 @@ DATA_RW=1 tools/render.sh m18-r modules/18_microarrays/18_microarrays.Rmd
 
 **What to take from it:** the light passes through six steps before we see it. Each step can work a little better on one day than on another. This is where **batch effects** come from (step 5).
 
-*Our arrays (Human Gene 1.0 ST) differ in two points: copying starts at random places and not only at the end of the RNA, and DNA pieces are put on the array and not RNA pieces.*
+*Our arrays (Human Gene 1.0 ST) differ in two points: copying starts at random places and not only at the end of the RNA. And DNA pieces are put on the array, not RNA pieces.*
 
 *Source: Fig. 2 of Jaksik et al. (2015), Biology Direct 10:46, [10.1186/s13062-015-0077-2](https://doi.org/10.1186/s13062-015-0077-2). CC BY.*
 

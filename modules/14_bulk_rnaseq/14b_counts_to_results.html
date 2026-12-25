@@ -1587,10 +1587,7 @@ test only.</li>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="ex">env/build.sh</span> r                                                                                         <span class="co"># Bioconductor, once</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-f</span> modules/14_bulk_rnaseq/Dockerfile.r <span class="at">-t</span> goldstandard/m14-r:1.0 modules/14_bulk_rnaseq   <span class="co"># this module</span></span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="va">DATA_RW</span><span class="op">=</span>1 <span class="ex">tools/render.sh</span> m14-r modules/14_bulk_rnaseq/14b_counts_to_results.Rmd                       <span class="co"># run it, write the HTML</span></span></code></pre></div>
-<p><strong>How we check the answer.</strong> Three tests, each with an
-outcome we know in advance: genes that the original study confirmed by
-qRT-PCR, a comparison in which there is nothing to find, and the
-spike-ins of part A.</p>
+<p><strong>How we check the answer.</strong> We use three tests, and we know the outcome of each in advance. The first uses genes that the original study confirmed by qRT-PCR. The second is a comparison in which there is nothing to find. The third uses the spike-ins of part A.</p>
 <div id="the-biology" class="section level2">
 <h2>The biology</h2>
 <p>Dexamethasone is a synthetic glucocorticoid, used against asthma. It
@@ -1602,11 +1599,7 @@ genes go up as a direct result, for example <code>FKBP5</code> and
 <p><strong>Figure 1. How dexamethasone changes gene activity.</strong>
 Top left: the drug (GCs, Dex) passes through the cell membrane and binds
 its receptor (GR), which until then is held in the cytoplasm by heat
-shock proteins (Hsp). GR then enters the nucleus. The five small scenes
-on the DNA show how it can act there: by binding its own sites (GRE) as
-a pair, by binding next to other factors (composite GRE), by binding
-negative sites (nGRE), by holding on to factors that already sit on the
-DNA (tethering), or by taking their place (competition). A bent arrow
+shock proteins (Hsp). GR then enters the nucleus. The five small scenes on the DNA show how it can act there. It binds its own sites (GRE) as a pair. It binds next to other factors (composite GRE). It binds negative sites (nGRE). It holds on to factors that already sit on the DNA (tethering). Or it takes their place (competition). A bent arrow
 means that the gene is switched on, a blocked line that it is switched
 off. Top right: bacterial LPS starts inflammation through NF-κB and
 AP-1, the two factors that GR interferes with. <strong>Our cells were
@@ -2176,8 +2169,7 @@ our list is 5 %.</p>
 </div>
 <div id="what-the-design-is-worth-and-whether-the-tool-matters" class="section level2">
 <h2>What the design is worth, and whether the tool matters</h2>
-<p>First the same test without the donor term. Then the same question
-put to the two other standard methods: edgeR with quasi-likelihood (Chen
+<p>First the same test without the donor term. Then we ask the two other standard methods the same question: edgeR with quasi-likelihood (Chen
 <em>et al.</em>, 2016) and limma-voom (Law <em>et al.</em>, 2014), here
 through <code>voomLmFit</code>, which the package now recommends over
 <code>voom</code>.</p>

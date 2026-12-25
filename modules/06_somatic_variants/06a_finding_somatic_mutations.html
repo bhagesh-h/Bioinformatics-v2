@@ -515,7 +515,7 @@ have        chr20.fa.gz  (20.4 MB)
 </div>
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=cell05"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="Step-1:-look-at-tumour-and-normal-side-by-side">Step 1: look at tumour and normal side by side<a class="anchor-link" href="#Step-1:-look-at-tumour-and-normal-side-by-side">¶</a></h2><p>First we prepare the reference and the truth list. Then we count the letters at each of the 18.5 million positions, using only reads with a mapping quality of at least 20 and letters with a quality of at least 20, without duplicates.</p>
+<h2 id="Step-1:-look-at-tumour-and-normal-side-by-side">Step 1: look at tumour and normal side by side<a class="anchor-link" href="#Step-1:-look-at-tumour-and-normal-side-by-side">¶</a></h2><p>First we prepare the reference and the truth list. Then we count the letters at each of the 18.5 million positions. Duplicates are left out. Reads need a mapping quality of at least 20, and letters a quality of at least 20.</p>
 </div>
 </div>
 </div>
@@ -681,7 +681,7 @@ have        chr20.fa.gz  (20.4 MB)
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=cell10"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><strong>What you see.</strong> In the tumour (top) the two places look the same: about half of the reads carry another letter. Only the normal sample (bottom) tells them apart. The inherited variant is there too, the somatic mutation is not.</p>
-<h2 id="Step-2:-our-own-caller,-rule-by-rule">Step 2: our own caller, rule by rule<a class="anchor-link" href="#Step-2:-our-own-caller,-rule-by-rule">¶</a></h2><p>We follow the first MuTect (Cibulskis <em>et al.</em>, 2013) and add its rules one after the other. To save time, only positions with at least 3 good reads and 2 % of the reads with the same other letter are looked at. Three things are simpler than in the paper: we use gnomAD instead of dbSNP as the list of known places, we ask for reads on both strands instead of testing the two strands separately, and we leave out three of its filters.</p>
+<h2 id="Step-2:-our-own-caller,-rule-by-rule">Step 2: our own caller, rule by rule<a class="anchor-link" href="#Step-2:-our-own-caller,-rule-by-rule">¶</a></h2><p>We follow the first MuTect (Cibulskis <em>et al.</em>, 2013) and add its rules one after the other. To save time, only positions with at least 3 good reads and 2 % of the reads with the same other letter are looked at. Three things are simpler than in the paper. We use gnomAD instead of dbSNP as the list of known places. We ask for reads on both strands and do not test the two strands separately. And we leave out three of its filters.</p>
 </div>
 </div>
 </div>
@@ -1009,7 +1009,7 @@ have        chr20.fa.gz  (20.4 MB)
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><strong>What you see.</strong> Left: every place with strong evidence in the tumour. The cloud in the middle are inherited variants with one copy (10,762 places), the group at the upper right those with two copies (6,655). At the lower left are places where both samples have the same few wrong letters. The true mutations lie on the floor: the letter is in the tumour and not in the normal. Right: the wrong calls that are left have mostly low allele fractions and low log odds.</p>
 <p>One wrong call stands out. At 48,349,833 no less than 15 of 32 reads have another letter, and none in the normal. We come back to it in step 3.</p>
-<h2 id="Step-3:-Mutect2,-with-and-without-a-normal-sample">Step 3: Mutect2, with and without a normal sample<a class="anchor-link" href="#Step-3:-Mutect2,-with-and-without-a-normal-sample">¶</a></h2><p>Mutect2 does not look at single letters. Where something seems to happen, it puts the reads together to longer pieces, aligns the reads to these pieces, and then asks which pieces are needed to explain the reads. It treats the two reads of a pair as one piece of evidence. <code>FilterMutectCalls</code> then gives each candidate a probability of being an error, and sets the limit so that the expected F score (a mean of recall and precision) is as high as possible (Benjamin <em>et al.</em>, 2019).</p>
+<h2 id="Step-3:-Mutect2,-with-and-without-a-normal-sample">Step 3: Mutect2, with and without a normal sample<a class="anchor-link" href="#Step-3:-Mutect2,-with-and-without-a-normal-sample">¶</a></h2><p>Mutect2 does not look at single letters. Where something seems to happen, it puts the reads together to longer pieces, aligns the reads to these pieces, and then asks which pieces are needed to explain the reads. It treats the two reads of a pair as one piece of evidence. <code>FilterMutectCalls</code> then gives each candidate a probability of being an error. It sets the limit so that the expected F score (a mean of recall and precision) is as high as possible (Benjamin <em>et al.</em>, 2019).</p>
 <p>We run it four times on the same tumour reads: alone, with the two public lists, with the matched normal sample, and with everything.</p>
 </div>
 </div>
@@ -1528,7 +1528,7 @@ bin
 <li>Counted over <strong>all</strong> 203 mutations, the measured fraction follows the mixture exactly: 0.77, 0.50, 0.19, 0.10, 0.05.</li>
 <li>Counted only over the <strong>called</strong> mutations it does not. In the 10 % mixture the called ones seem to have 0.32 of their true fraction, three times too much. Only mutations that got more reads by luck pass the limit. <strong>So allele fractions close to the limit are too high.</strong> Do not compute the purity of a weak sample from its called mutations.</li>
 </ul>
-<p>Xiao <em>et al.</em> (2021) saw the same in a large study: with a purity above 50 % a depth of 50 is about as good as 100, and with 20 % or less more reads clearly help.</p>
+<p>Xiao <em>et al.</em> (2021) saw the same in a large study. With a purity above 50 %, a depth of 50 is about as good as 100. With a purity of 20 % or less, more reads clearly help.</p>
 <h2 id="Step-6:-the-copy-number-of-the-whole-genome,-from-two-small-files">Step 6: the copy number of the whole genome, from two small files<a class="anchor-link" href="#Step-6:-the-copy-number-of-the-whole-genome,-from-two-small-files">¶</a></h2><p>The index of a BAM file says, for every window of 16,384 bases, where in the file the reads of this window begin. The distance between two entries is the size of the data in between, and this is nearly the number of reads. This trick is called indexcov (Pedersen <em>et al.</em>, 2017). The two index files have 19 MB together, the reads 132 GB.</p>
 <p>We join 32 windows, take their median, and divide tumour by normal. How large is the step for one copy? The levels must be multiples of one unit. We try many units and take the one where the levels fit best, an idea that is also behind ABSOLUTE (Carter <em>et al.</em>, 2012). Because our tumour is a cell line, we can set the purity to 1. In a real tumour purity and unit must be found together, and Carter <em>et al.</em> write that several answers can fit equally well.</p>
 </div>
@@ -1889,7 +1889,7 @@ peak between 0.8 and 1.1: 5,031 mutations, median 0.97
 <li><strong>Counting letters where letters are lost.</strong> Next to insertions and deletions single-letter callers see mutations that are not there (step 3).</li>
 <li><strong>Reading a copy number from depth alone.</strong> Depth gives a ratio. The scale needs purity and ploidy, and more than one answer can fit (step 6).</li>
 </ul>
-<p><strong>Two filters we did not run.</strong> <code>CalculateContamination</code> estimates how much DNA of another person is in the tube. <code>LearnReadOrientationModel</code> finds damage that affects only one strand of the original DNA. Benjamin <em>et al.</em> (2019) call this second model crucial for FFPE samples.</p>
+<p><strong>Two filters we did not run.</strong> <code>CalculateContamination</code> estimates how much DNA of another person is in the tube. <code>LearnReadOrientationModel</code> finds damage that affects only one strand of the original DNA. Benjamin <em>et al.</em> (2019) say that FFPE samples need this second model.</p>
 <h2 id="Checklist-for-your-own-data">Checklist for your own data<a class="anchor-link" href="#Checklist-for-your-own-data">¶</a></h2><ul>
 <li class="task-list-item"><input class="task-list-item-checkbox" disabled="" type="checkbox"/>A normal sample of the same person was sequenced, and the match was checked.</li>
 <li class="task-list-item"><input class="task-list-item-checkbox" disabled="" type="checkbox"/>Depth fits the question: which allele fraction must I find, and how many reads does this need?</li>
