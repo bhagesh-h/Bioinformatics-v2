@@ -7,5 +7,5 @@
 **Example.** The genotype A/G has one A allele and one G allele.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 6: Somatic variants and cancer genomes](../topics/topic-6-somatic-variants-and-cancer-genomes.md), lessons `06a`, `06b`; [Topic 12: Genome-wide association studies](../topics/topic-12-genome-wide-association-studies.md), lesson `12a`.
+**Where it appears.** [Topic 6: Somatic variants and cancer genomes](../topics/topic-6-somatic-variants-and-cancer-genomes.md), lessons `06a`, `06b`; [Topic 12: Genome-wide association studies](../topics/topic-12-genome-wide-association-studies.md), lesson `12a`; [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lesson `30c`.
 <!-- END crossref:where -->

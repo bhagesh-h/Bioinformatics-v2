@@ -1,11 +1,12 @@
 # Topic 30: Pathogen genomics
 
-**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), step 16 of 32 in the [reading order](../guide/reading-order.md).
+**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
 - **30a, From [tiled amplicons](../terms/primer-scheme.md) to a [consensus genome](../terms/consensus-genome.md).** A swab from a patient holds a little virus RNA and a great deal of human RNA. How do we [read](../terms/read.md) the whole virus genome out of it, and how do we know that the genome we get is right?
 - **30b, Rare variants inside one patient.** The virus genomes inside one patient are not all the same. How rare can a variant be so that we still find it? And how do we know that it is real?
+- **30c, From a bacterial genome to a resistance report.** A patient has an infection with *Klebsiella pneumoniae*. The laboratory grows the bacterium and tests it against one drug after another, which takes a day or two. The genome can be read in the same time. Does the genome say which drug still works, and how often is it right?
 
 ## The biology in one picture
 
@@ -67,6 +68,35 @@ $$P(0) = e^{-\lambda}. \tag{30.6}$$
 
 **4. [Many tests](../terms/multiple-testing.md).** We test thousands of places, so some small [p-values](../terms/p-value.md) appear by chance. The Bonferroni correction multiplies each p-value by the number of tests. With 2,718 tests, a variant is removed only if its own p-value is below $0.05 / 2718 = 1.8 \cdot 10^{-5}$.
 
+### 30c: From a bacterial genome to a resistance report
+
+**1. How a [sequence type](../terms/sequence-type.md) is built.** Seven housekeeping genes are cut out of the genome and compared with every [allele](../terms/allele.md) that PubMLST holds for that gene. Each gene gets the number of the allele it matches exactly. The seven numbers together are the **allelic profile**, and a profile that has been seen before has a number, the **sequence type (ST)**. With $n_i$ known alleles at gene $i$ the number of possible profiles is
+
+$$\prod_{i=1}^{7} n_i, \tag{30.7}$$
+
+which for *Klebsiella* is far larger than the number of profiles that exist. A match has to be exact: one letter of difference makes a new allele, and a profile with a new allele has no number until a curator gives it one.
+
+**2. How good is a prediction.** Each test of one isolate against one antibiotic gives two words: what the genes predict, and what the laboratory measured. Four counts follow.
+
+|  | laboratory resistant | laboratory susceptible |
+| --- | --- | --- |
+| **predicted resistant** | $TP$ | $FP$ |
+| **predicted susceptible** | $FN$ | $TN$ |
+
+$$\text{consistency} = \frac{TP + TN}{TP + FP + FN + TN}, \qquad \text{PPV} = \frac{TP}{TP + FP}, \qquad \text{NPV} = \frac{TN}{TN + FN}. \tag{30.8}$$
+
+PPV asks: if the genes say resistant, how often is the isolate resistant? NPV asks the same for susceptible. An intermediate result counts as susceptible, as in the paper, because the gene list cannot tell an intermediate isolate from a susceptible one.
+
+**3. The distance between two genomes without an alignment.** Mash cuts each genome into all its pieces of $k$ letters, hashes them, and keeps only the $s$ smallest hashes. This small set is the **sketch**. The share of hashes that two sketches share estimates the **[Jaccard index](../terms/jaccard-index.md)**
+
+$$j = \frac{|A \cap B|}{|A \cup B|}, \tag{30.9}$$
+
+the share of pieces that the two genomes have in common. From $j$ comes the Mash distance
+
+$$D = -\frac{1}{k} \ln \frac{2j}{1 + j}, \tag{30.10}$$
+
+which estimates the share of letters that differ. One minus $D$ is close to the average nucleotide identity. The sketch has $s$ hashes, so the error on $j$ is about $1/\sqrt{s}$: with $s = 10{,}000$ that is 1 %.
+
 ## The steps, and where they come from
 
 ### 30a: From tiled amplicons to a consensus genome
@@ -92,6 +122,15 @@ The settings for the consensus are the ones Valesano *et al.* (2021) used for th
 | Filter | our own code | the rules of the authors, one by one | Valesano *et al.*, 2021 |
 | Compare the strands | Fisher's exact test (`scipy`) | removes variants seen mostly on one strand | Valesano *et al.*, 2021 |
 
+### 30c: From a bacterial genome to a resistance report
+
+| Step | Program | What it does | Source |
+| --- | --- | --- | --- |
+| Name the lineage | `mlst` 2.35.0 | seven housekeeping genes, compared with PubMLST | Jolley *et al.*, 2018 |
+| Find resistance genes | `amrfinder` 4.2.22 | proteins against a curated catalogue and 798 models | Feldgarden *et al.*, 2021 |
+| Predict the laboratory result | our own code | one rule per antibiotic, from the label of each gene | Feldgarden *et al.*, 2019 |
+| Measure the distance between genomes | `mash` 2.3 | a sketch of hashed pieces instead of an alignment | Ondov *et al.*, 2016 |
+
 ## Diagnostics
 
 ### 30a: From tiled amplicons to a consensus genome
@@ -114,6 +153,16 @@ The settings for the consensus are the ones Valesano *et al.* (2021) used for th
 * the method was tested with a known mixture;
 * places that are wrong again and again are on a list.
 
+### 30c: From a bacterial genome to a resistance report
+
+* the version of the program and of the database are written in the report;
+* the prediction table says, for every drug, which genes count and which do not;
+* the intrinsic genes of the species are named, and it is clear whether they were used;
+* the drugs without a rule are listed as "no prediction", not as "susceptible";
+* intermediate results are counted one way, and that way is stated;
+* the typing database and its date are given with the sequence type;
+* a complete genome is used when the question is chromosome or [plasmid](../terms/plasmid.md).
+
 ## What goes wrong
 
 ### 30a: From tiled amplicons to a consensus genome
@@ -134,6 +183,15 @@ The settings for the consensus are the ones Valesano *et al.* (2021) used for th
 * **Believing shared variants.** Place 3,350 is "shared" by 30 of our 32 samples. Among patients this would look like an infection chain.
 * **Copying a command without testing its flags.** One flag added three variants to most samples.
 
+### 30c: From a bacterial genome to a resistance report
+
+* **Counting intrinsic genes as resistance.** Every *K. pneumoniae* carries *fosA* and *oqxAB*. Counting them makes almost every isolate look resistant to the quinolones, and the consistency fell from 85.0 % to 77.1 % when we did.
+* **Reading a gene as an [MIC](../terms/minimum-inhibitory-concentration.md).** A gene says that the cell can make an enzyme. Whether the drug still works depends on how much enzyme, on the porins, and on the drug. Our *bla*<sub>CTX-M-15</sub> isolates were 98 % resistant to cefotaxime and 81 % to ceftazidime.
+* **Taking a sequence type as a distance.** ST258 and ST512 differ at one allele and are 99.9 % identical over the whole genome. Two isolates with unrelated numbers can be just as close.
+* **Trusting a prediction for an inhibitor combination.** Six of the 30 drugs in this panel got no rule, and four of them are beta-lactams with an inhibitor. The gene list does not say how much enzyme the cell makes.
+* **Mixing [contigs](../terms/contig.md) and complete genomes.** The question of chromosome or plasmid needs a complete genome. With contigs, a resistance gene sits on a piece whose home is unknown.
+* **Forgetting that an intermediate result was counted as susceptible.** 135 of our 2,967 tests were intermediate. Another convention gives other numbers, so the convention belongs next to the result.
+
 ## Real data to try
 
 The lessons download these open data themselves.
@@ -141,15 +199,24 @@ The lessons download these open data themselves.
 | Data | Where from | Licence |
 |---|---|---|
 | Reference genome Wuhan-Hu-1 | RefSeq NC_045512.2 | public domain (NCBI) |
+| Primer places and reference of the ARTIC V3 tiled scheme | artic-network/primer-schemes, nCoV-2019 V3 | MIT |
+| ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs | SRA PRJNA682212 | INSDC open data |
+| 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results | NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms) | public domain (NCBI) |
+| The curated catalogue and models that AMRFinderPlus searches | NCBI Bacterial Antimicrobial Resistance Reference Gene Database | public domain (NCBI) |
 
 ## Sources
 
 - Aksamentov I, Roemer C, Hodcroft E, Neher R (2021). Nextclade: clade assignment, mutation calling and quality control for viral genomes. *Journal of Open Source Software* 6:3773. [doi](https://doi.org/10.21105/joss.03773)
+- Feldgarden M, et al. (2019). Validating the AMRFinder Tool and Resistance Gene Database by Using Antimicrobial Resistance Genotype-Phenotype Correlations in a Collection of Isolates. *Antimicrobial agents and chemotherapy* 63:e00483-19. [doi](https://doi.org/10.1128/aac.00483-19)
+- Feldgarden M, et al. (2021). AMRFinderPlus and the Reference Gene Catalog facilitate examination of the genomic links among antimicrobial resistance, stress response, and virulence. *Scientific reports* 11:12728. [doi](https://doi.org/10.1038/s41598-021-91456-0)
 - Grubaugh ND, et al. (2019). An amplicon-based sequencing framework for accurately measuring intrahost virus diversity using PrimalSeq and iVar. *Genome biology* 20:8. [doi](https://doi.org/10.1186/s13059-018-1618-7)
 - Hadfield J, et al. (2018). Nextstrain: real-time tracking of pathogen evolution. *Bioinformatics (Oxford, England)* 34:4121-4123. [doi](https://doi.org/10.1093/bioinformatics/bty407)
+- Jolley KA, Bray JE, Maiden MCJ (2018). Open-access bacterial population genomics: BIGSdb software, the PubMLST.org website and their applications. *Wellcome open research* 3:124. [doi](https://doi.org/10.12688/wellcomeopenres.14826.1)
+- Lam MMC, et al. (2021). A genomic surveillance framework and genotyping tool for Klebsiella pneumoniae and its related species complex. *Nature communications* 12:4188. [doi](https://doi.org/10.1038/s41467-021-24448-3)
 - Li H, Durbin R (2009). Fast and accurate short read alignment with Burrows-Wheeler transform. *Bioinformatics (Oxford, England)* 25:1754-1760. [doi](https://doi.org/10.1093/bioinformatics/btp324)
 - Li H, et al. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics (Oxford, England)* 25:2078-2079. [doi](https://doi.org/10.1093/bioinformatics/btp352)
 - O'Toole Á, et al. (2021). Assignment of epidemiological lineages in an emerging pandemic using the [pangolin](../terms/pango-lineage.md) tool. *Virus evolution* 7:veab064. [doi](https://doi.org/10.1093/ve/veab064)
+- Ondov BD, et al. (2016). Mash: fast genome and [metagenome](../terms/metagenome.md) distance estimation using MinHash. *Genome biology* 17:132. [doi](https://doi.org/10.1186/s13059-016-0997-x)
 - Quick J, et al. (2017). Multiplex PCR method for MinION and Illumina sequencing of Zika and other virus genomes directly from clinical samples. *Nature protocols* 12:1261-1276. [doi](https://doi.org/10.1038/nprot.2017.066)
 - Rambaut A, et al. (2020). A dynamic nomenclature proposal for SARS-CoV-2 lineages to assist genomic epidemiology. *Nature microbiology* 5:1403-1407. [doi](https://doi.org/10.1038/s41564-020-0770-5)
 - Valesano AL, et al. (2021). Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts. *PLoS pathogens* 17:e1009499. [doi](https://doi.org/10.1371/journal.ppat.1009499)

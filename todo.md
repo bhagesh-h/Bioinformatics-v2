@@ -33,12 +33,12 @@ State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 691 | |
-| Papers stored as PDF | 586 (529 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 348 | |
-| Figures chosen, licence and image checked | 266 | placing them |
-| Rules read in the paper itself | 37 | 21 marked "to check", and every number written later |
-| Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Papers found and checked (title, first author, year) | 692 | |
+| Papers stored as PDF | 587 (530 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 349 | |
+| Figures chosen, licence and image checked | 268 | placing them |
+| Rules read in the paper itself | 40 | 21 marked "to check", and every number written later |
+| Data sets chosen | 86 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 32 | 17 |
 
@@ -199,7 +199,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
-| [30 Pathogen genomics](#30-pathogen-genomics) | 13 | 13 | 1 of 1 on disk | pathogen |
+| [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 5 of 5 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
 | [33 Cytometry](#33-cytometry) | 17 | 13 | 0 of 1 on disk | r |
@@ -2291,39 +2291,50 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Lineages and clades | [Rambaut2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Rambaut2020_A-dynamic-nomenclature-proposal-for-SARS-CoV-2-lineages-to-assist-geno.pdf), [OToole2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/OToole2021_Assignment-of-epidemiological-lineages-in-an-emerging-pandemic-using-t.pdf), [Aksamentov2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Aksamentov2021_Nextclade-clade-assignment-mutation-calling-and-quality-control-for-vi.pdf) |
 | Reference and tracking | [Wu2020sars](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Wu2020sars_A-new-coronavirus-associated-with-human-respiratory-disease-in-China.pdf), [Hadfield2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Hadfield2018_Nextstrain-real-time-tracking-of-pathogen-evolution.pdf) |
 | Data with a known answer: synthetic mixtures and patient swabs | [Valesano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Valesano2021_Temporal-dynamics-of-SARS-CoV-2-mutation-accumulation-within-and-acros.pdf) |
-| Bacteria: typing, resistance, recombination | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf), [Feldgarden2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2021_AMRFinderPlus-and-the-Reference-Gene-Catalog-facilitate-examination-of.pdf), [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) |
+| Bacteria: typing and resistance genes | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf), [Feldgarden2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2021_AMRFinderPlus-and-the-Reference-Gene-Catalog-facilitate-examination-of.pdf), [Lam2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Lam2021_A-genomic-surveillance-framework-and-genotyping-tool-for-Klebsiella-pn.pdf) |
 | How well resistance genes predict the laboratory result | [Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf) |
 | Fast distance | [Ondov2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Ondov2016_Mash-fast-genome-and-metagenome-distance-estimation-using-MinHash.pdf) |
+| Recombination inside one lineage | [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) |
 
 **Rules to teach**
 
 - Minor variants above 3% need at least 1,000 virus copies and 400x depth ([Grubaugh2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Grubaugh2019_An-amplicon-based-sequencing-framework-for-accurately-measuring-intrah.pdf), checked)
+- Gene calls and laboratory results agreed in 98.4% of 87,679 tests, PPV 0.955, NPV 0.992; an intermediate result counts as susceptible ([Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf), checked)
+- qnr genes predict resistance badly: PPV 0.3, and 71.4% of the isolates that carry one stayed susceptible to nalidixic acid ([Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf), checked)
+- The intrinsic oqxAB, fosA and ampH of this species are not reported, because they are not linked to resistance in the patient; the intrinsic SHV is reported, because it makes the species resistant to the penicillins ([Lam2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Lam2021_A-genomic-surveillance-framework-and-genotyping-tool-for-Klebsiella-pn.pdf), checked)
 
 **Figures to reuse**
 
 - Grubaugh2019, Figure 6 (CC BY): Experimental and computational workflow for measuring intrahost virus diversity using PrimalSeq
 - OToole2021, Figure 2 (CC BY): Workflow describing the process of Pango lineage designation and assignment of lineages to SARS-CoV-2 genome ...
 - Valesano2021, Figure 2 (CC BY): Assessing accuracy of intrahost variant detection by sequencing defined viral mixtures.(A) Schematic of the ...
+- Jolley2018, Figure 4 (CC BY): Analysis pipeline for short read data.PubMLST and BIGSdb, its underlying genomics platform, links provenance ...
 - Feldgarden2021, Figure 1 (CC BY): Overview of AMRFinderPlus gene identification method using protein and nucleotide sequences. When ...
+- Lam2021, Figure 3 (CC BY): Distribution of meropenem MIC, stratified by Kleborate-detected carbapenemase genes and OmpK35/36 porin ...
 - Ondov2016, Figure 1 (CC BY): Overview of the MinHash bottom sketch strategy for estimating the Jaccard index. First, the sequences of two ...
 
 **Data**
 
 - `pathogen/SARS-CoV-2_reference_NC_045512.2`: Reference genome Wuhan-Hu-1. Source: RefSeq NC_045512.2. *on disk (0.0 MB)*
+- `pathogen/ARTIC-nCoV-2019-V3_primer-scheme`: Primer places and reference of the ARTIC V3 tiled scheme. Source: artic-network/primer-schemes, nCoV-2019 V3. *on disk (0.0 MB)*
+- `pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212`: ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs. Source: SRA PRJNA682212. *on disk (1159.5 MB)*
+- `pathogen/MRSN-Klebsiella_PRJNA717739`: 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results. Source: NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms). *on disk (321.7 MB)*
+- `pathogen/AMRFinderPlus_database`: The curated catalogue and models that AMRFinderPlus searches. Source: NCBI Bacterial Antimicrobial Resistance Reference Gene Database. *on disk (256.4 MB)*
 
 **Notes**
 
 - Module 39 covers viruses that nobody has named yet, found in metagenomes.
+- Lesson 30c uses the MRSN diversity panel, in which almost every isolate has its own sequence type. Recombination needs a set of close relatives, so lesson 30d needs other data, for example the PMEN1 pneumococci of Croucher 2015.
 
 **To do**
 
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `pathogen`, module Dockerfile on top
-- [x] Analysis: Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants, and bacteria: typing, resistance, fast distance.
+- [x] Analysis: Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants. Then 99 complete Klebsiella genomes with published antibiograms (PRJNA717739): sequence types, resistance genes, three prediction rules against 2,967 MIC results, and Mash distances.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 13 papers of module 30</summary>
+<details><summary>All 14 papers of module 30</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2340,6 +2351,7 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) | [Rapid phylogenetic analysis of large samples of recombinant bacterial whole genome sequences using Gubbins](https://doi.org/10.1093/nar/gku1196) | Nucleic acids research, 2015 | original | PDF, CC BY |
 | [Valesano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Valesano2021_Temporal-dynamics-of-SARS-CoV-2-mutation-accumulation-within-and-acros.pdf) | [Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts](https://doi.org/10.1371/journal.ppat.1009499) | PLoS pathogens, 2021 | data | PDF, CC BY |
 | [Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf) | [Validating the AMRFinder Tool and Resistance Gene Database by Using Antimicrobial Resistance Genotype-Phenotype Correlations in a Collection of Isolates](https://doi.org/10.1128/aac.00483-19) | Antimicrobial agents and chemotherapy, 2019 | benchmark | PDF |
+| [Lam2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Lam2021_A-genomic-surveillance-framework-and-genotyping-tool-for-Klebsiella-pn.pdf) | [A genomic surveillance framework and genotyping tool for Klebsiella pneumoniae and its related species complex](https://doi.org/10.1038/s41467-021-24448-3) | Nature communications, 2021 | resource | PDF, CC BY |
 
 </details>
 

@@ -36,6 +36,10 @@ amplicon/Kozich2013_MiSeq-SOP_mothur	28	Kozich2013	mothur MiSeq SOP	open, see so
 amplicon/Quast2013_SILVA-138.1_zenodo-4587955	28	Quast2013	Zenodo 4587955	CC BY 4.0	SILVA training set for DADA2
 metagenomics/Nicholls2019_Zymo-mock_ERR2984773	29	Nicholls2019	ENA ERR2984773 (PRJEB29504)	INSDC open data	Mock community of ten microbes in known amounts, Illumina
 pathogen/SARS-CoV-2_reference_NC_045512.2	30	Wu2020sars	RefSeq NC_045512.2	public domain (NCBI)	Reference genome Wuhan-Hu-1
+pathogen/ARTIC-nCoV-2019-V3_primer-scheme	30	Quick2017	artic-network/primer-schemes, nCoV-2019 V3	MIT	Primer places and reference of the ARTIC V3 tiled scheme
+pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212	30	Valesano2021	SRA PRJNA682212	INSDC open data	ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs
+pathogen/MRSN-Klebsiella_PRJNA717739	30	Lam2021	NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms)	public domain (NCBI)	99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results
+pathogen/AMRFinderPlus_database	30	Feldgarden2021	NCBI Bacterial Antimicrobial Resistance Reference Gene Database	public domain (NCBI)	The curated catalogue and models that AMRFinderPlus searches
 metabolomics/Saghatelian2004_faahKO_bioconductor	32	Saghatelian2004	Bioconductor faahKO	open, see package	LC-MS of spinal cord, FAAH knock-out and wild-type mice
 cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Nowicka2017	Bioconductor HDCytoData	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation
 protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Sequences, crystal structures and predicted models

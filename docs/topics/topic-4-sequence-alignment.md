@@ -40,7 +40,7 @@ $$E = K\, m\, n\, e^{-\lambda S} \tag{4.2}$$
 
 with the length $m$ of your sequence and the total length $n$ of the database. $K$ and $\lambda$ depend on the scoring. *Example.* If the database becomes ten times larger, the same score has a ten times larger E-value.
 
-**A compressed [index](../terms/index-hopping-and-barcodes.md).** Write down all rotations of the text, sort them, and keep the last letter of each line. This is the Burrows-Wheeler transform, $B$. The list of starting places in the sorted order is the **suffix array**.
+**A compressed index.** Write down all rotations of the text, sort them, and keep the last letter of each line. This is the Burrows-Wheeler transform, $B$. The list of starting places in the sorted order is the **suffix array**.
 
 ![Building the index for the word googol](../../modules/04_sequence_alignment/figures/Li2009bwa_fig2.jpg)
 

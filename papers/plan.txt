@@ -448,12 +448,17 @@ S Lineages and clades|Rambaut2020 OToole2021 Aksamentov2021
 S Reference and tracking|Wu2020sars Hadfield2018
 S Data with a known answer: synthetic mixtures and patient swabs|Valesano2021
 N Module 39 covers viruses that nobody has named yet, found in metagenomes.
-S Bacteria: typing, resistance, recombination|Jolley2018 Feldgarden2021 Croucher2015
+S Bacteria: typing and resistance genes|Jolley2018 Feldgarden2021 Lam2021
 S How well resistance genes predict the laboratory result|Feldgarden2019
 S Fast distance|Ondov2016
+S Recombination inside one lineage|Croucher2015
+N Lesson 30c uses the MRSN diversity panel, in which almost every isolate has its own sequence type. Recombination needs a set of close relatives, so lesson 30d needs other data, for example the PMEN1 pneumococci of Croucher 2015.
 R! Minor variants above 3% need at least 1,000 virus copies and 400x depth|Grubaugh2019
-F Grubaugh2019:6 OToole2021:2 Valesano2021:2 Feldgarden2021:1 Ondov2016:1
-X Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants, and bacteria: typing, resistance, fast distance.
+R! Gene calls and laboratory results agreed in 98.4% of 87,679 tests, PPV 0.955, NPV 0.992; an intermediate result counts as susceptible|Feldgarden2019
+R! qnr genes predict resistance badly: PPV 0.3, and 71.4% of the isolates that carry one stayed susceptible to nalidixic acid|Feldgarden2019
+R! The intrinsic oqxAB, fosA and ampH of this species are not reported, because they are not linked to resistance in the patient; the intrinsic SHV is reported, because it makes the species resistant to the penicillins|Lam2021
+F Grubaugh2019:6 OToole2021:2 Valesano2021:2 Jolley2018:4 Feldgarden2021:1 Lam2021:3 Ondov2016:1
+X Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants. Then 99 complete Klebsiella genomes with published antibiograms (PRJNA717739): sequence types, resistance genes, three prediction rules against 2,967 MIC results, and Mash distances.
 @31 Proteomics|r
 Q Which proteins are present, and which change?
 B Digestion, peptides, fragment ions, isotopes, DDA and DIA, shared peptides, ubiquitin and other modifications.

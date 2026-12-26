@@ -46,7 +46,7 @@ $P_w$ is the share of all reference sequences with this word. It prevents zeros.
 
 ### 28b: Which bacteria changed? Comparing samples without being fooled by shares
 
-**1. Shannon [index](../terms/index-hopping-and-barcodes.md).** With the shares $p_i$ of all kinds:
+**1. Shannon index.** With the shares $p_i$ of all kinds:
 
 $$H = -\sum_i p_i \ln p_i \tag{28.5}$$
 

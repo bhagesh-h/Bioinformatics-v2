@@ -206,6 +206,11 @@ something that is known, and names the paper behind each step.
 - [Isoform](docs/terms/isoform.md)
 
 </details>
+<details><summary><b>J</b></summary>
+
+- [Jaccard index](docs/terms/jaccard-index.md)
+
+</details>
 <details><summary><b>K</b></summary>
 
 - [k-mer](docs/terms/k-mer.md)
@@ -233,6 +238,7 @@ something that is known, and names the paper behind each step.
 - [Methylation](docs/terms/methylation.md)
 - [MicroRNA](docs/terms/microrna.md)
 - [Minimizer](docs/terms/minimizer.md)
+- [Minimum inhibitory concentration](docs/terms/minimum-inhibitory-concentration.md)
 - [Mock community](docs/terms/mock-community.md)
 - [Molecular identifier (UMI)](docs/terms/molecular-identifier-umi.md)
 - [Moran's I](docs/terms/moran-s-i.md)
@@ -267,6 +273,7 @@ something that is known, and names the paper behind each step.
 - [Peptide](docs/terms/peptide.md)
 - [PERMANOVA](docs/terms/permanova.md)
 - [Permutation test](docs/terms/permutation-test.md)
+- [Plasmid](docs/terms/plasmid.md)
 - [Poisson distribution](docs/terms/poisson-distribution.md)
 - [Polygenic score](docs/terms/polygenic-score.md)
 - [Posterior probability](docs/terms/posterior-probability.md)
@@ -290,6 +297,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>S</b></summary>
 
+- [Sequence type](docs/terms/sequence-type.md)
 - [Somatic mutation](docs/terms/somatic-mutation.md)
 - [Spike-in](docs/terms/spike-in.md)
 - [Splicing](docs/terms/splicing.md)

@@ -5,5 +5,5 @@
 **In words.** All DNA of a sample with many species, read together.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 29: Shotgun metagenomics](../topics/topic-29-shotgun-metagenomics.md), lesson `29a`.
+**Where it appears.** [Topic 29: Shotgun metagenomics](../topics/topic-29-shotgun-metagenomics.md), lesson `29a`; [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lesson `30c`.
 <!-- END crossref:where -->

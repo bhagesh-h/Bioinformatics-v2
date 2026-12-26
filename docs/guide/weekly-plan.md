@@ -18,7 +18,7 @@ pace: some lessons are much longer than others.
 | 10 | 13a, 13b, 13c | After a GWAS |
 | 11 | 28a, 28b, 28c | Amplicon microbiome (16S) |
 | 12 | 29a, 29b | Shotgun metagenomics |
-| 13 | 30a, 30b | Pathogen genomics |
+| 13 | 30a, 30b, 30c | Pathogen genomics |
 | 14 | 14a, 14b, 35 | Bulk RNA-seq, Functional enrichment |
 | 15 | 18, 15a, 15b | Microarrays, Isoforms, splicing and long-read RNA |
 | 16 | 16a, 16b, 16c | Small RNA |
