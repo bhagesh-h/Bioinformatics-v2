@@ -1,10 +1,11 @@
 # Topic 30: Pathogen genomics
 
-**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), step 16 of 32 in the [reading order](../guide/reading-order.md).
+**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), step 16 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
-A swab from a patient holds a little virus RNA and a great deal of human RNA. How do we [read](../terms/read.md) the whole virus genome out of it, and how do we know that the genome we get is right?
+- **30a, From [tiled amplicons](../terms/primer-scheme.md) to a [consensus genome](../terms/consensus-genome.md).** A swab from a patient holds a little virus RNA and a great deal of human RNA. How do we [read](../terms/read.md) the whole virus genome out of it, and how do we know that the genome we get is right?
+- **30b, Rare variants inside one patient.** The virus genomes inside one patient are not all the same. How rare can a variant be so that we still find it? And how do we know that it is real?
 
 ## The biology in one picture
 
@@ -12,11 +13,13 @@ A swab from a patient holds a little virus RNA and a great deal of human RNA. Ho
 
 **Figure 1. The whole way from the tube to the variants.** The left column names each step, the middle shows the material splitting into two [PCR](../terms/pcr.md) reactions and coming back together, and the right column gives the authors' recommendation for that step. The upper part, on the light [background](../terms/background.md), is the laboratory work called PrimalSeq: RNA extraction, qRT-PCR to measure how much virus is there, cDNA synthesis, the multiplex PCR in two reactions with overlapping amplicons, [library](../terms/library.md) preparation and deep sequencing. The lower part, on the blue background, is the program iVar: [alignment](../terms/alignment.md) to a reference, [trimming](../terms/trimming.md) of the primers and of low quality reads, variant calling, and combining technical [replicates](../terms/replicate.md).
 
-**What to take from it:** the right column holds the numbers we work with. **More than 1,000 virus copies per sample, more than 400 reads on each place, and only variants above 3 % that are seen in all replicates.** The other recommendations are the two pools and the paired reads of 250 letters. This lesson walks the upper half of the computational part, as far as the [consensus genome](../terms/consensus-genome.md). Lesson 30b does the lower half, the variants inside one host.
+**What to take from it:** the right column holds the numbers we work with. **More than 1,000 virus copies per sample, more than 400 reads on each place, and only variants above 3 % that are seen in all replicates.** The other recommendations are the two pools and the paired reads of 250 letters. This lesson walks the upper half of the computational part, as far as the consensus genome. Lesson 30b does the lower half, the variants inside one host.
 
 *Source: Grubaugh ND, Gangavarapu K, Quick J, et al. An amplicon-based sequencing framework for accurately measuring intrahost virus diversity using PrimalSeq and iVar. Genome Biology 2019, Figure 6. DOI: [10.1186/s13059-018-1618-7](https://doi.org/10.1186/s13059-018-1618-7). Licence: CC BY 4.0.*
 
 ## Key equations
+
+### 30a: From tiled amplicons to a consensus genome
 
 **1. How many amplicons does a genome need?** The amplicons must overlap, otherwise the places between them would be read by nobody. If the genome has $G$ letters, each product is $L$ letters long and neighbours share $v$ letters, then every new amplicon adds $L - v$ new letters, and the number of amplicons is
 
@@ -44,7 +47,29 @@ $$10^{1/3.77} = 1.84, \tag{30.4}$$
 
 so each cycle made 1.84 copies out of one, not the perfect 2. A Ct value is therefore not a number of copies by itself. It becomes one only together with a standard curve. This is why the authors give copies per microlitre beside the Ct.
 
+### 30b: Rare variants inside one patient
+
+**1. Is the depth enough?** A variant has the frequency $f$, and $d$ reads lie on the place. The number of reads that show the variant follows a [binomial](../terms/binomial-distribution.md) distribution. We ask for at least 10 such reads, so the chance to find the variant is
+
+$$P(X \ge 10) = 1 - \sum_{i=0}^{9} \binom{d}{i} f^i (1-f)^{d-i}. \tag{30.5}$$
+
+**Example:** for $f = 2\,\%$ the chance is 28 % with 400 reads, and 99.5 % with 1,000 reads.
+
+**2. Are there enough molecules?** Reads are copies of molecules. If only a few molecules with the variant went into the tube, more reads do not help. The number of these molecules follows a [Poisson](../terms/poisson-distribution.md) distribution with mean $\lambda$. The chance to have none at all is
+
+$$P(0) = e^{-\lambda}. \tag{30.6}$$
+
+**Example:** take one microlitre with 100 virus copies and a variant of 2 %. We expect $\lambda = 2$ molecules. The chance to have none is $e^{-2} = 13.5\,\%$. The chance to have five or more, so that the variant looks more than twice as common, is 5.3 %. With 1,000 copies $\lambda$ is 20, and both cases almost never happen.
+
+**3. Do [both strands](../terms/strand-bias.md) agree?** A true variant should appear on reads of both strands. We write the reads as a table with two rows (variant, reference) and two columns (forward, reverse). [Fisher's exact test](../terms/hypergeometric-test.md) gives the chance to see such a table, or a more uneven one, if the strand does not matter.
+
+**Example:** the reference has 480 forward and 500 reverse reads. A variant with 11 forward and 9 reverse reads gives $p = 0.66$, so there is no sign of a problem. A variant with 20 forward and 0 reverse reads gives $p = 1.6 \cdot 10^{-6}$, and we remove it.
+
+**4. [Many tests](../terms/multiple-testing.md).** We test thousands of places, so some small [p-values](../terms/p-value.md) appear by chance. The Bonferroni correction multiplies each p-value by the number of tests. With 2,718 tests, a variant is removed only if its own p-value is below $0.05 / 2718 = 1.8 \cdot 10^{-5}$.
+
 ## The steps, and where they come from
+
+### 30a: From tiled amplicons to a consensus genome
 
 | Step | Program | What it does | Source |
 | --- | --- | --- | --- |
@@ -57,7 +82,19 @@ so each cycle made 1.84 copies out of one, not the perfect 2. A Ct value is ther
 
 The settings for the consensus are the ones Valesano *et al.* (2021) used for this data. The most common letter wins when it has more than 50 % of the reads. Where fewer than 10 reads lie, the place becomes an N.
 
+### 30b: Rare variants inside one patient
+
+| Step | Program | What it does | Source |
+| --- | --- | --- | --- |
+| Align and trim | `bwa mem`, `ivar trim` | the same as in lesson 30a | Grubaugh *et al.*, 2019 |
+| Count the letters | `samtools mpileup` 1.24 | which letters the reads show at each place | Li *et al.*, 2009 |
+| List the variants | `ivar variants` 1.4.4 | frequency, depth, strand, quality and p-value for each variant | Grubaugh *et al.*, 2019 |
+| Filter | our own code | the rules of the authors, one by one | Valesano *et al.*, 2021 |
+| Compare the strands | Fisher's exact test (`scipy`) | removes variants seen mostly on one strand | Valesano *et al.*, 2021 |
+
 ## Diagnostics
+
+### 30a: From tiled amplicons to a consensus genome
 
 * the reference used for the alignment is the same genome the primer file was made for, checked letter by letter;
 * the primers were trimmed, and the trimming was checked, for example by the read starts before and after;
@@ -67,7 +104,19 @@ The settings for the consensus are the ones Valesano *et al.* (2021) used for th
 * the lineage comes with the name and version of the program and of the designation list;
 * a negative control went through the whole process.
 
+### 30b: Rare variants inside one patient
+
+* the amount of virus is known, and samples with too little are left out;
+* primers are trimmed (lesson 30a, step 3);
+* the limits for frequency, depth, reads and quality are written in the report;
+* both strands were compared, and places with reads from one strand only are marked;
+* insertions, deletions and groups of close variants were checked in the reads;
+* the method was tested with a known mixture;
+* places that are wrong again and again are on a list.
+
 ## What goes wrong
+
+### 30a: From tiled amplicons to a consensus genome
 
 * **Forgetting to trim the primers.** The reads then carry the primer letters, and a real mutation under a primer is diluted. In step 3 the share of a pure mutation fell to 51.1 %. A sixth of this genome lies under a primer.
 * **Taking the reference from somewhere else.** The primer file holds places, not sequences. Against another version of the genome the numbers can point to other letters, and the trimming cuts the wrong places.
@@ -76,6 +125,14 @@ The settings for the consensus are the ones Valesano *et al.* (2021) used for th
 * **Believing a lineage without the quality.** Nextclade gives a lineage for a genome that is two thirds unknown. The quality column, the number of missing places and the depth must be reported with it.
 * **Trusting the frequency of a variant under a primer.** Even after trimming, an amplicon whose primer has a mismatch can give a biased frequency (Grubaugh *et al.*, 2019). Minority variants from such amplicons need care, which is the subject of lesson 30b.
 * **Comparing Ct values between laboratories.** Without a standard curve a Ct is not a number of copies, and two laboratories with different efficiencies give different Ct for the same sample.
+
+### 30b: Rare variants inside one patient
+
+* **Trusting the depth.** Our samples with 100 copies had a good depth and about 90 false variants each.
+* **Trusting the p-value of the program.** After the p-value filter, 2,639 false variants were still there. The test asks if the machine misread the letters. An error made by the PCR is copied into many good reads, and this test cannot see it.
+* **Comparing patients with different amounts of virus.** The one with less virus seems to have more variants. This is an effect of the method.
+* **Believing shared variants.** Place 3,350 is "shared" by 30 of our 32 samples. Among patients this would look like an infection chain.
+* **Copying a command without testing its flags.** One flag added three variants to most samples.
 
 ## Real data to try
 

@@ -10,6 +10,6 @@ dependencies:
   - nextclade
   # pangolin is not here: the conda build is an old prototype, and version 4 does not run
   # with the other programs of this image. Nextclade gives the Pango lineage as well.
-  - mash
+  # mash is installed by modules/30_pathogen_genomics/Dockerfile: version 2 does not fit into this environment.
   - mlst
   - ncbi-amrfinderplus

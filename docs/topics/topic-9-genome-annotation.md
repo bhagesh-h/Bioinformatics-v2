@@ -14,7 +14,7 @@
 
 **Figure 1. A row of genes as a path.** Blue boxes are genes. They point in the direction in which they are read. Boxes above the grey line lie on one strand, boxes below on the other. The program walks from left to right. A red arrow from the begin of a box to its end is a gene **(a, f)**. A black arrow is the free space between two genes **(b, e, h, i)**. Other red arrows **(c, d, g)** join two genes that overlap a little.
 
-**What to take from it:** genes lie on both strands, close together, and may overlap by a few letters. So the task is not to judge each [open reading frame](../terms/open-reading-frame.md) alone. The task is to find the best **row** of genes. **We do this in step 3.**
+**What to take from it:** genes lie on [both strands](../terms/strand-bias.md), close together, and may overlap by a few letters. So the task is not to judge each [open reading frame](../terms/open-reading-frame.md) alone. The task is to find the best **row** of genes. **We do this in step 3.**
 
 *Source: Fig. 2 of Hyatt et al. (2010), BMC Bioinformatics 11:119, [10.1186/1471-2105-11-119](https://doi.org/10.1186/1471-2105-11-119). CC BY.*
 

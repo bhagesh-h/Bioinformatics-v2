@@ -202,6 +202,7 @@ something that is known, and names the paper behind each step.
 - [Imputation](docs/terms/imputation.md)
 - [Indel](docs/terms/indel.md)
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
+- [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
 - [Isoform](docs/terms/isoform.md)
 
 </details>
@@ -292,6 +293,7 @@ something that is known, and names the paper behind each step.
 - [Somatic mutation](docs/terms/somatic-mutation.md)
 - [Spike-in](docs/terms/spike-in.md)
 - [Splicing](docs/terms/splicing.md)
+- [Strand bias](docs/terms/strand-bias.md)
 - [Structural variant](docs/terms/structural-variant.md)
 
 </details>

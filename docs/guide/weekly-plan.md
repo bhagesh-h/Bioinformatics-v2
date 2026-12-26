@@ -17,21 +17,22 @@ pace: some lessons are much longer than others.
 | 9 | 12a, 12b, 12c | Genome-wide association studies |
 | 10 | 13a, 13b, 13c | After a GWAS |
 | 11 | 28a, 28b, 28c | Amplicon microbiome (16S) |
-| 12 | 29a, 29b, 30a | Shotgun metagenomics, Pathogen genomics |
-| 13 | 14a, 14b, 35 | Bulk RNA-seq, Functional enrichment |
-| 14 | 18, 15a, 15b | Microarrays, Isoforms, splicing and long-read RNA |
-| 15 | 16a, 16b, 16c | Small RNA |
-| 16 | 17a, 17b, 17c | Translation and RNA-binding proteins |
-| 17 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |
-| 18 | 21a, 21b | Single-cell multimodal data |
-| 19 | 22a, 22b | Spatial transcriptomics |
-| 20 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
-| 21 | 25a, 25b, 25c | ATAC-seq |
-| 22 | 26a, 26b, 26c | DNA methylation |
-| 23 | 26d | DNA methylation |
-| 24 | 27a, 27b, 27c | Hi-C and the 3D genome |
-| 25 | 31a, 31b, 31c | Proteomics |
-| 26 | 48a, 48b | Affinity proteomics: Olink |
+| 12 | 29a, 29b | Shotgun metagenomics |
+| 13 | 30a, 30b | Pathogen genomics |
+| 14 | 14a, 14b, 35 | Bulk RNA-seq, Functional enrichment |
+| 15 | 18, 15a, 15b | Microarrays, Isoforms, splicing and long-read RNA |
+| 16 | 16a, 16b, 16c | Small RNA |
+| 17 | 17a, 17b, 17c | Translation and RNA-binding proteins |
+| 18 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |
+| 19 | 21a, 21b | Single-cell multimodal data |
+| 20 | 22a, 22b | Spatial transcriptomics |
+| 21 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
+| 22 | 25a, 25b, 25c | ATAC-seq |
+| 23 | 26a, 26b, 26c | DNA methylation |
+| 24 | 26d | DNA methylation |
+| 25 | 27a, 27b, 27c | Hi-C and the 3D genome |
+| 26 | 31a, 31b, 31c | Proteomics |
+| 27 | 48a, 48b | Affinity proteomics: Olink |
 <!-- END crossref:weeks -->
 
 ## Look back every week

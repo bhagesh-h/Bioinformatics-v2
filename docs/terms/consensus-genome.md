@@ -7,5 +7,5 @@
 **Example.** 40 reads cover a place, 38 show T and 2 show C. The consensus is T. The two C reads are lost here, and are the subject of a variant analysis instead. An N in a consensus means "not looked at", never "same as the reference".
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 2: Sequencing technologies](../topics/topic-2-sequencing-technologies.md), lesson `02`; [Topic 28: Amplicon microbiome (16S)](../topics/topic-28-amplicon-microbiome-16s.md), lesson `28b`; [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lesson `30a`.
+**Where it appears.** [Topic 2: Sequencing technologies](../topics/topic-2-sequencing-technologies.md), lesson `02`; [Topic 28: Amplicon microbiome (16S)](../topics/topic-28-amplicon-microbiome-16s.md), lesson `28b`; [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lessons `30a`, `30b`.
 <!-- END crossref:where -->

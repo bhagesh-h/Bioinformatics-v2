@@ -7,5 +7,5 @@
 **Example.** The ARTIC nCoV-2019 V3 scheme has 98 amplicons of about 400 letters for the 29,903 letters of SARS-CoV-2. Neighbours overlap, so the odd and the even amplicons are amplified in two separate tubes, called pools.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lesson `30a`.
+**Where it appears.** [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lessons `30a`, `30b`.
 <!-- END crossref:where -->
