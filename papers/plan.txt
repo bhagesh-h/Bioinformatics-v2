@@ -373,7 +373,7 @@ S Clocks|Horvath2013 Heyn2012
 S Aging clocks, first kind: trained on age|Hannum2013 Horvath2018skin
 S Aging clocks, second kind: trained on health and death|Levine2018 Lu2019grimage
 S Aging clocks, third kind: the speed of aging|Belsky2022
-S Aging clocks: noise between repeats, and what to be careful with|HigginsChen2022 Bell2019
+S Aging clocks: noise between repeats, and what to be careful with|HigginsChen2022 Bell2019 Sugden2020
 S Aging clocks from open chromatin and histone marks|Morandini2024 deLimaCamillo2025
 S Which probes to drop, and why: SNPs, cross-reactive probes, sex chromosomes|Chen2013probes Zhou2017probes Pidsley2016
 S Quality control before a clock: sex check, identity, contamination|Heiss2018 Wang2021sex

@@ -262,7 +262,7 @@ for m in mods:
     w(B+' Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start\n')
     w(f"<details><summary>All {len(prim[n])} papers of module {n}</summary>\n"); w('| Paper | Title | Journal, year | Role | Stored |\n|---|---|---|---|---|')
     for k in prim[n]:
-        r,f=cat[k],fil[k]; stt={'pdf':'PDF','rendered':'text PDF, no figures','manual':'no'}[f['status']]
+        r,f=cat[k],fil[k]; stt={'pdf':'PDF','rendered':'text PDF, no figures','manual':'no','xml':'article XML only'}[f['status']]
         lic=f['licence'] if f['licence'] in REUSE else ''
         w(f"| {link(k)} | [{r['title'].replace('|','/')}](https://doi.org/{enc(r['doi'])}) | {r['journal']}, {r['year']} | {r['role']} | {stt}{', '+lic if lic else ''} |")
     oth=[k for k in allm[n] if k not in prim[n]]

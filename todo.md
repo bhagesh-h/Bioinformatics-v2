@@ -33,11 +33,11 @@ State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 681 | |
-| Papers stored as PDF | 576 (520 original or open copies, 56 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 340 | |
+| Papers found and checked (title, first author, year) | 690 | |
+| Papers stored as PDF | 585 (528 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 348 | |
 | Figures chosen, licence and image checked | 266 | placing them |
-| Rules read in the paper itself | 37 | 18 marked "to check", and every number written later |
+| Rules read in the paper itself | 37 | 21 marked "to check", and every number written later |
 | Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 32 | 17 |
@@ -195,7 +195,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [23 Immune repertoires](#23-immune-repertoires) | 10 | 6 | 1 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
-| [26 DNA methylation](#26-dna-methylation) | 33 | 29 | 0 of 8 on disk | r |
+| [26 DNA methylation](#26-dna-methylation) | 42 | 38 | 0 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
@@ -1944,12 +1944,19 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | Aging clocks, first kind: trained on age | [Hannum2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Hannum2013_Genome-wide-methylation-profiles-reveal-quantitative-views-of-human-ag_from-PMC-XML.pdf), [Horvath2018skin](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2018skin_Epigenetic-clock-for-skin-and-blood-cells-applied-to-Hutchinson-Gilfor.pdf) |
 | Aging clocks, second kind: trained on health and death | [Levine2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Levine2018_An-epigenetic-biomarker-of-aging-for-lifespan-and-healthspan.pdf), [Lu2019grimage](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lu2019grimage_DNA-methylation-GrimAge-strongly-predicts-lifespan-and-healthspan.pdf) |
 | Aging clocks, third kind: the speed of aging | [Belsky2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Belsky2022_DunedinPACE-a-DNA-methylation-biomarker-of-the-pace-of-aging.pdf) |
-| Aging clocks: noise between repeats, and what to be careful with | [HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf) |
+| Aging clocks: noise between repeats, and what to be careful with | [HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf), [Sugden2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Sugden2020_Patterns-of-Reliability-Assessing-the-Reproducibility-and-Integrity-of.pdf) |
 | Aging clocks from open chromatin and histone marks | [Morandini2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Morandini2024_ATAC-clock-An-aging-clock-based-on-chromatin-accessibility.pdf), [deLimaCamillo2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/deLimaCamillo2025_Histone-mark-age-of-human-tissues-and-cell-types.pdf) |
+| Which probes to drop, and why: SNPs, cross-reactive probes, sex chromosomes | [Chen2013probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Chen2013probes_Discovery-of-cross-reactive-probes-and-polymorphic-CpGs-in-the-Illumin.pdf), [Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf), [Pidsley2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Pidsley2016_Critical-evaluation-of-the-Illumina-MethylationEPIC-BeadChip-microarra.pdf) |
+| Quality control before a clock: sex check, identity, contamination | [Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), [Wang2021sex](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Wang2021sex_DNA-methylation-based-sex-classifier-to-predict-sex-and-identify-sex-c.pdf) |
+| How a clock is fitted: penalised regression, training size, data leakage | [Friedman2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Friedman2010_Regularization-Paths-for-Generalized-Linear-Models-via-Coordinate-Desc_from-PMC-XML.pdf), [Zhang2019clock](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhang2019clock_Improved-precision-of-epigenetic-clock-estimates-across-tissues-and-it.pdf), [Kapoor2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kapoor2023_Leakage-and-the-reproducibility-crisis-in-machine-learning-based-scien.pdf) |
+| Array generations and missing clock CpGs | [McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), [Lussier2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lussier2024_Technical-variability-across-the-450K-EPICv1-and-EPICv2-DNA-methylatio.pdf) |
 
 **Rules to teach**
 
 - Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample ([HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), checked)
+- Drop probes with a SNP in the measured C or the extension base, probes that bind in several places, and, in a mixed group, the sex chromosomes ([Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf), to check)
+- 19 of the 353 CpGs of the Horvath clock are not on the EPIC array, so say which array and which filling method was used ([McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), to check)
+- Check the sex predicted from methylation against the reported sex before any clock ([Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), to check)
 - Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants ([Pidsley2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Pidsley2016_Critical-evaluation-of-the-Illumina-MethylationEPIC-BeadChip-microarra.pdf), checked)
 
 **Figures to reuse**
@@ -1979,7 +1986,13 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Notes**
 
-- Lesson 26e, "Aging clocks compared", is open: Horvath, Hannum, skin and blood, PhenoAge and DunedinPACE on the same blood samples of people with known age; the same samples measured twice; what cell composition does. GrimAge is explained, and calculated only if its weights are public.
+- Lesson 26e, "Aging clocks compared", is open. Plan of the lesson:
+- 26e (a) Coverage: for each clock, how many of its CpGs the array carries, and how many survive our own filters. Horvath 2013 needs 353, and 19 of them are missing from the EPIC array (McEwen 2018); Hannum needs 71, PhenoAge 513, DunedinPACE 173.
+- 26e (b) Why probes are dropped, one reason at a time, each shown on our own data: a SNP under the measured C or the extension base, which makes the probe read a genotype and not methylation (Zhou 2017, Chen 2013); probes that bind in several places; probes on chrX and chrY, where methylation follows X inactivation and the sex of the person, so that a mixed group would get a sex signal instead of an age signal (Chen 2013, Wang 2021); probes that fail the detection p-value. 26c already drops SNP probes with dropLociWithSnps: 26e says what each filter costs the clocks.
+- 26e (c) Quality control before any clock: detection p-value per sample, the sex predicted from methylation against the reported sex, repeated samples that should agree (Heiss 2018, Wang 2021).
+- 26e (d) What to do with a clock CpG that is missing or dropped: leave it out, or fill it with the training median. Measure both on the same samples, as 26d already does for 19 CpGs.
+- 26e (e) Compare the clocks on the same people: age against prediction, the error, and the correlation of the clocks with each other. Then the same samples measured twice, which shows the noise (Higgins-Chen 2022, Sugden 2020).
+- 26e (f) How a clock is built: elastic net with glmnet on our own data (Friedman 2010), and why a clock trained and tested on the same samples looks perfect (Kapoor 2023). GrimAge is explained, and calculated only if its weights are public.
 
 **To do**
 
@@ -1988,9 +2001,10 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - [x] Test the image `r`, module Dockerfile on top
 - [x] Analysis: Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [ ] Check the rules marked "to check"
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 33 papers of module 26</summary>
+<details><summary>All 42 papers of module 26</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2027,6 +2041,15 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf) | [DNA methylation aging clocks: challenges and recommendations](https://doi.org/10.1186/s13059-019-1824-y) | Genome biology, 2019 | guideline | PDF, CC BY |
 | [Morandini2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Morandini2024_ATAC-clock-An-aging-clock-based-on-chromatin-accessibility.pdf) | [ATAC-clock: An aging clock based on chromatin accessibility](https://doi.org/10.1007/s11357-023-00986-0) | GeroScience, 2024 | original | PDF, CC BY |
 | [deLimaCamillo2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/deLimaCamillo2025_Histone-mark-age-of-human-tissues-and-cell-types.pdf) | [Histone mark age of human tissues and cell types](https://doi.org/10.1126/sciadv.adk9373) | Science advances, 2025 | original | PDF, CC BY-NC |
+| [Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf) | [Comprehensive characterization, annotation and innovative use of Infinium DNA methylation BeadChip probes](https://doi.org/10.1093/nar/gkw967) | Nucleic acids research, 2017 | original | PDF, CC BY-NC |
+| [Chen2013probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Chen2013probes_Discovery-of-cross-reactive-probes-and-polymorphic-CpGs-in-the-Illumin.pdf) | [Discovery of cross-reactive probes and polymorphic CpGs in the Illumina Infinium HumanMethylation450 microarray](https://doi.org/10.4161/epi.23470) | Epigenetics, 2013 | original | PDF, CC BY-NC |
+| [Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf) | [Identifying mislabeled and contaminated DNA methylation microarray data: an extended quality control toolset with examples from GEO](https://doi.org/10.1186/s13148-018-0504-1) | Clinical epigenetics, 2018 | original | PDF, CC BY |
+| [McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf) | [Systematic evaluation of DNA methylation age estimation with common preprocessing methods and the Infinium MethylationEPIC BeadChip array](https://doi.org/10.1186/s13148-018-0556-2) | Clinical epigenetics, 2018 | benchmark | PDF, CC BY |
+| [Friedman2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Friedman2010_Regularization-Paths-for-Generalized-Linear-Models-via-Coordinate-Desc_from-PMC-XML.pdf) | [Regularization Paths for Generalized Linear Models via Coordinate Descent](https://doi.org/) | Journal of statistical software, 2010 | original | text PDF, no figures |
+| [Zhang2019clock](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhang2019clock_Improved-precision-of-epigenetic-clock-estimates-across-tissues-and-it.pdf) | [Improved precision of epigenetic clock estimates across tissues and its implication for biological ageing](https://doi.org/10.1186/s13073-019-0667-1) | Genome medicine, 2019 | original | PDF, CC BY |
+| [Sugden2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Sugden2020_Patterns-of-Reliability-Assessing-the-Reproducibility-and-Integrity-of.pdf) | [Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement](https://doi.org/10.1016/j.patter.2020.100014) | Patterns (New York, N.Y.), 2020 | benchmark | PDF, CC BY |
+| [Wang2021sex](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Wang2021sex_DNA-methylation-based-sex-classifier-to-predict-sex-and-identify-sex-c.pdf) | [DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy](https://doi.org/10.1186/s12864-021-07675-2) | BMC genomics, 2021 | original | PDF, CC BY |
+| [Lussier2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lussier2024_Technical-variability-across-the-450K-EPICv1-and-EPICv2-DNA-methylatio.pdf) | [Technical variability across the 450K, EPICv1, and EPICv2 DNA methylation arrays: lessons learned for clinical and longitudinal studies](https://doi.org/10.1186/s13148-024-01761-4) | Clinical epigenetics, 2024 | benchmark | PDF, CC BY |
 
 </details>
 
@@ -3465,6 +3488,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Notes**
 
+- Lesson 48c also covers, with the same steps as 26e: how many proteins of a published clock our panel carries (coverage), what to do with the missing ones, which samples fail quality control, and how two clocks compare on the same people.
 - Lesson 48c, "Aging clocks from plasma proteins", is open. The published weights of the Olink organ clocks (Goeminne 2025, free for non-commercial use, so the lesson downloads them and we do not copy them) on two data sets: Kirsher 2025 (Explore 3072, 40 people of 55 to 65 years and 38 of 18 to 22), and the age groups of Filbin 2021, where the authors of the clocks published their own values to compare with. Still to find: which sample of Kirsher 2025 is young and which is old. The public sample sheets give no age. If it stays unknown, the test is whether the clock alone splits the people into two groups.
 - Module 31 measures proteins with a mass spectrometer, module 13 explains QTL and colocalisation, module 33 measures single cells with antibodies.
 
@@ -3538,7 +3562,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Notes**
 
-- One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered, and how far a low depth moves the result.
+- One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered at which depth, how a methylation share from a few reads differs from an array beta value, and how far a low depth moves the age.
 - Module 40 explains the nanopore itself, basecalling and direct RNA. Module 26 has bisulfite sequencing and arrays, module 25 ATAC-seq, module 24 ChIP-seq. This module needs 40 first. RNA modifications read directly by nanopore belong to module 40. The tools for modified bases of Oxford Nanopore (Dorado, modkit) have no original paper in this list; cite their documentation and version when the lesson is built.
 
 **To do**
