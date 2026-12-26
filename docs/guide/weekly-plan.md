@@ -29,7 +29,7 @@ pace: some lessons are much longer than others.
 | 21 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
 | 22 | 25a, 25b, 25c | ATAC-seq |
 | 23 | 26a, 26b, 26c | DNA methylation |
-| 24 | 26d | DNA methylation |
+| 24 | 26d, 26e | DNA methylation |
 | 25 | 27a, 27b, 27c | Hi-C and the 3D genome |
 | 26 | 31a, 31b, 31c | Proteomics |
 | 27 | 48a, 48b | Affinity proteomics: Olink |

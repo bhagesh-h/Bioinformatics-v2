@@ -1,6 +1,6 @@
 # Topic 26: DNA methylation
 
-**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), step 29 of 32 in the [reading order](../guide/reading-order.md).
+**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), `26e` [R](../../modules/26_dna_methylation/26e_aging_clocks_compared.Rmd), step 29 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -8,6 +8,7 @@
 - **26b, DNA methylation: from whole genomes to changed regions.** We have the methylation of whole genomes from tumours and from normal tissue. Which regions differ? The sequencing is not deep, only about 4 reads per [CpG](../terms/cpg.md). How can that be enough?
 - **26c, DNA methylation: arrays.** An array measures the methylation of 450,000 chosen CpGs without any sequencing. How does this work, what must be cleaned, and which CpGs differ between two kinds of T cells?
 - **26d, DNA methylation: mixed cells and the [epigenetic clock](../terms/epigenetic-clock.md).** Blood is a mixture of cells. Can methylation tell us how much of each kind is in it, and what goes wrong if we ignore this? And how can methylation tell a person's age?
+- **26e, DNA methylation: aging clocks compared.** Several published clocks read a person's age out of the same methylation array. Do they agree? Which CpGs does each one need, which probes must be thrown away before any clock is run, and what happens when you build a clock on your own samples?
 
 ## The biology in one picture
 
@@ -128,6 +129,28 @@ $$s = b_0 + \sum_{i=1}^{353} b_i \beta_i \qquad\qquad \text{age} = \begin{cases}
 
 Why two cases? Methylation changes fast in children and slowly in adults. Below 20 years the scale is logarithmic, above it is a straight line. **Example:** $s = 0$ is 20 years, $s = 1$ is 41 years, and $s = -1$ is $21 \cdot 0.368 - 1 = 6.7$ years. The paper describes this in words and gives the formula in an additional file. We could not open that file, so we took the formula from the [source code of the program methylclock](https://github.com/isglobal-brge/methylclock/blob/HEAD/R/transforms.R).
 
+### 26e: DNA methylation: aging clocks compared
+
+**A clock is a weighted sum.** With the methylated share $\beta_i$ at CpG $i$, a weight $b_i$ and a start value $b_0$:
+
+$$s = b_0 + \sum_i b_i \beta_i \tag{26.12}$$
+
+For Hannum and for PhenoAge, $s$ is the age in years. For Horvath, $s$ is on a stretched scale and has to be turned back into years, because methylation changes fast in children and slowly in adults:
+
+$$\text{age} = \begin{cases} 21 \cdot e^{s} - 1 & s < 0 \\ 21 \cdot s + 20 & s \ge 0\end{cases}$$
+
+**Example.** $s = 0$ is 20 years, $s = 1$ is 41 years, $s = -1$ is 6.7 years.
+
+**How we score a clock.** With the true age $a_j$ and the clock $c_j$ of person $j$, the median error is $\operatorname{median}_j |c_j - a_j|$ and the bias is $\operatorname{median}_j (c_j - a_j)$. A clock can be shifted by ten years and still follow age perfectly, so we always print both, and the correlation as well.
+
+**[Age acceleration](../terms/age-acceleration.md).** Fit the straight line $c = \alpha + \gamma a$ through the group. What is left over for each person, $c_j - \alpha - \gamma a_j$, is the age acceleration. It is positive for people whose clock runs ahead of their birthday.
+
+**[Elastic net](../terms/elastic-net.md).** To fit our own clock we have 20,000 CpGs and 91 people, so there are far more unknowns than samples. The elastic net (Friedman *et al.* 2010) solves
+
+$$\min_{b} \; \frac{1}{2n} \sum_j \Big(a_j - b_0 - \sum_i b_i \beta_{ij}\Big)^2 + \lambda \Big(\alpha \sum_i |b_i| + \frac{1 - \alpha}{2} \sum_i b_i^2\Big) \tag{26.13}$$
+
+The first penalty, the sum of the absolute weights, pushes most weights to exactly zero, so the fit chooses the CpGs itself. The second penalty, the sum of the squares, shares the weight between CpGs that look alike. We use $\alpha = 0.5$, which means both penalties count the same, and pick $\lambda$ by ten-fold cross-validation.
+
 ## The steps, and where they come from
 
 ### 26a: DNA methylation: from bisulfite reads to methylation calls
@@ -183,6 +206,26 @@ Why two cases? Methylation changes fast in children and slowly in adults. Below 
 | 5 break it | a missing cell type, fewer CpGs | Teschendorff *et al.* 2017 |
 | 6 compare groups | with and without the shares | Jaffe and Irizarry 2014 |
 | 7, 8 the clock | 353 CpGs, by hand | Horvath 2013 |
+
+### 26e: DNA methylation: aging clocks compared
+
+| step | what happens | source |
+|---|---|---|
+| 1 pick | 122 people over the whole age range | Johansson *et al.* 2013 |
+| 2 detection | is each sample above the background? | Aryee *et al.* 2014 |
+| 3 sex | the sex from the array against the sheet | Heiss and Just 2018, Wang *et al.* 2021 |
+| 4 identity | 65 SNP probes as a fingerprint | Heiss and Just 2018 |
+| 5 clocks | 353, 71 and 513 CpGs with their weights | Horvath 2013, Hannum *et al.* 2013, Levine *et al.* 2018 |
+| 6 coverage | which clock CpGs each array carries | McEwen *et al.* 2018 |
+| 7 cleaning | raw, noob and quantile | Triche *et al.* 2013, Aryee *et al.* 2014 |
+| 8 ages | the three clocks on the same people | as above |
+| 9 cleaning again | what the cleaning does to the age | McEwen *et al.* 2018 |
+| 10 acceleration | who is old for their age | Horvath 2013 |
+| 11 filters | which probes to drop, and what it costs | Chen *et al.* 2013, Zhou *et al.* 2017, Pidsley *et al.* 2016 |
+| 12 two arrays | the same DNA on 450k and EPIC | Pidsley *et al.* 2016, McEwen *et al.* 2018 |
+| 13 repeats | the same DNA twice | Sugden *et al.* 2020, Higgins-Chen *et al.* 2022 |
+| 14 our own clock | elastic net | Friedman *et al.* 2010, Zhang *et al.* 2019 |
+| 15 leakage | how a clock can look perfect | Kapoor and Narayanan 2023 |
 
 ## Diagnostics
 
@@ -272,30 +315,52 @@ The lessons download these open data themselves.
 | EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares | GEO GSE110554 | open (GEO) |
 | 450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells | GEO GSE77797 | open (GEO) |
 | 353 CpGs and weights of the epigenetic clock | Additional file 3 of the paper | CC BY |
+| 71 CpGs and weights of the blood clock | Supplementary table mmc2 of the paper | see source |
+| 513 CpGs and weights of DNAm PhenoAge | Supplement SD2 of the paper | CC BY |
+| 450k arrays of whole blood of 122 people aged 14 to 91 | GEO GSE87571 | open (GEO) |
+| The same 15 DNA samples on the 450k and on the EPIC array, two of them in duplicate | GEO GSE86833 and GSE86831 | open (GEO) |
+| Probes that bind in more than one place, and probes over a genetic variant | Additional files 1, 4 and 5 of the paper | CC BY |
 | CpG islands and RefSeq genes of hg19 | UCSC hg19 | open (UCSC) |
 
 ## Sources
 
+- Aryee MJ, et al. (2014). Minfi: a flexible and comprehensive Bioconductor package for the analysis of Infinium DNA methylation microarrays. *Bioinformatics (Oxford, England)* 30:1363-1369. [doi](https://doi.org/10.1093/bioinformatics/btu049)
+- Belsky DW, et al. (2022). DunedinPACE, a DNA methylation biomarker of the pace of aging. *eLife* 11:e73420. [doi](https://doi.org/10.7554/eLife.73420)
+- Chen YA, et al. (2013). Discovery of cross-reactive probes and polymorphic CpGs in the Illumina Infinium HumanMethylation450 microarray. *Epigenetics* 8:203-209. [doi](https://doi.org/10.4161/epi.23470)
 - Court F, et al. (2014). Genome-wide parent-of-origin DNA methylation analysis reveals the intricacies of human imprinting and suggests a germline methylation-independent mechanism of establishment. *Genome research* 24:554-569. [doi](https://doi.org/10.1101/gr.164913.113)
 - Du P, et al. (2010). Comparison of Beta-value and M-value methods for quantifying methylation levels by microarray analysis. *BMC bioinformatics* 11:587. [doi](https://doi.org/10.1186/1471-2105-11-587)
 - ENCODE Project Consortium, et al. (2020). Expanded encyclopaedias of DNA elements in the human and mouse genomes. *Nature* 583:699-710. [doi](https://doi.org/10.1038/s41586-020-2493-4)
+- Hannum G, et al. (2013). Genome-wide methylation profiles reveal quantitative views of human aging rates. *Molecular cell* 49:359-367. [doi](https://doi.org/10.1016/j.molcel.2012.10.016)
 - Hansen KD, Langmead B, Irizarry RA (2012). BSmooth: from whole genome bisulfite sequencing reads to differentially methylated regions. *Genome biology* 13:R83. [doi](https://doi.org/10.1186/gb-2012-13-10-r83)
 - Hansen KD, et al. (2011). Increased methylation variation in epigenetic domains across cancer types. *Nature genetics* 43:768-775. [doi](https://doi.org/10.1038/ng.865)
+- Heiss JA, Just AC (2018). Identifying mislabeled and contaminated DNA methylation microarray data: an extended quality control toolset with examples from GEO. *Clinical epigenetics* 10:73. [doi](https://doi.org/10.1186/s13148-018-0504-1)
 - Heyn H, et al. (2012). Distinct DNA methylomes of newborns and centenarians. *Proceedings of the National Academy of Sciences of the United States of America* 109:10522-10527. [doi](https://doi.org/10.1073/pnas.1120658109)
+- Higgins-Chen AT, et al. (2022). A computational solution for bolstering reliability of epigenetic clocks: Implications for clinical trials and longitudinal tracking. *Nature aging* 2:644-661. [doi](https://doi.org/10.1038/s43587-022-00248-2)
 - Horvath S (2013). DNA methylation age of human tissues and cell types. *Genome biology* 14:R115. [doi](https://doi.org/10.1186/gb-2013-14-10-r115)
 - Houseman EA, et al. (2012). DNA methylation arrays as surrogate measures of cell mixture distribution. *BMC bioinformatics* 13:86. [doi](https://doi.org/10.1186/1471-2105-13-86)
 - Jaffe AE, Irizarry RA (2014). Accounting for cellular heterogeneity is critical in epigenome-wide association studies. *Genome biology* 15:R31. [doi](https://doi.org/10.1186/gb-2014-15-2-r31)
+- Johansson A, Enroth S, Gyllensten U (2013). Continuous Aging of the Human DNA Methylome Throughout the Human Lifespan. *PloS one* 8:e67378. [doi](https://doi.org/10.1371/journal.pone.0067378)
+- Kapoor S, Narayanan A (2023). [Leakage](../terms/data-leakage.md) and the [reproducibility](../terms/reproducibility.md) crisis in machine-learning-based science. *Patterns (New York, N.Y.)* 4:100804. [doi](https://doi.org/10.1016/j.patter.2023.100804)
 - Koestler DC, et al. (2016). Improving cell mixture [deconvolution](../terms/deconvolution.md) by identifying optimal DNA methylation libraries (IDOL). *BMC bioinformatics* 17:120. [doi](https://doi.org/10.1186/s12859-016-0943-7)
 - Krueger F, Andrews SR (2011). Bismark: a flexible aligner and methylation [caller](../terms/variant-calling.md) for Bisulfite-Seq applications. *Bioinformatics (Oxford, England)* 27:1571-1572. [doi](https://doi.org/10.1093/bioinformatics/btr167)
+- Levine ME, et al. (2018). An epigenetic biomarker of aging for lifespan and healthspan. *Aging* 10:573-591. [doi](https://doi.org/10.18632/aging.101414)
 - Liu Y, et al. (2021). DNA methylation-calling tools for Oxford Nanopore sequencing: a survey and human epigenome-wide evaluation. *Genome biology* 22:295. [doi](https://doi.org/10.1186/s13059-021-02510-z)
+- Lu AT, et al. (2019). DNA methylation GrimAge strongly predicts lifespan and healthspan. *Aging* 11:303-327. [doi](https://doi.org/10.18632/aging.101684)
 - Maksimovic J, Phipson B, Oshlack A (2016). A cross-package Bioconductor [workflow](../terms/workflow.md) for analysing methylation array data. *F1000Research* 5:1281. [doi](https://doi.org/10.12688/f1000research.8839.3)
+- McEwen LM, et al. (2018). Systematic evaluation of DNA methylation age estimation with common preprocessing methods and the Infinium MethylationEPIC BeadChip array. *Clinical epigenetics* 10:123. [doi](https://doi.org/10.1186/s13148-018-0556-2)
 - Merkel A, et al. (2019). gemBS: high throughput processing for DNA methylation data from bisulfite sequencing. *Bioinformatics (Oxford, England)* 35:737-742. [doi](https://doi.org/10.1093/bioinformatics/bty690)
 - Peters TJ, et al. (2015). De novo identification of differentially methylated regions in the human genome. *Epigenetics & chromatin* 8:6. [doi](https://doi.org/10.1186/1756-8935-8-6)
+- Pidsley R, et al. (2016). Critical evaluation of the Illumina MethylationEPIC BeadChip microarray for whole-genome DNA methylation profiling. *Genome biology* 17:208. [doi](https://doi.org/10.1186/s13059-016-1066-1)
 - Salas LA, et al. (2018). An optimized library for reference-based deconvolution of whole-blood biospecimens assayed using the Illumina HumanMethylationEPIC BeadArray. *Genome biology* 19:64. [doi](https://doi.org/10.1186/s13059-018-1448-7)
 - Salas LA, et al. (2022). Enhanced cell deconvolution of peripheral blood using DNA methylation for high-resolution immune profiling. *Nature communications* 13:761. [doi](https://doi.org/10.1038/s41467-021-27864-7)
+- Sugden K, et al. (2020). Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement. *Patterns (New York, N.Y.)* 1:100014. [doi](https://doi.org/10.1016/j.patter.2020.100014)
 - Teschendorff AE, Breeze CE, Zheng SC, Beck S (2017). A comparison of reference-based algorithms for correcting cell-type heterogeneity in Epigenome-Wide Association Studies. *BMC bioinformatics* 18:105. [doi](https://doi.org/10.1186/s12859-017-1511-5)
+- Triche TJ, Weisenberger DJ, Van Den Berg D, Laird PW, Siegmund KD (2013). Low-level processing of Illumina Infinium DNA Methylation BeadArrays. *Nucleic acids research* 41:e90. [doi](https://doi.org/10.1093/nar/gkt090)
 - Vaisvila R, et al. (2021). Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. *Genome research* 31:1280-1289. [doi](https://doi.org/10.1101/gr.266551.120)
+- Wang Y, et al. (2021). DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy. *BMC genomics* 22:484. [doi](https://doi.org/10.1186/s12864-021-07675-2)
+- Zhang Q, et al. (2019). Improved [precision](../terms/precision-and-recall.md) of epigenetic clock estimates across tissues and its implication for biological ageing. *Genome medicine* 11:54. [doi](https://doi.org/10.1186/s13073-019-0667-1)
 - Zhang Y, et al. (2013). Genome-wide DNA methylation analysis identifies hypomethylated genes regulated by FOXP3 in human regulatory T cells. *Blood* 122:2823-2836. [doi](https://doi.org/10.1182/blood-2013-02-481788)
+- Zhou W, Laird PW, Shen H (2017). Comprehensive characterization, annotation and innovative use of Infinium DNA methylation BeadChip probes. *Nucleic acids research* 45:e22. [doi](https://doi.org/10.1093/nar/gkw967)
 
 <!-- BEGIN crossref:nav -->
 ---

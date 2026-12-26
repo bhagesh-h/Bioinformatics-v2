@@ -33,11 +33,11 @@ State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 692 | |
-| Papers stored as PDF | 587 (530 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 349 | |
-| Figures chosen, licence and image checked | 268 | placing them |
-| Rules read in the paper itself | 40 | 21 marked "to check", and every number written later |
+| Papers found and checked (title, first author, year) | 693 | |
+| Papers stored as PDF | 588 (531 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 350 | |
+| Figures chosen, licence and image checked | 273 | placing them |
+| Rules read in the paper itself | 44 | 18 marked "to check", and every number written later |
 | Data sets chosen | 86 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 32 | 17 |
@@ -195,11 +195,11 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [23 Immune repertoires](#23-immune-repertoires) | 10 | 6 | 1 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
-| [26 DNA methylation](#26-dna-methylation) | 42 | 38 | 0 of 8 on disk | r |
+| [26 DNA methylation](#26-dna-methylation) | 43 | 39 | 1 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
-| [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 5 of 5 on disk | pathogen |
+| [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 1 of 5 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
 | [33 Cytometry](#33-cytometry) | 17 | 13 | 0 of 1 on disk | r |
@@ -1950,13 +1950,15 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | Quality control before a clock: sex check, identity, contamination | [Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), [Wang2021sex](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Wang2021sex_DNA-methylation-based-sex-classifier-to-predict-sex-and-identify-sex-c.pdf) |
 | How a clock is fitted: penalised regression, training size, data leakage | [Friedman2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Friedman2010_Regularization-Paths-for-Generalized-Linear-Models-via-Coordinate-Desc_from-PMC-XML.pdf), [Zhang2019clock](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhang2019clock_Improved-precision-of-epigenetic-clock-estimates-across-tissues-and-it.pdf), [Kapoor2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kapoor2023_Leakage-and-the-reproducibility-crisis-in-machine-learning-based-scien.pdf) |
 | Array generations and missing clock CpGs | [McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), [Lussier2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lussier2024_Technical-variability-across-the-450K-EPICv1-and-EPICv2-DNA-methylatio.pdf) |
+| Blood of a whole population, 14 to 94 years (data) | [Johansson2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Johansson2013_Continuous-Aging-of-the-Human-DNA-Methylome-Throughout-the-Human-Lifes.pdf) |
 
 **Rules to teach**
 
 - Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample ([HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), checked)
-- Drop probes with a SNP in the measured C or the extension base, probes that bind in several places, and, in a mixed group, the sex chromosomes ([Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf), to check)
-- 19 of the 353 CpGs of the Horvath clock are not on the EPIC array, so say which array and which filling method was used ([McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), to check)
-- Check the sex predicted from methylation against the reported sex before any clock ([Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), to check)
+- Mask probes whose measured C or whose extension base carries a SNP, and probes that are not unique in the bisulfite genome ([Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf), checked)
+- Autosomal probes that also stick to a sex chromosome show an apparent difference in methylation between men and women ([Chen2013probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Chen2013probes_Discovery-of-cross-reactive-probes-and-polymorphic-CpGs-in-the-Illumin.pdf), checked)
+- 19 of the 353 CpGs of the Horvath clock are not on the EPIC array, so say which array and which filling method was used ([McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), checked)
+- Check the sex predicted from methylation against the reported sex before any clock ([Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), checked)
 - Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants ([Pidsley2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Pidsley2016_Critical-evaluation-of-the-Illumina-MethylationEPIC-BeadChip-microarra.pdf), checked)
 
 **Figures to reuse**
@@ -1972,6 +1974,11 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - Jaffe2014, Figure 1 (CC BY): Illustration of how blood composition drives observed age differences. (A) Heatmap of the cell sorted data ...
 - Houseman2012, Figure 3 (CC BY): Results of cell mixture reconstruction experiments validating prediction of individual profiles. Expected and ...
 - Horvath2013, Figure 2 (CC BY): Chronological age (y-axis) versus DNAm age (x-axis) in the test data. (A) Across all test data, the age ...
+- Wang2021sex, Figure 1 (CC BY): Females and males exhibit distinct methylation patterns at sex-associated CpG sites on the two sex ...
+- Heiss2018, Figure 3 (CC BY): Average fluorescence intensities of probes targeting the X chromosome (x-axis) or targeting the Y chromosome ...
+- McEwen2018, Figure 1 (CC BY): DNA methylation age comparison between 450K or EPIC Monocyte data across preprocessing methods. Identical ...
+- Sugden2020, Figure 4 (CC BY): Reliabilities of Probes Included in Established, Publicly Available DNA Methylation Algorithms ...
+- Zhang2019clock, Figure 1 (CC BY): The relationship between training sample size and predictor error measured at the square root of the mean ...
 
 **Data**
 
@@ -1981,30 +1988,24 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - `dna_methylation/Hansen2011_colon-cancer-WGBS_bsseqData`: Bisulfite sequencing of colon tumours and normal tissue, chr21 and chr22. Source: Bioconductor bsseqData. *not fetched*
 - `dna_methylation/Salas2018_blood-cells-mixtures_GSE110554`: EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares. Source: GEO GSE110554. *not fetched*
 - `dna_methylation/Koestler2016_blood-mixtures_GSE77797`: 450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells. Source: GEO GSE77797. *not fetched*
-- `dna_methylation/Horvath2013_clock`: 353 CpGs and weights of the epigenetic clock. Source: Additional file 3 of the paper. *not fetched*
+- `dna_methylation/Horvath2013_clock`: 353 CpGs and weights of the epigenetic clock. Source: Additional file 3 of the paper. *on disk (0.1 MB)*
 - `reference/GRCh37`: CpG islands and RefSeq genes of hg19. Source: UCSC hg19. *not fetched*
 
 **Notes**
 
-- Lesson 26e, "Aging clocks compared", is open. Plan of the lesson:
-- 26e (a) Coverage: for each clock, how many of its CpGs the array carries, and how many survive our own filters. Horvath 2013 needs 353, and 19 of them are missing from the EPIC array (McEwen 2018); Hannum needs 71, PhenoAge 513, DunedinPACE 173.
-- 26e (b) Why probes are dropped, one reason at a time, each shown on our own data: a SNP under the measured C or the extension base, which makes the probe read a genotype and not methylation (Zhou 2017, Chen 2013); probes that bind in several places; probes on chrX and chrY, where methylation follows X inactivation and the sex of the person, so that a mixed group would get a sex signal instead of an age signal (Chen 2013, Wang 2021); probes that fail the detection p-value. 26c already drops SNP probes with dropLociWithSnps: 26e says what each filter costs the clocks.
-- 26e (c) Quality control before any clock: detection p-value per sample, the sex predicted from methylation against the reported sex, repeated samples that should agree (Heiss 2018, Wang 2021).
-- 26e (d) What to do with a clock CpG that is missing or dropped: leave it out, or fill it with the training median. Measure both on the same samples, as 26d already does for 19 CpGs.
-- 26e (e) Compare the clocks on the same people: age against prediction, the error, and the correlation of the clocks with each other. Then the same samples measured twice, which shows the noise (Higgins-Chen 2022, Sugden 2020).
-- 26e (f) How a clock is built: elastic net with glmnet on our own data (Friedman 2010), and why a clock trained and tested on the same samples looks perfect (Kapoor 2023). GrimAge is explained, and calculated only if its weights are public.
+- 26e explains GrimAge (Lu2019grimage) and DunedinPACE (Belsky2022) but calculates neither. The GrimAge weights are not published, and DunedinPACE needs the mean and the spread of 20,000 probes in its own reference cohort, which are part of its R package and not of the paper.
+- Clocks from open chromatin and histone marks (Morandini2024, deLimaCamillo2025) are not built. They need ATAC or ChIP data and would belong to module 25 or 47.
 
 **To do**
 
 - [ ] Fetch by hand: Aryee2014, Krueger2012, Zhang2013, Heyn2012
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `r`, module Dockerfile on top
-- [x] Analysis: Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
+- [x] Analysis: Five parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand; (e) three clocks on 122 people of known age, the probe filters they survive, the same DNA on two arrays and twice on one, and a clock fitted here with glmnet.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Check the rules marked "to check"
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 42 papers of module 26</summary>
+<details><summary>All 43 papers of module 26</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2050,6 +2051,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Sugden2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Sugden2020_Patterns-of-Reliability-Assessing-the-Reproducibility-and-Integrity-of.pdf) | [Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement](https://doi.org/10.1016/j.patter.2020.100014) | Patterns (New York, N.Y.), 2020 | benchmark | PDF, CC BY |
 | [Wang2021sex](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Wang2021sex_DNA-methylation-based-sex-classifier-to-predict-sex-and-identify-sex-c.pdf) | [DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy](https://doi.org/10.1186/s12864-021-07675-2) | BMC genomics, 2021 | original | PDF, CC BY |
 | [Lussier2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lussier2024_Technical-variability-across-the-450K-EPICv1-and-EPICv2-DNA-methylatio.pdf) | [Technical variability across the 450K, EPICv1, and EPICv2 DNA methylation arrays: lessons learned for clinical and longitudinal studies](https://doi.org/10.1186/s13148-024-01761-4) | Clinical epigenetics, 2024 | benchmark | PDF, CC BY |
+| [Johansson2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Johansson2013_Continuous-Aging-of-the-Human-DNA-Methylome-Throughout-the-Human-Lifes.pdf) | [Continuous Aging of the Human DNA Methylome Throughout the Human Lifespan](https://doi.org/10.1371/journal.pone.0067378) | PloS one, 2013 | data | PDF, CC BY |
 
 </details>
 
@@ -2315,10 +2317,10 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Data**
 
-- `pathogen/SARS-CoV-2_reference_NC_045512.2`: Reference genome Wuhan-Hu-1. Source: RefSeq NC_045512.2. *on disk (0.0 MB)*
-- `pathogen/ARTIC-nCoV-2019-V3_primer-scheme`: Primer places and reference of the ARTIC V3 tiled scheme. Source: artic-network/primer-schemes, nCoV-2019 V3. *on disk (0.0 MB)*
-- `pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212`: ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs. Source: SRA PRJNA682212. *on disk (1159.5 MB)*
-- `pathogen/MRSN-Klebsiella_PRJNA717739`: 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results. Source: NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms). *on disk (321.7 MB)*
+- `pathogen/SARS-CoV-2_reference_NC_045512.2`: Reference genome Wuhan-Hu-1. Source: RefSeq NC_045512.2. *not fetched*
+- `pathogen/ARTIC-nCoV-2019-V3_primer-scheme`: Primer places and reference of the ARTIC V3 tiled scheme. Source: artic-network/primer-schemes, nCoV-2019 V3. *not fetched*
+- `pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212`: ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs. Source: SRA PRJNA682212. *not fetched*
+- `pathogen/MRSN-Klebsiella_PRJNA717739`: 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results. Source: NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms). *not fetched*
 - `pathogen/AMRFinderPlus_database`: The curated catalogue and models that AMRFinderPlus searches. Source: NCBI Bacterial Antimicrobial Resistance Reference Gene Database. *on disk (256.4 MB)*
 
 **Notes**

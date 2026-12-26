@@ -74,6 +74,11 @@ million reads. The lesson says which part.
 | EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares | 26 | GEO GSE110554 | open (GEO) |
 | 450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells | 26 | GEO GSE77797 | open (GEO) |
 | 353 CpGs and weights of the epigenetic clock | 26 | Additional file 3 of the paper | CC BY |
+| 71 CpGs and weights of the blood clock | 26 | Supplementary table mmc2 of the paper | see source |
+| 513 CpGs and weights of DNAm PhenoAge | 26 | Supplement SD2 of the paper | CC BY |
+| 450k arrays of whole blood of 122 people aged 14 to 91 | 26 | GEO GSE87571 | open (GEO) |
+| The same 15 DNA samples on the 450k and on the EPIC array, two of them in duplicate | 26 | GEO GSE86833 and GSE86831 | open (GEO) |
+| Probes that bind in more than one place, and probes over a genetic variant | 26 | Additional files 1, 4 and 5 of the paper | CC BY |
 | CpG islands and RefSeq genes of hg19 | 26 | UCSC hg19 | open (UCSC) |
 | Hi-C reads of baker's yeast, mating types alpha (one run) and a (first 1.84 million pairs) | 27 | GSE73890, SRR2601842 and SRR2601851 | open, see source |
 | Micro-C maps of mouse stem cells: untreated, without RAD21, without CTCF | 27 | OSF u75pd, 5xaut, xwy9j | open, see source |

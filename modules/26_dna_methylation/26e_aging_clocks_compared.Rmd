@@ -1,0 +1,877 @@
+---
+title: "26e · DNA methylation: aging clocks compared"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Several published clocks read a person's age out of the same methylation array. Do they agree? Which CpGs does each one need, which probes must be thrown away before any clock is run, and what happens when you build a clock on your own samples?
+
+**What you need**
+
+* the image `goldstandard/m26-r:1.0`, built from `modules/26_dna_methylation/Dockerfile.r`;
+* about 20 minutes and 10 GB of memory;
+* 1.4 GB of data. The lesson downloads them.
+
+```bash
+env/build.sh r                                                     # the packages, once
+docker build -t goldstandard/m26-r:1.0 -f modules/26_dna_methylation/Dockerfile.r modules/26_dna_methylation
+DATA_RW=1 tools/render.sh m26-r modules/26_dna_methylation/26e_aging_clocks_compared.Rmd
+```
+
+**How we check the answers**
+
+* the true age of every person is known, so every clock can be scored against it;
+* the weights of all three clocks come from the papers themselves, and we count the CpGs they share. Levine *et al.* (2018) print those two numbers in their own table, so our count can be compared with theirs;
+* McEwen *et al.* (2018) report how many clock CpGs the EPIC array is missing. We count them in the two manifests;
+* fifteen DNA samples were measured on both arrays, and two of them twice on each array. The same DNA must give the same age;
+* the youngest samples are blood spots from newborns, so a clock that works must read about zero years;
+* our own clock is scored on samples it never saw.
+
+## The biology
+
+**What a clock is.** At some CpGs the methylation rises with age, at others it falls. No single CpG is a good clock. A weighted sum of a few hundred of them is. The weights are fitted once on thousands of people, published, and then used on new samples.
+
+**Three kinds of clock.** The first kind is trained on chronological age itself. Horvath (2013) took 353 CpGs over 51 tissues, Hannum *et al.* (2013) took 71 CpGs in whole blood. The second kind is trained on health and death. Levine *et al.* (2018) first built a phenotypic age out of nine blood measurements and the age of the person, then trained 513 CpGs on that, and called it DNAm PhenoAge. It does not try to hit the birthday. It tries to say who will fall ill and die sooner. The third kind measures the speed of aging, not the level. DunedinPACE (Belsky *et al.* 2022) was trained on how fast 19 body measurements worsened in the same people over 20 years.
+
+**Why the sex chromosomes are different.** In every female cell one X chromosome is switched off, and that is done with methylation. So the same CpG on the X reads about 0.5 in a woman: one copy is methylated and one is not. In a man, who has one X, it reads 0 or 1.
+
+![Methylation on the sex chromosomes](figures/Wang2021sex_fig1.jpg)
+
+**Figure 1. The X and the Y carry the sex, not the age.** Every point is one CpG, the position along the chromosome runs to the right and the methylated share runs up. Orange is female, blue is male. (a) On the X, the female points sit in a band near 0.5, while the male points lie at the top and the bottom. (b) On the Y, only male samples give a real signal; the female points come from probes that also stick somewhere else.
+
+**What to take from it:** on these two chromosomes methylation follows the sex of the person. In a group of men and women those probes would carry a sex signal into any model that is fitted on them, so they are usually dropped before anything else.
+
+*Source: Fig. 1 of Wang et al. (2021), BMC Genomics 22:484, [10.1186/s12864-021-07675-2](https://doi.org/10.1186/s12864-021-07675-2). CC BY.*
+
+**Why a probe can lie.** A probe is 50 letters long and must find its one place in a bisulfite-treated genome, which has almost no C left. Three things can go wrong. If a common SNP sits exactly under the measured C, the probe reads a genotype and not methylation. If the SNP sits under the last base before the C, the colour that is added is the wrong one. And if the 50 letters also fit somewhere else in the genome, the signal is a mixture of two places.
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 pick | 122 people over the whole age range | Johansson *et al.* 2013 |
+| 2 detection | is each sample above the background? | Aryee *et al.* 2014 |
+| 3 sex | the sex from the array against the sheet | Heiss and Just 2018, Wang *et al.* 2021 |
+| 4 identity | 65 SNP probes as a fingerprint | Heiss and Just 2018 |
+| 5 clocks | 353, 71 and 513 CpGs with their weights | Horvath 2013, Hannum *et al.* 2013, Levine *et al.* 2018 |
+| 6 coverage | which clock CpGs each array carries | McEwen *et al.* 2018 |
+| 7 cleaning | raw, noob and quantile | Triche *et al.* 2013, Aryee *et al.* 2014 |
+| 8 ages | the three clocks on the same people | as above |
+| 9 cleaning again | what the cleaning does to the age | McEwen *et al.* 2018 |
+| 10 acceleration | who is old for their age | Horvath 2013 |
+| 11 filters | which probes to drop, and what it costs | Chen *et al.* 2013, Zhou *et al.* 2017, Pidsley *et al.* 2016 |
+| 12 two arrays | the same DNA on 450k and EPIC | Pidsley *et al.* 2016, McEwen *et al.* 2018 |
+| 13 repeats | the same DNA twice | Sugden *et al.* 2020, Higgins-Chen *et al.* 2022 |
+| 14 our own clock | elastic net | Friedman *et al.* 2010, Zhang *et al.* 2019 |
+| 15 leakage | how a clock can look perfect | Kapoor and Narayanan 2023 |
+
+## The mathematics
+
+**A clock is a weighted sum.** With the methylated share $\beta_i$ at CpG $i$, a weight $b_i$ and a start value $b_0$:
+
+$$s = b_0 + \sum_i b_i \beta_i$$
+
+For Hannum and for PhenoAge, $s$ is the age in years. For Horvath, $s$ is on a stretched scale and has to be turned back into years, because methylation changes fast in children and slowly in adults:
+
+$$\text{age} = \begin{cases} 21 \cdot e^{s} - 1 & s < 0 \\ 21 \cdot s + 20 & s \ge 0\end{cases}$$
+
+**Example.** $s = 0$ is 20 years, $s = 1$ is 41 years, $s = -1$ is 6.7 years.
+
+**How we score a clock.** With the true age $a_j$ and the clock $c_j$ of person $j$, the median error is $\operatorname{median}_j |c_j - a_j|$ and the bias is $\operatorname{median}_j (c_j - a_j)$. A clock can be shifted by ten years and still follow age perfectly, so we always print both, and the correlation as well.
+
+**Age acceleration.** Fit the straight line $c = \alpha + \gamma a$ through the group. What is left over for each person, $c_j - \alpha - \gamma a_j$, is the age acceleration. It is positive for people whose clock runs ahead of their birthday.
+
+**Elastic net.** To fit our own clock we have 20,000 CpGs and 91 people, so there are far more unknowns than samples. The elastic net (Friedman *et al.* 2010) solves
+
+$$\min_{b} \; \frac{1}{2n} \sum_j \Big(a_j - b_0 - \sum_i b_i \beta_{ij}\Big)^2 + \lambda \Big(\alpha \sum_i |b_i| + \frac{1 - \alpha}{2} \sum_i b_i^2\Big)$$
+
+The first penalty, the sum of the absolute weights, pushes most weights to exactly zero, so the fit chooses the CpGs itself. The second penalty, the sum of the squares, shares the weight between CpGs that look alike. We use $\alpha = 0.5$, which means both penalties count the same, and pick $\lambda$ by ten-fold cross-validation.
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| blood, 122 people | 450k arrays, ages 14 to 91, both sexes | Johansson *et al.* 2013, GEO GSE87571 |
+| the same DNA twice | 15 samples on the 450k and on the EPIC array, two of them in duplicate | Pidsley *et al.* 2016, GEO GSE86833 and GSE86831 |
+| clock 1 | 353 CpGs, weights and training medians | Horvath 2013, additional file 3 |
+| clock 2 | 71 CpGs and weights | Hannum *et al.* 2013, supplementary table |
+| clock 3 | 513 CpGs and weights | Levine *et al.* 2018, supplement SD2 |
+| probe lists | probes that bind twice, and probes over a variant | Pidsley *et al.* 2016, additional files 1, 4 and 5 |
+
+Two of these files sit on publisher servers that sometimes refuse a plain download. For those we give a second address, the copy of the same file in the Internet Archive, and we check that what arrives has the expected checksum.
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(minfi); library(data.table); library(ggplot2); library(patchwork); library(glmnet)
+  library(IlluminaHumanMethylation450kanno.ilmn12.hg19)
+  library(IlluminaHumanMethylationEPICanno.ilm10b4.hg19)
+})
+options(HTTPUserAgent = "goldstandard-notebook/1.0", timeout = 3600)
+blue <- "#257de0"
+orange <- "#f47230"
+green <- "#1baf7a"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+get_file <- function(folder, name, url, want = NA) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+    if (!dir.exists(dirname(file))) stop("cannot write to ", dirname(file),
+        ". Start the container with DATA_RW=1.")
+    part <- paste0(file, ".part")
+    ok <- FALSE
+    for (try in seq_len(3 * length(url))) {
+      here <- url[(try - 1) %% length(url) + 1]
+      if (try > length(url)) Sys.sleep(20)
+      ok <- tryCatch({download.file(here, part, mode = "wb", quiet = TRUE); TRUE},
+          error = function(e) FALSE)
+      if (ok && file.size(part) > 0) {url <- here; break} else ok <- FALSE
+    }
+    if (!ok) stop("could not download ", paste(url, collapse = " or "))
+    file.rename(part, file)
+    line <- paste(name, file.size(file), unname(tools::sha256sum(file)), url,
+        format(Sys.Date()), sep = "\t")
+    cat(line, "\n", sep = "", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  if (!is.na(want) && unname(tools::sha256sum(file)) != want)
+      stop("checksum of ", name, " is ", unname(tools::sha256sum(file)))
+  file
+}
+sapply(c("minfi", "glmnet", "IlluminaHumanMethylation450kanno.ilmn12.hg19",
+    "IlluminaHumanMethylationEPICanno.ilm10b4.hg19"),
+    function(p) as.character(packageVersion(p)))
+```
+
+## Step 1. The people we measure
+
+The Northern Sweden Population Health Study measured whole blood of people from two parishes (Johansson *et al.* 2013). GEO holds 732 arrays of that cohort, 729 of them with an age and a sex. The paper itself reports on 421 people. We do not need all of them. We sort the samples by age and take every sixth one. That keeps the whole age range, keeps the mixture of men and women, and spreads the samples over many chips.
+
+```{r samples}
+BLOOD <- "dna_methylation/Johansson2013_blood-ageing-450k_GSE87571"
+geo_list <- function(gse) paste0(
+    "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?targ=gsm&form=text&view=brief&acc=", gse)
+read_series <- function(folder, gse) {
+  f <- get_file(folder, paste0(gse, "_samples.txt"), geo_list(gse))
+  l <- readLines(f, warn = FALSE)
+  start <- grep("^\\^SAMPLE = ", l)
+  one <- function(i) {
+    block <- l[i:(if (i == tail(start, 1)) length(l) else start[match(i, start) + 1] - 1)]
+    ch <- sub("^!Sample_characteristics_ch1 = ", "", grep("^!Sample_characteristics_ch1", block, value = TRUE))
+    sup <- sub("^!Sample_supplementary_file = ", "", grep("^!Sample_supplementary_file", block, value = TRUE))
+    d <- as.list(setNames(trimws(sub("^[^:]*: ", "", ch)), trimws(sub(":.*", "", ch))))
+    d$gsm <- sub("^\\^SAMPLE = ", "", block[1])
+    d$title <- sub("^!Sample_title = ", "", grep("^!Sample_title", block, value = TRUE)[1])
+    d$platform <- sub("^!Sample_platform_id = ", "", grep("^!Sample_platform_id", block, value = TRUE)[1])
+    d$idat <- paste(basename(sup), collapse = ",")
+    as.data.table(d)
+  }
+  rbindlist(lapply(start, one), fill = TRUE)
+}
+s <- read_series(BLOOD, "GSE87571")
+s <- s[gender %in% c("Male", "Female") & age != "NA"]
+s[, age := as.numeric(age)]
+s[, slide := tstrsplit(idat, "_")[[2]]]
+s[, position := tstrsplit(idat, "_")[[3]]]
+setorder(s, age, gsm)
+pick <- s[seq(1, .N, by = 6)]
+c(samples_in_series = nrow(s), chosen = nrow(pick), slides = uniqueN(pick$slide),
+    youngest = min(pick$age), oldest = max(pick$age))
+table(pick$gender)
+table(cut(pick$age, seq(10, 100, 10), right = FALSE))
+```
+
+**What you see.** 122 people from 14 to 91 years, 70 women and 52 men, on 57 different chips. Every ten-year band is filled; only the oldest band holds a single person.
+
+Now the raw files. Each sample is two files, one for the green and one for the red channel.
+
+```{r download}
+idat_url <- function(gsm, file) sprintf(
+    "https://ftp.ncbi.nlm.nih.gov/geo/samples/%snnn/%s/suppl/%s", substr(gsm, 1, nchar(gsm) - 3), gsm, file)
+get_idats <- function(folder, tab) {
+  base <- character(nrow(tab))
+  for (i in seq_len(nrow(tab))) {
+    files <- strsplit(tab$idat[i], ",")[[1]]
+    for (f in files) get_file(folder, sub("^GSM[0-9]+_", "", f), idat_url(tab$gsm[i], f))
+    base[i] <- file.path(data_dir, folder, "data",
+        sub("_(Grn|Red).idat.gz$", "", sub("^GSM[0-9]+_", "", files[1])))
+    if (i %% 20 == 0) cat("", i)
+  }
+  base
+}
+pick[, Basename := get_idats(BLOOD, pick)]
+cat("\n")
+d <- file.path(data_dir, BLOOD, "data")
+c(files = length(list.files(d)), MB = round(sum(file.size(list.files(d, full.names = TRUE))) / 1e6, 1))
+```
+
+```{r read}
+rg <- read.metharray(pick$Basename, verbose = FALSE)
+colnames(rg) <- pick$gsm
+c(probes_on_chip = nrow(rg), samples = ncol(rg), array = annotation(rg)[["array"]],
+    annotation = annotation(rg)[["annotation"]],
+    memory_MB = round(as.numeric(object.size(rg)) / 1e6))
+```
+
+**What you see.** 622,399 addresses on the chip, which become 485,512 CpGs, and 742 MB of memory for the raw intensities of 122 samples.
+
+## Step 2. Did every array work?
+
+The array carries probes for places where nothing should bind. Their signal is the background. The detection p-value of a real probe asks how likely its signal is under that background. A p-value above 0.01 means the probe is not above the noise.
+
+```{r detp}
+p <- detectionP(rg)
+per_sample <- colMeans(p > 0.01)
+per_probe <- rowMeans(p > 0.01)
+bad_probe <- names(per_probe)[per_probe > 0.01]
+c(probes = nrow(p), worst_sample_percent = round(100 * max(per_sample), 2),
+    samples_over_1_percent = sum(per_sample > 0.01),
+    probes_failing_in_1_percent_of_samples = length(bad_probe))
+round(100 * sort(per_sample, decreasing = TRUE)[1:5], 3)
+rm(p); invisible(gc())
+```
+
+**What you see.** The worst sample has 0.25 % of its probes below the background, and no sample is over 1 %. These are good arrays. At the probe level 2,386 CpGs fail in more than one sample in a hundred. We keep that list for step 11.
+
+## Step 3. Is the sex the one on the sheet?
+
+Methylation on the X and the Y follows the sex of the person, so the array can be asked what sex it sees. `minfi` takes the median intensity of all probes on each sex chromosome. A high Y and a low X is a man. A sample where the answer differs from the sheet is a label that went wrong somewhere (Heiss and Just 2018).
+
+```{r sexcheck}
+gm <- mapToGenome(preprocessRaw(rg))
+sx <- getSex(gm)
+pick[, c("xMed", "yMed", "predicted") := list(sx$xMed, sx$yMed, sx$predictedSex)]
+pick[, reported := ifelse(gender == "Male", "M", "F")]
+table(reported = pick$reported, predicted = pick$predicted)
+c(disagreements = sum(pick$predicted != pick$reported),
+    lowest_chrY_in_the_men = round(min(pick[reported == "M", yMed]), 2),
+    highest_chrY_in_the_women = round(max(pick[reported == "F", yMed]), 2),
+    highest_chrX_in_the_men = round(max(pick[reported == "M", xMed]), 2),
+    lowest_chrX_in_the_women = round(min(pick[reported == "F", xMed]), 2))
+```
+
+```{r plotsex, fig.width=4.6, fig.height=3.4}
+ggplot(pick, aes(xMed, yMed, colour = reported)) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c(F = orange, M = blue)) +
+  labs(x = "median intensity, chrX (log2)", y = "median intensity, chrY (log2)",
+      colour = "reported", title = "Sex from the array")
+```
+
+**What you see.** Two clouds, far apart, and every one of the 122 samples lands where the sheet says it should. The lowest chrY intensity among the men is 13.17 and the highest among the women 11.44. On the X the two groups almost touch, so here the Y chromosome does the work.
+
+![Sex checked in public data](figures/Heiss2018_fig3.jpg)
+
+**Figure 2. The same check in data from GEO.** Horizontal: the average intensity of the X probes. Vertical: the average intensity of the Y probes. Crosses are samples reported as male, circles as female. (a) One public dataset, with the samples that disagree with their label in red. (b) A second dataset, in which only one sample is unclear.
+
+**What to take from it:** the two clouds are easy to separate, which is why this check works at all. In panel (a) a whole group of red points sits in the wrong cloud. Published data do contain swapped labels, and a clock run on them would be fitted on the wrong people.
+
+*Source: Fig. 3 of Heiss and Just (2018), Clinical Epigenetics 10:73, [10.1186/s13148-018-0504-1](https://doi.org/10.1186/s13148-018-0504-1). CC BY.*
+
+## Step 4. Is each sample the person we think?
+
+The 450k array carries 65 probes that sit on common SNPs. They do not measure methylation at all. They measure a genotype, with three steps near 0, 0.5 and 1. Two arrays of the same person agree at all 65. Two different people do not (Heiss and Just 2018). We round each probe to its nearest genotype and compare every pair of samples.
+
+```{r snpcheck}
+snp <- getSnpBeta(rg)
+geno <- round(snp * 2)
+dist_geno <- function(m) {
+  n <- ncol(m); d <- matrix(NA_real_, n, n, dimnames = list(colnames(m), colnames(m)))
+  for (i in 1:(n - 1)) for (j in (i + 1):n) d[i, j] <- mean(abs(m[, i] - m[, j]), na.rm = TRUE)
+  d
+}
+d65 <- dist_geno(geno)
+pairs <- as.data.table(which(!is.na(d65), arr.ind = TRUE))
+pairs[, distance := d65[cbind(row, col)]]
+c(snp_probes = nrow(snp), pairs = nrow(pairs), closest = round(min(pairs$distance), 3),
+    median = round(median(pairs$distance), 3),
+    pairs_under_0.2 = sum(pairs$distance < 0.2))
+# samples whose SNP probes sit far from 0, 0.5 or 1 are mixtures of two people (Heiss 2018)
+off <- apply(snp, 2, function(b) mean(pmin(abs(b - 0), abs(b - 0.5), abs(b - 1))))
+round(sort(off, decreasing = TRUE)[1:5], 3)
+rm(snp, geno, d65); invisible(gc())
+```
+
+**What you see.** The closest pair of samples still differs at 0.23 genotype steps per probe, and the middle pair at 0.72. Nobody was measured twice by accident, and no sample is a duplicate of another. The last line is a second check from the same 65 probes. A sample that is a mixture of two people has SNP values that sit between the three steps. The worst sample here is 0.078 away from a clean genotype, so nothing looks contaminated.
+
+## Step 5. Three clocks, and the CpGs they need
+
+The weights come from the papers. Horvath's additional file also carries the median of every CpG in his training data, which matters in step 11.
+
+```{r coef}
+archived <- function(u, year = 2025) c(u, paste0("https://web.archive.org/web/", year, "id_/", u))
+f_hor <- get_file("dna_methylation/Horvath2013_clock", "353_CpGs.csv", archived(paste0(
+    "https://static-content.springer.com/esm/art%3A10.1186%2Fgb-2013-14-10-r115/",
+    "MediaObjects/13059_2013_3156_MOESM23_ESM.csv")),
+    "14caeca93a4e44fcc5ccc53b888e08f684cf862c34e3ffae1ab4c96487e98c2f")
+f_han <- get_file("dna_methylation/Hannum2013_clock", "71_CpGs.xlsx",
+    "https://ars.els-cdn.com/content/image/1-s2.0-S1097276512008933-mmc2.xlsx",
+    "4ee9bf924ada78d920ac6b379d101d68030fbcf88cc25cc17ea66e8dfd98bb41")
+f_phe <- get_file("dna_methylation/Levine2018_phenoage_clock", "513_CpGs.csv", archived(paste0(
+    "https://www.aging-us.com/article/101414/supplementary/SD2/0/",
+    "aging-v10i4-101414-supplementary-material-SD2.csv"), 2023),
+    "cdc7565d22212fa880eac6de196bfe70f81defc733eff3f8e5c6a665b5bff14c")
+hor <- fread(f_hor); b0_hor <- hor$CoefficientTraining[1]; hor <- hor[-1]
+han <- as.data.table(readxl::read_excel(f_han, sheet = "Model_PrimaryData"))
+phe <- fread(f_phe); b0_phe <- phe$Weight[1]; phe <- phe[-1]
+rbind(
+  data.table(clock = "Horvath 2013", CpGs = nrow(hor), intercept = round(b0_hor, 3),
+      rise = sum(hor$CoefficientTraining > 0), fall = sum(hor$CoefficientTraining < 0),
+      largest = round(max(abs(hor$CoefficientTraining)), 3)),
+  data.table(clock = "Hannum 2013", CpGs = nrow(han), intercept = 0,
+      rise = sum(han$Coefficient > 0), fall = sum(han$Coefficient < 0),
+      largest = round(max(abs(han$Coefficient)), 3)),
+  data.table(clock = "PhenoAge 2018", CpGs = nrow(phe), intercept = round(b0_phe, 3),
+      rise = sum(phe$Weight > 0), fall = sum(phe$Weight < 0),
+      largest = round(max(abs(phe$Weight)), 3)))
+```
+
+**What you see.** Horvath's clock has 353 CpGs, 157 that rise with age and 196 that fall, and the largest weight is 3.07 on the stretched scale. Hannum's has 71 CpGs and no start value at all, so the sum of its terms is already a number of years. PhenoAge has 513 CpGs and starts at 60.7 years, which is then pulled down by the CpGs with negative weight.
+
+```{r overlap}
+cl <- list(Horvath = hor$CpGmarker, Hannum = han$Marker, PhenoAge = phe$CpG)
+sapply(cl, function(a) sapply(cl, function(b) length(intersect(a, b))))
+c(published_overlap_with_Horvath = sum(phe$`Horvath Overlap` == "Yes"),
+    published_overlap_with_Hannum = sum(phe$`Hannum Overlap` == "Yes"))
+```
+
+**What you see.** The three clocks hardly share any CpGs. Horvath and Hannum have 6 in common, Horvath and PhenoAge 41, Hannum and PhenoAge 6. Levine *et al.* (2018) print 41 and 6 in their own supplement, and our count agrees. Hundreds of different CpGs can carry the same age signal, which is what the second penalty of the elastic net above would lead you to expect.
+
+## Step 6. Which CpGs does each array carry?
+
+The EPIC array is newer and bigger than the 450k array, but it is not the 450k array plus more. Some old probes were dropped.
+
+```{r coverage}
+on450 <- rownames(getAnnotation(IlluminaHumanMethylation450kanno.ilmn12.hg19))
+onepic <- rownames(getAnnotation(IlluminaHumanMethylationEPICanno.ilm10b4.hg19))
+cov <- rbindlist(lapply(names(cl), function(n) data.table(clock = n, CpGs = length(cl[[n]]),
+    on_450k = sum(cl[[n]] %in% on450), on_EPIC = sum(cl[[n]] %in% onepic),
+    lost_on_EPIC = sum(cl[[n]] %in% on450 & !cl[[n]] %in% onepic),
+    measured_here = sum(cl[[n]] %in% rownames(gm)))))
+cov
+c(probes_450k = length(on450), probes_EPIC = length(onepic),
+    shared = length(intersect(on450, onepic)),
+    dropped_from_450k = length(setdiff(on450, onepic)))
+```
+
+**What you see.** The EPIC array has 865,859 probes against 485,512, but 33,059 of the old probes, 6.8 %, are not on it. Among them are 19 of Horvath's 353 CpGs and 6 of Hannum's 71. McEwen *et al.* (2018) report exactly these numbers, and call the rest of Horvath's clock the 334-CpG model. PhenoAge loses nothing, because Levine *et al.* chose its CpGs out of the 20,169 that the oldest array already had.
+
+## Step 7. From two colours to a methylated share, three ways
+
+The two probe types on the array do not read the same way, and the amount of DNA differs between samples. There are several ways to repair this, and they do not give the same numbers. We build three. The first is the raw ratio. The second is `noob`, which subtracts the background and uses the out-of-band signal of the type I probes (Triche *et al.* 2013). The third is stratified quantile normalisation, which forces all samples to share one distribution (Aryee *et al.* 2014).
+
+```{r norm}
+keep_rows <- unique(unlist(cl))
+b_raw <- getBeta(gm)[keep_rows, ]
+rm(gm); invisible(gc())
+gq <- preprocessQuantile(rg, sex = pick$predicted)
+b_quant <- getBeta(gq)[keep_rows, ]
+rm(gq); invisible(gc())
+b <- getBeta(preprocessNoob(rg))
+rm(rg); invisible(gc())
+c(clock_CpGs = length(keep_rows), probes = nrow(b), samples = ncol(b),
+    noob_MB = round(as.numeric(object.size(b)) / 1e6))
+round(sapply(list(raw = b_raw[1:5, 1], noob = b[keep_rows[1:5], 1], quantile = b_quant[1:5, 1]), round, 3), 3)
+```
+
+**What you see.** The three methods disagree in the second digit at the same CpG in the same sample. The 889 CpGs of the three clocks are kept from all three versions; the `noob` table is kept whole, because later steps need every probe.
+
+## Step 8. The three clocks on 122 people
+
+```{r clockfun}
+to_years <- function(x) ifelse(x < 0, 21 * exp(x) - 1, 21 * x + 20)
+w_hor <- setNames(hor$CoefficientTraining, hor$CpGmarker)
+med_hor <- setNames(hor$medianByCpG, hor$CpGmarker)
+w_han <- setNames(han$Coefficient, han$Marker)
+w_phe <- setNames(phe$Weight, phe$CpG)
+horvath_age <- function(b, leave_out = character(), fill = TRUE) {
+  have <- setdiff(intersect(names(w_hor), rownames(b)), leave_out)
+  if (!fill) return(to_years(b0_hor + colSums(b[have, , drop = FALSE] * w_hor[have])))
+  x <- matrix(med_hor, length(w_hor), ncol(b), dimnames = list(names(w_hor), colnames(b)))
+  x[have, ] <- b[have, ]
+  to_years(b0_hor + colSums(x * w_hor))
+}
+hannum_age <- function(b, leave_out = character()) {
+  have <- setdiff(intersect(names(w_han), rownames(b)), leave_out)
+  colSums(b[have, , drop = FALSE] * w_han[have])
+}
+pheno_age <- function(b, leave_out = character()) {
+  have <- setdiff(intersect(names(w_phe), rownames(b)), leave_out)
+  b0_phe + colSums(b[have, , drop = FALSE] * w_phe[have])
+}
+pick[, c("horvath", "hannum", "phenoage") :=
+    list(horvath_age(b), hannum_age(b), pheno_age(b))]
+pick[order(age), .(gsm, age, horvath = round(horvath, 1), hannum = round(hannum, 1),
+    phenoage = round(phenoage, 1))][c(1:4, 59:62, 119:122)]
+```
+
+**What you see.** The 14-year-old gets 12.8 years from Horvath and 23.4 from Hannum. The 91-year-old gets 80.5 and 79.9. PhenoAge gives a negative number for the youngest person, which is allowed: it is not a birthday.
+
+```{r error}
+score <- function(x, true = pick$age) c(
+    median_error = round(median(abs(x - true)), 2), mean_error = round(mean(abs(x - true)), 2),
+    bias = round(median(x - true), 2), correlation = round(cor(x, true), 3))
+t(sapply(pick[, .(horvath, hannum, phenoage)], score))
+cor(pick[, .(age, horvath, hannum, phenoage)])
+```
+
+```{r plotclocks, fig.width=5.2, fig.height=3.6}
+long <- melt(pick[, .(age, Horvath = horvath, Hannum = hannum, PhenoAge = phenoage)],
+    id.vars = "age", variable.name = "clock", value.name = "years")
+ggplot(long, aes(age, years, colour = clock)) +
+  geom_abline(colour = grey) +
+  geom_point(size = 1.4, alpha = .8) +
+  scale_colour_manual(values = c(Horvath = blue, Hannum = orange, PhenoAge = green)) +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(x = "age, years", y = "clock, years", colour = NULL, title = "Three clocks, 122 people")
+```
+
+**What you see.** Horvath's clock is the closest to the truth, with a median error of 2.8 years, which is better than the 3.6 years of his own test set. Hannum's clock follows age best of all, with a correlation of 0.979, but every reading is about 6 years too high. Its table has no start value, and that is what a missing start value looks like: the shape is right and the level is not. PhenoAge sits 5.1 years below the birthday, which is what it is supposed to do. A healthy population should look younger than its age to a clock that was trained on illness and death.
+
+## Step 9. Does the cleaning change the age?
+
+The clocks were fitted on data that had been cleaned in one particular way. If we clean ours differently, the sum changes.
+
+```{r prep}
+three <- rbind(
+  data.table(method = "raw", horvath = horvath_age(b_raw), hannum = hannum_age(b_raw),
+      phenoage = pheno_age(b_raw)),
+  data.table(method = "noob", horvath = pick$horvath, hannum = pick$hannum,
+      phenoage = pick$phenoage),
+  data.table(method = "quantile", horvath = horvath_age(b_quant), hannum = hannum_age(b_quant),
+      phenoage = pheno_age(b_quant)))
+three[, age := rep(pick$age, 3)]
+three[, .(median_error = round(median(abs(horvath - age)), 2),
+    horvath = round(median(horvath), 1), hannum = round(median(hannum), 1),
+    phenoage = round(median(phenoage), 1)), by = method]
+round(c(noob_minus_raw = median(pick$horvath - horvath_age(b_raw)),
+    noob_minus_quantile = median(pick$horvath - horvath_age(b_quant)),
+    largest_raw = max(abs(pick$horvath - horvath_age(b_raw))),
+    largest_quantile = max(abs(pick$horvath - horvath_age(b_quant)))), 2)
+```
+
+**What you see.** With `noob` the median error of Horvath's clock is 2.8 years, with the raw ratio 3.8 years, and with quantile normalisation 7.4 years. Quantile normalisation moves the median reading by 5.1 years and one person by 13.1 years. The cleaning step is not a detail. It is worth as much as the difference between two clocks.
+
+![The same DNA on two arrays, four ways of cleaning](figures/McEwen2018_fig1.jpg)
+
+**Figure 3. The cleaning changes the age more than the array does.** The same samples were measured on the 450k array (horizontal) and on the EPIC array (vertical), and the age was calculated four times with four cleaning methods: GS, the gold standard method of the clock itself, `noob`, quantile and raw. Each panel gives the correlation between the two arrays and the average error in years.
+
+**What to take from it:** every panel holds the same samples. Only the cleaning differs, and the error between the two arrays goes from 1.44 years to 3.10 years. The method the clock was built with wins.
+
+*Source: Fig. 1 of McEwen et al. (2018), Clinical Epigenetics 10:123, [10.1186/s13148-018-0556-2](https://doi.org/10.1186/s13148-018-0556-2). CC BY.*
+
+## Step 10. Who is old for their age?
+
+The interesting number is not the clock itself but what is left after the age is taken out. A person with an age acceleration of +5 years has blood that looks five years older than their birthday.
+
+```{r accel}
+pick[, c("acc_horvath", "acc_hannum", "acc_phenoage") := list(resid(lm(horvath ~ age)),
+    resid(lm(hannum ~ age)), resid(lm(phenoage ~ age)))]
+round(cor(pick[, .(acc_horvath, acc_hannum, acc_phenoage)]), 3)
+pick[, .(people = .N, horvath = round(median(acc_horvath), 2),
+    hannum = round(median(acc_hannum), 2), phenoage = round(median(acc_phenoage), 2)),
+    by = .(sex = reported)]
+sapply(c("acc_horvath", "acc_hannum", "acc_phenoage"), function(v)
+    round(t.test(pick[[v]] ~ pick$reported)$p.value, 4))
+```
+
+```{r plotacc, fig.width=8, fig.height=3.4}
+p3 <- ggplot(pick, aes(acc_horvath, acc_hannum)) +
+  geom_hline(yintercept = 0, colour = grey) + geom_vline(xintercept = 0, colour = grey) +
+  geom_point(size = 1.6, colour = blue) +
+  labs(x = "Horvath, years from the line", y = "Hannum, years from the line",
+      title = "Who is old for their age?")
+p4 <- ggplot(pick, aes(acc_horvath, acc_phenoage)) +
+  geom_hline(yintercept = 0, colour = grey) + geom_vline(xintercept = 0, colour = grey) +
+  geom_point(size = 1.6, colour = green) +
+  labs(x = "Horvath, years from the line", y = "PhenoAge, years from the line",
+      title = "The same people, second clock")
+p3 + p4
+```
+
+**What you see.** This is the weak spot of the whole field. The three clocks agree on age with correlations above 0.97, but their accelerations agree much less: 0.56 between Horvath and Hannum, 0.43 between Horvath and PhenoAge, 0.34 between Hannum and PhenoAge. A person who is five years old for their age on one clock is often average on another. The men in this group run 1.4 years ahead on Hannum's clock, the women 0.4 years behind. With 52 men and 70 women that difference could be chance (p = 0.09).
+
+## Step 11. Which probes to drop, and what it costs
+
+Now the filters, one reason at a time. Two of the reasons come from the array annotation: a SNP under the measured C, and a SNP under the base that is added next to it. Two come from outside: the list of probes that bind in more than one place, and the chromosome. One comes from our own data: the probes that failed the detection p-value in step 2.
+
+```{r lists}
+PID <- "dna_methylation/Pidsley2016_probe-lists"
+springer <- function(n) archived(sprintf(paste0("https://static-content.springer.com/esm/",
+    "art%%3A10.1186%%2Fs13059-016-1066-1/MediaObjects/13059_2016_1066_MOESM%d_ESM.csv"), n), 2024)
+f_cross <- get_file(PID, "cross_reactive_EPIC.csv", springer(1))
+f_var_cpg <- get_file(PID, "variants_at_the_CpG.csv", springer(4))
+f_var_sbe <- get_file(PID, "variants_at_the_extension_base.csv", springer(5))
+cross_list <- fread(f_cross)[[1]]
+var_cpg <- unique(fread(f_var_cpg)$PROBE)
+var_sbe <- unique(fread(f_var_sbe)$PROBE)
+c(cross_reactive = length(cross_list), variants_at_the_CpG = length(var_cpg),
+    variants_at_the_extension_base = length(var_sbe))
+```
+
+**What you see.** Pidsley *et al.* (2016) found 43,254 probes with at least 47 matching letters somewhere else in the genome. They also list 12,378 probes with a common variant under the measured C, and 413 type I probes with a variant under the extension base.
+
+```{r filters}
+ann <- getAnnotation(IlluminaHumanMethylation450kanno.ilmn12.hg19)
+measured <- rownames(b)
+reason <- list(
+  "detection p above 0.01 in more than 1 in 100 samples" = bad_probe,
+  "a common SNP in the measured C (MAF 0.05 or more)" =
+      rownames(ann)[!is.na(ann$CpG_maf) & ann$CpG_maf >= 0.05],
+  "any known SNP in the measured C" = rownames(ann)[!is.na(ann$CpG_rs)],
+  "a common SNP in the extension base (MAF 0.05 or more)" =
+      rownames(ann)[!is.na(ann$SBE_maf) & ann$SBE_maf >= 0.05],
+  "any known SNP under the 50 letters of the probe" = rownames(ann)[!is.na(ann$Probe_rs)],
+  "binds in more than one place (Pidsley 2016)" = cross_list,
+  "on chrX or chrY" = rownames(ann)[ann$chr %in% c("chrX", "chrY")])
+tab <- rbindlist(lapply(names(reason), function(n) {
+  p <- intersect(reason[[n]], measured)
+  data.table(reason = n, probes = length(p),
+      Horvath = length(intersect(p, cl$Horvath)), Hannum = length(intersect(p, cl$Hannum)),
+      PhenoAge = length(intersect(p, cl$PhenoAge)))
+}))
+tab
+drop_all <- intersect(unique(unlist(reason)), measured)
+c(probes_dropped_by_at_least_one_rule = length(drop_all),
+    percent = round(100 * length(drop_all) / length(measured), 1),
+    clock_CpGs_dropped = length(intersect(drop_all, keep_rows)))
+```
+
+**What you see.** The strict rules cost the clocks nothing. Not one of the 353, 71 or 513 CpGs has a common SNP under its C or its extension base, sits on the X or the Y, or failed detection here. One Hannum CpG binds in more than one place. The clocks were built by people who had already thrown these probes away.
+
+The blunt rule is the last one. If we drop every probe with any known SNP under its 50 letters, whatever the frequency of that SNP, we lose 87,018 probes. With them go 58 of Horvath's 353 CpGs, 12 of Hannum's 71 and 91 of PhenoAge's 513.
+
+```{r agree}
+shared <- intersect(measured, onepic)
+check <- function(ours, theirs) {
+  ours <- intersect(ours, shared); theirs <- intersect(theirs, shared)
+  c(ours = length(ours), theirs = length(theirs), both = length(intersect(ours, theirs)),
+      share_of_ours = round(length(intersect(ours, theirs)) / length(ours), 3))
+}
+type1 <- rownames(ann)[ann$Type == "I"]
+rbind(
+  "SNP in the measured C" = check(reason[["a common SNP in the measured C (MAF 0.05 or more)"]], var_cpg),
+  "SNP in the extension base, type I probes" = check(intersect(type1,
+      reason[["a common SNP in the extension base (MAF 0.05 or more)"]]), var_sbe))
+```
+
+**What you see.** Our two SNP rules come from the Illumina annotation inside `minfi`, Pidsley's lists come from the 1000 Genomes Project. 91 % of the probes we flag are also in their list, for both rules. Two different sources, built in different ways, mostly agree.
+
+```{r shift}
+effect <- rbindlist(lapply(names(reason), function(n) {
+  out <- intersect(reason[[n]], keep_rows)
+  data.table(reason = n,
+      horvath = round(median(horvath_age(b, out) - pick$horvath), 2),
+      horvath_largest = round(max(abs(horvath_age(b, out) - pick$horvath)), 2),
+      hannum = round(median(hannum_age(b, out) - pick$hannum), 2),
+      phenoage = round(median(pheno_age(b, out) - pick$phenoage), 2))
+}))
+effect
+both <- intersect(drop_all, keep_rows)
+rbind(filled_with_the_training_median = score(horvath_age(b, both)),
+    left_out_of_the_sum = score(horvath_age(b, both, fill = FALSE)),
+    all_353_kept = score(pick$horvath))
+```
+
+**What you see.** Dropping the probes that fail, the common SNP probes, the cross-reacting probes and the sex chromosomes moves the clock by zero years, because none of those CpGs is in a clock. The blunt rule moves Horvath by 1.05 years in the middle and 9.8 years at the worst, and Hannum by up to 21.4 years. Doing that to all three clocks at once makes Horvath's median error worse, from 2.8 to 3.6 years, when the holes are filled with his training medians. Leaving the terms out of the sum instead gives 3.4 years.
+
+**The lesson.** Filter by what the probe measures, not by how close a variant is. A clock has already been pruned. If you prune it again with a different rule you only take the signal out.
+
+## Step 12. The same DNA on two arrays
+
+Pidsley *et al.* (2016) ran 15 DNA samples on the old array and on the new one. They are a prostate cancer cell line, prostate cells in culture, six fibroblast cultures from men with and without cancer, and five dried blood spots from newborns. Two of the samples were run twice on each array.
+
+```{r pidsley}
+PAIR <- "dna_methylation/Pidsley2016_same-DNA-two-arrays_GSE86833"
+q <- read_series(PAIR, "GSE86833")[platform %in% c("GPL13534", "GPL21145")]
+q[, array := ifelse(platform == "GPL13534", "450k", "EPIC")]
+q[, Basename := get_idats(PAIR, q)]
+cat("\n")
+table(q$array)
+dp <- file.path(data_dir, PAIR, "data")
+c(files = length(list.files(dp)),
+    MB = round(sum(file.size(list.files(dp, full.names = TRUE))) / 1e6, 1))
+dcast(q, title + tissue ~ array, value.var = "gsm")
+```
+
+```{r pairread}
+read_one <- function(tab) {
+  r <- read.metharray(tab$Basename, verbose = FALSE)
+  colnames(r) <- tab$title
+  getBeta(preprocessNoob(r))
+}
+b450 <- read_one(q[array == "450k"])
+bepic <- read_one(q[array == "EPIC"])
+c(probes_450k = nrow(b450), probes_EPIC = nrow(bepic), samples = ncol(b450),
+    clock_CpGs_on_the_EPIC_copy = sum(keep_rows %in% rownames(bepic)))
+same <- intersect(rownames(b450), rownames(bepic))
+round(sapply(colnames(b450), function(s)
+    cor(b450[same, s], bepic[same, s], method = "spearman")), 3)
+```
+
+**What you see.** Over the 452,453 probes that both arrays carry, the same DNA gives Spearman correlations of 0.952 to 0.984. The agreement is good but it is not perfect, and the two cell lines are the worst of the set.
+
+```{r platform}
+lost <- setdiff(cl$Horvath, rownames(bepic))
+both_arrays <- data.table(sample = colnames(b450), tissue = q[array == "450k"]$tissue,
+    k450 = horvath_age(b450), epic_filled = horvath_age(bepic),
+    epic_left_out = horvath_age(bepic, fill = FALSE),
+    k450_without_the_19 = horvath_age(b450, lost))
+both_arrays[, lapply(.SD, function(x) if (is.numeric(x)) round(x, 1) else x)]
+round(c(median_EPIC_minus_450k = median(both_arrays$epic_filled - both_arrays$k450),
+    largest = max(abs(both_arrays$epic_filled - both_arrays$k450)),
+    median_if_the_19_are_left_out = median(both_arrays$epic_left_out - both_arrays$k450),
+    median_cost_of_the_19_alone = median(both_arrays$k450_without_the_19 - both_arrays$k450)), 2)
+```
+
+**What you see.** Three things at once.
+
+The newborn blood spots read between -0.3 and 0.2 years on the 450k array. The clock is right about newborns, and that is the strongest single check in this lesson.
+
+The cultured cells are not people. The prostate cells read 15 years, the cancer line 13 to 15, and the fibroblasts from older men 51 to 71 years.
+
+The same DNA on the EPIC array reads 1.5 years older in the middle and up to 13.8 years older for one sample. That is not the fault of the 19 missing CpGs. We removed exactly those 19 from the 450k data as well, and the reading moved by 0.05 years. The difference is in the measurement, not in the model. Filling the 19 holes with Horvath's training medians or leaving them out of the sum differs by about 1.5 years, which is small next to the difference between the arrays.
+
+## Step 13. The same DNA twice
+
+```{r repeats}
+one_pair <- function(name, m, p) data.table(pair = paste(p, collapse = " and "), array = name,
+    beta_correlation = round(cor(m[, p[1]], m[, p[2]], method = "spearman"), 3),
+    horvath = round(diff(horvath_age(m[, p])), 2),
+    hannum = round(diff(hannum_age(m[, p])), 2),
+    phenoage = round(diff(pheno_age(m[, p])), 2))
+rep_tab <- rbindlist(c(
+    lapply(list(c("LNCaP Rep1", "LNCaP Rep2"), c("PrEC Rep1", "PrEC Rep2")),
+        function(p) one_pair("450k", b450, p)),
+    lapply(list(c("LNCaP Rep1", "LNCaP Rep2"), c("PrEC Rep1", "PrEC Rep2")),
+        function(p) one_pair("EPIC", bepic, p))))
+setorder(rep_tab, pair, array)
+rep_tab
+```
+
+**What you see.** The same DNA, measured twice on the same kind of array, gives methylation values that correlate at 0.991 to 0.996, and the paper reports 0.993 and 0.990 for the two EPIC pairs. Yet the clocks differ by up to 1.9 years for Horvath, 3.1 for Hannum and 2.6 for PhenoAge. The weighted sum of hundreds of noisy numbers is noisy. Two pairs cannot show the whole spread; Higgins-Chen *et al.* (2022) measured 36 pairs of blood samples and found deviations of up to 3 to 9 years for six major clocks.
+
+![How reliable is a single probe?](figures/Sugden2020_fig4.jpg)
+
+**Figure 4. Most probes do not repeat well.** The histogram counts all probes by their reliability, the intraclass correlation between two measurements of the same DNA. The median over all probes is 0.09. The three bars below show the probes used by the Hannum, Horvath and Levine clocks.
+
+**What to take from it:** the clock CpGs are better than the average probe, but their reliability still runs from near zero to near one. A clock is a sum of a few hundred of these, and that is where the years of difference between two measurements of the same blood come from.
+
+*Source: Fig. 4 of Sugden et al. (2020), Patterns 1:100014, [10.1016/j.patter.2020.100014](https://doi.org/10.1016/j.patter.2020.100014). CC BY.*
+
+## Step 14. Building a clock ourselves
+
+We now do what Horvath and Hannum did, on 91 people. Every fourth person, sorted by age, is kept back as a test set and never seen during the fit. The probes we offer the fit are the 20,000 most variable ones that survived all the rules of step 11.
+
+```{r pool}
+usable <- setdiff(measured, drop_all)
+v <- apply(b[usable, ], 1, sd)
+pool <- names(sort(v, decreasing = TRUE))[1:20000]
+test <- pick[, .I[seq(1, .N, by = 4)]]
+x <- t(b[pool, ])
+c(probes_left_after_the_rules = length(usable), pool = length(pool),
+    training = nrow(pick) - length(test), testing = length(test))
+```
+
+```{r fit}
+set.seed(1)
+cvfit <- cv.glmnet(x[-test, ], pick$age[-test], alpha = 0.5, nfolds = 10)
+chosen <- coef(cvfit, s = "lambda.min")
+used <- rownames(chosen)[as.numeric(chosen) != 0][-1]
+ours_test <- as.numeric(predict(cvfit, x[test, ], s = "lambda.min"))
+ours_train <- as.numeric(predict(cvfit, x[-test, ], s = "lambda.min"))
+c(lambda_min = round(cvfit$lambda.min, 4), CpGs_chosen = length(used),
+    shared_with_Horvath = length(intersect(used, cl$Horvath)),
+    shared_with_Hannum = length(intersect(used, cl$Hannum)),
+    shared_with_PhenoAge = length(intersect(used, cl$PhenoAge)))
+rbind(our_clock_on_the_training_samples = score(ours_train, pick$age[-test]),
+    our_clock_on_the_test_samples = score(ours_test, pick$age[test]),
+    horvath_on_the_test_samples = score(pick$horvath[test], pick$age[test]),
+    hannum_on_the_test_samples = score(pick$hannum[test], pick$age[test]))
+```
+
+```{r plotfit, fig.width=4.8, fig.height=3.6}
+fit_d <- rbind(
+  data.table(set = "training (91)", age = pick$age[-test], years = ours_train),
+  data.table(set = "test (31)", age = pick$age[test], years = ours_test))
+ggplot(fit_d, aes(age, years, colour = set)) +
+  geom_abline(colour = grey) +
+  geom_point(size = 1.8) +
+  scale_colour_manual(values = c(`training (91)` = grey, `test (31)` = blue)) +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(x = "age, years", y = "our clock, years", colour = NULL,
+      title = "Our own clock, 98 CpGs")
+```
+
+**What you see.** The fit chose 98 CpGs out of 20,000. On the training samples its median error is 0.38 years, which looks perfect and means nothing. On the 31 people it never saw, the error is 2.84 years. Horvath's clock, which never saw any of them either, gets 2.19 years on the same 31 people. A clock fitted on 91 people loses to a clock fitted on thousands, and only one of our 98 CpGs is one of his 353.
+
+![More training samples, less error](figures/Zhang2019clock_fig1.jpg)
+
+**Figure 5. How much training data a clock needs.** Each panel is one test dataset. Horizontal: the number of people in the training set. Vertical: the root mean square error in years in the test data. The two colours are two fitting methods, elastic net and BLUP. The lines mark the error of Hannum's clock (solid) and Horvath's clock (dashed) in that dataset.
+
+**What to take from it:** the error falls steeply up to a few thousand training samples and then flattens. Below about a thousand people a new clock is not worth building; above ten thousand it beats the published ones in most datasets.
+
+*Source: Fig. 1 of Zhang et al. (2019), Genome Medicine 11:54, [10.1186/s13073-019-0667-1](https://doi.org/10.1186/s13073-019-0667-1). CC BY.*
+
+## Step 15. How a clock can look perfect
+
+Kapoor and Narayanan (2023) collected 294 papers from 17 fields whose results were too good because the test data had leaked into the training. Two of their eight kinds are easy to make with a clock, and we make both on purpose.
+
+```{r leak}
+set.seed(1)
+all_fit <- cv.glmnet(x, pick$age, alpha = 0.5, nfolds = 10)
+in_sample <- as.numeric(predict(all_fit, x, s = "lambda.min"))
+r <- apply(x, 2, function(col) cor(col, pick$age))
+top <- names(sort(abs(r), decreasing = TRUE))[1:500]
+set.seed(1)
+leak_fit <- cv.glmnet(x[-test, top], pick$age[-test], alpha = 0.5, nfolds = 10)
+leak_test <- as.numeric(predict(leak_fit, x[test, top], s = "lambda.min"))
+set.seed(1)
+honest_r <- apply(x[-test, ], 2, function(col) cor(col, pick$age[-test]))
+honest_top <- names(sort(abs(honest_r), decreasing = TRUE))[1:500]
+honest_fit <- cv.glmnet(x[-test, honest_top], pick$age[-test], alpha = 0.5, nfolds = 10)
+honest_test <- as.numeric(predict(honest_fit, x[test, honest_top], s = "lambda.min"))
+rbind(trained_and_tested_on_all_122 = score(in_sample, pick$age),
+    top_500_chosen_on_all_122 = score(leak_test, pick$age[test]),
+    top_500_chosen_on_the_training_samples = score(honest_test, pick$age[test]),
+    honest_split = score(ours_test, pick$age[test]))
+c(top_500_both_ways = length(intersect(top, honest_top)))
+```
+
+**What you see.** Fitting on all 122 people and scoring on the same 122 gives a median error of 0.49 years and a correlation of 0.999. That is kind L1.1 in their list: no test set at all. Choosing the 500 CpGs that correlate best with age over all 122 people, and only then splitting into training and test, gives 1.30 years. That is kind L1.3: the choice of features was made with the test data in the room. Doing the same choice on the 91 training samples alone gives 2.32 years, which is the honest number. The two lists of 500 CpGs share 429 members, so almost the same probes, chosen in a slightly different way, cost a year of apparent accuracy.
+
+```{r plotleak, fig.width=4.4, fig.height=3.6}
+ggplot(data.table(age = pick$age, years = in_sample), aes(age, years)) +
+  geom_abline(colour = grey) +
+  geom_point(size = 1.8, colour = orange) +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(x = "age, years", y = "our clock, years",
+      title = "Trained and tested on the same 122")
+```
+
+**What you see.** Every point sits on the line. A figure like this one, in a paper, means that the test samples were in the training set.
+
+## What we measured
+
+* 122 people, 14 to 91 years, 485,512 CpGs, 57 chips, 1.06 GB of raw files.
+* Every array passed: the worst sample has 0.25 % of probes below the background. Every reported sex matches the array. No two samples are the same person.
+* Horvath's clock: median error 2.8 years, bias +1.7, correlation 0.976. Hannum's: 6.2 years, bias +6.0, correlation 0.979. PhenoAge: 5.4 years, bias -5.1, correlation 0.972.
+* The three clocks share almost no CpGs, and their age accelerations correlate at 0.34 to 0.56.
+* The EPIC array is missing 19 of Horvath's 353 CpGs and 6 of Hannum's 71, as McEwen *et al.* report.
+* Cleaning the same arrays three ways moves Horvath's median error between 2.8 and 7.4 years.
+* The same DNA on the other array moves the clock by 1.5 years in the middle and 13.8 years at the worst. The 19 missing CpGs are worth 0.05 years of that.
+* The same DNA measured twice moves the clocks by up to 1.9, 3.1 and 2.6 years.
+* Not one clock CpG is hit by the strict probe filters. A blunt SNP filter takes out 58 of 353 and moves the clock by up to 9.8 years.
+* Our own clock, 98 CpGs fitted on 91 people, reaches 2.84 years on held-out samples. Horvath's reaches 2.19 on the same people.
+* The same clock scored on its own training data reports 0.49 years.
+
+## What this lesson does not do
+
+GrimAge (Lu *et al.* 2019) is the strongest clock for predicting death, but its weights are not published. It can only be run on the authors' server, so it cannot be rebuilt here. DunedinPACE (Belsky *et al.* 2022) is public as an R package. Before it can be used it needs the mean and the spread of 20,000 probes in its own reference cohort, and those numbers are part of the package, not of the paper. We explain both and calculate neither.
+
+## Exercises
+
+1. Change the test set. Take every fourth person starting from the second instead of the first, refit, and see how much the 98 CpGs and the test error change. What does that say about a test set of 31 people?
+2. Run Horvath's clock on the quantile normalised table and compare the age acceleration, not the age, with the `noob` version. McEwen *et al.* (2018) argue that the acceleration is less sensitive to the cleaning. Is it?
+3. The five newborn blood spots are the only samples with a known age in the Pidsley set. Calculate Hannum's clock and PhenoAge for them. Both were trained in adult blood. What do they give for a newborn, and why?
+4. Put the 2,386 probes that failed the detection p-value back into the pool, fit again, and count how many of them the elastic net chooses.
+5. Take the 6 CpGs that Horvath and Hannum share and look at their weights in both clocks. Do they agree about the direction?
+
+<details>
+<summary>Answers</summary>
+
+```{r ex1}
+test2 <- pick[, .I[seq(2, .N, by = 4)]]
+set.seed(1)
+fit2 <- cv.glmnet(x[-test2, ], pick$age[-test2], alpha = 0.5, nfolds = 10)
+w2 <- coef(fit2, s = "lambda.min")
+used2 <- rownames(w2)[as.numeric(w2) != 0][-1]
+c(CpGs_the_first_fit_chose = length(used), CpGs_now = length(used2),
+    in_both = length(intersect(used, used2)))
+rbind(first_test_set = score(ours_test, pick$age[test]),
+    second_test_set = score(as.numeric(predict(fit2, x[test2, ], s = "lambda.min")),
+        pick$age[test2]))
+```
+
+1. The second fit keeps 91 CpGs, and only 27 of them are among the 98 of the first fit. The test error moves from 2.84 to 3.13 years. With 91 people to learn from and 31 to test on, neither the list of CpGs nor the error is firm. Hundreds of CpGs carry the same signal, and which ones a fit picks is close to a coin toss.
+
+```{r ex2}
+d2 <- data.table(age = pick$age, noob = pick$horvath, quant = horvath_age(b_quant))
+d2[, c("acc_noob", "acc_quant") := list(resid(lm(noob ~ age)), resid(lm(quant ~ age)))]
+round(c(median_age_difference = median(d2$quant - d2$noob),
+    largest_age_difference = max(abs(d2$quant - d2$noob)),
+    largest_acceleration_difference = max(abs(d2$acc_quant - d2$acc_noob)),
+    acceleration_correlation = cor(d2$acc_noob, d2$acc_quant)), 2)
+```
+
+2. The cleaning moves the age of the middle person by 5.14 years and of one person by 13.08 years. The accelerations move much less: they correlate at 0.88, and the largest difference is 8.04 years. McEwen *et al.* are right that most of the shift is shared by everybody and falls out when the group line is subtracted. What is left is still not small.
+
+```{r ex3}
+guthrie <- q[array == "450k" & tissue == "infant blood"]$title
+round(rbind(horvath = horvath_age(b450[, guthrie]), hannum = hannum_age(b450[, guthrie]),
+    phenoage = pheno_age(b450[, guthrie])), 1)
+```
+
+3. Horvath reads -0.3 to 0.2 years for the newborns. Hannum reads -10.9 to -6.8 and PhenoAge -40.8 to -29.0. Hannum's clock was fitted on people from 19 to 101 years with a straight line and no transform, so below its training range it simply keeps going down. PhenoAge starts at 60.7 years and is pulled below zero by the newborn pattern. Horvath's clock holds up because his training set covered children and because of the logarithm below 20 years.
+
+```{r ex4}
+pool2 <- c(pool, intersect(bad_probe, measured))
+x2 <- t(b[pool2, ])
+set.seed(1)
+fit4 <- cv.glmnet(x2[-test, ], pick$age[-test], alpha = 0.5, nfolds = 10)
+w4 <- coef(fit4, s = "lambda.min")
+used4 <- rownames(w4)[as.numeric(w4) != 0][-1]
+c(probes_added = length(pool2) - length(pool), CpGs_chosen = length(used4),
+    chosen_among_the_failed = length(intersect(used4, bad_probe)),
+    median_test_error = round(median(abs(as.numeric(predict(fit4, x2[test, ],
+        s = "lambda.min")) - pick$age[test])), 2))
+```
+
+4. The fit takes 4 of the 2,386 failed probes into its 91 CpGs. Its test error, 2.57 years, happens to come out below the 2.84 of the clean pool, which with 31 test people means nothing. The point is the other way round: the fit cannot tell that those probes failed. If they are left in the pool it will use them, and in a new sample they will be noise.
+
+```{r ex5}
+six <- intersect(cl$Horvath, cl$Hannum)
+data.table(CpG = six, horvath = round(w_hor[six], 3), hannum = round(w_han[six], 3),
+    same_direction = sign(w_hor[six]) == sign(w_han[six]))
+```
+
+5. All six agree about the direction: cg06493994 and cg22736354 rise with age in both clocks, the other four fall. The weights differ by a factor of about ten, because Hannum's are in years and Horvath's are on the transformed scale. cg05442902 is the strongest in Hannum's clock, with -22.7.
+
+</details>
+
+## References
+
+| Used for | Paper |
+|---|---|
+| Blood of 122 people, the data | Johansson *et al.* 2013, [10.1371/journal.pone.0067378](https://doi.org/10.1371/journal.pone.0067378) |
+| Clock 1, the 353 CpGs | Horvath 2013, [10.1186/gb-2013-14-10-r115](https://doi.org/10.1186/gb-2013-14-10-r115) |
+| Clock 2, the 71 CpGs | Hannum *et al.* 2013, [10.1016/j.molcel.2012.10.016](https://doi.org/10.1016/j.molcel.2012.10.016) |
+| Clock 3, the 513 CpGs of DNAm PhenoAge | Levine *et al.* 2018, [10.18632/aging.101414](https://doi.org/10.18632/aging.101414) |
+| Reading the arrays, detection p-value, sex, quantile normalisation | Aryee *et al.* 2014, [10.1093/bioinformatics/btu049](https://doi.org/10.1093/bioinformatics/btu049) |
+| The noob background correction | Triche *et al.* 2013, [10.1093/nar/gkt090](https://doi.org/10.1093/nar/gkt090) |
+| The sex check and the 65 SNP probes, Figure 2 | Heiss and Just 2018, [10.1186/s13148-018-0504-1](https://doi.org/10.1186/s13148-018-0504-1) |
+| Methylation on the sex chromosomes, Figure 1 | Wang *et al.* 2021, [10.1186/s12864-021-07675-2](https://doi.org/10.1186/s12864-021-07675-2) |
+| Probes that cross-react with the sex chromosomes | Chen *et al.* 2013, [10.4161/epi.23470](https://doi.org/10.4161/epi.23470) |
+| Which probes to mask, and why | Zhou *et al.* 2017, [10.1093/nar/gkw967](https://doi.org/10.1093/nar/gkw967) |
+| The same DNA on both arrays, the probe lists | Pidsley *et al.* 2016, [10.1186/s13059-016-1066-1](https://doi.org/10.1186/s13059-016-1066-1) |
+| Missing clock CpGs on EPIC, cleaning methods, Figure 3 | McEwen *et al.* 2018, [10.1186/s13148-018-0556-2](https://doi.org/10.1186/s13148-018-0556-2) |
+| How well a single probe repeats, Figure 4 | Sugden *et al.* 2020, [10.1016/j.patter.2020.100014](https://doi.org/10.1016/j.patter.2020.100014) |
+| Noise between repeats of the same sample | Higgins-Chen *et al.* 2022, [10.1038/s43587-022-00248-2](https://doi.org/10.1038/s43587-022-00248-2) |
+| The elastic net | Friedman *et al.* 2010, [10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01) |
+| Training size and clock accuracy, Figure 5 | Zhang *et al.* 2019, [10.1186/s13073-019-0667-1](https://doi.org/10.1186/s13073-019-0667-1) |
+| Leakage in machine learning | Kapoor and Narayanan 2023, [10.1016/j.patter.2023.100804](https://doi.org/10.1016/j.patter.2023.100804) |
+| The pace of aging | Belsky *et al.* 2022, [10.7554/eLife.73420](https://doi.org/10.7554/eLife.73420) |
+| GrimAge | Lu *et al.* 2019, [10.18632/aging.101684](https://doi.org/10.18632/aging.101684) |

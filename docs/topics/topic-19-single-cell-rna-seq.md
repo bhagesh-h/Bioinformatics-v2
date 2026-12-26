@@ -73,7 +73,7 @@ $$\operatorname{Var}(\bar y) = \frac{\sigma_b^2}{D} + \frac{\sigma_e^2}{D\,n} \t
 
 More cells ($n$) make only the second part smaller. **The first part stays, no matter how many cells you measure.** Only more people help.
 
-**2. How much does that matter?** The share of the variance that belongs to the person is the **intraclass correlation** $\rho = \sigma_b^2 / (\sigma_b^2 + \sigma_e^2)$. A test that treats cells as independent underestimates the variance by the factor
+**2. How much does that matter?** The share of the variance that belongs to the person is the **[intraclass correlation](../terms/intraclass-correlation.md)** $\rho = \sigma_b^2 / (\sigma_b^2 + \sigma_e^2)$. A test that treats cells as independent underestimates the variance by the factor
 
 $$\text{design effect} = 1 + (n - 1)\,\rho \tag{19.7}$$
 

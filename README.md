@@ -96,6 +96,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>A</b></summary>
 
 - [Adapter](docs/terms/adapter.md)
+- [Age acceleration](docs/terms/age-acceleration.md)
 - [Alignment](docs/terms/alignment.md)
 - [Allele](docs/terms/allele.md)
 - [Allele frequency](docs/terms/allele-frequency.md)
@@ -161,6 +162,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>E</b></summary>
 
 - [E-value](docs/terms/e-value.md)
+- [Elastic net](docs/terms/elastic-net.md)
 - [Enhancer](docs/terms/enhancer.md)
 - [Enrichment](docs/terms/enrichment.md)
 - [Epigenetic clock](docs/terms/epigenetic-clock.md)
@@ -202,6 +204,7 @@ something that is known, and names the paper behind each step.
 - [Imputation](docs/terms/imputation.md)
 - [Indel](docs/terms/indel.md)
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
+- [Intraclass correlation](docs/terms/intraclass-correlation.md)
 - [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
 - [Isoform](docs/terms/isoform.md)
 
@@ -219,6 +222,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>L</b></summary>
 
 - [Label-free quantification](docs/terms/label-free-quantification.md)
+- [Leakage](docs/terms/data-leakage.md)
 - [Library](docs/terms/library.md)
 - [Library size](docs/terms/library-size.md)
 - [Linkage disequilibrium](docs/terms/linkage-disequilibrium.md)
