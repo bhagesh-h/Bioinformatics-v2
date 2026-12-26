@@ -24,7 +24,7 @@ $$n \approx \frac{G - v}{L - v}. \tag{30.1}$$
 
 With the numbers we measure below, $G = 29{,}903$, $L = 392$ and $v = 88$, this gives $(29{,}903 - 88) / (392 - 88) = 98.1$. The scheme has 98 amplicons.
 
-**2. Why two pools?** Neighbours overlap, so the right primer of amplicon 1 lies inside amplicon 2. In one tube they would make a short product that eats the material. The scheme therefore puts the odd amplicons in one tube and the even ones in the other. Amplicon 1 and amplicon 3 do not overlap, so inside one pool no primer sits inside another product.
+**2. Why two pools?** Neighbours overlap, so the right primer of amplicon 1 lies inside amplicon 2. In one tube these two primers would make a short product, and a PCR prefers short products (Quick *et al.*, 2017). The scheme therefore puts the odd amplicons in one tube and the even ones in the other. Amplicon 1 and amplicon 3 do not overlap, so inside one pool no primer sits inside another product.
 
 **3. The consensus rule.** At each place we take the letter that most reads show, if it has more than half of them, and write an N if fewer than 10 reads lie there. Ten reads is not a large number. Still, random error alone almost never wins such a vote. With a chance of error of $0.001$ per letter, the chance that 6 of 10 reads carry the same wrong letter is
 
@@ -38,9 +38,9 @@ $$d \ge \frac{k}{f}. \tag{30.3}$$
 
 For the 3 % limit of Grubaugh *et al.* (2019) and 10 reads, that is $10 / 0.03 = 333$. Their recommendation of more than 400 reads per place is this number with a little room.
 
-**5. From the cycle number to the number of copies.** The laboratory measures the amount of virus as a **[Ct value](../terms/ct-value.md)**, the number of PCR cycles until the signal is seen. Each cycle doubles at best, so ten times more RNA at the start means the signal comes about $\log_2 10 \approx 3.3$ cycles earlier. In the authors' own mixtures the four amounts of RNA have Ct 21.2, 24.8, 28.6 and 32.5, which is $(32.5 - 21.2) / 3 = 3.8$ cycles per factor of ten. From this the efficiency of the reaction follows:
+**5. From the cycle number to the number of copies.** The laboratory measures the amount of virus as a **[Ct value](../terms/ct-value.md)**, the number of PCR cycles until the signal is seen. Each cycle doubles at best, so ten times more RNA at the start means the signal comes about $\log_2 10 \approx 3.3$ cycles earlier. In the authors' own mixtures the four amounts of RNA have Ct 21.2, 24.8, 28.6 and 32.5, which is $(32.5 - 21.2) / 3 = 3.77$ cycles per factor of ten. From this the efficiency of the reaction follows:
 
-$$10^{1/3.8} = 1.84, \tag{30.4}$$
+$$10^{1/3.77} = 1.84, \tag{30.4}$$
 
 so each cycle made 1.84 copies out of one, not the perfect 2. A Ct value is therefore not a number of copies by itself. It becomes one only together with a standard curve. This is why the authors give copies per microlitre beside the Ct.
 
@@ -69,11 +69,12 @@ The settings for the consensus are the ones Valesano *et al.* (2021) used for th
 
 ## What goes wrong
 
-* **Forgetting to trim the primers.** The reads then carry the primer letters, and a real mutation under a primer is hidden, because every read shows the primer letter instead. A sixth of this genome lies under a primer.
-* **Taking the reference from somewhere else.** The primer file holds places, not sequences. Against another version of the genome the numbers point a few letters further on, and the trimming cuts the wrong places.
+* **Forgetting to trim the primers.** The reads then carry the primer letters, and a real mutation under a primer is diluted. In step 3 the share of a pure mutation fell to 51.1 %. A sixth of this genome lies under a primer.
+* **Taking the reference from somewhere else.** The primer file holds places, not sequences. Against another version of the genome the numbers can point to other letters, and the trimming cuts the wrong places.
+* **Believing a letter because many reads show it.** With few virus copies, hundreds of reads can come from one molecule. Look at the amount of virus as well as the depth.
 * **Reading an N as "no mutation".** An N means we did not look. A sample with 19,750 Ns has not shown that it lacks a mutation anywhere.
 * **Believing a lineage without the quality.** Nextclade gives a lineage for a genome that is two thirds unknown. The quality column, the number of missing places and the depth must be reported with it.
-* **Trusting the frequency of a variant under a primer.** Even after trimming, an amplicon whose primer has a mismatch gives a biased frequency (Grubaugh *et al.*, 2019). Minority variants from such amplicons need care, which is the subject of lesson 30b.
+* **Trusting the frequency of a variant under a primer.** Even after trimming, an amplicon whose primer has a mismatch can give a biased frequency (Grubaugh *et al.*, 2019). Minority variants from such amplicons need care, which is the subject of lesson 30b.
 * **Comparing Ct values between laboratories.** Without a standard curve a Ct is not a number of copies, and two laboratories with different efficiencies give different Ct for the same sample.
 
 ## Real data to try
