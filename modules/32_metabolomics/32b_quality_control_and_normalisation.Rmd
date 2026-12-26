@@ -1,0 +1,477 @@
+---
+title: "32b · Quality control and normalisation"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Lesson 32a turned twelve files into a table of 662 features. How much of that table is the mouse, and how much is the run? And what should we divide by before we compare anything?
+
+**What you need**
+
+* the image `goldstandard/r:1.0`, built from `env/r`;
+* about 4 minutes on four cores and 4 GB of memory;
+* no download. The data sits inside the image, in the Bioconductor package faahKO.
+
+```bash
+env/build.sh r                                                      # Bioconductor, once
+tools/render.sh r modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd
+```
+
+**How we check the answers**
+
+* a dilution is something we can apply ourselves. Multiply each file by a factor we choose, and any method worth using must give the same table back;
+* a real change is also something we can apply ourselves. Raise a known share of the features in one group and see how far each method is pulled off;
+* the file names carry a number, and lesson 32a showed that files sharing that number drift together. Anything that follows that number is the run and not the mouse;
+* the one feature we trust, m/z 326.2 at 3,420 seconds, has to survive every treatment.
+
+This lesson repeats the pipeline of lesson 32a in one block, so it stands on its own.
+
+## Why the numbers move
+
+**The same molecule can give a different number for five reasons.** The spinal cord of one mouse weighs more than another, so the extract is more concentrated. The extraction recovers a little more or a little less. Other molecules coming off the column at the same time steal charge in the spray, which is called ion suppression and can halve a signal. The column ages and the detector loses sensitivity over a run of hours. And the peak finder may integrate a slightly different slice of time.
+
+**Only the first one is a simple factor.** If a sample is twice as concentrated, every feature in it is twice as big, and dividing by one number per sample fixes it. The other four are not like that. Ion suppression hits one retention time and not another, and drift grows over the run. That is why a single number per sample is the easy part of the job, and the rest needs a study designed for it.
+
+**The original authors did one of these corrections.** In the method section that ships with this data, the peak areas were normalised to the amount of tissue. That is a measured dilution factor, taken from the balance, and it is the honest version of what we are about to estimate from the data itself.
+
+![Drift of one metabolite across a run, before and after correction](figures/Broadhurst2018_fig4.jpg)
+
+**Figure 1. What drift looks like.** Panel A follows one peak across 70 injections in a real study. The round grey dots are the biological samples and the small squares are the pooled quality control samples. The quality control samples are the same liquid every time, so any movement in them is the instrument. Their line sags in the first third of the run and rises again, and the dashed lines mark two standard deviations. Panel B is the cross validation error used to pick how smooth the correction curve should be. Panel C shows the same peak after the correction, with the quality control squares now flat. Panel D gives the numbers: the spread of the quality control samples falls from 15.1 per cent to 7.4 per cent.
+
+**What to take from it:** the correction was possible only because the same liquid was injected again and again. Without those repeats there is nothing to measure the drift against.
+
+*Source: Fig. 4 of Broadhurst et al. (2018), Metabolomics 14:72, [10.1007/s11306-018-1367-3](https://doi.org/10.1007/s11306-018-1367-3). CC BY.*
+
+## What a study designed today would add
+
+![A typical analysis order](figures/Broadhurst2018_fig6.jpg)
+
+**Figure 2. The order in which samples are injected.** A table of 72 injections. It opens with two system suitability samples and eight conditioning injections, which wear the column in and are thrown away. Then come pooled quality control samples, then the biological samples with a pooled quality control every fifth injection, with standard reference material three times along the way, and blanks. It closes with more quality control injections, some of them with fragmentation switched on, and a last system suitability sample.
+
+**What to take from it:** fewer than half of these injections are biological samples. That ratio is what the guideline asks for, and it is the price of knowing what your numbers mean.
+
+*Source: Fig. 6 of Broadhurst et al. (2018), Metabolomics 14:72, [10.1007/s11306-018-1367-3](https://doi.org/10.1007/s11306-018-1367-3). CC BY.*
+
+![How a pooled quality control sample is made](figures/Broadhurst2018_fig2.jpg)
+
+**Figure 3. Where the pooled quality control sample comes from.** A small amount is taken from every study sample and the lot is mixed in one tube. That tube is then split into many small portions, and those portions are prepared and measured exactly like the study samples.
+
+**What to take from it:** the pooled sample holds the same mixture of molecules as the study, so it suffers the same ion suppression. A pure standard in clean solvent would not.
+
+*Source: Fig. 2 of Broadhurst et al. (2018), Metabolomics 14:72, [10.1007/s11306-018-1367-3](https://doi.org/10.1007/s11306-018-1367-3). CC BY.*
+
+![Quality control samples in a principal component plot](figures/Broadhurst2018_fig3.jpg)
+
+**Figure 4. The first thing to look at when the run is over.** A principal component plot of a study that went well. The round dots are the biological samples and they fill the plot. The diamonds are the pooled quality control samples and they sit in one tight clump near the middle.
+
+**What to take from it:** the clump is the size of the measurement error, and the cloud around it is the biology. If the diamonds were as spread out as the dots, the study would be measuring the instrument.
+
+*Source: Fig. 3 of Broadhurst et al. (2018), Metabolomics 14:72, [10.1007/s11306-018-1367-3](https://doi.org/10.1007/s11306-018-1367-3). CC BY.*
+
+**This data set has none of that.** It was measured in 2004, before these guidelines existed. There is no pooled quality control, no blank, no standard reference material, and the order in which the twelve files were run is not recorded. Everything below is what can still be done, and the gaps are named as they come.
+
+## The mathematics
+
+**Relative standard deviation.** For one feature across a set of samples that should be the same, divide the standard deviation by the mean:
+
+$$\text{RSD} = \frac{s}{\bar{x}}$$
+
+In pooled quality control samples the usual rule is to drop a feature whose RSD is above 0.20 or 0.30. Here there are no such samples, so the closest thing is the spread inside one genotype. That number mixes the measurement error with real differences between mice, so it can only be read as an upper limit.
+
+**The dispersion ratio.** The better measure, when quality control samples exist, compares the two spreads directly:
+
+$$D = \frac{s_{\text{QC}}}{s_{\text{sample}}}$$
+
+$s_{\text{QC}}$ is the standard deviation across the pooled quality control samples and $s_{\text{sample}}$ the standard deviation across the biological samples. Broadhurst et al. 2018 ask for three things before a feature is kept. It is detected in more than 70 per cent of samples. Its RSD in the quality controls is below 20 or 30 per cent, depending on the sample type. And its dispersion ratio is below 50 per cent, preferably much lower. The first of those three can be checked here. The other two cannot.
+
+**Why the logarithm.** Peak areas are multiplicative. A feature measured at ten million varies by hundreds of thousands, and one measured at ten thousand varies by hundreds. Taking the logarithm turns a constant relative error into a constant absolute one, which is what a t test assumes.
+
+**Three ways to divide out a sample factor.** Each one picks a different number for each sample and divides the whole column by it.
+
+* total area: the sum of all features in that sample;
+* median: the median feature in that sample;
+* probabilistic quotient normalisation: for each feature, the ratio of that sample to a reference sample, and then the median of those ratios.
+
+The third one is from Dieterle et al. 2006. Write $x_{ij}$ for feature $i$ in sample $j$ and $r_i$ for the reference, which is the median of the samples after a first pass of total area normalisation. The factor for sample $j$ is
+
+$$f_j = \underset{i}{\mathrm{median}}\;\frac{x_{ij}}{r_i}$$
+
+and the corrected values are $x_{ij} / f_j$. The idea is that most features do not change between samples, so most of those ratios carry only the dilution. Taking the median ignores the few that do change. The total area does the opposite: a handful of large features that really differ will move the sum, and then every other feature in that sample is pushed the other way.
+
+## The feature table again
+
+```{r pipeline}
+suppressPackageStartupMessages({
+  library(xcms); library(MsExperiment); library(faahKO); library(data.table)
+})
+register(SerialParam())
+fls <- list.files(system.file("cdf", package = "faahKO"), recursive = TRUE, full.names = TRUE)
+pd <- data.frame(sample_name = sub("\\.CDF$", "", basename(fls)),
+                 sample_group = sub("[0-9]+$", "", sub("\\.CDF$", "", basename(fls))))
+raw <- readMsExperiment(spectraFiles = fls, sampleData = pd)
+cwp <- CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 25, noise = 1000)
+pdp <- PeakDensityParam(sampleGroups = pd$sample_group, minFraction = 0.5, bw = 30)
+x <- findChromPeaks(raw, param = cwp)
+x <- groupChromPeaks(x, param = pdp)
+x <- adjustRtime(x, param = PeakGroupsParam(span = 0.4))
+x <- groupChromPeaks(x, param = pdp)
+x <- fillChromPeaks(x, param = ChromPeakAreaParam())
+m <- featureValues(x, value = "into")
+fd <- as.data.table(featureDefinitions(x), keep.rownames = "feature")
+colnames(m) <- pd$sample_name
+g <- pd$sample_group
+cols <- ifelse(g == "ko", "#f47230", "#257de0")
+cat("table:", nrow(m), "features by", ncol(m), "files\n")
+cat("still missing:", sum(is.na(m)), sprintf("(%.1f%%)\n", 100 * mean(is.na(m))))
+```
+
+## Step 1. The holes that gap filling could not close
+
+```{r missing}
+holes <- rowSums(is.na(m))
+cat("features with no hole:", sum(holes == 0), "\n")
+cat("features with 1 to 3 holes:", sum(holes >= 1 & holes <= 3), "\n")
+cat("features with more than 3 holes:", sum(holes > 3), "\n")
+cat("holes in the knockout files:", sum(is.na(m[, g == "ko"])),
+    " in the wild type files:", sum(is.na(m[, g == "wt"])), "\n")
+small <- apply(m, 1, min, na.rm = TRUE)
+cat("smallest value of a feature that has a hole: median",
+    signif(median(small[holes > 0]), 3), "\n")
+cat("smallest value of a feature with no hole: median",
+    signif(median(small[holes == 0]), 3), "\n")
+m[is.na(m)] <- matrix(rep(small / 2, ncol(m)), ncol = ncol(m))[is.na(m)]
+cat("missing values left:", sum(is.na(m)), "\n")
+```
+
+570 features of 662 are complete. The holes sit at the bottom of the range. A feature that has a hole has a smallest value of about 4,000. A feature with no hole has a smallest value of about 24,000. The knockout and wild type files hold almost the same number of holes, 121 and 125, so the gaps are not a property of one group. We fill what is left with half the smallest value seen for that feature, which is the common rule. Exercise 2 tries two other rules.
+
+## Step 2. What the twelve files look like side by side
+
+```{r totals}
+tot <- colSums(m)
+med <- apply(m, 2, median)
+det <- colSums(!is.na(featureValues(x, value = "into")))
+info <- data.table(file = pd$sample_name, group = g, total = signif(tot, 3),
+                   median = round(med), detected = det,
+                   number = as.integer(sub("^[a-z]+", "", pd$sample_name)))
+print(info)
+cat("largest total divided by smallest:", round(max(tot) / min(tot), 2), "\n")
+cat("correlation between the number in the name and the total:",
+    round(cor(info$number, tot), 3), "\n")
+cat("correlation inside the knockouts:", round(cor(info$number[g == "ko"], tot[g == "ko"]), 3),
+    " inside the wild types:", round(cor(info$number[g == "wt"], tot[g == "wt"]), 3), "\n")
+cat("largest median divided by smallest:", round(max(med) / min(med), 2), "\n")
+cat("totals by group: ko", signif(mean(tot[g == "ko"]), 3),
+    " wt", signif(mean(tot[g == "wt"]), 3), "\n")
+```
+
+The sum of all peak areas differs by a factor of 1.85 between the largest and the smallest file, and the median feature by 2.57. The number of features found is almost the same everywhere, 632 to 647 of 662, so nothing failed outright.
+
+The interesting column is the last one. The number in the file name runs 15, 16, 18, 19, 21, 22 in both groups, and the total falls as that number rises. The correlation is -0.91 over all twelve files, -0.91 inside the knockouts and -0.94 inside the wild types. Lesson 32a found the same pairing in the retention time drift. Two files that share a number behave alike although one is a knockout and one is a wild type, so the number is a property of the run, not of the mouse.
+
+```{r order, fig.width = 8, fig.height = 3.2}
+par(mar = c(4, 4.5, 1, 1), mfrow = c(1, 2))
+plot(info$number, info$total, col = cols, pch = 16, xlab = "number in the file name",
+     ylab = "sum of all peak areas")
+plot(info$number, info$detected, col = cols, pch = 16, xlab = "number in the file name",
+     ylab = "features detected")
+legend("bottomright", c("knockout", "wild type"), col = c("#f47230", "#257de0"), pch = 16, bty = "n")
+```
+
+**Both groups fall together.** The left panel is the total signal, the right one the number of features found. Orange and blue lie on top of each other at every number. Whatever is making the signal fall is doing it to both groups equally, which is the best possible news: it will not be mistaken for an effect of the knockout.
+
+```{r spread, fig.width = 8, fig.height = 3.4}
+par(mar = c(5, 4.5, 1, 1), mfrow = c(1, 1))
+boxplot(log2(m), col = paste0(cols, "40"), border = cols, las = 2, outline = FALSE,
+        ylab = "log2 peak area")
+```
+
+**The twelve distributions.** Each box is one file, on a log scale. They are close but not equal, and the files numbered 19, 21 and 22 sit lowest in both groups. This is the picture a normalisation is meant to level out.
+
+## Step 3. How steady is a feature
+
+```{r rsd}
+rsd <- function(z) sd(z) / mean(z)
+r_ko <- apply(m[, g == "ko"], 1, rsd)
+r_wt <- apply(m[, g == "wt"], 1, rsd)
+r_all <- pmax(r_ko, r_wt)
+cat("within group spread, median:", round(median(r_all), 3), "\n")
+cat("features under 0.20:", sum(r_all < 0.2), " under 0.30:", sum(r_all < 0.3),
+    " over 1:", sum(r_all > 1), "\n")
+q <- cut(rowMeans(m), quantile(rowMeans(m), 0:4 / 4), include.lowest = TRUE,
+         labels = c("lowest quarter", "second", "third", "highest quarter"))
+print(data.table(abundance = levels(q),
+                 features = as.integer(table(q)),
+                 median_spread = round(as.numeric(tapply(r_all, q, median)), 3),
+                 under_0.3 = as.integer(tapply(r_all < 0.3, q, sum))))
+```
+
+The median spread inside one genotype is 0.787, and only 30 features of 662 stay under 0.30. In a study with pooled quality control samples, a spread of 0.30 would be the line between keep and drop, and most features would pass it. Here the number is not comparable, because six different mice are not six injections of the same liquid. The table by abundance shows the usual pattern. Strong features are steadier, 0.584 in the top quarter against 0.969 in the bottom quarter, and 20 of the 30 steady features are in the top quarter.
+
+```{r meanvar, fig.width = 8, fig.height = 3.4}
+mu <- rowMeans(m); sdv <- apply(m, 1, sd)
+lmu <- rowMeans(log2(m)); lsd <- apply(log2(m), 1, sd)
+cat("correlation of mean and standard deviation, raw:", round(cor(mu, sdv), 3), "\n")
+cat("correlation of mean and standard deviation, log2:", round(cor(lmu, lsd), 3), "\n")
+par(mar = c(4, 4.5, 1, 1), mfrow = c(1, 2))
+plot(mu, sdv, log = "xy", pch = 16, cex = 0.4, col = "#444444",
+     xlab = "mean area", ylab = "standard deviation")
+plot(lmu, lsd, pch = 16, cex = 0.4, col = "#444444",
+     xlab = "mean log2 area", ylab = "standard deviation of log2")
+```
+
+**Why we work on the log scale.** On the left, the standard deviation of a feature against its mean, both on log axes. The points lie on a line, which says that the error is a fixed percentage and not a fixed amount. The correlation between mean and standard deviation is 0.921. On the right, the same after taking the log of every value. The trend is gone and the correlation is -0.384, with the noisiest features now the weak ones on the left.
+
+## Step 4. Dividing out a sample factor
+
+```{r norm}
+by_total <- function(a) sweep(a, 2, colSums(a), "/") * median(colSums(a))
+by_median <- function(a) sweep(a, 2, apply(a, 2, median), "/") * median(apply(a, 2, median))
+pqn_factor <- function(a) {
+  s <- by_total(a)
+  ref <- apply(s, 1, median)
+  apply(sweep(s, 1, ref, "/"), 2, median)
+}
+by_pqn <- function(a) {
+  s <- by_total(a)
+  sweep(s, 2, pqn_factor(a), "/")
+}
+sets <- list(none = m, total = by_total(m), median = by_median(m), pqn = by_pqn(m))
+out <- rbindlist(lapply(names(sets), function(nm) {
+  a <- sets[[nm]]
+  mm <- apply(a, 2, median)
+  data.table(method = nm,
+             spread_of_medians = round(max(mm) / min(mm), 3),
+             median_within_group_spread = round(median(pmax(apply(a[, g == "ko"], 1, rsd),
+                                                            apply(a[, g == "wt"], 1, rsd))), 3))
+}))
+print(out)
+cat("factors that probabilistic quotient normalisation found:\n")
+print(round(pqn_factor(m), 3))
+```
+
+The median method makes the per-file medians equal by construction, so its spread is exactly 1. The total area method and probabilistic quotient normalisation leave the medians about 1.45 apart. The within-group spread hardly moves, from 0.787 to about 0.74 under any of the three. The factors found by the quotient method are all between 0.967 and 1.048, which says that after the first pass of total area normalisation there is very little left to correct.
+
+```{r normtest}
+ttest <- function(a) {
+  l <- log2(a)
+  p <- apply(l, 1, function(z) tryCatch(t.test(z[g == "ko"], z[g == "wt"])$p.value,
+                                        error = function(e) NA_real_))
+  q <- p.adjust(p, "BH")
+  d <- rowMeans(l[, g == "ko"]) - rowMeans(l[, g == "wt"])
+  list(q = q, d = d)
+}
+res <- lapply(sets, ttest)
+i326 <- fd[mzmed > 326.0 & mzmed < 326.4 & rtmed > 3350 & rtmed < 3500, feature]
+cmp <- rbindlist(lapply(names(res), function(nm) {
+  data.table(method = nm,
+             significant = sum(res[[nm]]$q < 0.05, na.rm = TRUE),
+             up = sum(res[[nm]]$q < 0.05 & res[[nm]]$d > 0, na.rm = TRUE),
+             down = sum(res[[nm]]$q < 0.05 & res[[nm]]$d < 0, na.rm = TRUE),
+             log2_of_FT132 = round(res[[nm]]$d[rownames(m) == i326], 2))
+}))
+print(cmp)
+agree <- sapply(res, function(z) which(z$q < 0.05))
+cat("features called by every method:", length(Reduce(intersect, agree)), "\n")
+cat("features called by one method only:",
+    sum(table(unlist(agree)) == 1), "\n")
+```
+
+**And the answer barely changes.** Without any normalisation 26 features pass a false discovery rate of 5 per cent, with it 24 or 25. 21 of them are found by all four treatments and only one is found by a single treatment. The feature at m/z 326.2 moves from 4.12 to between 3.99 and 4.06 in log2, which is a change of 2 per cent in the ratio. This is a small, clean, well-matched experiment, and normalisation has little work to do. That is worth knowing before reaching for a complicated method.
+
+## Step 5. A test with a known answer
+
+```{r dilution}
+set.seed(1)
+f_true <- exp(rnorm(12, 0, 0.4))
+diluted <- sweep(m, 2, f_true, "*")
+cat("the factors we applied:", paste(round(f_true, 2), collapse = " "), "\n")
+cat("largest divided by smallest:", round(max(f_true) / min(f_true), 2), "\n")
+same <- sapply(list(total = by_total, median = by_median, pqn = by_pqn), function(fn) {
+  a <- fn(diluted); b <- fn(m)
+  max(abs((a / median(a)) / (b / median(b)) - 1))
+})
+cat("largest difference between the diluted table and the original, after each method:\n")
+print(signif(same, 2))
+```
+
+Multiply each file by a factor of our choosing, up to 2.64 between the largest and the smallest, and then normalise. All three methods give back the original table to 15 decimal places. A pure per-sample factor is the easy case and every method solves it exactly. That is also the warning: passing this test says nothing about the hard case.
+
+```{r spike}
+set.seed(2)
+bias <- function(share, factor) {
+  pick <- if (share > 0) sample(nrow(m), round(share * nrow(m))) else integer(0)
+  a <- m
+  if (length(pick)) a[pick, g == "ko"] <- a[pick, g == "ko"] * factor
+  rest <- setdiff(seq_len(nrow(m)), pick)
+  sapply(list(none = identity, total = by_total, median = by_median, pqn = by_pqn), function(fn) {
+    b <- log2(fn(a))
+    round(median(rowMeans(b[rest, g == "ko", drop = FALSE]) -
+                 rowMeans(b[rest, g == "wt", drop = FALSE])), 3)
+  })
+}
+out <- rbind("nothing changed" = bias(0, 1), "5 per cent" = bias(0.05, 4),
+             "20 per cent" = bias(0.2, 4), "50 per cent" = bias(0.5, 4))
+cat("median log2 difference between the groups among the features we did not touch:\n")
+print(out)
+```
+
+**The hard case.** Here we raise a share of the features in the knockout files four times and leave the wild type files alone, then look at the features we did not touch. Those should still show no difference between the groups. Without normalisation they do not, by construction. With normalisation they do, and the size of the error grows with the share that changed. Raising 5 per cent of the features pushes everything else down by 0.33 in log2 under total area normalisation, by 0.21 under the median, and by 0.17 under the quotient method. At 50 per cent all three are hopeless, over one whole doubling out. This is the assumption that every normalisation makes and none can check: most things did not change.
+
+## Step 6. The picture of the whole table
+
+```{r pca, fig.width = 8, fig.height = 3.6}
+pc <- prcomp(t(log2(m)), scale. = FALSE)
+cat("correlation of PC1 with the number in the file name:",
+    round(cor(pc$x[, 1], info$number), 3), "\n")
+cat("correlation of PC1 with the total area:", round(cor(pc$x[, 1], tot), 3), "\n")
+cat("p value of a t test of PC1 between the two genotypes:",
+    round(t.test(pc$x[, 1] ~ g)$p.value, 3), "\n")
+cat("p value of a t test of PC2 between the two genotypes:",
+    round(t.test(pc$x[, 2] ~ g)$p.value, 3), "\n")
+par(mar = c(4, 4.5, 2, 1), mfrow = c(1, 2))
+for (nm in c("none", "pqn")) {
+  p <- prcomp(t(log2(sets[[nm]])), scale. = FALSE)
+  v <- round(100 * p$sdev^2 / sum(p$sdev^2))
+  plot(p$x[, 1], p$x[, 2], col = cols, pch = 16, main = nm,
+       xlab = paste0("PC1 (", v[1], "%)"), ylab = paste0("PC2 (", v[2], "%)"))
+  text(p$x[, 1], p$x[, 2], pd$sample_name, pos = 3, cex = 0.55, col = "grey30")
+}
+```
+
+**What the first component is made of.** The two panels are before and after the quotient normalisation, and they look almost the same. The first component explains 24 per cent of the variance. It follows the total signal of a file with a correlation of 0.98, and the number in the file name with 0.86. A t test of that component between the genotypes gives 0.56. So the largest axis in the data is the run. The second component is the one that leans towards the genotype, at 0.056, and even there the two groups overlap. In other words the largest signal in this data set is the run, and the knockout is a smaller effect carried by a handful of features. That is the normal state of affairs in metabolomics, and it is why a single feature with a clean story is worth more than a whole principal component.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how complete is the table? | 570 features of 662 have no hole |
+| where are the holes? | at the bottom, in features about six times weaker than the rest |
+| how far apart are the files? | 1.85 times in total signal, 2.57 times in the median feature |
+| is there drift? | yes, the total falls with the number in the file name, correlation -0.91 |
+| does the drift follow the genotype? | no, it is the same in both groups |
+| how steady is a feature? | spread of 0.787 inside a genotype, which includes real biology |
+| does the error scale with size? | yes, correlation of mean and standard deviation 0.921, gone after a log |
+| does normalisation change the answer? | barely: 26 significant features become 24 or 25 |
+| does any method undo a pure dilution? | all three, exactly |
+| what breaks them? | a real change in 5 per cent of features biases the rest by 0.17 to 0.33 in log2 |
+
+## What this lesson does not do
+
+* **no pooled quality control samples.** There are none in this data set, so no feature can be filtered on measurement error alone, and no drift correction can be fitted;
+* **no blanks.** Without them we cannot tell a feature that comes from the solvent or the plastic from one that comes from the mouse;
+* **no injection order.** The number in the file name behaves like a run order, but the real order is not recorded, so we cannot fit a drift curve against it;
+* **no batch correction.** One batch, one day, one instrument;
+* **no internal standards.** The authors used deuterated standards for their targeted measurements, but those are not in the files we have;
+* **no imputation beyond the simple rules.** Methods that model the reason a value is missing are out of scope here.
+
+## Exercises
+
+**1. Filter on the within-group spread.** Keep only features whose spread inside both genotypes is below 0.30, the rule that is normally applied to quality control samples.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+keep <- r_all < 0.3
+cat("features kept:", sum(keep), "of", length(keep), "\n")
+k <- ttest(sets$pqn[keep, ])
+cat("significant after the filter:", sum(k$q < 0.05, na.rm = TRUE), "\n")
+cat("significant before the filter, among the same features:",
+    sum(res$pqn$q[keep] < 0.05, na.rm = TRUE), "\n")
+cat("is the feature at m/z 326.2 kept?", i326 %in% rownames(m)[keep], "\n")
+cat("its within group spread:", round(r_all[rownames(m) == i326], 3), "\n")
+```
+
+Only 30 features survive, and 2 of them are significant. The filter throws away almost everything, including most of the biology, because the spread it measures is mostly real difference between mice. The feature at m/z 326.2 scrapes through at 0.29. This is the clearest reason to run pooled quality control samples: without them this filter cannot be used.
+
+</details>
+
+**2. Change the rule for the remaining holes.** Half the smallest value of the feature, the smallest value in the whole table, or the mean of that feature.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+mm <- featureValues(x, value = "into")
+rules <- list(
+  "half the smallest" = function(a) { s <- apply(a, 1, min, na.rm = TRUE)
+    a[is.na(a)] <- matrix(rep(s / 2, ncol(a)), ncol = ncol(a))[is.na(a)]; a },
+  "the smallest of all" = function(a) { a[is.na(a)] <- min(a, na.rm = TRUE); a },
+  "the feature mean" = function(a) { s <- rowMeans(a, na.rm = TRUE)
+    a[is.na(a)] <- matrix(rep(s, ncol(a)), ncol = ncol(a))[is.na(a)]; a })
+for (nm in names(rules)) {
+  a <- by_pqn(rules[[nm]](mm))
+  z <- ttest(a)
+  cat(sprintf("%-20s significant %3d  log2 of FT132 %.2f\n", nm,
+              sum(z$q < 0.05, na.rm = TRUE), z$d[rownames(a) == i326]))
+}
+```
+
+25, 24 and 25 significant features, and the m/z 326.2 ratio does not move at all. With 3.1 per cent of the table missing and the holes sitting at the bottom of the range, the rule does not matter here. In a data set with 30 per cent missing it would matter a great deal.
+
+</details>
+
+**3. Use the peak height instead of the peak area.** Both are in the xcms output, as `into` and `maxo`.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+h <- featureValues(x, value = "maxo")
+sh <- apply(h, 1, min, na.rm = TRUE)
+h[is.na(h)] <- matrix(rep(sh / 2, ncol(h)), ncol = ncol(h))[is.na(h)]
+hn <- by_pqn(h)
+zh <- ttest(hn)
+cat("correlation of log2 area and log2 height:", round(cor(as.numeric(log2(sets$pqn)),
+    as.numeric(log2(hn))), 3), "\n")
+cat("significant with the area:", sum(res$pqn$q < 0.05, na.rm = TRUE),
+    "  with the height:", sum(zh$q < 0.05, na.rm = TRUE), "\n")
+cat("called by both:", sum(res$pqn$q < 0.05 & zh$q < 0.05, na.rm = TRUE), "\n")
+cat("log2 difference of FT132, area:", round(res$pqn$d[rownames(m) == i326], 2),
+    " height:", round(zh$d[rownames(m) == i326], 2), "\n")
+```
+
+The two agree closely, with a correlation of 0.945 on the log scale, and the m/z 326.2 ratio is the same to two decimals. The height finds more significant features, 36 against 25, and 23 are found by both. The height is less affected by a badly drawn peak boundary and more affected by a noisy top. Neither is wrong, and a paper should say which one it used.
+
+</details>
+
+**4. Normalise to a single steady feature, the way an internal standard is used.** Pick the most abundant feature whose spread stays under 0.15 and divide every column by it.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+std <- fd[which.max(sapply(seq_len(nrow(m)), function(i)
+  if (max(r_all[i], na.rm = TRUE) > 0.15) -Inf else mean(m[i, ]))), feature]
+j <- which(rownames(m) == std)
+cat("steadiest abundant feature:", std, " m/z", round(fd$mzmed[j], 2),
+    " rt", round(fd$rtmed[j]), " spread", round(r_all[j], 3), "\n")
+one <- sweep(m, 2, m[j, ] / median(m[j, ]), "/")
+z <- ttest(one)
+cat("significant features after scaling to it:", sum(z$q < 0.05, na.rm = TRUE),
+    "  with probabilistic quotient normalisation:", sum(res$pqn$q < 0.05, na.rm = TRUE), "\n")
+cat("log2 difference of FT132:", round(z$d[rownames(m) == i326], 2), "\n")
+```
+
+FT460 at m/z 523.2 has a spread of 0.048, which is as steady as anything here. Scaling to it alone gives 25 significant features, the same count as the quotient method, and the same ratio for m/z 326.2. It works here because the drift is gentle. The risk is plain, because one feature that misbehaves takes the whole study with it. That is why a real internal standard is a known compound added in a known amount, and usually more than one.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Broadhurst *et al.* 2018, Metabolomics 14:72 | quality control design, Figures 1 to 4 | [10.1007/s11306-018-1367-3](https://doi.org/10.1007/s11306-018-1367-3) |
+| Dieterle *et al.* 2006, Anal Chem 78:4281 | probabilistic quotient normalisation | [10.1021/ac051632c](https://doi.org/10.1021/ac051632c) |
+| Dunn *et al.* 2011, Nat Protoc 6:1060 | pooled quality control samples in practice | [10.1038/nprot.2011.335](https://doi.org/10.1038/nprot.2011.335) |
+| Smith *et al.* 2006, Anal Chem 78:779 | the xcms pipeline this table comes from | [10.1021/ac051437y](https://doi.org/10.1021/ac051437y) |
+| Saghatelian *et al.* 2004, Biochemistry 43:14332 | the data, and normalising to the amount of tissue | [10.1021/bi0480335](https://doi.org/10.1021/bi0480335) |

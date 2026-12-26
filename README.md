@@ -77,6 +77,7 @@ something that is known, and names the paper behind each step.
 
 - [Topic 31: Proteomics](docs/topics/topic-31-proteomics.md)
 - [Topic 48: Affinity proteomics: Olink](docs/topics/topic-48-affinity-proteomics-olink.md)
+- [Topic 32: Metabolomics](docs/topics/topic-32-metabolomics.md)
 
 **Reference**
 
@@ -96,6 +97,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>A</b></summary>
 
 - [Adapter](docs/terms/adapter.md)
+- [Adduct](docs/terms/adduct.md)
 - [Age acceleration](docs/terms/age-acceleration.md)
 - [Alignment](docs/terms/alignment.md)
 - [Allele](docs/terms/allele.md)
@@ -203,12 +205,14 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>I</b></summary>
 
+- [Identification confidence](docs/terms/identification-confidence.md)
 - [Imputation](docs/terms/imputation.md)
 - [Indel](docs/terms/indel.md)
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
 - [Intraclass correlation](docs/terms/intraclass-correlation.md)
 - [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
 - [Isoform](docs/terms/isoform.md)
+- [Isotope pattern](docs/terms/isotope-pattern.md)
 
 </details>
 <details><summary><b>J</b></summary>
@@ -275,6 +279,7 @@ something that is known, and names the paper behind each step.
 
 - [p-value](docs/terms/p-value.md)
 - [Pango lineage](docs/terms/pango-lineage.md)
+- [Parts per million](docs/terms/parts-per-million.md)
 - [PCR](docs/terms/pcr.md)
 - [Peak](docs/terms/peak.md)
 - [Peptide](docs/terms/peptide.md)
@@ -283,10 +288,12 @@ something that is known, and names the paper behind each step.
 - [Plasmid](docs/terms/plasmid.md)
 - [Poisson distribution](docs/terms/poisson-distribution.md)
 - [Polygenic score](docs/terms/polygenic-score.md)
+- [Pooled quality control sample](docs/terms/pooled-quality-control.md)
 - [Posterior probability](docs/terms/posterior-probability.md)
 - [Precision and recall](docs/terms/precision-and-recall.md)
 - [Primer scheme](docs/terms/primer-scheme.md)
 - [Principal component analysis](docs/terms/principal-component-analysis.md)
+- [Probabilistic quotient normalisation](docs/terms/probabilistic-quotient-normalisation.md)
 - [Promoter](docs/terms/promoter.md)
 - [Proximity extension assay](docs/terms/proximity-extension-assay.md)
 - [Pseudobulk](docs/terms/pseudobulk.md)
@@ -299,6 +306,7 @@ something that is known, and names the paper behind each step.
 - [Reference genome](docs/terms/reference-genome.md)
 - [Replicate](docs/terms/replicate.md)
 - [Reproducibility](docs/terms/reproducibility.md)
+- [Retention time](docs/terms/retention-time.md)
 - [Ribosome profiling](docs/terms/ribosome-profiling.md)
 - [RNA velocity](docs/terms/rna-velocity.md)
 

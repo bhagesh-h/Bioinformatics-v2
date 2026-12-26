@@ -1,6 +1,6 @@
 # Topic 13: After a GWAS
 
-**Notebook:** `13a` [R](../../modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd), `13b` [R](../../modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd), `13c` [R](../../modules/13_post_gwas/13c_mendelian_randomisation.Rmd), step 13 of 32 in the [reading order](../guide/reading-order.md).
+**Notebook:** `13a` [R](../../modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd), `13b` [R](../../modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd), `13c` [R](../../modules/13_post_gwas/13c_mendelian_randomisation.Rmd), step 13 of 33 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

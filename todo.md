@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **33 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 693 | |
-| Papers stored as PDF | 588 (531 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 350 | |
-| Figures chosen, licence and image checked | 277 | placing them |
-| Rules read in the paper itself | 46 | 18 marked "to check", and every number written later |
+| Papers found and checked (title, first author, year) | 696 | |
+| Papers stored as PDF | 591 (534 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 353 | |
+| Figures chosen, licence and image checked | 283 | placing them |
+| Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
 | Data sets chosen | 93 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 32 | 17 |
+| Modules written | 33 | 16 |
 
 ## Rules for every module
 
@@ -201,7 +201,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
 | [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 1 of 5 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
-| [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
+| [32 Metabolomics](#32-metabolomics) | 15 | 9 | 0 of 1 on disk | r |
 | [33 Cytometry](#33-cytometry) | 17 | 13 | 0 of 1 on disk | r |
 | [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 13 | 12 | 1 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
@@ -2455,28 +2455,47 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Identify | [Schymanski2014](https://doi.org/10.1021/es5002105)\*, [Sumner2007](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Sumner2007_Proposed-minimum-reporting-standards-for-chemical-analysis-Chemical-An.pdf), [Duhrkop2019](https://doi.org/10.1038/s41592-019-0344-8)\* |
 | Networks and libraries | [Wang2016gnps](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Wang2016gnps_Sharing-and-community-curation-of-mass-spectrometry-data-with-Global-N.pdf), [Nothias2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Nothias2020_Feature-based-molecular-networking-in-the-GNPS-analysis-environment.pdf) |
 | Example data | [Saghatelian2004](https://doi.org/10.1021/bi0480335)\* |
+| Biology | [Ramer2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Ramer2019_Modulation-of-the-Endocannabinoid-System-as-a-Potential-Anticancer-Str.pdf), [Rankin2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Rankin2020_The-Basal-Pharmacology-of-Palmitoylethanolamide.pdf) |
+| Identification in practice | [Blazenovic2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Blazenovic2018_Software-Tools-and-Approaches-for-Compound-Identification-of-LC-MS-MS.pdf) |
+
+**Rules to teach**
+
+- A fixed model peak width misses peaks of other widths, which is why the wavelet runs many widths at once ([Tautenhahn2008](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Tautenhahn2008_Highly-sensitive-feature-detection-for-high-resolution-LC-MS.pdf), checked)
+- Keep a feature only if it is detected in over 70 per cent of samples, its spread in the pooled quality controls is under 20 to 30 per cent, and its dispersion ratio is under 50 per cent ([Broadhurst2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Broadhurst2018_Guidelines-and-considerations-for-the-use-of-system-suitability-and-qu.pdf), checked)
 
 **Figures to reuse**
 
-- Tautenhahn2008, Figure 1 (CC BY): Mass trace and chromatographic peak of Biochanin A [M + H]+ mass signal. The upper panel shows the mass trace ...
 - Tautenhahn2008, Figure 2 (CC BY): Region Of Interest (ROI) detection. Raw data in the chromatographic and m/z region around the [M + H]+ mass ...
+- Tautenhahn2008, Figure 5 (CC BY): Mexican Hat Wavelet. Mexican hat wavelet at different scales.
+- Tautenhahn2008, Figure 6 (CC BY): centWave results for example region 1. centWave results for example region 1. The lower part shows the same ...
 - Broadhurst2018, Figure 2 (CC BY): Visualisation of how a pooled QC sample is prepared from aliquots of the study biological samples from which ...
 - Broadhurst2018, Figure 3 (CC BY): A typical PCA scores plot for a data set deemed of high quality, as the QC data points cluster tightly in ...
+- Broadhurst2018, Figure 4 (CC BY): For a given metabolite peak, the measured response can be plotted against injection order (excluding ...
+- Broadhurst2018, Figure 6 (CC BY): A typical analysis order applied for an untargeted metabolomics assay is composed of system suitability ...
+- Ramer2019, Figure 1 (CC BY): Signaling and degradation of endocannabinoid compounds within the extended endocannabinoid system. CB1 and ...
+- Rankin2020, Figure 5 (CC BY): The canonical pathway for the synthesis of PEA via N-acyltransferases (NATs) and ...
+- Blazenovic2018, Figure 2 (CC BY): In silico fragmentation tools such as MS-Finder, CFM-ID, CSI:FingerID and Metfrag utilized known compounds ...
 
 **Data**
 
 - `metabolomics/Saghatelian2004_faahKO_bioconductor`: LC-MS of spinal cord, FAAH knock-out and wild-type mice. Source: Bioconductor faahKO. *not fetched*
 
+**Notes**
+
+- The faahKO package ships the study description in ISA-Tab form, with the column, the gradient, the mass range and the manual analysis of 2004.
+- The files are MS1 only and the m/z sits on a grid of 0.1, so nothing in this module can be identified above a mass match.
+- No download: the 44.5 MB of CDF files come with the Bioconductor data package, so there is nothing to clear afterwards.
+
 **To do**
 
 - [ ] Fetch by hand: Smith2006, Schymanski2014, Dunn2011, Duhrkop2019, Dieterle2006, Saghatelian2004
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: faahKO with xcms: peaks, alignment, grouping, gap filling; known FAAH substrates as positive control.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `r`, module Dockerfile on top
+- [x] Analysis: Three lessons on faahKO with xcms. (a) raw files to a table of features: centWave, a parameter sweep, the peak list that ships with the package, alignment, correspondence, gap filling. (b) quality control and normalisation: holes, drift along the run, spread inside a group, total area against median against probabilistic quotient, a dilution we apply ourselves and a change we apply ourselves. (c) which features differ and what they could be: 25 at a 5 per cent false discovery rate, carbon 13 partners, mass matching, how many formulas fit, shuffled labels.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 12 papers of module 32</summary>
+<details><summary>All 15 papers of module 32</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2492,6 +2511,9 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Broadhurst2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Broadhurst2018_Guidelines-and-considerations-for-the-use-of-system-suitability-and-qu.pdf) | [Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies](https://doi.org/10.1007/s11306-018-1367-3) | Metabolomics : Official journal of the Metabolomic Society, 2018 | guideline | PDF, CC BY |
 | [Dieterle2006](https://doi.org/10.1021/ac051632c)\* | [Probabilistic quotient normalization as robust method to account for dilution of complex biological mixtures. Application in 1H NMR metabonomics](https://doi.org/10.1021/ac051632c) | Analytical chemistry, 2006 | statistics | no |
 | [Saghatelian2004](https://doi.org/10.1021/bi0480335)\* | [Assignment of endogenous substrates to enzymes by global metabolite profiling](https://doi.org/10.1021/bi0480335) | Biochemistry, 2004 | data | no |
+| [Ramer2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Ramer2019_Modulation-of-the-Endocannabinoid-System-as-a-Potential-Anticancer-Str.pdf) | [Modulation of the Endocannabinoid System as a Potential Anticancer Strategy](https://doi.org/10.3389/fphar.2019.00430) | Frontiers in pharmacology, 2019 | background | PDF, CC BY |
+| [Blazenovic2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Blazenovic2018_Software-Tools-and-Approaches-for-Compound-Identification-of-LC-MS-MS.pdf) | [Software Tools and Approaches for Compound Identification of LC-MS/MS Data in Metabolomics](https://doi.org/10.3390/metabo8020031) | Metabolites, 2018 | review | PDF, CC BY |
+| [Rankin2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Rankin2020_The-Basal-Pharmacology-of-Palmitoylethanolamide.pdf) | [The Basal Pharmacology of Palmitoylethanolamide](https://doi.org/10.3390/ijms21217942) | International journal of molecular sciences, 2020 | background | PDF, CC BY |
 
 </details>
 

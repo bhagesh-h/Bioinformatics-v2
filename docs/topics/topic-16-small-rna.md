@@ -1,6 +1,6 @@
 # Topic 16: Small RNA
 
-**Notebook:** `16a` [Python](../../modules/16_small_rna/16a_from_reads_to_micrornas.ipynb), `16b` [Python](../../modules/16_small_rna/16b_targets_and_seeds.ipynb), `16c` [R](../../modules/16_small_rna/16c_counts_with_a_known_answer.Rmd), step 21 of 32 in the [reading order](../guide/reading-order.md).
+**Notebook:** `16a` [Python](../../modules/16_small_rna/16a_from_reads_to_micrornas.ipynb), `16b` [Python](../../modules/16_small_rna/16b_targets_and_seeds.ipynb), `16c` [R](../../modules/16_small_rna/16c_counts_with_a_known_answer.Rmd), step 21 of 33 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

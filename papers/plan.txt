@@ -481,8 +481,15 @@ S Normalise|Dieterle2006
 S Identify|Schymanski2014 Sumner2007 Duhrkop2019
 S Networks and libraries|Wang2016gnps Nothias2020
 S Example data|Saghatelian2004
-F Tautenhahn2008:1 Tautenhahn2008:2 Broadhurst2018:2 Broadhurst2018:3
-X faahKO with xcms: peaks, alignment, grouping, gap filling; known FAAH substrates as positive control.
+S Biology|Ramer2019 Rankin2020
+S Identification in practice|Blazenovic2018
+R! A fixed model peak width misses peaks of other widths, which is why the wavelet runs many widths at once|Tautenhahn2008
+R! Keep a feature only if it is detected in over 70 per cent of samples, its spread in the pooled quality controls is under 20 to 30 per cent, and its dispersion ratio is under 50 per cent|Broadhurst2018
+N The faahKO package ships the study description in ISA-Tab form, with the column, the gradient, the mass range and the manual analysis of 2004.
+N The files are MS1 only and the m/z sits on a grid of 0.1, so nothing in this module can be identified above a mass match.
+N No download: the 44.5 MB of CDF files come with the Bioconductor data package, so there is nothing to clear afterwards.
+F Tautenhahn2008:2 Tautenhahn2008:5 Tautenhahn2008:6 Broadhurst2018:2 Broadhurst2018:3 Broadhurst2018:4 Broadhurst2018:6 Ramer2019:1 Rankin2020:5 Blazenovic2018:2
+X Three lessons on faahKO with xcms. (a) raw files to a table of features: centWave, a parameter sweep, the peak list that ships with the package, alignment, correspondence, gap filling. (b) quality control and normalisation: holes, drift along the run, spread inside a group, total area against median against probabilistic quotient, a dilution we apply ourselves and a change we apply ourselves. (c) which features differ and what they could be: 25 at a 5 per cent false discovery rate, carbon 13 partners, mass matching, how many formulas fit, shuffled labels.
 @33 Cytometry|r
 Q Which cell populations change, measured cell by cell?
 B Fluorescence and metal tags, spillover, autofluorescence, gating.

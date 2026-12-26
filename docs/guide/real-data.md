@@ -55,6 +55,7 @@ million reads. The lesson says which part.
 | ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs | 30 | SRA PRJNA682212 | INSDC open data |
 | 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results | 30 | NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms) | public domain (NCBI) |
 | The curated catalogue and models that AMRFinderPlus searches | 30 | NCBI Bacterial Antimicrobial Resistance Reference Gene Database | public domain (NCBI) |
+| LC-MS of spinal cord, FAAH knock-out and wild-type mice | 32 | Bioconductor faahKO | open, see package |
 | Sequences, crystal structures and predicted models | 4, 34 | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |
 | Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs | 35 | MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath) | see the licence pages of MSigDB and OmniPath |

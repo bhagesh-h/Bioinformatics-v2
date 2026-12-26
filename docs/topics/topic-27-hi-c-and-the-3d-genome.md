@@ -1,6 +1,6 @@
 # Topic 27: Hi-C and the 3D genome
 
-**Notebook:** `27a` [Python](../../modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb), `27b` [Python](../../modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb), `27c` [Python](../../modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb), step 30 of 32 in the [reading order](../guide/reading-order.md).
+**Notebook:** `27a` [Python](../../modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb), `27b` [Python](../../modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb), `27c` [Python](../../modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb), step 30 of 33 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

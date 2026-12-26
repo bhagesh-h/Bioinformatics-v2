@@ -33,6 +33,7 @@ pace: some lessons are much longer than others.
 | 25 | 27a, 27b, 27c | Hi-C and the 3D genome |
 | 26 | 31a, 31b, 31c | Proteomics |
 | 27 | 48a, 48b, 48c | Affinity proteomics: Olink |
+| 28 | 32a, 32b, 32c | Metabolomics |
 <!-- END crossref:weeks -->
 
 ## Look back every week

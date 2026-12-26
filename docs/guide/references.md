@@ -569,6 +569,23 @@ belongs to, is in [todo.md](../../todo.md).
 - Sticker A, Goeminne L, Martens L, Clement L (2020). Robust Summarization and Inference in Proteome-wide Label-free Quantification. *Molecular & cellular proteomics : MCP* 19:1209-1219. [doi](https://doi.org/10.1074/mcp.ra119.001624)
 - Ting L, Rad R, Gygi SP, Haas W (2011). MS3 eliminates ratio distortion in isobaric multiplexed quantitative proteomics. *Nature methods* 8:937-940. [doi](https://doi.org/10.1038/nmeth.1714)
 
+## [Topic 32: Metabolomics](../topics/topic-32-metabolomics.md)
+
+- Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society Series B: Statistical Methodology* 57:289-300. [doi](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+- Blaženović I, Kind T, Ji J, Fiehn O (2018). Software Tools and Approaches for Compound Identification of LC-MS/MS Data in Metabolomics. *Metabolites* 8:E31. [doi](https://doi.org/10.3390/metabo8020031)
+- Broadhurst D, et al. (2018). Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies. *Metabolomics : Official journal of the Metabolomic Society* 14:72. [doi](https://doi.org/10.1007/s11306-018-1367-3)
+- Dieterle F, Ross A, Schlotterbeck G, Senn H (2006). Probabilistic quotient normalization as robust method to account for dilution of complex biological mixtures. Application in 1H NMR metabonomics. *Analytical chemistry* 78:4281-4290. [doi](https://doi.org/10.1021/ac051632c)
+- Dunn WB, et al. (2011). Procedures for large-scale metabolic profiling of serum and plasma using gas chromatography and liquid chromatography coupled to mass spectrometry. *Nature protocols* 6:1060-1083. [doi](https://doi.org/10.1038/nprot.2011.335)
+- Dührkop K, et al. (2019). SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information. *Nature methods* 16:299-302. [doi](https://doi.org/10.1038/s41592-019-0344-8)
+- Ramer R, Schwarz R, Hinz B (2019). Modulation of the Endocannabinoid System as a Potential Anticancer Strategy. *Frontiers in pharmacology* 10:430. [doi](https://doi.org/10.3389/fphar.2019.00430)
+- Rankin L, Fowler CJ (2020). The Basal Pharmacology of Palmitoylethanolamide. *International journal of molecular sciences* 21:E7942. [doi](https://doi.org/10.3390/ijms21217942)
+- Saghatelian A, et al. (2004). Assignment of endogenous substrates to enzymes by global metabolite profiling. *Biochemistry* 43:14332-14339. [doi](https://doi.org/10.1021/bi0480335)
+- Schymanski EL, et al. (2014). Identifying small molecules via high resolution mass spectrometry: communicating confidence. *Environmental science & technology* 48:2097-2098. [doi](https://doi.org/10.1021/es5002105)
+- Smith CA, Want EJ, O'Maille G, Abagyan R, Siuzdak G (2006). XCMS: processing mass spectrometry data for metabolite profiling using nonlinear peak alignment, matching, and identification. *Analytical chemistry* 78:779-787. [doi](https://doi.org/10.1021/ac051437y)
+- Sumner LW, et al. (2007). Proposed minimum reporting standards for chemical analysis Chemical Analysis Working Group (CAWG) Metabolomics Standards Initiative (MSI). *Metabolomics : Official journal of the Metabolomic Society* 3:211-221. [doi](https://doi.org/10.1007/s11306-007-0082-2)
+- Tautenhahn R, Böttcher C, Neumann S (2008). Highly sensitive feature detection for high resolution LC/MS. *BMC bioinformatics* 9:504. [doi](https://doi.org/10.1186/1471-2105-9-504)
+- Wang M, et al. (2016). Sharing and community curation of mass spectrometry data with Global Natural Products Social Molecular Networking. *Nature biotechnology* 34:828-837. [doi](https://doi.org/10.1038/nbt.3597)
+
 ## [Topic 35: Functional enrichment](../topics/topic-35-functional-enrichment.md)
 
 - Ashburner M, et al. (2000). Gene ontology: tool for the unification of biology. The Gene Ontology Consortium. *Nature genetics* 25:25-29. [doi](https://doi.org/10.1038/75556)

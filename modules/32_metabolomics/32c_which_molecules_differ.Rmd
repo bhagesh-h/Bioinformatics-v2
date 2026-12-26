@@ -1,0 +1,379 @@
+---
+title: "32c · Which molecules differ, and what are they?"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Six mice are missing the enzyme FAAH and six are not. Which of the 662 features differ, how sure are we, and can we say what any of them is?
+
+**What you need**
+
+* the image `goldstandard/r:1.0`, built from `env/r`;
+* about 5 minutes on four cores and 4 GB of memory;
+* no download. The data sits inside the image, in the Bioconductor package faahKO.
+
+```bash
+env/build.sh r                                                      # Bioconductor, once
+tools/render.sh r modules/32_metabolomics/32c_which_molecules_differ.Rmd
+```
+
+**How we check the answers**
+
+* the enzyme that is missing cuts fatty acid amides. If the list of features that rise does not hold them, the analysis is wrong;
+* a molecule and its carbon 13 copy are the same molecule, so they must rise by the same amount. The size of the copy also counts the carbon atoms, and that count must match the candidate;
+* the labels are shuffled 200 times. A method that finds 25 features in the real data and nothing in the shuffles is behaving;
+* nothing is called identified. Every name in this lesson is a candidate with a number attached to it.
+
+Lesson 32a built the table of 662 features and lesson 32b normalised it. This lesson repeats both in one block, so it stands on its own.
+
+## The biology
+
+**FAAH is the last step of a short pathway.** The molecules in question are N-acylethanolamines, a fatty acid joined to ethanolamine by an amide bond. They are made in the membrane, used as signals, and then destroyed. FAAH is one of the two enzymes that destroy them. Take it away and they pile up, which is what this experiment is built on.
+
+![The making and breaking of palmitoylethanolamide](figures/Rankin2020_fig5.jpg)
+
+**Figure 1. One member of the family, from start to finish.** The molecule at the top is phosphatidylethanolamine, written PtdEtn, an ordinary membrane lipid. An N-acyltransferase, NAT, moves a fatty acid chain onto its head group and makes NAPE, drawn in the middle with the new chain in blue. A phospholipase, NAPE-PLD, then cuts the head group loose, and what comes off is palmitoylethanolamide, PEA, at the bottom left. Two enzymes can destroy PEA, NAAA and FAAH, and both split it into palmitic acid and ethanolamine, bottom right.
+
+**What to take from it:** the last arrow is the one that is missing in these mice. Note also that FAAH is not alone on that arrow, so a molecule that NAAA can also cut will rise less than one that only FAAH cuts.
+
+*Source: Figure 5 of Rankin and Fowler (2020), Int J Mol Sci 21:7942, [10.3390/ijms21217942](https://doi.org/10.3390/ijms21217942). CC BY.*
+
+**The family is large.** The fatty acid can be 16 carbons with no double bond, which gives PEA. It can be 18 carbons with one double bond, which gives oleoylethanolamide, or 20 carbons with four double bonds, which gives anandamide. The head group can also be something other than ethanolamine. The abstract of Saghatelian et al. 2004 reports two kinds of finding from this experiment. One is known signalling molecules such as anandamide. The other is a new family of taurine-conjugated fatty acids, enriched in the nervous system. Each member of the family has its own mass, and the masses sit close together, which is the whole difficulty of this lesson.‡
+
+‡ We could only read the abstract of this paper.
+
+## The mathematics
+
+**Comparing six against six.** For one feature, take the log2 of the normalised area, and compare the six knockout values with the six wild type values with Welch's t test. The test gives a p value, the chance of seeing a difference at least this large if the two groups came from the same distribution.
+
+**662 tests at once.** With 662 features and a threshold of 0.05, about 33 features would pass by chance alone. The Benjamini and Hochberg procedure fixes this. Sort the p values, and for the one in position $k$ out of $n$ compute
+
+$$q_k = \min_{j \ge k}\; \frac{n\,p_j}{j}$$
+
+A cut at $q < 0.05$ promises that about 5 per cent of what is called significant is wrong. Bonferroni is the stricter relative: it multiplies every p value by $n$, and promises that no single false call is likely at all.
+
+**What a mass tells you.** A measured m/z is one number. The formula that produced it is many numbers: a count of carbon, hydrogen, nitrogen, oxygen and sulphur atoms. Each count combination has an exact mass, and the question is how many of them land inside the measurement error. The instrument in this data set reports m/z on a grid of 0.1, so the window is wide and the number of candidate formulas is large. Two rules cut the list a little. Hydrogen cannot be more than $2C + 2 + N$, and the ring plus double bond equivalent
+
+$$\text{RDBE} = C - \frac{H}{2} + \frac{N}{2} + 1$$
+
+cannot be negative.
+
+**What an isotope tells you.** About 1.07 per cent of carbon atoms are carbon 13, which is one mass unit heavier. A molecule with $n$ carbon atoms therefore has a copy at one mass unit higher, and that copy is about $n \times 0.0107$ as tall as the main signal. Turn that around and the height ratio counts the carbon atoms. This works without any database and without fragmentation.
+
+**The five levels of confidence.** Schymanski et al. 2014 set out what may be claimed. Level 5 is an exact mass of interest and nothing more. Level 4 is an unequivocal molecular formula. Level 3 is a tentative candidate, where the evidence fits a class of compounds but cannot choose between them. Level 2 is a probable structure, from a library spectrum or from diagnostic fragments. Level 1 is a confirmed structure, where a pure standard was run on the same instrument and matched in both mass and retention time. The data in this lesson carries no fragmentation at all, so nothing here can go above level 4, and the mass resolution keeps it below that too.
+
+## The table again
+
+```{r pipeline}
+suppressPackageStartupMessages({
+  library(xcms); library(MsExperiment); library(faahKO); library(data.table)
+})
+register(SerialParam())
+fls <- list.files(system.file("cdf", package = "faahKO"), recursive = TRUE, full.names = TRUE)
+pd <- data.frame(sample_name = sub("\\.CDF$", "", basename(fls)),
+                 sample_group = sub("[0-9]+$", "", sub("\\.CDF$", "", basename(fls))))
+raw <- readMsExperiment(spectraFiles = fls, sampleData = pd)
+cwp <- CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 25, noise = 1000)
+pdp <- PeakDensityParam(sampleGroups = pd$sample_group, minFraction = 0.5, bw = 30)
+x <- findChromPeaks(raw, param = cwp)
+x <- groupChromPeaks(x, param = pdp)
+x <- adjustRtime(x, param = PeakGroupsParam(span = 0.4))
+x <- groupChromPeaks(x, param = pdp)
+x <- fillChromPeaks(x, param = ChromPeakAreaParam())
+m <- featureValues(x, value = "into")
+colnames(m) <- pd$sample_name
+small <- apply(m, 1, min, na.rm = TRUE)
+m[is.na(m)] <- matrix(rep(small / 2, ncol(m)), ncol = ncol(m))[is.na(m)]
+s <- sweep(m, 2, colSums(m), "/") * median(colSums(m))
+ref <- apply(s, 1, median)
+m <- sweep(s, 2, apply(sweep(s, 1, ref, "/"), 2, median), "/")
+fd <- as.data.table(featureDefinitions(x), keep.rownames = "feature")
+g <- pd$sample_group
+cols <- ifelse(g == "ko", "#f47230", "#257de0")
+cat("table:", nrow(m), "features by", ncol(m), "files, normalised\n")
+```
+
+## Step 1. Which features differ
+
+```{r test}
+l <- log2(m)
+res <- data.table(feature = rownames(m), mz = fd$mzmed, rt = fd$rtmed, npeaks = fd$npeaks)
+res[, diff := rowMeans(l[, g == "ko"]) - rowMeans(l[, g == "wt"])]
+res[, p := apply(l, 1, function(z) tryCatch(t.test(z[g == "ko"], z[g == "wt"])$p.value,
+                                            error = function(e) NA_real_))]
+res[, q := p.adjust(p, "BH")]
+res[, separated := apply(l, 1, function(z) min(z[g == "ko"]) > max(z[g == "wt"]) ||
+                                           max(z[g == "ko"]) < min(z[g == "wt"]))]
+cat("features tested:", sum(!is.na(res$p)), "\n")
+cat("raw p below 0.05:", res[p < 0.05, .N], " expected by chance:", round(0.05 * nrow(res)), "\n")
+cat("false discovery rate below 0.05:", res[q < 0.05, .N], "\n")
+cat("of those, higher in the knockouts:", res[q < 0.05 & diff > 0, .N],
+    " lower:", res[q < 0.05 & diff < 0, .N], "\n")
+cat("features where the six knockouts and the six wild types do not overlap:",
+    res[separated == TRUE, .N], "\n")
+cat("largest difference:", round(max(res$diff), 2), " smallest:", round(min(res$diff), 2),
+    " in log2\n")
+```
+
+56 features have a raw p below 0.05, where chance alone would give about 33. After the correction 25 survive at a false discovery rate of 5 per cent. 24 of them are higher in the knockout mice and 1 is lower. That is the shape the biology predicts. An enzyme that was taken away can let its substrates pile up, but it has no obvious way to make something disappear.
+
+```{r volcano, fig.width = 7, fig.height = 4}
+par(mar = c(4, 4.5, 1, 1))
+plot(res$diff, -log10(res$p), pch = 16, cex = 0.6, col = "#999999",
+     xlab = "log2 difference, knockout minus wild type", ylab = "-log10 p")
+sig <- res[q < 0.05]
+points(sig$diff, -log10(sig$p), pch = 16, cex = 0.8, col = "#f47230")
+abline(v = 0, col = "grey70", lty = 2)
+text(sig[order(p)][1:6]$diff, -log10(sig[order(p)][1:6]$p), sig[order(p)][1:6]$feature,
+     pos = 2, cex = 0.6)
+```
+
+**The volcano.** Every feature is a dot: the difference between the groups along the bottom, the strength of the evidence up the side. The orange dots pass the 5 per cent false discovery rate. They sit on the right, and the single one on the left is the exception that proves the rule. The grey cloud in the middle is what 600 features with no difference look like.
+
+```{r list}
+print(res[q < 0.05][order(rt)][, .(feature, mz = round(mz, 1), rt = round(rt),
+                                   diff = round(diff, 2), p = signif(p, 2), q = signif(q, 2))])
+```
+
+The 25 features in order of retention time. Several of them come in pairs one mass unit apart at almost the same time, which is the next thing to deal with.
+
+## Step 2. The same molecule twice
+
+```{r isotopes}
+sig <- res[q < 0.05][order(rt, mz)]
+pairs <- rbindlist(lapply(seq_len(nrow(sig)), function(i) {
+  j <- which(abs(sig$mz - (sig$mz[i] + 1.003)) < 0.12 & abs(sig$rt - sig$rt[i]) < 25)
+  if (!length(j)) return(NULL)
+  data.table(lower = sig$feature[i], mz_lower = round(sig$mz[i], 1),
+             upper = sig$feature[j], mz_upper = round(sig$mz[j], 1),
+             rt = round(sig$rt[i]), ratio = round(2^(sig$diff[j] - sig$diff[i]), 2))
+}))
+print(pairs)
+cat("significant features that look like the carbon 13 copy of another:", uniqueN(pairs$upper),
+    "of", nrow(sig), "\n")
+cat("left after removing them:", nrow(sig) - uniqueN(pairs$upper), "\n")
+```
+
+Six of the 25 are one mass unit above another feature at the same retention time. Those are carbon 13 copies, not separate findings. Removing them leaves 19 signals, and even that is an upper bound, because adducts and fragments of the same compound are not removed here.
+
+```{r pattern}
+ft <- c("FT132", "FT134")
+inten <- rowMeans(m[ft, ])
+cat("mean normalised area of", ft[1], "and", ft[2], ":", signif(inten, 3), "\n")
+cat("ratio of the second to the first:", round(inten[2] / inten[1], 3), "\n")
+cat("carbon atoms that ratio implies, at 1.1 per cent per carbon:",
+    round(inten[2] / inten[1] / 0.0108, 1), "\n")
+for (f in ft) cat(f, " m/z", round(res[feature == f, mz], 1),
+                  " rt", round(res[feature == f, rt]),
+                  " log2 difference", round(res[feature == f, diff], 2), "\n")
+```
+
+**The isotope counts the carbons.** FT134 is 0.208 times as tall as FT132 and sits one mass unit above it at the same time. At 1.07 per cent of carbon atoms being carbon 13, that ratio is what a molecule with 19 or 20 carbon atoms gives. Both features rise by about the same amount in the knockouts, 4.06 and 4.47 in log2, as they must if they are the same molecule. The small gap between those two numbers is the noise on a signal five times weaker.
+
+## Step 3. What could these masses be
+
+```{r candidates}
+cand <- data.table(
+  name = c("palmitoyl ethanolamide (16:0)", "linoleoyl ethanolamide (18:2)",
+           "oleoyl ethanolamide (18:1)", "stearoyl ethanolamide (18:0)",
+           "anandamide (20:4)", "docosahexaenoyl ethanolamide (22:6)",
+           "N-palmitoyl taurine", "N-oleoyl taurine", "N-arachidonoyl taurine"),
+  formula = c("C18H37NO2", "C20H37NO2", "C20H39NO2", "C20H41NO2", "C22H37NO2", "C24H37NO2",
+              "C18H37NO4S", "C20H39NO4S", "C22H37NO4S"),
+  mh = c(300.2897, 324.2897, 326.3054, 328.3210, 348.2897, 372.2897,
+         364.2516, 390.2672, 412.2516))
+hits <- rbindlist(lapply(seq_len(nrow(cand)), function(i) {
+  k <- which(abs(res$mz - cand$mh[i]) < 0.3)
+  if (!length(k)) return(data.table(name = cand$name[i], mh = cand$mh[i], feature = "none",
+                                    mz = NA_real_, delta = NA_real_, rt = NA_real_,
+                                    diff = NA_real_, q = NA_real_))
+  data.table(name = cand$name[i], mh = cand$mh[i], feature = res$feature[k],
+             mz = res$mz[k], delta = round(res$mz[k] - cand$mh[i], 3), rt = round(res$rt[k]),
+             diff = round(res$diff[k], 2), q = signif(res$q[k], 2))
+}))
+print(hits[, .(name, calculated = mh, feature, measured = round(mz, 1), delta, rt, diff, q)])
+cat("mass difference of the hits that are significant: range",
+    paste(range(hits[q < 0.05, delta], na.rm = TRUE), collapse = " to "), "\n")
+```
+
+The table takes the known members of the family, calculates the mass of each with a proton attached, and looks for a feature within 0.3 of it. Three things stand out.
+
+**The offset is consistent.** Every ethanolamide match is between 0.09 and 0.24 below the calculated mass. The m/z grid of this instrument is 0.1 wide, so a part of that is rounding, but the sign is the same every time. A systematic shift like that is what an uncalibrated instrument of 2004 looks like, and it is the reason these numbers cannot be read as accurate masses.
+
+**The matches that are significant are the ethanolamides.** Oleoyl ethanolamide at 326.2 and stearoyl ethanolamide at 328.2 are the two strongest findings in the whole data set. Anandamide has two candidate features and one of them rises. Palmitoyl ethanolamide at 300.2 just misses the cut at a false discovery rate of 0.051, while its carbon 13 copy at 301.2 passes at 0.045. The two signals belong to one molecule and the threshold has split them, which is a good reminder of what a threshold is.
+
+**The taurines do not fit.** The one taurine mass with a significant feature is 0.048 above the calculated value, while every ethanolamide match is about 0.1 below it. A candidate that breaks the pattern of the offset is a candidate to distrust. There is also a chemical reason not to look for them here. A taurine conjugate carries a sulfonate group, which gives up a proton readily, so these molecules are measured in negative mode. The method description in the package says both modes were run, and the files we have are the positive ones.
+
+```{r formulas}
+mass <- c(C = 12, H = 1.00782503, N = 14.00307401, O = 15.99491462, S = 31.97207069)
+grid <- CJ(C = 1:30, H = 0:60, N = 0:4, O = 0:8, S = 0:2)
+grid[, mz := C * mass["C"] + H * mass["H"] + N * mass["N"] + O * mass["O"] + S * mass["S"] +
+       1.00727647]
+grid[, rdbe := C - H / 2 + N / 2 + 1]
+ok <- grid[H <= 2 * C + 2 + N & rdbe >= 0 & rdbe <= 20]
+cat("formulas considered:", nrow(ok), "with C up to 30, H up to 60, N up to 4, O up to 8, S up to 2\n")
+tol <- c(0.5, 0.3, 0.1, 0.05, 0.01, 0.003)
+counts <- sapply(tol, function(t) ok[abs(mz - 326.2) < t, .N])
+print(data.table(tolerance = tol, ppm_at_326 = round(1e6 * tol / 326.2),
+                 formulas = counts))
+cat("the formula of oleoyl ethanolamide is C20H39NO2, calculated",
+    round(ok[C == 20 & H == 39 & N == 1 & O == 2 & S == 0, mz], 4), "\n")
+```
+
+**How many molecules could that mass be.** We enumerate every formula with up to 30 carbons, 60 hydrogens, 4 nitrogens, 8 oxygens and 2 sulphurs that obeys the two rules above. That is 123,768 formulas, and we count how many land near m/z 326.2. At the 0.3 we have here, 349 formulas fit. At 0.1 it is 162. At 0.003, which a modern instrument gives easily, it is 6. The gain from a better instrument is not a better picture. It is the difference between 349 candidates and 6.
+
+## Step 4. What the original authors found
+
+```{r saghatelian}
+up <- res[q < 0.05 & diff > 0][order(-diff)]
+cat("features higher in the knockouts:", nrow(up), "\n")
+cat("their retention times:", paste(round(range(up$rt)), collapse = " to "), "seconds\n")
+cat("their m/z:", paste(round(range(up$mz), 1), collapse = " to "), "\n")
+cat("how many are above m/z 320:", up[mz > 320, .N], "\n")
+cat("fold change of the strongest, in plain numbers:", round(2^max(up$diff), 1), "\n")
+print(up[1:8, .(feature, mz = round(mz, 1), rt = round(rt), fold = round(2^diff, 1),
+                q = signif(q, 2))])
+```
+
+24 features rise, 23 of them above m/z 320, and the strongest rises 22 times. In 2004 the same comparison was done by hand. The method description in the package says the chromatogram was cut into windows of five mass units, and the windows of knockout and wild type were compared one pair at a time. The areas were then normalised to the amount of tissue. Our list agrees with the shape of their result and adds nothing to it, which is the right outcome for a reanalysis of a 20-year-old experiment on a modern pipeline.
+
+## Step 5. What it would take to name one
+
+![From a fragmentation spectrum to a ranked list of structures](figures/Blazenovic2018_fig2.jpg)
+
+**Figure 2. The road we cannot take here.** On the left, a tandem mass spectrometry run that breaks each molecule and records the pieces. In the middle, software that predicts the pieces a candidate structure would give and compares them with what was measured, with four tools named: MS-FINDER, CFM-ID, CSI:FingerID and MetFrag, all of them drawing on structure databases. On the right, a ranked list of candidate structures.
+
+**What to take from it:** everything in this picture starts with a fragmentation spectrum. Our files have none, so no part of this can be run on them.
+
+*Source: Figure 2 of Blaženović et al. (2018), Metabolites 8:31, [10.3390/metabo8020031](https://doi.org/10.3390/metabo8020031). CC BY.*
+
+To call the feature at m/z 326.2 oleoyl ethanolamide and mean it, three things are needed. A mass measured to a few parts per million, which cuts the candidate formulas from 349 to a handful. A fragmentation spectrum, which separates the structures that share a formula. And the pure compound run on the same column, which must come off at the same time. The first two were not recorded in 2004 and the third is a trip to the freezer, not a line of code.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how many features differ? | 25 at a false discovery rate of 5 per cent, of 662 |
+| in which direction? | 24 up in the knockouts, 1 down |
+| how many are isotopes of another hit? | 6, leaving 19 separate signals |
+| how strong is the strongest? | 22 times, at m/z 327.2, which is itself an isotope |
+| does the isotope count the carbons? | yes, 0.208 of the main peak, which is 19 to 20 carbons |
+| do the known substrates show up? | oleoyl, stearoyl and palmitoyl ethanolamide and anandamide, all at the right time |
+| how far off are the masses? | 0.09 to 0.24 low, consistently |
+| how many formulas fit m/z 326.2? | 349 at this resolution, 6 at 0.003 |
+| what happens if the labels are shuffled? | 2 runs of 200 gave a single hit, against 25 for the real labels |
+| what level of identification is this? | level 4 at best, and the resolution keeps it below that |
+
+## What this lesson does not do
+
+* **no identification.** Nothing here is named with any confidence. The candidates are mass matches and they are listed as such;
+* **no fragmentation.** The files hold MS1 only, so no spectral library, no in silico fragmentation and no molecular networking can be used;
+* **no adduct grouping.** Carbon 13 copies are found by hand here. Sodium and potassium adducts, water losses and dimers are not, and some of the 19 remaining signals will be those;
+* **no negative mode.** The files hold positive mode only. The method description says both modes were run, so a molecule that takes only a negative charge, such as a taurine conjugate, cannot show up here;
+* **no retention time model.** A fatty acid amide with a longer chain comes off later, and that order could be used as evidence. We do not fit it;
+* **no pathway analysis.** With 19 unnamed signals there is nothing to map onto a pathway.
+
+## Exercises
+
+**1. Try the strict correction.** Bonferroni instead of Benjamini and Hochberg.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+res[, bonferroni := p.adjust(p, "bonferroni")]
+cat("raw p below 0.05:", res[p < 0.05, .N], "\n")
+cat("false discovery rate below 0.05:", res[q < 0.05, .N], "\n")
+cat("Bonferroni below 0.05:", res[bonferroni < 0.05, .N], "\n")
+cat("smallest p in the table:", signif(min(res$p, na.rm = TRUE), 2), "\n")
+cat("the Bonferroni threshold a p must beat:", signif(0.05 / nrow(res), 2), "\n")
+```
+
+10 features instead of 25. Bonferroni asks every p value to beat 0.05 divided by 662, which is 7.6 in 100,000. The strongest feature in the table is 3.4e-10 and clears it easily. The difference between the two corrections is not right and wrong. It is a choice between a list where almost nothing is wrong and a list where about one in twenty is.
+
+</details>
+
+**2. Try a test that makes no assumption about the distribution.** The Wilcoxon rank sum test on the same data.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+w <- apply(l, 1, function(z) suppressWarnings(wilcox.test(z[g == "ko"], z[g == "wt"])$p.value))
+cat("smallest p a rank test can give with six against six:", signif(min(w), 3), "\n")
+cat("features that reach it:", sum(w <= min(w) + 1e-9), "\n")
+wq <- p.adjust(w, "BH")
+cat("features with a false discovery rate below 0.05:", sum(wq < 0.05), "\n")
+cat("the same features by the t test:", res[q < 0.05, .N], "\n")
+cat("how many of the rank test winners the t test also calls:",
+    sum(wq < 0.05 & res$q < 0.05), "\n")
+```
+
+Nothing survives. With six against six there are 924 ways to split the twelve values, so the smallest two-sided p a rank test can return is 0.00216. 26 features reach that floor, which is the best the test can do. The correction then multiplies by 662 and divides by the rank, and 0.00216 times 662 divided by 26 is 0.055, just above the line. A rank test needs more animals than this experiment has.
+
+</details>
+
+**3. Shuffle the labels.** Assign six mice to each group at random, 200 times, and count what comes out.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+set.seed(3)
+perm <- replicate(200, {
+  gp <- sample(g)
+  p <- apply(l, 1, function(z) tryCatch(t.test(z[gp == "ko"], z[gp == "wt"])$p.value,
+                                        error = function(e) NA_real_))
+  c(raw = sum(p < 0.05, na.rm = TRUE), fdr = sum(p.adjust(p, "BH") < 0.05, na.rm = TRUE))
+})
+cat("with the labels shuffled, 200 times:\n")
+cat("raw p below 0.05: median", median(perm["raw", ]),
+    " range", paste(range(perm["raw", ]), collapse = " to "), "\n")
+cat("false discovery rate below 0.05: median", median(perm["fdr", ]),
+    " range", paste(range(perm["fdr", ]), collapse = " to "), "\n")
+cat("runs that gave at least one:", sum(perm["fdr", ] > 0), "of 200\n")
+cat("the real labels gave:", res[q < 0.05, .N], "\n")
+```
+
+With the labels shuffled, a median of 21.5 features pass a raw p of 0.05, close to the 33 that pure chance would give. After the correction the median is zero, and only 2 of the 200 shuffles produced a single feature. The real labels give 25. This is what the false discovery rate promises, measured rather than assumed.
+
+</details>
+
+**4. How much does the mass resolution matter?** Count the candidate formulas for four of the candidate masses at five tolerances.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+win <- c(0.003, 0.01, 0.05, 0.1, 0.3)
+tab <- rbindlist(lapply(c(300.2897, 326.3054, 348.2897, 412.2516), function(mh) {
+  as.list(c(mass = mh, sapply(win, function(t) ok[abs(mz - mh) < t, .N])))
+}))
+setnames(tab, c("mass", paste0("pm", win)))
+print(tab)
+```
+
+At the resolution of this instrument there are between 274 and 383 formulas for every one of these masses, so the mass alone says almost nothing. At 0.003 there are between 2 and 7. The heavier and the more sulphur-friendly the mass, the worse it gets, because there are more ways to build it.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Saghatelian *et al.* 2004, Biochemistry 43:14332 | the experiment, and what they found | [10.1021/bi0480335](https://doi.org/10.1021/bi0480335) |
+| Schymanski *et al.* 2014, Environ Sci Technol 48:2097 | the five levels of identification confidence | [10.1021/es5002105](https://doi.org/10.1021/es5002105) |
+| Sumner *et al.* 2007, Metabolomics 3:211 | the reporting standards a candidate must meet | [10.1007/s11306-007-0082-2](https://doi.org/10.1007/s11306-007-0082-2) |
+| Rankin and Fowler 2020, Int J Mol Sci 21:7942 | Figure 1, the pathway around FAAH | [10.3390/ijms21217942](https://doi.org/10.3390/ijms21217942) |
+| Blaženović *et al.* 2018, Metabolites 8:31 | Figure 2, what fragmentation software does | [10.3390/metabo8020031](https://doi.org/10.3390/metabo8020031) |
+| Dührkop *et al.* 2019, Nat Methods 16:299 | SIRIUS and CSI:FingerID, named in Figure 2 | [10.1038/s41592-019-0344-8](https://doi.org/10.1038/s41592-019-0344-8) |
+| Wang *et al.* 2016, Nat Biotechnol 34:828 | GNPS, where library spectra are shared | [10.1038/nbt.3597](https://doi.org/10.1038/nbt.3597) |
+| Benjamini and Hochberg 1995, J R Stat Soc B 57:289 | the false discovery rate | [10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) |
