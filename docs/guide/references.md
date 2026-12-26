@@ -591,11 +591,19 @@ belongs to, is in [todo.md](../../todo.md).
 
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
+- Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)
 - Assarsson E, et al. (2014). Homogenous 96-plex PEA immunoassay exhibiting high sensitivity, specificity, and excellent scalability. *PloS one* 9:e95192. [doi](https://doi.org/10.1371/journal.pone.0095192)
 - Eldjarn GH, et al. (2023). Large-scale plasma proteomics comparisons through genetics and disease associations. *Nature* 622:348-358. [doi](https://doi.org/10.1038/s41586-023-06563-x)
 - Filbin MR, et al. (2021). Longitudinal proteomic analysis of severe COVID-19 reveals survival-associated signatures, tissue-specific cell death, and cell-cell interactions. *Cell reports. Medicine* 2:100287. [doi](https://doi.org/10.1016/j.xcrm.2021.100287)
+- Goeminne LJE, et al. (2025). Plasma protein-based organ-specific aging and mortality models unveil diseases as accelerated aging of organismal systems. *Cell metabolism* 37:205-222.e6. [doi](https://doi.org/10.1016/j.cmet.2024.10.005)
 - Gold L, et al. (2010). Aptamer-based multiplexed proteomic technology for biomarker discovery. *PloS one* 5:e15004. [doi](https://doi.org/10.1371/journal.pone.0015004)
+- Horvath S (2013). DNA methylation age of human tissues and cell types. *Genome biology* 14:R115. [doi](https://doi.org/10.1186/gb-2013-14-10-r115)
+- Kirsher DY, et al. (2025). Current landscape of plasma proteomics from technical innovations to biological insights and biomarker discovery. *Communications chemistry* 8:279. [doi](https://doi.org/10.1038/s42004-025-01665-1)
+- Kuo CL, et al. (2024). Proteomic aging clock (PAC) predicts age-related outcomes in middle-aged and older adults. *Aging cell* 23:e14195. [doi](https://doi.org/10.1111/acel.14195)
+- Lehallier B, et al. (2019). Undulating changes in human plasma proteome profiles across the lifespan. *Nature medicine* 25:1843-1850. [doi](https://doi.org/10.1038/s41591-019-0673-2)
+- Levine ME, et al. (2018). An epigenetic biomarker of aging for lifespan and healthspan. *Aging* 10:573-591. [doi](https://doi.org/10.18632/aging.101414)
 - Lundberg M, Eriksson A, Tran B, Assarsson E, Fredriksson S (2011). Homogeneous antibody-based proximity extension assays provide sensitive and specific detection of low-abundant proteins in human blood. *Nucleic acids research* 39:e102. [doi](https://doi.org/10.1093/nar/gkr424)
+- Oh HS, et al. (2023). Organ aging signatures in the plasma proteome track health and disease. *Nature* 624:164-172. [doi](https://doi.org/10.1038/s41586-023-06802-1)
 - Sun BB, et al. (2023). Plasma proteomic associations with genetics and health in the UK Biobank. *Nature* 622:329-338. [doi](https://doi.org/10.1038/s41586-023-06592-6)
 - Wik L, et al. (2021). Proximity Extension Assay in Combination with Next-Generation Sequencing for High-throughput Proteome-wide Analysis. *Molecular & cellular proteomics : MCP* 20:100168. [doi](https://doi.org/10.1016/j.mcpro.2021.100168)
 <!-- END crossref:references -->

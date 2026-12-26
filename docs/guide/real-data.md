@@ -61,6 +61,8 @@ million reads. The lesson says which part.
 | RNA and open chromatin in the same blood cell nuclei, 2711 cells | 21 | 10x Genomics pbmc_granulocyte_sorted_3k (Cell Ranger ARC 2.0.0) | CC BY 4.0 (10x) |
 | Counts of 10,319 nuclei from human frontal cortex with cell types | 22 | GEO GSE97930 | open, see source |
 | Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan | 48 | Mendeley Data nf853r8xsj | CC BY 4.0 |
+| Plasma of 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, on Olink Explore 3072: 88 samples of people, 6 control samples, 2,943 assays | 48 | PRIDE PAD000022 | CC0 |
+| The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data | 48 | github ludgergoeminne/organAging 5147b03 | academic and non-commercial |
 | 48 human proteins (UPS1) spiked into yeast in five known amounts, 45 runs in three labs, peptide table of MaxQuant | 31 | github statOmics/msqrob2data 6338dcf | CC BY-NC-SA 4.0 |
 | Erwinia carotovora with six TMT labels and four spiked proteins in planted ratios, one run of 60 minutes | 31 | PRIDE PXD000001 | open, see source |
 | UPS2 in yeast in the amounts 2, 4 and 8, nine DIA runs, reports of DIA-NN 2.2.0 and Spectronaut | 31 | github statOmics/msqrob2data 6338dcf | CC BY-NC-SA 4.0 |

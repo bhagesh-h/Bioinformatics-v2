@@ -9,5 +9,5 @@
 **Example.** 20,000 CpGs and 91 people, $\alpha = 0.5$, and $\lambda$ picked by ten-fold cross-validation. The fit keeps 98 CpGs and sets the other 19,902 weights to zero.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26e`.
+**Where it appears.** [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26e`; [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md), lesson `48c`.
 <!-- END crossref:where -->

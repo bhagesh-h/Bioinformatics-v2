@@ -142,6 +142,7 @@ something that is known, and names the paper behind each step.
 - [Coverage](docs/terms/coverage.md)
 - [CpG](docs/terms/cpg.md)
 - [Credible set](docs/terms/credible-set.md)
+- [Cross-validation](docs/terms/cross-validation.md)
 - [Ct value](docs/terms/ct-value.md)
 - [CTCF](docs/terms/ctcf.md)
 - [CUT&RUN and CUT&Tag](docs/terms/cutandrun-and-cutandtag.md)
@@ -193,6 +194,7 @@ something that is known, and names the paper behind each step.
 
 - [Haplotype](docs/terms/haplotype.md)
 - [Hardy-Weinberg equilibrium](docs/terms/hardy-weinberg-equilibrium.md)
+- [Hazard ratio](docs/terms/hazard-ratio.md)
 - [Hi-C](docs/terms/hi-c.md)
 - [Hidden Markov model](docs/terms/hidden-markov-model.md)
 - [Homology](docs/terms/homology.md)
@@ -225,6 +227,7 @@ something that is known, and names the paper behind each step.
 - [Leakage](docs/terms/data-leakage.md)
 - [Library](docs/terms/library.md)
 - [Library size](docs/terms/library-size.md)
+- [Limit of detection](docs/terms/limit-of-detection.md)
 - [Linkage disequilibrium](docs/terms/linkage-disequilibrium.md)
 - [Long reads](docs/terms/long-reads.md)
 - [Lowest common ancestor](docs/terms/lowest-common-ancestor.md)
@@ -285,6 +288,7 @@ something that is known, and names the paper behind each step.
 - [Primer scheme](docs/terms/primer-scheme.md)
 - [Principal component analysis](docs/terms/principal-component-analysis.md)
 - [Promoter](docs/terms/promoter.md)
+- [Proximity extension assay](docs/terms/proximity-extension-assay.md)
 - [Pseudobulk](docs/terms/pseudobulk.md)
 - [Pseudotime](docs/terms/pseudotime.md)
 

@@ -36,9 +36,9 @@ State of 2026-12-26. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 | Papers found and checked (title, first author, year) | 693 | |
 | Papers stored as PDF | 588 (531 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
 | Papers whose figures may be reused | 350 | |
-| Figures chosen, licence and image checked | 273 | placing them |
-| Rules read in the paper itself | 44 | 18 marked "to check", and every number written later |
-| Data sets chosen | 91 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Figures chosen, licence and image checked | 277 | placing them |
+| Rules read in the paper itself | 46 | 18 marked "to check", and every number written later |
+| Data sets chosen | 93 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 32 | 17 |
 
@@ -217,7 +217,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging (to build) |
 | [46 CRISPR editing outcomes](#46-crispr-editing-outcomes) | 14 | 14 | 0 of 1 on disk | editing (to build) |
 | [47 Integrative epigenomics](#47-integrative-epigenomics) | 9 | 9 | 2 of 4 on disk | chromatin (to build) |
-| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 0 of 1 on disk | r |
+| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 2 of 3 on disk | r |
 | [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 11 | 10 | 1 of 1 on disk | nanopore (to build) |
 
 ### 01 Reproducible workflows
@@ -3495,6 +3495,8 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - Olink and SomaScan agree only partly (median Spearman correlation 0.33 for 1,848 matched assays), so confirm a finding with a second method ([Eldjarn2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Eldjarn2023_Large-scale-plasma-proteomics-comparisons-through-genetics-and-disease.pdf), checked)
 - Spread cases and controls over all plates, and measure the same bridge samples again in each new run ([Wik2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Wik2021_Proximity-Extension-Assay-in-Combination-with-Next-Generation-Sequenci.pdf), to check)
 - Report how many samples lie under the limit of detection for each protein; do not delete these values without a word ([Sun2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Sun2023_Plasma-proteomic-associations-with-genetics-and-health-in-the-UK-Bioba.pdf), to check)
+- A clock predicts only inside the ages it was trained on: the UK Biobank models saw people of 40 to 69 years and read 41.4 years for people of 18 to 22 ([Goeminne2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Goeminne2025_Plasma-protein-based-organ-specific-aging-and-mortality-models-unveil.pdf), checked)
+- The proteins one clock picks hardly overlap with those another picks, so a protein list is not by itself the finding ([Argentieri2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Argentieri2024_Proteomic-aging-clock-predicts-mortality-and-risk-of-common-age-relate.pdf), checked)
 
 **Figures to reuse**
 
@@ -3502,22 +3504,27 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - Lundberg2011, Figure 1 (CC BY-NC): Schematic description of the PEA. Upon sample incubation, the proximity probe pair binds its specific ...
 - Sun2023, Figure 1 (CC BY): Overview of UKB-PPP.a, Sample set-up and protein measurements. The number of individuals comprising each ...
 - Eldjarn2023, Figure 1 (CC BY): Protein levels measured by individual assays.Left, repeatability of measurements by platform. The CV for ...
+- Oh2023organ, Figure 1 (CC BY): Plasma proteins can model organ aging.a, Study design to estimate organ-specific biological age. A gene was ...
+- Kuo2024, Figure 2 (CC BY): Associations of biological age acceleration based on different biological age measures with all‐cause ...
+- Argentieri2024, Figure 2 (CC BY): Proteomic aging clock performance across cohorts.a, Density plot of age at recruitment in the UKB, CKB and ...
+- Argentieri2024, Figure 9 (CC BY): Overlap of ProtAge APs with existing DNAm and proteomic clock publications.a) Overlap between genes coding ...
 
 **Data**
 
 - `proteomics/Filbin2021_COVID-plasma-Olink-SomaScan_mendeley-nf853r8xsj`: Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan. Source: Mendeley Data nf853r8xsj. *not fetched*
+- `Olink/Kirsher2025_explore3072-platform-comparison_pride-PAD000022`: Plasma of 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, on Olink Explore 3072: 88 samples of people, 6 control samples, 2,943 assays. Source: PRIDE PAD000022. *on disk (30.7 MB)*
+- `proteomics/Goeminne2025_plasma-aging-models`: The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data. Source: github ludgergoeminne/organAging 5147b03. *on disk (0.5 MB)*
 
 **Notes**
 
-- Lesson 48c also covers, with the same steps as 26e: how many proteins of a published clock our panel carries (coverage), what to do with the missing ones, which samples fail quality control, and how two clocks compare on the same people.
-- Lesson 48c, "Aging clocks from plasma proteins", is open. The published weights of the Olink organ clocks (Goeminne 2025, free for non-commercial use, so the lesson downloads them and we do not copy them) on two data sets: Kirsher 2025 (Explore 3072, 40 people of 55 to 65 years and 38 of 18 to 22), and the age groups of Filbin 2021, where the authors of the clocks published their own values to compare with. Still to find: which sample of Kirsher 2025 is young and which is old. The public sample sheets give no age. If it stays unknown, the test is whether the clock alone splits the people into two groups.
+- Lesson 48c runs the published Olink aging models of Goeminne 2025 on the plasma of Kirsher 2025. The weights are free for academic and non-commercial use, so the lesson downloads them at a fixed commit and keeps no copy. The sample sheets give no age, so the clock defines the two groups itself and the counts are checked against the 40 aged and 38 young people of the paper.
 - Module 31 measures proteins with a mass spectrometer, module 13 explains QTL and colocalisation, module 33 measures single cells with antibodies.
 
 **To do**
 
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `r`, module Dockerfile on top
-- [x] Analysis: Done in two lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
+- [x] Analysis: Done in three lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. (c) Aging clocks from plasma proteins (Olink Explore 3072, PRIDE PAD000022): quality control, the limit of detection, six proteins measured four times, coverage of the 2,916 proteins the model asks for, the conventional clock, the five folds, three samples of one person, what losing proteins costs, 20 organ models, the mortality model turned into years, and the model fitted on 1,451 proteins. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start

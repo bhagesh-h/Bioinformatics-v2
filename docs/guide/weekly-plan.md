@@ -32,7 +32,7 @@ pace: some lessons are much longer than others.
 | 24 | 26d, 26e | DNA methylation |
 | 25 | 27a, 27b, 27c | Hi-C and the 3D genome |
 | 26 | 31a, 31b, 31c | Proteomics |
-| 27 | 48a, 48b | Affinity proteomics: Olink |
+| 27 | 48a, 48b, 48c | Affinity proteomics: Olink |
 <!-- END crossref:weeks -->
 
 ## Look back every week

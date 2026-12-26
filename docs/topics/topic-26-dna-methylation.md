@@ -149,7 +149,7 @@ $$\text{age} = \begin{cases} 21 \cdot e^{s} - 1 & s < 0 \\ 21 \cdot s + 20 & s \
 
 $$\min_{b} \; \frac{1}{2n} \sum_j \Big(a_j - b_0 - \sum_i b_i \beta_{ij}\Big)^2 + \lambda \Big(\alpha \sum_i |b_i| + \frac{1 - \alpha}{2} \sum_i b_i^2\Big) \tag{26.13}$$
 
-The first penalty, the sum of the absolute weights, pushes most weights to exactly zero, so the fit chooses the CpGs itself. The second penalty, the sum of the squares, shares the weight between CpGs that look alike. We use $\alpha = 0.5$, which means both penalties count the same, and pick $\lambda$ by ten-fold cross-validation.
+The first penalty, the sum of the absolute weights, pushes most weights to exactly zero, so the fit chooses the CpGs itself. The second penalty, the sum of the squares, shares the weight between CpGs that look alike. We use $\alpha = 0.5$, which means both penalties count the same, and pick $\lambda$ by ten-fold [cross-validation](../terms/cross-validation.md).
 
 ## The steps, and where they come from
 

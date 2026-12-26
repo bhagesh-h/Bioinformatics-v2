@@ -9,5 +9,5 @@
 **Example.** In 122 blood samples three clocks agree about age with correlations above 0.97, but their accelerations agree with each other at only 0.34 to 0.56. A person who is old for their age on one clock is often average on another.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26e`.
+**Where it appears.** [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26e`; [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md), lesson `48c`.
 <!-- END crossref:where -->

@@ -115,7 +115,7 @@ To join many variants, add up all numerators, add up all denominators, and divid
 - [ ] Related people were removed, and the variants were thinned for [LD](../terms/linkage-disequilibrium.md).
 - [ ] Long regions of LD were removed, or the weights of the axes were looked at.
 - [ ] The numbers of people for each group are given.
-- [ ] For ADMIXTURE: several K, several starts, cross-validation error shown.
+- [ ] For ADMIXTURE: several K, several starts, [cross-validation](../terms/cross-validation.md) error shown.
 - [ ] Mixture was tested with a second method such as $f_3$.
 - [ ] The estimator of $F_{ST}$, the choice of variants and the way of averaging are written down.
 - [ ] The words for groups describe the sample, not a "race".
