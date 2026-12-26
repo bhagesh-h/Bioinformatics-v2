@@ -1,6 +1,6 @@
 # Topic 29: Shotgun metagenomics
 
-**Notebook:** `29a` [Python](../../modules/29_shotgun_metagenomics/29a_who_is_there.ipynb), `29b` [Python](../../modules/29_shotgun_metagenomics/29b_genomes_from_the_mixture.ipynb), step 15 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `29a` [Python](../../modules/29_shotgun_metagenomics/29a_who_is_there.ipynb), `29b` [Python](../../modules/29_shotgun_metagenomics/29b_genomes_from_the_mixture.ipynb), step 15 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -181,7 +181,7 @@ The lessons download these open data themselves.
 - Lu J, et al. (2022). Metagenome analysis using the Kraken software suite. *Nature protocols* 17:2815-2839. [doi](https://doi.org/10.1038/s41596-022-00738-y)
 - Meyer F, et al. (2022). Critical Assessment of Metagenome Interpretation: the second round of challenges. *Nature methods* 19:429-440. [doi](https://doi.org/10.1038/s41592-022-01431-4)
 - Nicholls SM, Quick JC, Tang S, Loman NJ (2019). Ultra-deep, long-read nanopore sequencing of mock microbial community standards. *GigaScience* 8:giz043. [doi](https://doi.org/10.1093/gigascience/giz043)
-- Parks DH, Imelfort M, Skennerton CT, Hugenholtz P, Tyson GW (2015). CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes. *Genome research* 25:1043-1055. [doi](https://doi.org/10.1101/gr.186072.114)
+- Parks DH, Imelfort M, Skennerton [CT](../terms/ct-value.md), Hugenholtz P, Tyson GW (2015). CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes. *Genome research* 25:1043-1055. [doi](https://doi.org/10.1101/gr.186072.114)
 - Quince C, Walker AW, Simpson JT, Loman NJ, Segata N (2017). Shotgun metagenomics, from sampling to analysis. *Nature biotechnology* 35:833-844. [doi](https://doi.org/10.1038/nbt.3935)
 - Sharpton TJ (2014). An introduction to the analysis of shotgun metagenomic data. *Frontiers in plant science* 5:209. [doi](https://doi.org/10.3389/fpls.2014.00209)
 - Wood DE, Lu J, Langmead B (2019). Improved metagenomic analysis with Kraken 2. *Genome biology* 20:257. [doi](https://doi.org/10.1186/s13059-019-1891-0)
@@ -190,5 +190,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 28: Amplicon microbiome (16S)](topic-28-amplicon-microbiome-16s.md) | Next: [Topic 14: Bulk RNA-seq](topic-14-bulk-rna-seq.md) | [All topics](../../README.md#topics)
+Previous: [Topic 28: Amplicon microbiome (16S)](topic-28-amplicon-microbiome-16s.md) | Next: [Topic 30: Pathogen genomics](topic-30-pathogen-genomics.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

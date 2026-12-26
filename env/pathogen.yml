@@ -8,7 +8,8 @@ dependencies:
   - bcftools
   - fastp
   - nextclade
-  - pangolin
+  # pangolin is not here: the conda build is an old prototype, and version 4 does not run
+  # with the other programs of this image. Nextclade gives the Pango lineage as well.
   - mash
   - mlst
   - ncbi-amrfinderplus

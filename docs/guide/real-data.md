@@ -50,6 +50,7 @@ million reads. The lesson says which part.
 | 16S V4 reads, stool of mice early and late after weaning, and a mock community | 28 | mothur MiSeq SOP | open, see source |
 | SILVA training set for DADA2 | 28 | Zenodo 4587955 | CC BY 4.0 |
 | Mock community of ten microbes in known amounts, Illumina | 29 | ENA ERR2984773 (PRJEB29504) | INSDC open data |
+| Reference genome Wuhan-Hu-1 | 30 | RefSeq NC_045512.2 | public domain (NCBI) |
 | Sequences, crystal structures and predicted models | 4, 34 | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |
 | Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs | 35 | MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath) | see the licence pages of MSigDB and OmniPath |

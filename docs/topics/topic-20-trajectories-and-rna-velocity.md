@@ -1,6 +1,6 @@
 # Topic 20: Trajectories and RNA velocity
 
-**Notebook:** `20` [Python](../../modules/20_trajectories_and_velocity/20_trajectories_and_velocity.ipynb), step 23 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `20` [Python](../../modules/20_trajectories_and_velocity/20_trajectories_and_velocity.ipynb), step 24 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -50,7 +50,7 @@ $$F = (I - Q)^{-1} R \tag{20.5}$$
 
 ![CellRank](../../modules/20_trajectories_and_velocity/figures/Lange2022_fig1.jpg)
 
-**Figure 4. From arrows to fates.** (a) Simulated cells with their velocities. (b) One cell $i$ and its [neighbours](../terms/neighbour-graph.md). The angle between velocity and step becomes a chance (formula 3; the paper uses the correlation). (c) The large table of chances is summarised to a few groups. Groups that are hardly ever left are ends (yellow). (d) Each cell gets its chance to reach end A or end B. (e, f) Genes along the way to each end.
+**Figure 4. From arrows to fates.** (a) Simulated cells with their velocities. (b) One cell $i$ and its neighbours. The angle between velocity and step becomes a chance (formula 3; the paper uses the correlation). (c) The large table of chances is summarised to a few groups. Groups that are hardly ever left are ends (yellow). (d) Each cell gets its chance to reach end A or end B. (e, f) Genes along the way to each end.
 
 **What to take from it:** the arrows of a velocity plot are not the result. They are input for a calculation that can be checked.
 

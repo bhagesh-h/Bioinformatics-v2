@@ -426,12 +426,13 @@ M Binomial calling of minor variants; MinHash $\hat j$ and Mash distance $-\frac
 S Tiled amplicons and iVar|Quick2017 Grubaugh2019
 S Lineages and clades|Rambaut2020 OToole2021 Aksamentov2021
 S Reference and tracking|Wu2020sars Hadfield2018
+S Data with a known answer: synthetic mixtures and patient swabs|Valesano2021
 N Module 39 covers viruses that nobody has named yet, found in metagenomes.
 S Bacteria: typing, resistance, recombination|Jolley2018 Feldgarden2021 Croucher2015
 S Fast distance|Ondov2016
 R! Minor variants above 3% need at least 1,000 virus copies and 400x depth|Grubaugh2019
-F Grubaugh2019:1 OToole2021:2 Feldgarden2021:1 Ondov2016:1
-X One public SARS-CoV-2 amplicon run (still to be chosen, primer scheme must be documented): reads to consensus to lineage.
+F Grubaugh2019:6 OToole2021:2 Valesano2021:2 Feldgarden2021:1 Ondov2016:1
+X Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants, and bacteria: typing, resistance, fast distance.
 @31 Proteomics|r
 Q Which proteins are present, and which change?
 B Digestion, peptides, fragment ions, isotopes, DDA and DIA, shared peptides, ubiquitin and other modifications.

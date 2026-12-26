@@ -1,6 +1,6 @@
 # Topic 25: ATAC-seq
 
-**Notebook:** `25a` [Python](../../modules/25_atacseq/25a_atacseq_from_reads_to_peaks.ipynb), `25b` [Python](../../modules/25_atacseq/25b_footprints.ipynb), `25c` [R](../../modules/25_atacseq/25c_differential_accessibility.Rmd), step 27 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `25a` [Python](../../modules/25_atacseq/25a_atacseq_from_reads_to_peaks.ipynb), `25b` [Python](../../modules/25_atacseq/25b_footprints.ipynb), `25c` [R](../../modules/25_atacseq/25c_differential_accessibility.Rmd), step 28 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -48,7 +48,7 @@ The score is the highest value, after smoothing over 51 bases. **Example** from 
 
 $$b = \log_2 \frac{p(x_0)}{q(x_0)} + \sum_{i} \log_2 \frac{p(x_{i+1} \mid x_i)}{q(x_{i+1} \mid x_i)} \tag{25.4}$$
 
-Pairs of letters are used and not single letters, because [neighbours](../terms/neighbour-graph.md) depend on each other. A score of $b = 1$ means: twice as likely to be cut.
+Pairs of letters are used and not single letters, because neighbours depend on each other. A score of $b = 1$ means: twice as likely to be cut.
 
 **Expected cuts.** Take a window of 101 bases around the place $j$, with $N_j$ cuts in it. If only the taste mattered, the place would get this share of them:
 

@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 664 | |
-| Papers stored as PDF | 559 (504 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 328 | |
-| Figures chosen, licence and image checked | 265 | placing them |
+| Papers found and checked (title, first author, year) | 665 | |
+| Papers stored as PDF | 560 (505 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 329 | |
+| Figures chosen, licence and image checked | 266 | placing them |
 | Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
 | Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 12: assembly, crispr, epigenome, hic, metagenome, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 31 | 18 |
+| Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 32 | 17 |
 
 ## Rules for every module
 
@@ -198,7 +198,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
-| [30 Pathogen genomics](#30-pathogen-genomics) | 11 | 11 | 1 of 1 on disk | pathogen (to build) |
+| [30 Pathogen genomics](#30-pathogen-genomics) | 12 | 12 | 1 of 1 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
 | [33 Cytometry](#33-cytometry) | 17 | 13 | 0 of 1 on disk | r |
@@ -2197,7 +2197,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Data**
 
-- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (527 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
+- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *not fetched*
 
 **To do**
 
@@ -2247,6 +2247,7 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Tiled amplicons and iVar | [Quick2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Quick2017_Multiplex-PCR-method-for-MinION-and-Illumina-sequencing-of-Zika-and-ot.pdf), [Grubaugh2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Grubaugh2019_An-amplicon-based-sequencing-framework-for-accurately-measuring-intrah.pdf) |
 | Lineages and clades | [Rambaut2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Rambaut2020_A-dynamic-nomenclature-proposal-for-SARS-CoV-2-lineages-to-assist-geno.pdf), [OToole2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/OToole2021_Assignment-of-epidemiological-lineages-in-an-emerging-pandemic-using-t.pdf), [Aksamentov2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Aksamentov2021_Nextclade-clade-assignment-mutation-calling-and-quality-control-for-vi.pdf) |
 | Reference and tracking | [Wu2020sars](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Wu2020sars_A-new-coronavirus-associated-with-human-respiratory-disease-in-China.pdf), [Hadfield2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Hadfield2018_Nextstrain-real-time-tracking-of-pathogen-evolution.pdf) |
+| Data with a known answer: synthetic mixtures and patient swabs | [Valesano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Valesano2021_Temporal-dynamics-of-SARS-CoV-2-mutation-accumulation-within-and-acros.pdf) |
 | Bacteria: typing, resistance, recombination | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf), [Feldgarden2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2021_AMRFinderPlus-and-the-Reference-Gene-Catalog-facilitate-examination-of.pdf), [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) |
 | Fast distance | [Ondov2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Ondov2016_Mash-fast-genome-and-metagenome-distance-estimation-using-MinHash.pdf) |
 
@@ -2256,8 +2257,9 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Figures to reuse**
 
-- Grubaugh2019, Figure 1 (CC BY): Measurement intrahost variant frequencies are more accurate at high frequencies and are susceptible to input ...
+- Grubaugh2019, Figure 6 (CC BY): Experimental and computational workflow for measuring intrahost virus diversity using PrimalSeq
 - OToole2021, Figure 2 (CC BY): Workflow describing the process of Pango lineage designation and assignment of lineages to SARS-CoV-2 genome ...
+- Valesano2021, Figure 2 (CC BY): Assessing accuracy of intrahost variant detection by sequencing defined viral mixtures.(A) Schematic of the ...
 - Feldgarden2021, Figure 1 (CC BY): Overview of AMRFinderPlus gene identification method using protein and nucleotide sequences. When ...
 - Ondov2016, Figure 1 (CC BY): Overview of the MinHash bottom sketch strategy for estimating the Jaccard index. First, the sequences of two ...
 
@@ -2271,13 +2273,13 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `pathogen`, module Dockerfile on top
-- [ ] Analysis: One public SARS-CoV-2 amplicon run (still to be chosen, primer scheme must be documented): reads to consensus to lineage.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `pathogen`, module Dockerfile on top
+- [x] Analysis: Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants, and bacteria: typing, resistance, fast distance.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 11 papers of module 30</summary>
+<details><summary>All 12 papers of module 30</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2292,6 +2294,7 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf) | [Open-access bacterial population genomics: BIGSdb software, the PubMLST.org website and their applications](https://doi.org/10.12688/wellcomeopenres.14826.1) | Wellcome open research, 2018 | resource | PDF, CC BY |
 | [Ondov2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Ondov2016_Mash-fast-genome-and-metagenome-distance-estimation-using-MinHash.pdf) | [Mash: fast genome and metagenome distance estimation using MinHash](https://doi.org/10.1186/s13059-016-0997-x) | Genome biology, 2016 | original | PDF, CC BY |
 | [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) | [Rapid phylogenetic analysis of large samples of recombinant bacterial whole genome sequences using Gubbins](https://doi.org/10.1093/nar/gku1196) | Nucleic acids research, 2015 | original | PDF, CC BY |
+| [Valesano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Valesano2021_Temporal-dynamics-of-SARS-CoV-2-mutation-accumulation-within-and-acros.pdf) | [Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts](https://doi.org/10.1371/journal.ppat.1009499) | PLoS pathogens, 2021 | data | PDF, CC BY |
 
 </details>
 

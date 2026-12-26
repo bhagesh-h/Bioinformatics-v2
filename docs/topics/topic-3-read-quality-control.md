@@ -1,6 +1,6 @@
 # Topic 3: Read quality control
 
-**Notebook:** `03` [Python](../../modules/03_read_quality_control/03_read_quality_control.ipynb), step 3 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `03` [Python](../../modules/03_read_quality_control/03_read_quality_control.ipynb), step 3 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

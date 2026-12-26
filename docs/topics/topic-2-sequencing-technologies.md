@@ -1,6 +1,6 @@
 # Topic 2: Sequencing technologies
 
-**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -85,7 +85,7 @@ The lessons download these open data themselves.
 - Simmons SK, et al. (2023). Mostly natural sequencing-by-synthesis for scRNA-seq using Ultima sequencing. *Nature biotechnology* 41:204-211. [doi](https://doi.org/10.1038/s41587-022-01452-6)
 - Skovgaard O, Bak M, Løbner-Olesen A, Tommerup N (2011). Genome-wide detection of chromosomal rearrangements, [indels](../terms/indel.md), and mutations in circular chromosomes by short read sequencing. *Genome research* 21:1388-1393. [doi](https://doi.org/10.1101/gr.117416.110)
 - Smith T, Heger A, Sudbery I (2017). UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy. *Genome research* 27:491-499. [doi](https://doi.org/10.1101/gr.209601.116)
-- Wenger AM, et al. (2019). Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature biotechnology* 37:1155-1162. [doi](https://doi.org/10.1038/s41587-019-0217-9)
+- Wenger AM, et al. (2019). Accurate circular [consensus](../terms/consensus-genome.md) long-read sequencing improves variant detection and assembly of a human genome. *Nature biotechnology* 37:1155-1162. [doi](https://doi.org/10.1038/s41587-019-0217-9)
 
 <!-- BEGIN crossref:nav -->
 ---

@@ -3,13 +3,13 @@
 <!-- BEGIN crossref:facts -->
 | What | Count |
 |---|---|
-| topics with finished lessons | 31 |
-| lessons | 67 |
-| Python lessons (Jupyter) | 43 |
+| topics with finished lessons | 32 |
+| lessons | 68 |
+| Python lessons (Jupyter) | 44 |
 | R lessons (R Markdown) | 24 |
-| numbered equations on the topic pages | 171 |
-| term pages | 142 |
-| papers in the list | 662 |
+| numbered equations on the topic pages | 175 |
+| term pages | 146 |
+| papers in the list | 663 |
 <!-- END crossref:facts -->
 
 | Path | What it is |
@@ -36,7 +36,6 @@ These topics are planned and have no lesson yet. The plan with all papers is in
 | Topic | Title |
 |---|---|
 | 23 | Immune repertoires |
-| 30 | Pathogen genomics |
 | 32 | Metabolomics |
 | 33 | Cytometry |
 | 34 | Protein sequence and structure |

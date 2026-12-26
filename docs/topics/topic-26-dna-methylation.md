@@ -1,6 +1,6 @@
 # Topic 26: DNA methylation
 
-**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), step 28 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), step 29 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -49,7 +49,7 @@ $$\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z
 
 **Figure 2. Smoothing step by step.** (a) Each point is one CpG: position from left to right, methylation from bottom to top. We want the level at the orange circle. Only the blue points nearby are used. A parabola (orange line) is fitted through them, and its height at the circle is the answer. This is repeated at every CpG, and gives the black line. (b) The weights: near points count more, and points with many reads count more. (c) Pink: smoothed from deep data (25 reads). Black: smoothed from a fifth of the reads. The lines are almost the same. (d) Tumour (red) and normal (blue): the black lines come from only 4 reads per CpG, the points from an independent experiment with 35.
 
-**What to take from it:** where many [neighbours](../terms/neighbour-graph.md) tell the same story, few reads per CpG are enough.
+**What to take from it:** where many neighbours tell the same story, few reads per CpG are enough.
 
 *Source: Fig. 3 of Hansen et al. (2012), Genome Biology 13:R83, [10.1186/gb-2012-13-10-r83](https://doi.org/10.1186/gb-2012-13-10-r83). CC BY.*
 

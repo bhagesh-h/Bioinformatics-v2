@@ -1,12 +1,12 @@
 # Topic 27: Hi-C and the 3D genome
 
-**Notebook:** `27a` [Python](../../modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb), `27b` [Python](../../modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb), `27c` [Python](../../modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb), step 29 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `27a` [Python](../../modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb), `27b` [Python](../../modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb), `27c` [Python](../../modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb), step 30 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
 - **27a, [Hi-C](../terms/hi-c.md): from [reads](../terms/read.md) to a [contact map](../terms/contact-map.md).** Which parts of the genome touch each other inside the nucleus? How do millions of short reads become a map of these contacts, and which reads must be thrown away?
 - **27b, Reading a contact map: distance, compartments and domains.** A contact map is full of patterns: a dark diagonal, a chessboard, small squares. What does each pattern mean, and how do we turn it into numbers?
-- **27c, Loops, [CTCF](../terms/ctcf.md), and how the cell makes them.** Some pairs of places meet much more often than their [neighbours](../terms/neighbour-graph.md). How do we find these loops? And which proteins make them?
+- **27c, Loops, [CTCF](../terms/ctcf.md), and how the cell makes them.** Some pairs of places meet much more often than their neighbours. How do we find these loops? And which proteins make them?
 
 ## The biology in one picture
 

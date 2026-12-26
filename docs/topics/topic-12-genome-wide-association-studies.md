@@ -1,6 +1,6 @@
 # Topic 12: Genome-wide association studies
 
-**Notebook:** `12a` [Python](../../modules/12_gwas/12a_quality_control.ipynb), `12b` [Python](../../modules/12_gwas/12b_association.ipynb), `12c` [Python](../../modules/12_gwas/12c_imputation_and_meta_analysis.ipynb), step 12 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `12a` [Python](../../modules/12_gwas/12a_quality_control.ipynb), `12b` [Python](../../modules/12_gwas/12b_association.ipynb), `12c` [Python](../../modules/12_gwas/12c_imputation_and_meta_analysis.ipynb), step 12 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

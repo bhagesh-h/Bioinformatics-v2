@@ -1,6 +1,6 @@
 # Topic 16: Small RNA
 
-**Notebook:** `16a` [Python](../../modules/16_small_rna/16a_from_reads_to_micrornas.ipynb), `16b` [Python](../../modules/16_small_rna/16b_targets_and_seeds.ipynb), `16c` [R](../../modules/16_small_rna/16c_counts_with_a_known_answer.Rmd), step 20 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `16a` [Python](../../modules/16_small_rna/16a_from_reads_to_micrornas.ipynb), `16b` [Python](../../modules/16_small_rna/16b_targets_and_seeds.ipynb), `16c` [R](../../modules/16_small_rna/16c_counts_with_a_known_answer.Rmd), step 21 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -30,7 +30,7 @@ We fill a table from short pieces to long ones. **Example:** GGGAAAACCC gives 3 
 
 Real programs do the same with **energies** instead of pairs. Pairs that lie on top of each other give energy, loops cost energy (Lorenz *et al.*, 2011). The result is the energy in kcal/mol. The lower it is, the more stable is the fold.
 
-**2. Is the fold special?** Every RNA folds somehow. So we shuffle the letters many times and fold again. We keep the number of each pair of [neighbours](../terms/neighbour-graph.md), because the energy depends on neighbours. The p value is the share of the shuffled ones that fold at least as well.
+**2. Is the fold special?** Every RNA folds somehow. So we shuffle the letters many times and fold again. We keep the number of each pair of neighbours, because the energy depends on neighbours. The p value is the share of the shuffled ones that fold at least as well.
 
 **3. The score is a sum of logarithms.** For each observation we ask: how likely is it for a real microRNA, and how likely is it for a random hairpin? The score is the logarithm of this ratio. Independent observations are added.
 

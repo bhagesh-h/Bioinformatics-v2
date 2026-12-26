@@ -1,6 +1,6 @@
 # Topic 11: Population genetics
 
-**Notebook:** `11a` [Python](../../modules/11_population_genetics/11a_diversity_and_the_coalescent.ipynb), `11b` [Python](../../modules/11_population_genetics/11b_structure_and_ancestry.ipynb), step 11 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `11a` [Python](../../modules/11_population_genetics/11a_diversity_and_the_coalescent.ipynb), `11b` [Python](../../modules/11_population_genetics/11b_structure_and_ancestry.ipynb), step 11 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

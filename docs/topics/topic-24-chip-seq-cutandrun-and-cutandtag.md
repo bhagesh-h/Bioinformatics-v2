@@ -1,6 +1,6 @@
 # Topic 24: ChIP-seq, CUT&RUN and CUT&Tag
 
-**Notebook:** `24a` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24a_chipseq_from_reads_to_peaks.ipynb), `24b` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24b_cutandrun.ipynb), `24c` [R](../../modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd), step 26 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `24a` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24a_chipseq_from_reads_to_peaks.ipynb), `24b` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24b_cutandrun.ipynb), `24c` [R](../../modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd), step 27 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -1,6 +1,6 @@
 # Topic 31: Proteomics
 
-**Notebook:** `31a` [R](../../modules/31_proteomics/31a_spectra_to_peptides.Rmd), `31b` [R](../../modules/31_proteomics/31b_peptides_to_proteins.Rmd), `31c` [R](../../modules/31_proteomics/31c_dia.Rmd), step 30 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `31a` [R](../../modules/31_proteomics/31a_spectra_to_peptides.Rmd), `31b` [R](../../modules/31_proteomics/31b_peptides_to_proteins.Rmd), `31c` [R](../../modules/31_proteomics/31c_dia.Rmd), step 31 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

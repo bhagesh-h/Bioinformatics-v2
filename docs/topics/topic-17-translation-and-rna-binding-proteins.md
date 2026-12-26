@@ -1,6 +1,6 @@
 # Topic 17: Translation and RNA-binding proteins
 
-**Notebook:** `17a` [R](../../modules/17_translation_and_rna_binding/17a_ribosome_footprints.Rmd), `17b` [R](../../modules/17_translation_and_rna_binding/17b_translation_efficiency.Rmd), `17c` [R](../../modules/17_translation_and_rna_binding/17c_proteins_on_rna.Rmd), step 21 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `17a` [R](../../modules/17_translation_and_rna_binding/17a_ribosome_footprints.Rmd), `17b` [R](../../modules/17_translation_and_rna_binding/17b_translation_efficiency.Rmd), `17c` [R](../../modules/17_translation_and_rna_binding/17c_proteins_on_rna.Rmd), step 22 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

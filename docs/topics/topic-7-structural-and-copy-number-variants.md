@@ -1,6 +1,6 @@
 # Topic 7: Structural and copy-number variants
 
-**Notebook:** `07a` [Python](../../modules/07_structural_variants/07a_finding_structural_variants.ipynb), `07b` [Python](../../modules/07_structural_variants/07b_comparing_and_interpreting.ipynb), step 7 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `07a` [Python](../../modules/07_structural_variants/07a_finding_structural_variants.ipynb), `07b` [Python](../../modules/07_structural_variants/07b_comparing_and_interpreting.ipynb), step 7 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

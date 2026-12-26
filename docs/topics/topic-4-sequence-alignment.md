@@ -1,6 +1,6 @@
 # Topic 4: Sequence alignment
 
-**Notebook:** `04` [Python](../../modules/04_sequence_alignment/04_sequence_alignment.ipynb), step 4 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `04` [Python](../../modules/04_sequence_alignment/04_sequence_alignment.ipynb), step 4 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

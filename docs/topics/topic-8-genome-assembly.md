@@ -1,6 +1,6 @@
 # Topic 8: Genome assembly
 
-**Notebook:** `08a` [Python](../../modules/08_genome_assembly/08a_why_assembly_is_hard.ipynb), `08b` [Python](../../modules/08_genome_assembly/08b_three_assemblies.ipynb), step 8 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `08a` [Python](../../modules/08_genome_assembly/08a_why_assembly_is_hard.ipynb), `08b` [Python](../../modules/08_genome_assembly/08b_three_assemblies.ipynb), step 8 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

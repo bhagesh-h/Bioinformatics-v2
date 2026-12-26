@@ -48,6 +48,7 @@ something that is known, and names the paper behind each step.
 
 - [Topic 28: Amplicon microbiome (16S)](docs/topics/topic-28-amplicon-microbiome-16s.md)
 - [Topic 29: Shotgun metagenomics](docs/topics/topic-29-shotgun-metagenomics.md)
+- [Topic 30: Pathogen genomics](docs/topics/topic-30-pathogen-genomics.md)
 
 **6. RNA**
 
@@ -133,12 +134,14 @@ something that is known, and names the paper behind each step.
 - [Completeness and contamination](docs/terms/completeness-and-contamination.md)
 - [Compositional data](docs/terms/compositional-data.md)
 - [Confounder](docs/terms/confounder.md)
+- [Consensus genome](docs/terms/consensus-genome.md)
 - [Contact map](docs/terms/contact-map.md)
 - [Contig](docs/terms/contig.md)
 - [Copy number](docs/terms/copy-number.md)
 - [Coverage](docs/terms/coverage.md)
 - [CpG](docs/terms/cpg.md)
 - [Credible set](docs/terms/credible-set.md)
+- [Ct value](docs/terms/ct-value.md)
 - [CTCF](docs/terms/ctcf.md)
 - [CUT&RUN and CUT&Tag](docs/terms/cutandrun-and-cutandtag.md)
 
@@ -257,6 +260,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>P</b></summary>
 
 - [p-value](docs/terms/p-value.md)
+- [Pango lineage](docs/terms/pango-lineage.md)
 - [PCR](docs/terms/pcr.md)
 - [Peak](docs/terms/peak.md)
 - [Peptide](docs/terms/peptide.md)
@@ -266,6 +270,7 @@ something that is known, and names the paper behind each step.
 - [Polygenic score](docs/terms/polygenic-score.md)
 - [Posterior probability](docs/terms/posterior-probability.md)
 - [Precision and recall](docs/terms/precision-and-recall.md)
+- [Primer scheme](docs/terms/primer-scheme.md)
 - [Principal component analysis](docs/terms/principal-component-analysis.md)
 - [Promoter](docs/terms/promoter.md)
 - [Pseudobulk](docs/terms/pseudobulk.md)

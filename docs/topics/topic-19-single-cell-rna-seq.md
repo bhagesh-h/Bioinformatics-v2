@@ -1,6 +1,6 @@
 # Topic 19: Single-cell RNA-seq
 
-**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 22 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 23 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

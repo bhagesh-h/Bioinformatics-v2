@@ -1,6 +1,6 @@
 # Topic 15: Isoforms, splicing and long-read RNA
 
-**Notebook:** `15a` [Python](../../modules/15_isoforms_and_splicing/15a_find_and_count_isoforms.ipynb), `15b` [R](../../modules/15_isoforms_and_splicing/15b_do_the_shares_change.Rmd), step 19 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `15a` [Python](../../modules/15_isoforms_and_splicing/15a_find_and_count_isoforms.ipynb), `15b` [R](../../modules/15_isoforms_and_splicing/15b_do_the_shares_change.Rmd), step 20 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

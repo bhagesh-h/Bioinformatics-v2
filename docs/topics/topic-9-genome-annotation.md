@@ -1,6 +1,6 @@
 # Topic 9: Genome annotation
 
-**Notebook:** `09a` [Python](../../modules/09_genome_annotation/09a_finding_genes_in_bacteria.ipynb), `09b` [Python](../../modules/09_genome_annotation/09b_names_for_genes.ipynb), `09c` [Python](../../modules/09_genome_annotation/09c_genes_with_introns.ipynb), step 9 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `09a` [Python](../../modules/09_genome_annotation/09a_finding_genes_in_bacteria.ipynb), `09b` [Python](../../modules/09_genome_annotation/09b_names_for_genes.ipynb), `09c` [Python](../../modules/09_genome_annotation/09c_genes_with_introns.ipynb), step 9 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -1,6 +1,6 @@
 # Topic 5: Germline small variants
 
-**Notebook:** `05a` [Python](../../modules/05_germline_variants/05a_from_reads_to_calls.ipynb), `05b` [Python](../../modules/05_germline_variants/05b_family_and_meaning.ipynb), step 5 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `05a` [Python](../../modules/05_germline_variants/05a_from_reads_to_calls.ipynb), `05b` [Python](../../modules/05_germline_variants/05b_family_and_meaning.ipynb), step 5 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -168,7 +168,7 @@ The lessons download these open data themselves.
 - Olson ND, et al. (2022). PrecisionFDA Truth Challenge V2: Calling variants from short and [long reads](../terms/long-reads.md) in difficult-to-map regions. *Cell genomics* 2:S2666-979X(22)00058-1. [doi](https://doi.org/10.1016/j.xgen.2022.100129)
 - Poplin R, et al. (2017). Scaling accurate genetic variant discovery to tens of thousands of samples. *bioRxiv*. [doi](https://doi.org/10.1101/201178)
 - Poplin R, et al. (2018). A universal SNP and small-indel variant caller using deep neural networks. *Nature biotechnology* 36:983-987. [doi](https://doi.org/10.1038/nbt.4235)
-- Richards S, et al. (2015). Standards and guidelines for the interpretation of sequence variants: a joint consensus recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology. *Genetics in medicine : official journal of the American College of Medical Genetics* 17:405-424. [doi](https://doi.org/10.1038/gim.2015.30)
+- Richards S, et al. (2015). Standards and guidelines for the interpretation of sequence variants: a joint [consensus](../terms/consensus-genome.md) recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology. *Genetics in medicine : official journal of the American College of Medical Genetics* 17:405-424. [doi](https://doi.org/10.1038/gim.2015.30)
 - Van der Auwera GA, et al. (2013). From FastQ data to high confidence variant calls: the Genome Analysis Toolkit best practices pipeline. *Current protocols in bioinformatics* 43:11.10.1-11.10.33. [doi](https://doi.org/10.1002/0471250953.bi1110s43)
 - Wagner J, et al. (2022). Benchmarking challenging small variants with linked and long reads. *Cell genomics* 2. [doi](https://doi.org/10.1016/j.xgen.2022.100128)
 - Zook JM, et al. (2019). An open resource for accurately benchmarking small variant and reference calls. *Nature biotechnology* 37:561-566. [doi](https://doi.org/10.1038/s41587-019-0074-6)

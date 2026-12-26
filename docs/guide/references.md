@@ -514,6 +514,19 @@ belongs to, is in [todo.md](../../todo.md).
 - Wood DE, Lu J, Langmead B (2019). Improved metagenomic analysis with Kraken 2. *Genome biology* 20:257. [doi](https://doi.org/10.1186/s13059-019-1891-0)
 - Wood DE, Salzberg SL (2014). Kraken: ultrafast metagenomic sequence classification using exact alignments. *Genome biology* 15:R46. [doi](https://doi.org/10.1186/gb-2014-15-3-r46)
 
+## [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md)
+
+- Aksamentov I, Roemer C, Hodcroft E, Neher R (2021). Nextclade: clade assignment, mutation calling and quality control for viral genomes. *Journal of Open Source Software* 6:3773. [doi](https://doi.org/10.21105/joss.03773)
+- Grubaugh ND, et al. (2019). An amplicon-based sequencing framework for accurately measuring intrahost virus diversity using PrimalSeq and iVar. *Genome biology* 20:8. [doi](https://doi.org/10.1186/s13059-018-1618-7)
+- Hadfield J, et al. (2018). Nextstrain: real-time tracking of pathogen evolution. *Bioinformatics (Oxford, England)* 34:4121-4123. [doi](https://doi.org/10.1093/bioinformatics/bty407)
+- Li H, Durbin R (2009). Fast and accurate short read alignment with Burrows-Wheeler transform. *Bioinformatics (Oxford, England)* 25:1754-1760. [doi](https://doi.org/10.1093/bioinformatics/btp324)
+- Li H, et al. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics (Oxford, England)* 25:2078-2079. [doi](https://doi.org/10.1093/bioinformatics/btp352)
+- O'Toole Á, et al. (2021). Assignment of epidemiological lineages in an emerging pandemic using the pangolin tool. *Virus evolution* 7:veab064. [doi](https://doi.org/10.1093/ve/veab064)
+- Quick J, et al. (2017). Multiplex PCR method for MinION and Illumina sequencing of Zika and other virus genomes directly from clinical samples. *Nature protocols* 12:1261-1276. [doi](https://doi.org/10.1038/nprot.2017.066)
+- Rambaut A, et al. (2020). A dynamic nomenclature proposal for SARS-CoV-2 lineages to assist genomic epidemiology. *Nature microbiology* 5:1403-1407. [doi](https://doi.org/10.1038/s41564-020-0770-5)
+- Valesano AL, et al. (2021). Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts. *PLoS pathogens* 17:e1009499. [doi](https://doi.org/10.1371/journal.ppat.1009499)
+- Wu F, et al. (2020). A new coronavirus associated with human respiratory disease in China. *Nature* 579:265-269. [doi](https://doi.org/10.1038/s41586-020-2008-3)
+
 ## [Topic 31: Proteomics](../topics/topic-31-proteomics.md)
 
 - Cox J, et al. (2014). Accurate proteome-wide label-free quantification by delayed normalization and maximal peptide ratio extraction, termed MaxLFQ. *Molecular & cellular proteomics : MCP* 13:2513-2526. [doi](https://doi.org/10.1074/mcp.m113.031591)

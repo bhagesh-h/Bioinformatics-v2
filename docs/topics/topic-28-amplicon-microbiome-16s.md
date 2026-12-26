@@ -1,6 +1,6 @@
 # Topic 28: Amplicon microbiome (16S)
 
-**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -128,7 +128,7 @@ If the falling line fits better, $F$ is small. The p-value comes from the F dist
 
 † We could not open this paper.
 
-**Why these methods?** Nearing *et al.* (2022) compared 14 methods on 38 data sets. The methods found very different numbers of bacteria. ALDEx2 and ANCOM-II agreed best with the consensus of all methods, and the authors advise to use several methods. ANCOM-BC is a later method of the ANCOM family (Lin and Peddada, 2020).
+**Why these methods?** Nearing *et al.* (2022) compared 14 methods on 38 data sets. The methods found very different numbers of bacteria. ALDEx2 and ANCOM-II agreed best with the [consensus](../terms/consensus-genome.md) of all methods, and the authors advise to use several methods. ANCOM-BC is a later method of the ANCOM family (Lin and Peddada, 2020).
 
 ### 28c: Is it in the sample or in the kit? Finding contamination
 

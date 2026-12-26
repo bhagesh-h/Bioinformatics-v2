@@ -1,6 +1,6 @@
 # Topic 22: Spatial transcriptomics
 
-**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 25 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 32 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -21,7 +21,7 @@
 
 ### 22a: Spatial transcriptomics: genes and regions in a tissue
 
-**1. [Moran](../terms/moran-s-i.md)'s I.** Do [neighbours](../terms/neighbour-graph.md) have similar values? With value $x_i$ in spot $i$, mean $\bar x$, and $w_{ij} = 1$ if $i$ and $j$ are neighbours (else 0):
+**1. [Moran](../terms/moran-s-i.md)'s I.** Do neighbours have similar values? With value $x_i$ in spot $i$, mean $\bar x$, and $w_{ij} = 1$ if $i$ and $j$ are neighbours (else 0):
 
 $$I = \frac{n}{\sum_{ij} w_{ij}} \cdot \frac{\sum_{ij} w_{ij}\,(x_i - \bar x)(x_j - \bar x)}{\sum_i (x_i - \bar x)^2} \tag{22.1}$$
 
