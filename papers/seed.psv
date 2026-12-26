@@ -690,3 +690,4 @@ Zhang2019clock|26|original|2019|Improved precision of epigenetic clock estimates
 Sugden2020|26|benchmark|2020|Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement
 Wang2021sex|26|original|2021|DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy
 Lussier2024|26|benchmark|2024|Technical variability across the 450K, EPICv1, and EPICv2 DNA methylation arrays: lessons learned for clinical and longitudinal studies
+Feldgarden2019|30|benchmark|2019|Validating the AMRFinder Tool and Resistance Gene Database by Using Antimicrobial Resistance Genotype-Phenotype Correlations in a Collection of Isolates

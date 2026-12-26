@@ -449,6 +449,7 @@ S Reference and tracking|Wu2020sars Hadfield2018
 S Data with a known answer: synthetic mixtures and patient swabs|Valesano2021
 N Module 39 covers viruses that nobody has named yet, found in metagenomes.
 S Bacteria: typing, resistance, recombination|Jolley2018 Feldgarden2021 Croucher2015
+S How well resistance genes predict the laboratory result|Feldgarden2019
 S Fast distance|Ondov2016
 R! Minor variants above 3% need at least 1,000 virus copies and 400x depth|Grubaugh2019
 F Grubaugh2019:6 OToole2021:2 Valesano2021:2 Feldgarden2021:1 Ondov2016:1
