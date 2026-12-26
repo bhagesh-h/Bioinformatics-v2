@@ -63,7 +63,7 @@ o=[]; w=o.append
 nr=sum(1 for m in mods for r in m['R'] if r[0]); nq=sum(1 for m in mods for r in m['R'] if not r[0]); nf=sum(len(m['figs']) for m in mods)
 w(f'''# TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(sorted(done))}.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **{len(done)} of {len(mods)} modules written: {', '.join(sorted(done))}.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 

@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -38,7 +38,7 @@ State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 | Papers whose figures may be reused | 350 | |
 | Figures chosen, licence and image checked | 273 | placing them |
 | Rules read in the paper itself | 44 | 18 marked "to check", and every number written later |
-| Data sets chosen | 86 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Data sets chosen | 91 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 32 | 17 |
 
@@ -195,7 +195,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [23 Immune repertoires](#23-immune-repertoires) | 10 | 6 | 1 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
-| [26 DNA methylation](#26-dna-methylation) | 43 | 39 | 1 of 8 on disk | r |
+| [26 DNA methylation](#26-dna-methylation) | 43 | 39 | 0 of 13 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
@@ -1988,7 +1988,12 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - `dna_methylation/Hansen2011_colon-cancer-WGBS_bsseqData`: Bisulfite sequencing of colon tumours and normal tissue, chr21 and chr22. Source: Bioconductor bsseqData. *not fetched*
 - `dna_methylation/Salas2018_blood-cells-mixtures_GSE110554`: EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares. Source: GEO GSE110554. *not fetched*
 - `dna_methylation/Koestler2016_blood-mixtures_GSE77797`: 450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells. Source: GEO GSE77797. *not fetched*
-- `dna_methylation/Horvath2013_clock`: 353 CpGs and weights of the epigenetic clock. Source: Additional file 3 of the paper. *on disk (0.1 MB)*
+- `dna_methylation/Horvath2013_clock`: 353 CpGs and weights of the epigenetic clock. Source: Additional file 3 of the paper. *not fetched*
+- `dna_methylation/Hannum2013_clock`: 71 CpGs and weights of the blood clock. Source: Supplementary table mmc2 of the paper. *not fetched*
+- `dna_methylation/Levine2018_phenoage_clock`: 513 CpGs and weights of DNAm PhenoAge. Source: Supplement SD2 of the paper. *not fetched*
+- `dna_methylation/Johansson2013_blood-ageing-450k_GSE87571`: 450k arrays of whole blood of 122 people aged 14 to 91. Source: GEO GSE87571. *not fetched*
+- `dna_methylation/Pidsley2016_same-DNA-two-arrays_GSE86833`: The same 15 DNA samples on the 450k and on the EPIC array, two of them in duplicate. Source: GEO GSE86833 and GSE86831. *not fetched*
+- `dna_methylation/Pidsley2016_probe-lists`: Probes that bind in more than one place, and probes over a genetic variant. Source: Additional files 1, 4 and 5 of the paper. *not fetched*
 - `reference/GRCh37`: CpG islands and RefSeq genes of hg19. Source: UCSC hg19. *not fetched*
 
 **Notes**

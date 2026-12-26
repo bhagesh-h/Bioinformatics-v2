@@ -73,6 +73,11 @@ dna_methylation/Hansen2011_colon-cancer-WGBS_bsseqData	26	Hansen2011	Bioconducto
 dna_methylation/Salas2018_blood-cells-mixtures_GSE110554	26	Salas2018	GEO GSE110554	open (GEO)	EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares
 dna_methylation/Koestler2016_blood-mixtures_GSE77797	26	Koestler2016	GEO GSE77797	open (GEO)	450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells
 dna_methylation/Horvath2013_clock	26	Horvath2013	Additional file 3 of the paper	CC BY	353 CpGs and weights of the epigenetic clock
+dna_methylation/Hannum2013_clock	26	Hannum2013	Supplementary table mmc2 of the paper	see source	71 CpGs and weights of the blood clock
+dna_methylation/Levine2018_phenoage_clock	26	Levine2018	Supplement SD2 of the paper	CC BY	513 CpGs and weights of DNAm PhenoAge
+dna_methylation/Johansson2013_blood-ageing-450k_GSE87571	26	Johansson2013	GEO GSE87571	open (GEO)	450k arrays of whole blood of 122 people aged 14 to 91
+dna_methylation/Pidsley2016_same-DNA-two-arrays_GSE86833	26	Pidsley2016	GEO GSE86833 and GSE86831	open (GEO)	The same 15 DNA samples on the 450k and on the EPIC array, two of them in duplicate
+dna_methylation/Pidsley2016_probe-lists	26	Pidsley2016	Additional files 1, 4 and 5 of the paper	CC BY	Probes that bind in more than one place, and probes over a genetic variant
 reference/GRCh37	26		UCSC hg19	open (UCSC)	CpG islands and RefSeq genes of hg19
 hic/Belton2015_yeast-mating-types_GSE73890	27	Belton2015	GSE73890, SRR2601842 and SRR2601851	open, see source	Hi-C reads of baker's yeast, mating types alpha (one run) and a (first 1.84 million pairs)
 hic/Hsieh2022_mESC-degrons_osf	27	Hsieh2022	OSF u75pd, 5xaut, xwy9j	open, see source	Micro-C maps of mouse stem cells: untreated, without RAD21, without CTCF

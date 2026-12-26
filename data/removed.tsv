@@ -59,3 +59,11 @@ pathogen/SARS-CoV-2_reference_NC_045512.2	31009	30
 pathogen/ARTIC-nCoV-2019-V3_primer-scheme	40676	30
 pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212	1159546144	30
 pathogen/MRSN-Klebsiella_PRJNA717739	321774162	30
+dna_methylation/Salas2018_blood-cells-mixtures_GSE110554	218262876	26
+dna_methylation/Koestler2016_blood-mixtures_GSE77797	46685805	26
+dna_methylation/Horvath2013_clock	134430	26
+dna_methylation/Hannum2013_clock	18149	26
+dna_methylation/Levine2018_phenoage_clock	34587	26
+dna_methylation/Johansson2013_blood-ageing-450k_GSE87571	1061467969	26
+dna_methylation/Pidsley2016_same-DNA-two-arrays_GSE86833	349313752	26
+dna_methylation/Pidsley2016_probe-lists	2440457	26
