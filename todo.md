@@ -217,7 +217,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging (to build) |
 | [46 CRISPR editing outcomes](#46-crispr-editing-outcomes) | 14 | 14 | 0 of 1 on disk | editing (to build) |
 | [47 Integrative epigenomics](#47-integrative-epigenomics) | 9 | 9 | 2 of 4 on disk | chromatin (to build) |
-| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 2 of 3 on disk | r |
+| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 1 of 3 on disk | r |
 | [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 11 | 10 | 1 of 1 on disk | nanopore (to build) |
 
 ### 01 Reproducible workflows
@@ -3513,7 +3513,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 - `proteomics/Filbin2021_COVID-plasma-Olink-SomaScan_mendeley-nf853r8xsj`: Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan. Source: Mendeley Data nf853r8xsj. *not fetched*
 - `Olink/Kirsher2025_explore3072-platform-comparison_pride-PAD000022`: Plasma of 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, on Olink Explore 3072: 88 samples of people, 6 control samples, 2,943 assays. Source: PRIDE PAD000022. *on disk (30.7 MB)*
-- `proteomics/Goeminne2025_plasma-aging-models`: The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data. Source: github ludgergoeminne/organAging 5147b03. *on disk (0.5 MB)*
+- `proteomics/Goeminne2025_plasma-aging-models`: The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data. Source: github ludgergoeminne/organAging 5147b03. *not fetched*
 
 **Notes**
 
