@@ -1172,7 +1172,7 @@ share of the variant RNA
 <p><strong>3. How deep for 1 %?</strong> Use <code>binom</code> to find the chance to see a variant of 1 % with at least 10 reads, for 1,000 and for 4,000 reads.</p>
 <p><em>Solution:</em> <code>1 - binom.cdf(9, 1000, 0.01)</code> gives 54 %, and <code>1 - binom.cdf(9, 4000, 0.01)</code> gives almost 100 %. With 1,000 reads we expect exactly 10, so we miss the variant almost half of the time.</p>
 <p><strong>4. Is a false positive always false?</strong> Which facts speak for a true variant at place 3,350, and what would you do to be sure?</p>
-<p><em>Solution:</em> it is in 30 of 32 samples, on both strands (50 % of its reads are reverse), and the median frequency is 3.5 to 4.8 % for all four amounts of RNA. To be sure, sequence the bought RNA with another method, without these primers.</p>
+<p><em>Solution:</em> it is in 30 of 32 samples, and it is on both strands: 50 % of its reads are reverse. The median frequency is similar for all four amounts of RNA, 3.5 to 4.8 %. To be sure, sequence the bought RNA with another method, without these primers.</p>
 <h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><table>
 <thead>
 <tr>

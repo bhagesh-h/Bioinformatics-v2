@@ -23,7 +23,7 @@
 
 ### 26a: DNA methylation: from bisulfite reads to methylation calls
 
-**What three letters cost.** How often do we find a random piece of $k$ letters by chance? If all letters are equally frequent, there are $4^k$ different pieces, but only $3^k$ with three letters. The human genome has about 6.2 billion places on [both strands](../terms/strand-bias.md). For $k = 20$:
+**What three letters cost.** How often do we find a random piece of $k$ letters by chance? If all letters are equally frequent, there are $4^k$ different pieces, but only $3^k$ with three letters. The human genome has about 6.2 billion places on both strands. For $k = 20$:
 
 $$\frac{6.2 \cdot 10^9}{4^{20}} = 0.006 \qquad\qquad \frac{6.2 \cdot 10^9}{3^{20}} = 1.8 \tag{26.1}$$
 

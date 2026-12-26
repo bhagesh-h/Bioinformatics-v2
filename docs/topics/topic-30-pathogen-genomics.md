@@ -61,7 +61,7 @@ $$P(0) = e^{-\lambda}. \tag{30.6}$$
 
 **Example:** take one microlitre with 100 virus copies and a variant of 2 %. We expect $\lambda = 2$ molecules. The chance to have none is $e^{-2} = 13.5\,\%$. The chance to have five or more, so that the variant looks more than twice as common, is 5.3 %. With 1,000 copies $\lambda$ is 20, and both cases almost never happen.
 
-**3. Do [both strands](../terms/strand-bias.md) agree?** A true variant should appear on reads of both strands. We write the reads as a table with two rows (variant, reference) and two columns (forward, reverse). [Fisher's exact test](../terms/hypergeometric-test.md) gives the chance to see such a table, or a more uneven one, if the strand does not matter.
+**3. Do both strands agree?** A true variant should appear on reads of both strands. We write the reads as a table with two rows (variant, reference) and two columns (forward, reverse). [Fisher's exact test](../terms/hypergeometric-test.md) gives the chance to see such a table, or a more uneven one, if the strand does not matter.
 
 **Example:** the reference has 480 forward and 500 reverse reads. A variant with 11 forward and 9 reverse reads gives $p = 0.66$, so there is no sign of a problem. A variant with 20 forward and 0 reverse reads gives $p = 1.6 \cdot 10^{-6}$, and we remove it.
 
