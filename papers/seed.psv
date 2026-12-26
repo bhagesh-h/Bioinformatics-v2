@@ -681,3 +681,12 @@ Oh2023organ|48|original|2023|Organ aging signatures in the plasma proteome track
 Lehallier2019|48|original|2019|Undulating changes in human plasma proteome profiles across the lifespan
 Kirsher2025|48|data|2025|Current landscape of plasma proteomics from technical innovations to biological insights and biomarker discovery
 Gaitanaru2025|49|original|2025|Exploring Epigenetic Ageing Using Direct Methylome Sequencing
+Zhou2017probes|26|original|2017|Comprehensive characterization, annotation and innovative use of Infinium DNA methylation BeadChip probes
+Chen2013probes|26|original|2013|Discovery of cross-reactive probes and polymorphic CpGs in the Illumina Infinium HumanMethylation450 microarray
+Heiss2018|26|original|2018|Identifying mislabeled and contaminated DNA methylation microarray data: an extended quality control toolset with examples from GEO
+McEwen2018|26|benchmark|2018|Systematic evaluation of DNA methylation age estimation with common preprocessing methods and the Infinium MethylationEPIC BeadChip array
+Friedman2010|26|original|2010|Regularization Paths for Generalized Linear Models via Coordinate Descent
+Zhang2019clock|26|original|2019|Improved precision of epigenetic clock estimates across tissues and its implication for biological ageing
+Sugden2020|26|benchmark|2020|Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement
+Wang2021sex|26|original|2021|DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy
+Lussier2024|26|benchmark|2024|Technical variability across the 450K, EPICv1, and EPICv2 DNA methylation arrays: lessons learned for clinical and longitudinal studies

@@ -375,8 +375,21 @@ S Aging clocks, second kind: trained on health and death|Levine2018 Lu2019grimag
 S Aging clocks, third kind: the speed of aging|Belsky2022
 S Aging clocks: noise between repeats, and what to be careful with|HigginsChen2022 Bell2019
 S Aging clocks from open chromatin and histone marks|Morandini2024 deLimaCamillo2025
-N Lesson 26e, "Aging clocks compared", is open: Horvath, Hannum, skin and blood, PhenoAge and DunedinPACE on the same blood samples of people with known age; the same samples measured twice; what cell composition does. GrimAge is explained, and calculated only if its weights are public.
+S Which probes to drop, and why: SNPs, cross-reactive probes, sex chromosomes|Chen2013probes Zhou2017probes Pidsley2016
+S Quality control before a clock: sex check, identity, contamination|Heiss2018 Wang2021sex
+S How a clock is fitted: penalised regression, training size, data leakage|Friedman2010 Zhang2019clock Kapoor2023
+S Array generations and missing clock CpGs|McEwen2018 Lussier2024
+N Lesson 26e, "Aging clocks compared", is open. Plan of the lesson:
+N 26e (a) Coverage: for each clock, how many of its CpGs the array carries, and how many survive our own filters. Horvath 2013 needs 353, and 19 of them are missing from the EPIC array (McEwen 2018); Hannum needs 71, PhenoAge 513, DunedinPACE 173.
+N 26e (b) Why probes are dropped, one reason at a time, each shown on our own data: a SNP under the measured C or the extension base, which makes the probe read a genotype and not methylation (Zhou 2017, Chen 2013); probes that bind in several places; probes on chrX and chrY, where methylation follows X inactivation and the sex of the person, so that a mixed group would get a sex signal instead of an age signal (Chen 2013, Wang 2021); probes that fail the detection p-value. 26c already drops SNP probes with dropLociWithSnps: 26e says what each filter costs the clocks.
+N 26e (c) Quality control before any clock: detection p-value per sample, the sex predicted from methylation against the reported sex, repeated samples that should agree (Heiss 2018, Wang 2021).
+N 26e (d) What to do with a clock CpG that is missing or dropped: leave it out, or fill it with the training median. Measure both on the same samples, as 26d already does for 19 CpGs.
+N 26e (e) Compare the clocks on the same people: age against prediction, the error, and the correlation of the clocks with each other. Then the same samples measured twice, which shows the noise (Higgins-Chen 2022, Sugden 2020).
+N 26e (f) How a clock is built: elastic net with glmnet on our own data (Friedman 2010), and why a clock trained and tested on the same samples looks perfect (Kapoor 2023). GrimAge is explained, and calculated only if its weights are public.
 R! Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample|HigginsChen2022
+R? Drop probes with a SNP in the measured C or the extension base, probes that bind in several places, and, in a mixed group, the sex chromosomes|Zhou2017probes
+R? 19 of the 353 CpGs of the Horvath clock are not on the EPIC array, so say which array and which filling method was used|McEwen2018
+R? Check the sex predicted from methylation against the reported sex before any clock|Heiss2018
 R! Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants|Pidsley2016
 F Krueger2011:1 Vaisvila2021:2 Court2014:3 Hansen2012:1 Hansen2012:2 Hansen2012:3 Maksimovic2016:1 Du2010:1 Jaffe2014:1 Houseman2012:3 Horvath2013:2
 X Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
@@ -682,6 +695,7 @@ S Example data|Filbin2021
 S Aging clocks from plasma proteins|Argentieri2024 Kuo2024 Lehallier2019
 S Aging clocks for single organs|Oh2023organ Goeminne2025
 S Data with a young and an old group|Kirsher2025
+N Lesson 48c also covers, with the same steps as 26e: how many proteins of a published clock our panel carries (coverage), what to do with the missing ones, which samples fail quality control, and how two clocks compare on the same people.
 N Lesson 48c, "Aging clocks from plasma proteins", is open. The published weights of the Olink organ clocks (Goeminne 2025, free for non-commercial use, so the lesson downloads them and we do not copy them) on two data sets: Kirsher 2025 (Explore 3072, 40 people of 55 to 65 years and 38 of 18 to 22), and the age groups of Filbin 2021, where the authors of the clocks published their own values to compare with. Still to find: which sample of Kirsher 2025 is young and which is old. The public sample sheets give no age. If it stays unknown, the test is whether the clock alone splits the people into two groups.
 R! NPX is a relative value on a log2 scale: compare one protein between samples, never two proteins with each other|Wik2021
 R! Olink and SomaScan agree only partly (median Spearman correlation 0.33 for 1,848 matched assays), so confirm a finding with a second method|Eldjarn2023
@@ -702,7 +716,7 @@ S Open chromatin and methylation on one molecule|Lee2020nano Shipony2020 Stergac
 S Where a protein sits, on long molecules|Altemose2022
 S Regions that short reads cannot reach|Gershman2022
 S An aging clock from nanopore methylation|Gaitanaru2025
-N One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered, and how far a low depth moves the result.
+N One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered at which depth, how a methylation share from a few reads differs from an array beta value, and how far a low depth moves the age.
 R! The pore chemistry and the version of the basecalling model change the methylation calls; state both|Sigurpalsdottir2024
 R! When an enzyme writes the mark, sequence a control with a general antibody and one without treatment|Altemose2022
 R? About 12 reads per site and sample are advised, 20 or more are better|Sigurpalsdottir2024

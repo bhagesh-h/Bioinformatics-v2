@@ -9,7 +9,7 @@
 | R lessons (R Markdown) | 24 |
 | numbered equations on the topic pages | 177 |
 | term pages | 148 |
-| papers in the list | 679 |
+| papers in the list | 687 |
 <!-- END crossref:facts -->
 
 | Path | What it is |
