@@ -370,6 +370,13 @@ S Sorted T cells (data)|Zhang2013
 S Cell mixture|Houseman2012 Koestler2016 Jaffe2014 Teschendorff2017 Salas2018 Salas2022
 S Large cohorts|Min2018
 S Clocks|Horvath2013 Heyn2012
+S Aging clocks, first kind: trained on age|Hannum2013 Horvath2018skin
+S Aging clocks, second kind: trained on health and death|Levine2018 Lu2019grimage
+S Aging clocks, third kind: the speed of aging|Belsky2022
+S Aging clocks: noise between repeats, and what to be careful with|HigginsChen2022 Bell2019
+S Aging clocks from open chromatin and histone marks|Morandini2024 deLimaCamillo2025
+N Lesson 26e, "Aging clocks compared", is open: Horvath, Hannum, skin and blood, PhenoAge and DunedinPACE on the same blood samples of people with known age; the same samples measured twice; what cell composition does. GrimAge is explained, and calculated only if its weights are public.
+R! Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample|HigginsChen2022
 R! Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants|Pidsley2016
 F Krueger2011:1 Vaisvila2021:2 Court2014:3 Hansen2012:1 Hansen2012:2 Hansen2012:3 Maksimovic2016:1 Du2010:1 Jaffe2014:1 Houseman2012:3 Horvath2013:2
 X Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
@@ -672,6 +679,10 @@ S Read-out by sequencing, NPX and normalisation|Wik2021
 S Large studies: quality control, doubles, protein QTL|Sun2023
 S Compare platforms|Eldjarn2023 Gold2010
 S Example data|Filbin2021
+S Aging clocks from plasma proteins|Argentieri2024 Kuo2024 Lehallier2019
+S Aging clocks for single organs|Oh2023organ Goeminne2025
+S Data with a young and an old group|Kirsher2025
+N Lesson 48c, "Aging clocks from plasma proteins", is open. The published weights of the Olink organ clocks (Goeminne 2025, free for non-commercial use, so the lesson downloads them and we do not copy them) on two data sets: Kirsher 2025 (Explore 3072, 40 people of 55 to 65 years and 38 of 18 to 22), and the age groups of Filbin 2021, where the authors of the clocks published their own values to compare with. Still to find: which sample of Kirsher 2025 is young and which is old. The public sample sheets give no age. If it stays unknown, the test is whether the clock alone splits the people into two groups.
 R! NPX is a relative value on a log2 scale: compare one protein between samples, never two proteins with each other|Wik2021
 R! Olink and SomaScan agree only partly (median Spearman correlation 0.33 for 1,848 matched assays), so confirm a finding with a second method|Eldjarn2023
 R? Spread cases and controls over all plates, and measure the same bridge samples again in each new run|Wik2021
@@ -690,6 +701,8 @@ S Look at single molecules|Cheetham2022
 S Open chromatin and methylation on one molecule|Lee2020nano Shipony2020 Stergachis2020
 S Where a protein sits, on long molecules|Altemose2022
 S Regions that short reads cannot reach|Gershman2022
+S An aging clock from nanopore methylation|Gaitanaru2025
+N One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered, and how far a low depth moves the result.
 R! The pore chemistry and the version of the basecalling model change the methylation calls; state both|Sigurpalsdottir2024
 R! When an enzyme writes the mark, sequence a control with a general antibody and one without treatment|Altemose2022
 R? About 12 reads per site and sample are advised, 20 or more are better|Sigurpalsdottir2024

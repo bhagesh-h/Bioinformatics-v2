@@ -180,6 +180,7 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 - [ ] **Next, proteomics first (decided 25 December 2026, right after 13, 11 and 10):** 31, 48
 - [ ] **Wave 4, regulation:** 24, 25, 26, 27, 16, 17
 - [ ] **Wave 5, genomes and microbes:** 08, 09, 10, 28, 29, 30
+- [ ] **Aging clocks (added 26 December 2026), right after module 30:** lesson 26e (DNA methylation), lesson 48c (Olink), and one step in module 49 (nanopore)
 - [ ] **Wave 6, small molecules, cells, protein structure, screens:** 32, 33, 34, 23, 37
 - [ ] **Wave 7, joining everything:** 36, 38
 - [ ] **Wave 8, platforms, imaging, editing:** 39, 40, 49, 41, 42, 43, 44, 45, 46, 47

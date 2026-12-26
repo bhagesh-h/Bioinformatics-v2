@@ -33,11 +33,11 @@ State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 665 | |
-| Papers stored as PDF | 560 (505 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 329 | |
+| Papers found and checked (title, first author, year) | 681 | |
+| Papers stored as PDF | 576 (520 original or open copies, 56 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 340 | |
 | Figures chosen, licence and image checked | 266 | placing them |
-| Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
+| Rules read in the paper itself | 37 | 18 marked "to check", and every number written later |
 | Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
 | Modules written | 32 | 17 |
@@ -117,6 +117,7 @@ State of 2026-12-24. **32 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [ ] **Next, proteomics first (decided 25 December 2026, right after 13, 11 and 10):** 31, 48
 - [ ] **Wave 4, regulation:** 24, 25, 26, 27, 16, 17
 - [ ] **Wave 5, genomes and microbes:** 08, 09, 10, 28, 29, 30
+- [ ] **Aging clocks (added 26 December 2026), right after module 30:** lesson 26e (DNA methylation), lesson 48c (Olink), and one step in module 49 (nanopore)
 - [ ] **Wave 6, small molecules, cells, protein structure, screens:** 32, 33, 34, 23, 37
 - [ ] **Wave 7, joining everything:** 36, 38
 - [ ] **Wave 8, platforms, imaging, editing:** 39, 40, 49, 41, 42, 43, 44, 45, 46, 47
@@ -194,7 +195,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [23 Immune repertoires](#23-immune-repertoires) | 10 | 6 | 1 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
-| [26 DNA methylation](#26-dna-methylation) | 24 | 20 | 0 of 8 on disk | r |
+| [26 DNA methylation](#26-dna-methylation) | 33 | 29 | 0 of 8 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
@@ -216,8 +217,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging (to build) |
 | [46 CRISPR editing outcomes](#46-crispr-editing-outcomes) | 14 | 14 | 0 of 1 on disk | editing (to build) |
 | [47 Integrative epigenomics](#47-integrative-epigenomics) | 9 | 9 | 2 of 4 on disk | chromatin (to build) |
-| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 7 | 7 | 0 of 1 on disk | r |
-| [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 10 | 9 | 1 of 1 on disk | nanopore (to build) |
+| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 0 of 1 on disk | r |
+| [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 11 | 10 | 1 of 1 on disk | nanopore (to build) |
 
 ### 01 Reproducible workflows
 
@@ -1940,9 +1941,15 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | Cell mixture | [Houseman2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Houseman2012_DNA-methylation-arrays-as-surrogate-measures-of-cell-mixture-distribut.pdf), [Koestler2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Koestler2016_Improving-cell-mixture-deconvolution-by-identifying-optimal-DNA-methyl.pdf), [Jaffe2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Jaffe2014_Accounting-for-cellular-heterogeneity-is-critical-in-epigenome-wide-as.pdf), [Teschendorff2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Teschendorff2017_A-comparison-of-reference-based-algorithms-for-correcting-cell-type-he.pdf), [Salas2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Salas2018_An-optimized-library-for-reference-based-deconvolution-of-whole-blood.pdf), [Salas2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Salas2022_Enhanced-cell-deconvolution-of-peripheral-blood-using-DNA-methylation.pdf) |
 | Large cohorts | [Min2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Min2018_Meffil-efficient-normalization-and-analysis-of-very-large-DNA-methylat.pdf) |
 | Clocks | [Horvath2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2013_DNA-methylation-age-of-human-tissues-and-cell-types.pdf), [Heyn2012](https://doi.org/10.1073/pnas.1120658109)\* |
+| Aging clocks, first kind: trained on age | [Hannum2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Hannum2013_Genome-wide-methylation-profiles-reveal-quantitative-views-of-human-ag_from-PMC-XML.pdf), [Horvath2018skin](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2018skin_Epigenetic-clock-for-skin-and-blood-cells-applied-to-Hutchinson-Gilfor.pdf) |
+| Aging clocks, second kind: trained on health and death | [Levine2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Levine2018_An-epigenetic-biomarker-of-aging-for-lifespan-and-healthspan.pdf), [Lu2019grimage](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lu2019grimage_DNA-methylation-GrimAge-strongly-predicts-lifespan-and-healthspan.pdf) |
+| Aging clocks, third kind: the speed of aging | [Belsky2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Belsky2022_DunedinPACE-a-DNA-methylation-biomarker-of-the-pace-of-aging.pdf) |
+| Aging clocks: noise between repeats, and what to be careful with | [HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf) |
+| Aging clocks from open chromatin and histone marks | [Morandini2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Morandini2024_ATAC-clock-An-aging-clock-based-on-chromatin-accessibility.pdf), [deLimaCamillo2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/deLimaCamillo2025_Histone-mark-age-of-human-tissues-and-cell-types.pdf) |
 
 **Rules to teach**
 
+- Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample ([HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), checked)
 - Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants ([Pidsley2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Pidsley2016_Critical-evaluation-of-the-Illumina-MethylationEPIC-BeadChip-microarra.pdf), checked)
 
 **Figures to reuse**
@@ -1970,6 +1977,10 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - `dna_methylation/Horvath2013_clock`: 353 CpGs and weights of the epigenetic clock. Source: Additional file 3 of the paper. *not fetched*
 - `reference/GRCh37`: CpG islands and RefSeq genes of hg19. Source: UCSC hg19. *not fetched*
 
+**Notes**
+
+- Lesson 26e, "Aging clocks compared", is open: Horvath, Hannum, skin and blood, PhenoAge and DunedinPACE on the same blood samples of people with known age; the same samples measured twice; what cell composition does. GrimAge is explained, and calculated only if its weights are public.
+
 **To do**
 
 - [ ] Fetch by hand: Aryee2014, Krueger2012, Zhang2013, Heyn2012
@@ -1979,7 +1990,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 24 papers of module 26</summary>
+<details><summary>All 33 papers of module 26</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2007,6 +2018,15 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Koestler2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Koestler2016_Improving-cell-mixture-deconvolution-by-identifying-optimal-DNA-methyl.pdf) | [Improving cell mixture deconvolution by identifying optimal DNA methylation libraries (IDOL)](https://doi.org/10.1186/s12859-016-0943-7) | BMC bioinformatics, 2016 | original | PDF, CC BY |
 | [Heyn2012](https://doi.org/10.1073/pnas.1120658109)\* | [Distinct DNA methylomes of newborns and centenarians](https://doi.org/10.1073/pnas.1120658109) | Proceedings of the National Academy of Sciences of the United States of America, 2012 | data | no |
 | [Jaffe2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Jaffe2014_Accounting-for-cellular-heterogeneity-is-critical-in-epigenome-wide-as.pdf) | [Accounting for cellular heterogeneity is critical in epigenome-wide association studies](https://doi.org/10.1186/gb-2014-15-2-r31) | Genome biology, 2014 | best-practice | PDF, CC BY |
+| [Hannum2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Hannum2013_Genome-wide-methylation-profiles-reveal-quantitative-views-of-human-ag_from-PMC-XML.pdf) | [Genome-wide methylation profiles reveal quantitative views of human aging rates](https://doi.org/10.1016/j.molcel.2012.10.016) | Molecular cell, 2013 | original | text PDF, no figures |
+| [Levine2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Levine2018_An-epigenetic-biomarker-of-aging-for-lifespan-and-healthspan.pdf) | [An epigenetic biomarker of aging for lifespan and healthspan](https://doi.org/10.18632/aging.101414) | Aging, 2018 | original | PDF, CC BY |
+| [Lu2019grimage](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lu2019grimage_DNA-methylation-GrimAge-strongly-predicts-lifespan-and-healthspan.pdf) | [DNA methylation GrimAge strongly predicts lifespan and healthspan](https://doi.org/10.18632/aging.101684) | Aging, 2019 | original | PDF, CC BY |
+| [Belsky2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Belsky2022_DunedinPACE-a-DNA-methylation-biomarker-of-the-pace-of-aging.pdf) | [DunedinPACE, a DNA methylation biomarker of the pace of aging](https://doi.org/10.7554/elife.73420) | eLife, 2022 | original | PDF, CC0 |
+| [HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf) | [A computational solution for bolstering reliability of epigenetic clocks: Implications for clinical trials and longitudinal tracking](https://doi.org/10.1038/s43587-022-00248-2) | Nature aging, 2022 | original | PDF |
+| [Horvath2018skin](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2018skin_Epigenetic-clock-for-skin-and-blood-cells-applied-to-Hutchinson-Gilfor.pdf) | [Epigenetic clock for skin and blood cells applied to Hutchinson Gilford Progeria Syndrome and ex vivo studies](https://doi.org/10.18632/aging.101508) | Aging, 2018 | original | PDF, CC BY |
+| [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf) | [DNA methylation aging clocks: challenges and recommendations](https://doi.org/10.1186/s13059-019-1824-y) | Genome biology, 2019 | guideline | PDF, CC BY |
+| [Morandini2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Morandini2024_ATAC-clock-An-aging-clock-based-on-chromatin-accessibility.pdf) | [ATAC-clock: An aging clock based on chromatin accessibility](https://doi.org/10.1007/s11357-023-00986-0) | GeroScience, 2024 | original | PDF, CC BY |
+| [deLimaCamillo2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/deLimaCamillo2025_Histone-mark-age-of-human-tissues-and-cell-types.pdf) | [Histone mark age of human tissues and cell types](https://doi.org/10.1126/sciadv.adk9373) | Science advances, 2025 | original | PDF, CC BY-NC |
 
 </details>
 
@@ -3421,6 +3441,9 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | Large studies: quality control, doubles, protein QTL | [Sun2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Sun2023_Plasma-proteomic-associations-with-genetics-and-health-in-the-UK-Bioba.pdf) |
 | Compare platforms | [Eldjarn2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Eldjarn2023_Large-scale-plasma-proteomics-comparisons-through-genetics-and-disease.pdf), [Gold2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Gold2010_Aptamer-based-multiplexed-proteomic-technology-for-biomarker-discovery.pdf) |
 | Example data | [Filbin2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Filbin2021_Longitudinal-proteomic-analysis-of-severe-COVID-19-reveals-survival-as.pdf) |
+| Aging clocks from plasma proteins | [Argentieri2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Argentieri2024_Proteomic-aging-clock-predicts-mortality-and-risk-of-common-age-relate.pdf), [Kuo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kuo2024_Proteomic-aging-clock-PAC-predicts-age-related-outcomes-in-middle-aged.pdf), [Lehallier2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Lehallier2019_Undulating-changes-in-human-plasma-proteome-profiles-across-the-lifesp.pdf) |
+| Aging clocks for single organs | [Oh2023organ](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Oh2023organ_Organ-aging-signatures-in-the-plasma-proteome-track-health-and-disease.pdf), [Goeminne2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Goeminne2025_Plasma-protein-based-organ-specific-aging-and-mortality-models-unveil.pdf) |
+| Data with a young and an old group | [Kirsher2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kirsher2025_Current-landscape-of-plasma-proteomics-from-technical-innovations-to-b.pdf) |
 
 **Rules to teach**
 
@@ -3442,6 +3465,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Notes**
 
+- Lesson 48c, "Aging clocks from plasma proteins", is open. The published weights of the Olink organ clocks (Goeminne 2025, free for non-commercial use, so the lesson downloads them and we do not copy them) on two data sets: Kirsher 2025 (Explore 3072, 40 people of 55 to 65 years and 38 of 18 to 22), and the age groups of Filbin 2021, where the authors of the clocks published their own values to compare with. Still to find: which sample of Kirsher 2025 is young and which is old. The public sample sheets give no age. If it stays unknown, the test is whether the clock alone splits the people into two groups.
 - Module 31 measures proteins with a mass spectrometer, module 13 explains QTL and colocalisation, module 33 measures single cells with antibodies.
 
 **To do**
@@ -3453,7 +3477,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - [ ] Check the rules marked "to check"
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 7 papers of module 48</summary>
+<details><summary>All 13 papers of module 48</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3464,6 +3488,12 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Eldjarn2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Eldjarn2023_Large-scale-plasma-proteomics-comparisons-through-genetics-and-disease.pdf) | [Large-scale plasma proteomics comparisons through genetics and disease associations](https://doi.org/10.1038/s41586-023-06563-x) | Nature, 2023 | best | PDF, CC BY |
 | [Gold2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Gold2010_Aptamer-based-multiplexed-proteomic-technology-for-biomarker-discovery.pdf) | [Aptamer-based multiplexed proteomic technology for biomarker discovery](https://doi.org/10.1371/journal.pone.0015004) | PloS one, 2010 | original | PDF, CC BY |
 | [Filbin2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Filbin2021_Longitudinal-proteomic-analysis-of-severe-COVID-19-reveals-survival-as.pdf) | [Longitudinal proteomic analysis of severe COVID-19 reveals survival-associated signatures, tissue-specific cell death, and cell-cell interactions](https://doi.org/10.1016/j.xcrm.2021.100287) | Cell reports. Medicine, 2021 | data | PDF |
+| [Argentieri2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Argentieri2024_Proteomic-aging-clock-predicts-mortality-and-risk-of-common-age-relate.pdf) | [Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations](https://doi.org/10.1038/s41591-024-03164-7) | Nature medicine, 2024 | original | PDF, CC BY |
+| [Goeminne2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Goeminne2025_Plasma-protein-based-organ-specific-aging-and-mortality-models-unveil.pdf) | [Plasma protein-based organ-specific aging and mortality models unveil diseases as accelerated aging of organismal systems](https://doi.org/10.1016/j.cmet.2024.10.005) | Cell metabolism, 2025 | original | PDF |
+| [Kuo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kuo2024_Proteomic-aging-clock-PAC-predicts-age-related-outcomes-in-middle-aged.pdf) | [Proteomic aging clock (PAC) predicts age-related outcomes in middle-aged and older adults](https://doi.org/10.1111/acel.14195) | Aging cell, 2024 | original | PDF, CC BY |
+| [Oh2023organ](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Oh2023organ_Organ-aging-signatures-in-the-plasma-proteome-track-health-and-disease.pdf) | [Organ aging signatures in the plasma proteome track health and disease](https://doi.org/10.1038/s41586-023-06802-1) | Nature, 2023 | original | PDF, CC BY |
+| [Lehallier2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Lehallier2019_Undulating-changes-in-human-plasma-proteome-profiles-across-the-lifesp.pdf) | [Undulating changes in human plasma proteome profiles across the lifespan](https://doi.org/10.1038/s41591-019-0673-2) | Nature medicine, 2019 | original | PDF |
+| [Kirsher2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kirsher2025_Current-landscape-of-plasma-proteomics-from-technical-innovations-to-b.pdf) | [Current landscape of plasma proteomics from technical innovations to biological insights and biomarker discovery](https://doi.org/10.1038/s42004-025-01665-1) | Communications chemistry, 2025 | data | PDF |
 
 </details>
 
@@ -3486,6 +3516,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | Open chromatin and methylation on one molecule | [Lee2020nano](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Lee2020nano_Simultaneous-profiling-of-chromatin-accessibility-and-methylation-on-h.pdf), [Shipony2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Shipony2020_Long-range-single-molecule-mapping-of-chromatin-accessibility-in-eukar.pdf), [Stergachis2020](https://doi.org/10.1126/science.aaz1646)\* |
 | Where a protein sits, on long molecules | [Altemose2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Altemose2022_DiMeLo-seq-a-long-read-single-molecule-method-for-mapping-protein-DNA.pdf) |
 | Regions that short reads cannot reach | [Gershman2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Gershman2022_Epigenetic-patterns-in-a-complete-human-genome.pdf) |
+| An aging clock from nanopore methylation | [Gaitanaru2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Gaitanaru2025_Exploring-Epigenetic-Ageing-Using-Direct-Methylome-Sequencing.pdf) |
 
 **Rules to teach**
 
@@ -3507,6 +3538,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Notes**
 
+- One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered, and how far a low depth moves the result.
 - Module 40 explains the nanopore itself, basecalling and direct RNA. Module 26 has bisulfite sequencing and arrays, module 25 ATAC-seq, module 24 ChIP-seq. This module needs 40 first. RNA modifications read directly by nanopore belong to module 40. The tools for modified bases of Oxford Nanopore (Dorado, modkit) have no original paper in this list; cite their documentation and version when the lesson is built.
 
 **To do**
@@ -3519,7 +3551,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - [ ] Check the rules marked "to check"
 - [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 10 papers of module 49</summary>
+<details><summary>All 11 papers of module 49</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3533,6 +3565,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Kolmogorov2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Kolmogorov2023_Scalable-Nanopore-sequencing-of-human-genomes-provides-a-comprehensive.pdf) | [Scalable Nanopore sequencing of human genomes provides a comprehensive view of haplotype-resolved variation and methylation](https://doi.org/10.1038/s41592-023-01993-x) | Nature methods, 2023 | protocol | PDF |
 | [Cheetham2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Cheetham2022_Methylartist-tools-for-visualizing-modified-bases-from-nanopore-sequen.pdf) | [Methylartist: tools for visualizing modified bases from nanopore sequence data](https://doi.org/10.1093/bioinformatics/btac292) | Bioinformatics (Oxford, England), 2022 | original | PDF, CC BY |
 | [Sigurpalsdottir2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Sigurpalsdottir2024_A-comparison-of-methods-for-detecting-DNA-methylation-from-long-read-s.pdf) | [A comparison of methods for detecting DNA methylation from long-read sequencing of human genomes](https://doi.org/10.1186/s13059-024-03207-9) | Genome biology, 2024 | benchmark | PDF, CC BY |
+| [Gaitanaru2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Gaitanaru2025_Exploring-Epigenetic-Ageing-Using-Direct-Methylome-Sequencing.pdf) | [Exploring Epigenetic Ageing Using Direct Methylome Sequencing](https://doi.org/10.3390/epigenomes9030025) | Epigenomes, 2025 | original | PDF, CC BY |
 
 </details>
 
