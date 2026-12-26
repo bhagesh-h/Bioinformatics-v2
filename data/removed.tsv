@@ -55,3 +55,7 @@ translation/Linder2015_miCLIP-m6A_GSE63753	158943	17
 amplicon/Kozich2013_MiSeq-SOP_mothur	36880266	28
 amplicon/Quast2013_SILVA-138.1_zenodo-4587955	137283823	28
 metagenomics/Nicholls2019_Zymo-mock_ERR2984773	526851418	29
+pathogen/SARS-CoV-2_reference_NC_045512.2	31009	30
+pathogen/ARTIC-nCoV-2019-V3_primer-scheme	40676	30
+pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212	1159546144	30
+pathogen/MRSN-Klebsiella_PRJNA717739	321774162	30
