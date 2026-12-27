@@ -20,13 +20,14 @@ knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "",
 
 **What you need**
 
-* the image `goldstandard/r:1.0`, built from `env/r`;
+* the image `goldstandard/m32-r:1.0`, built from `modules/32_metabolomics/Dockerfile`;
 * about 5 minutes on four cores and 4 GB of memory;
 * no download. The data sits inside the image, in the Bioconductor package faahKO.
 
 ```bash
 env/build.sh r                                                      # Bioconductor, once
-tools/render.sh r modules/32_metabolomics/32c_which_molecules_differ.Rmd
+docker build -t goldstandard/m32-r:1.0 modules/32_metabolomics      # this module
+tools/render.sh m32-r modules/32_metabolomics/32c_which_molecules_differ.Rmd
 ```
 
 **How we check the answers**

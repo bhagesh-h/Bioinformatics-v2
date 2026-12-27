@@ -16,9 +16,10 @@ From the top folder of the repository:
 
 ```bash
 env/build.sh r                                                      # Bioconductor, once
-tools/render.sh r modules/32_metabolomics/32a_from_raw_files_to_features.Rmd
-tools/render.sh r modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd
-tools/render.sh r modules/32_metabolomics/32c_which_molecules_differ.Rmd
+docker build -t goldstandard/m32-r:1.0 modules/32_metabolomics      # this module
+tools/render.sh m32-r modules/32_metabolomics/32a_from_raw_files_to_features.Rmd
+tools/render.sh m32-r modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd
+tools/render.sh m32-r modules/32_metabolomics/32c_which_molecules_differ.Rmd
 ```
 
 ## Data
