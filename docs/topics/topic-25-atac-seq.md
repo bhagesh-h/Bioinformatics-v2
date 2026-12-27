@@ -1,6 +1,6 @@
 # Topic 25: ATAC-seq
 
-**Notebook:** `25a` [Python](../../modules/25_atacseq/25a_atacseq_from_reads_to_peaks.ipynb), `25b` [Python](../../modules/25_atacseq/25b_footprints.ipynb), `25c` [R](../../modules/25_atacseq/25c_differential_accessibility.Rmd), step 28 of 33 in the [reading order](../guide/reading-order.md).
+**Notebook:** `25a` [Python](../../modules/25_atacseq/25a_atacseq_from_reads_to_peaks.ipynb), `25b` [Python](../../modules/25_atacseq/25b_footprints.ipynb), `25c` [R](../../modules/25_atacseq/25c_differential_accessibility.Rmd), step 28 of 34 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

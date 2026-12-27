@@ -78,6 +78,7 @@ something that is known, and names the paper behind each step.
 - [Topic 31: Proteomics](docs/topics/topic-31-proteomics.md)
 - [Topic 48: Affinity proteomics: Olink](docs/topics/topic-48-affinity-proteomics-olink.md)
 - [Topic 32: Metabolomics](docs/topics/topic-32-metabolomics.md)
+- [Topic 33: Cytometry](docs/topics/topic-33-cytometry.md)
 
 **Reference**
 
@@ -103,6 +104,7 @@ something that is known, and names the paper behind each step.
 - [Allele](docs/terms/allele.md)
 - [Allele frequency](docs/terms/allele-frequency.md)
 - [Amplicon sequence variant](docs/terms/amplicon-sequence-variant.md)
+- [Arcsinh and cofactor](docs/terms/arcsinh-and-cofactor.md)
 - [Assembly](docs/terms/assembly.md)
 - [ATAC-seq](docs/terms/atac-seq.md)
 
@@ -175,9 +177,11 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>F</b></summary>
 
+- [F1 score](docs/terms/f1-score.md)
 - [False discovery rate](docs/terms/false-discovery-rate.md)
 - [FASTA and FASTQ](docs/terms/fasta-and-fastq.md)
 - [Fine-mapping](docs/terms/fine-mapping.md)
+- [Flow cytometry and mass cytometry](docs/terms/flow-and-mass-cytometry.md)
 - [Fold change](docs/terms/fold-change.md)
 - [Footprint](docs/terms/footprint.md)
 - [FRiP](docs/terms/frip.md)
@@ -187,6 +191,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>G</b></summary>
 
 - [G+C content](docs/terms/gc-content.md)
+- [Gate](docs/terms/gate.md)
 - [Genotype](docs/terms/genotype.md)
 - [Genotype likelihood](docs/terms/genotype-likelihood.md)
 - [GWAS](docs/terms/gwas.md)
@@ -285,6 +290,7 @@ something that is known, and names the paper behind each step.
 - [Peptide](docs/terms/peptide.md)
 - [PERMANOVA](docs/terms/permanova.md)
 - [Permutation test](docs/terms/permutation-test.md)
+- [Phosphorylation](docs/terms/phosphorylation.md)
 - [Plasmid](docs/terms/plasmid.md)
 - [Poisson distribution](docs/terms/poisson-distribution.md)
 - [Polygenic score](docs/terms/polygenic-score.md)
@@ -297,6 +303,7 @@ something that is known, and names the paper behind each step.
 - [Promoter](docs/terms/promoter.md)
 - [Proximity extension assay](docs/terms/proximity-extension-assay.md)
 - [Pseudobulk](docs/terms/pseudobulk.md)
+- [Pseudoreplication](docs/terms/pseudoreplication.md)
 - [Pseudotime](docs/terms/pseudotime.md)
 
 </details>
@@ -313,9 +320,11 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>S</b></summary>
 
+- [Self-organising map](docs/terms/self-organising-map.md)
 - [Sequence type](docs/terms/sequence-type.md)
 - [Somatic mutation](docs/terms/somatic-mutation.md)
 - [Spike-in](docs/terms/spike-in.md)
+- [Spillover and compensation](docs/terms/spillover-and-compensation.md)
 - [Splicing](docs/terms/splicing.md)
 - [Strand bias](docs/terms/strand-bias.md)
 - [Structural variant](docs/terms/structural-variant.md)

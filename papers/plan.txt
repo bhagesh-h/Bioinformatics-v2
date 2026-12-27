@@ -490,7 +490,7 @@ N The files are MS1 only and the m/z sits on a grid of 0.1, so nothing in this m
 N No download: the 44.5 MB of CDF files come with the Bioconductor data package, so there is nothing to clear afterwards.
 F Tautenhahn2008:2 Tautenhahn2008:5 Tautenhahn2008:6 Broadhurst2018:2 Broadhurst2018:3 Broadhurst2018:4 Broadhurst2018:6 Ramer2019:1 Rankin2020:5 Blazenovic2018:2
 X Three lessons on faahKO with xcms. (a) raw files to a table of features: centWave, a parameter sweep, the peak list that ships with the package, alignment, correspondence, gap filling. (b) quality control and normalisation: holes, drift along the run, spread inside a group, total area against median against probabilistic quotient, a dilution we apply ourselves and a change we apply ourselves. (c) which features differ and what they could be: 25 at a 5 per cent false discovery rate, carbon 13 partners, mass matching, how many formulas fit, shuffled labels.
-@33 Cytometry|r
+@33 Cytometry|cytometry
 Q Which cell populations change, measured cell by cell?
 B Fluorescence and metal tags, spillover, autofluorescence, gating.
 M $\mathrm{arcsinh}(x/c)$; compensation as a linear system; self-organising maps; GLMM for abundance; limma on medians.
@@ -498,15 +498,20 @@ S Reporting standard|Lee2008
 S Guidelines|Cossarizza2021 denBraanker2021
 S Spectral cytometry and panels|Nolan2022 Robinson2019 FerrerFont2020 Park2020 Kare2023
 S Spillover and unmixing|Roca2021
-S Mass cytometry|Bendall2011
-S Clustering|VanGassen2015 Quintelier2021 Weber2016 Levine2015
+S Mass cytometry|Bendall2011 Maecker2015 ZhangT2020 Crowell2020catalyst
+S Clustering|VanGassen2015 Quintelier2021 Weber2016 Liu2019cytof Couckuyt2024
 S Differential analysis|Nowicka2017 Weber2019
 S Batches|VanGassen2020
+S Biology|Bao2019 ProfitosPeleja2022
+S Example data|White2021 Levine2015 Bodenmiller2012
 R! FlowSOM is among the best methods and by far the fastest|Weber2016
 R! Cluster with FlowSOM; merging clusters by hand is optional but must be reproducible|Nowicka2017
-F Nowicka2017:3 Weber2019:1 denBraanker2021:1 denBraanker2021:3 VanGassen2020:1
-N CATALYST, diffcyt, FlowSOM, flowCore and HDCytoData are missing from the image r: cytolib does not compile with this compiler. This module needs its own image, for example from Bioconda.
-X Bodenmiller BCR-XL with CATALYST and diffcyt, paired by person. Levine 2015 is already in OpenAccess/cytometry and gives manual gates as truth.
+F Maecker2015:1 Cossarizza2021:7 Roca2021:2 Cossarizza2021:4 denBraanker2021:3 White2021:1 Bao2019:1 ZhangT2020:1 Couckuyt2024:1 ProfitosPeleja2022:1 Weber2019:1 Nowicka2017:3 Nowicka2017:24
+N This module has its own environment, env/cytometry.yml, with CATALYST, diffcyt, FlowSOM and flowCore from Bioconda.
+N CytoNorm for R is on no channel, so batch correction is explained and not run.
+N Figure 1 of Weber and Robinson 2016 comes from the CC BY preprint, 10.1101/047613, page 17.
+N The panel of the BCR-XL data has no CD8 antibody and its CD4 signal changes with the stimulation, so changes in the number of T cells cannot be read as biology.
+X Three lessons. (a) control tubes to a spillover matrix by medians and by robust regression, the spreading error in a simulation, the cofactor, FlowJo gates applied by our own code and compared with 42 counts. (b) FlowSOM on the Levine 2015 bone marrow against 14 manual gates: number of clusters, ten random starts, names carried over to a second person, cells stuck together. (c) BCR-XL, paired by person: cells against people as the unit, limma, 15 known signals, swapped labels, abundance, our own clusters with diffcyt.
 @34 Protein sequence and structure|proteins
 Q What does a protein look like and do, starting from its sequence?
 B Domains, families, folds, active sites, disorder.

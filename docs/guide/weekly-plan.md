@@ -34,6 +34,7 @@ pace: some lessons are much longer than others.
 | 26 | 31a, 31b, 31c | Proteomics |
 | 27 | 48a, 48b, 48c | Affinity proteomics: Olink |
 | 28 | 32a, 32b, 32c | Metabolomics |
+| 29 | 33a, 33b, 33c | Cytometry |
 <!-- END crossref:weeks -->
 
 ## Look back every week

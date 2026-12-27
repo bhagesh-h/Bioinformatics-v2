@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **33 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **34 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **33 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 696 | |
-| Papers stored as PDF | 591 (534 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 353 | |
-| Figures chosen, licence and image checked | 283 | placing them |
+| Papers found and checked (title, first author, year) | 705 | |
+| Papers stored as PDF | 599 (542 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 361 | |
+| Figures chosen, licence and image checked | 291 | placing them |
 | Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
-| Data sets chosen | 93 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 13: assembly, crispr, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 33 | 16 |
+| Data sets chosen | 96 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 34 | 15 |
 
 ## Rules for every module
 
@@ -202,7 +202,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 1 of 5 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 15 | 9 | 0 of 1 on disk | r |
-| [33 Cytometry](#33-cytometry) | 17 | 13 | 0 of 1 on disk | r |
+| [33 Cytometry](#33-cytometry) | 26 | 21 | 4 of 4 on disk | cytometry |
 | [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 13 | 12 | 1 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 1 of 2 on disk | r |
@@ -2533,10 +2533,12 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Guidelines | [Cossarizza2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Cossarizza2021_Guidelines-for-the-use-of-flow-cytometry-and-cell-sorting-in-immunolog.pdf), [denBraanker2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/denBraanker2021_How-to-Prepare-Spectral-Flow-Cytometry-Datasets-for-High-Dimensional-D.pdf) |
 | Spectral cytometry and panels | [Nolan2022](https://doi.org/10.1002/cyto.a.24566)\*, [Robinson2019](https://doi.org/10.1002/cyto.a.23779)\*, [FerrerFont2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/FerrerFont2020_Panel-Design-and-Optimization-for-High-Dimensional-Immunophenotyping-A.pdf), [Park2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Park2020_OMIP-069-Forty-Color-Full-Spectrum-Flow-Cytometry-Panel-for-Deep-Immun.pdf), [Kare2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Kare2023_OMIP-095-40-Color-spectral-flow-cytometry-delineates-all-major-leukocy_from-PMC-XML.pdf) |
 | Spillover and unmixing | [Roca2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Roca2021_AutoSpill-is-a-principled-framework-that-simplifies-the-analysis-of-mu.pdf) |
-| Mass cytometry | [Bendall2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bendall2011_Single-cell-mass-cytometry-of-differential-immune-and-drug-responses-a_from-PMC-XML.pdf) |
-| Clustering | [VanGassen2015](https://doi.org/10.1002/cyto.a.22625)\*, [Quintelier2021](https://doi.org/10.1038/s41596-021-00550-0)\*, [Weber2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Weber2016_Comparison-of-clustering-methods-for-high-dimensional-single-cell-flow.pdf), [Levine2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Levine2015_Data-Driven-Phenotypic-Dissection-of-AML-Reveals-Progenitor-like-Cells_from-PMC-XML.pdf) |
+| Mass cytometry | [Bendall2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bendall2011_Single-cell-mass-cytometry-of-differential-immune-and-drug-responses-a_from-PMC-XML.pdf), [Maecker2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Maecker2015_Immune-monitoring-technology-primer-flow-and-mass-cytometry.pdf), [ZhangT2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ZhangT2020_Progress-and-applications-of-mass-cytometry-in-sketching-immune-landsc.pdf), [Crowell2020catalyst](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Crowell2020catalyst_An-R-based-reproducible-and-user-friendly-preprocessing-pipeline-for-C.pdf) |
+| Clustering | [VanGassen2015](https://doi.org/10.1002/cyto.a.22625)\*, [Quintelier2021](https://doi.org/10.1038/s41596-021-00550-0)\*, [Weber2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Weber2016_Comparison-of-clustering-methods-for-high-dimensional-single-cell-flow.pdf), [Liu2019cytof](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Liu2019cytof_A-comparison-framework-and-guideline-of-clustering-methods-for-mass-cy.pdf), [Couckuyt2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Couckuyt2024_Efficient-cytometry-analysis-with-FlowSOM-in-Python-boosts-interoperab.pdf) |
 | Differential analysis | [Nowicka2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Nowicka2017_CyTOF-workflow-differential-discovery-in-high-throughput-high-dimensio.pdf), [Weber2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Weber2019_diffcyt-Differential-discovery-in-high-dimensional-cytometry-via-high.pdf) |
 | Batches | [VanGassen2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/VanGassen2020_CytoNorm-A-Normalization-Algorithm-for-Cytometry-Data.pdf) |
+| Biology | [Bao2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bao2019_The-genetics-of-human-hematopoiesis-and-its-disruption-in-disease.pdf), [ProfitosPeleja2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ProfitosPeleja2022_Regulation-of-B-Cell-Receptor-Signaling-and-Its-Therapeutic-Relevance.pdf) |
+| Example data | [White2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/White2021_FlowKit-A-Python-Toolkit-for-Integrated-Manual-and-Automated-Cytometry.pdf), [Levine2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Levine2015_Data-Driven-Phenotypic-Dissection-of-AML-Reveals-Progenitor-like-Cells_from-PMC-XML.pdf), [Bodenmiller2012](https://doi.org/10.1038/nbt.2317)\* |
 
 **Rules to teach**
 
@@ -2545,30 +2547,44 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Figures to reuse**
 
-- Nowicka2017, Figure 3 (CC BY): MDS plot for the unstimulated (Ref) and stimulated with BCR/FcR-XL (BCRXL) samples obtained for each of the 8 ...
-- Weber2019, Figure 1 (CC BY): Schematic overview of diffcyt methodology. The diffcyt framework applies high-resolution clustering and ...
-- denBraanker2021, Figure 1 (CC BY): Flowchart of spectral flow cytometry workflow.
+- Maecker2015, Figure 1 (CC BY): a Example of emission spectra of several dyes used in fluorescence flow cytometry, showing the degree of ...
+- Cossarizza2021, Figure 7 (CC BY): Gating strategy to study human CD4+ and CD8+ T cells in the peripheral blood. Lymphocytes are identified ...
+- Roca2021, Figure 2 (CC BY): Robust linear regression effectively estimates spillover coefficients.Each row a–d, e–h, i–l, m–p shows a ...
+- Cossarizza2021, Figure 4 (CC BY): Spreading error and fluorochrome brightness in panel design and common compensation artifacts in quality ...
 - denBraanker2021, Figure 3 (CC BY): Finding the right cofactor for arcsinh transformation. (A) Representative CD4 pseudocolor plot. (B) ...
-- VanGassen2020, Figure 1 (CC BY): Schematic overview of the proposed workflow. First the batch effects are learned on the control sample (blue ...
+- White2021, Figure 1 (CC BY): Basic elements provided by FlowKit for generating reports and downstream analysis. Clockwise from top left – ...
+- Bao2019, Figure 1 (CC BY): Overview of hematopoiesis(A) Schematic of the human hematopoietic hierarchy. Dashed lines indicate recently ...
+- ZhangT2020, Figure 1 (CC BY): Overview of CyTOF analysis
+- Couckuyt2024, Figure 1 (CC BY): Overview of FlowSOM functionalities in Python. (A) A star plot of a FlowSOM object made in matplotlib. Each ...
+- ProfitosPeleja2022, Figure 1 (CC BY): Regulation of BCR signaling and the therapeutic inhibition of BTK and PI3K in DLBCL and MCL. (Left panel) ...
+- Weber2019, Figure 1 (CC BY): Schematic overview of diffcyt methodology. The diffcyt framework applies high-resolution clustering and ...
+- Nowicka2017, Figure 3 (CC BY): MDS plot for the unstimulated (Ref) and stimulated with BCR/FcR-XL (BCRXL) samples obtained for each of the 8 ...
+- Nowicka2017, Figure 24 (CC BY): DS test results and normalized expression of signaling markers in PBMC populations in BCR/FcR- XL stimulated ...
 
 **Data**
 
-- `cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData`: CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation. Source: Bioconductor HDCytoData. *not fetched*
+- `cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData`: CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation. Source: ExperimentHub EH2254 (HDCytoData). *on disk (24.6 MB)*
+- `cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github`: Control tubes with one dye each. In the protected folder, never cleared. Source: CytoExploreRData 1.0.3. *on disk (16.8 MB)*
+- `cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github`: Three wells of an intracellular cytokine staining with FlowJo gates. In the protected folder, never cleared. Source: FlowKit test data. *on disk (52.0 MB)*
+- `cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github`: CyTOF of bone marrow of two people with 14 manual gates. In the protected folder, never cleared. Source: lmweber/benchmark-data-Levine-32-dim. *on disk (43.6 MB)*
 
 **Notes**
 
-- CATALYST, diffcyt, FlowSOM, flowCore and HDCytoData are missing from the image r: cytolib does not compile with this compiler. This module needs its own image, for example from Bioconda.
+- This module has its own environment, env/cytometry.yml, with CATALYST, diffcyt, FlowSOM and flowCore from Bioconda.
+- CytoNorm for R is on no channel, so batch correction is explained and not run.
+- Figure 1 of Weber and Robinson 2016 comes from the CC BY preprint, 10.1101/047613, page 17.
+- The panel of the BCR-XL data has no CD8 antibody and its CD4 signal changes with the stimulation, so changes in the number of T cells cannot be read as biology.
 
 **To do**
 
-- [ ] Fetch by hand: VanGassen2015, Quintelier2021, Nolan2022, Robinson2019
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: Bodenmiller BCR-XL with CATALYST and diffcyt, paired by person. Levine 2015 is already in OpenAccess/cytometry and gives manual gates as truth.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: VanGassen2015, Quintelier2021, Nolan2022, Robinson2019, Bodenmiller2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `cytometry`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) control tubes to a spillover matrix by medians and by robust regression, the spreading error in a simulation, the cofactor, FlowJo gates applied by our own code and compared with 42 counts. (b) FlowSOM on the Levine 2015 bone marrow against 14 manual gates: number of clusters, ten random starts, names carried over to a second person, cells stuck together. (c) BCR-XL, paired by person: cells against people as the unit, limma, 15 known signals, swapped labels, abundance, our own clusters with diffcyt.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 17 papers of module 33</summary>
+<details><summary>All 26 papers of module 33</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2589,6 +2605,15 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Park2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Park2020_OMIP-069-Forty-Color-Full-Spectrum-Flow-Cytometry-Panel-for-Deep-Immun.pdf) | [OMIP-069: Forty-Color Full Spectrum Flow Cytometry Panel for Deep Immunophenotyping of Major Cell Subsets in Human Peripheral Blood](https://doi.org/10.1002/cyto.a.24213) | Cytometry. Part A : the journal of the International Society for Analytical Cytology, 2020 | protocol | PDF |
 | [Kare2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Kare2023_OMIP-095-40-Color-spectral-flow-cytometry-delineates-all-major-leukocy_from-PMC-XML.pdf) | [OMIP-095: 40-Color spectral flow cytometry delineates all major leukocyte populations in murine lymphoid tissues](https://doi.org/10.1002/cyto.a.24788) | Cytometry. Part A : the journal of the International Society for Analytical Cytology, 2023 | protocol | text PDF, no figures |
 | [Roca2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Roca2021_AutoSpill-is-a-principled-framework-that-simplifies-the-analysis-of-mu.pdf) | [AutoSpill is a principled framework that simplifies the analysis of multichromatic flow cytometry data](https://doi.org/10.1038/s41467-021-23126-8) | Nature communications, 2021 | original | PDF, CC BY |
+| [White2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/White2021_FlowKit-A-Python-Toolkit-for-Integrated-Manual-and-Automated-Cytometry.pdf) | [FlowKit: A Python Toolkit for Integrated Manual and Automated Cytometry Analysis Workflows](https://doi.org/10.3389/fimmu.2021.768541) | Frontiers in immunology, 2021 | data | PDF, CC BY |
+| [Bodenmiller2012](https://doi.org/10.1038/nbt.2317)\* | [Multiplexed mass cytometry profiling of cellular states perturbed by small-molecule regulators](https://doi.org/10.1038/nbt.2317) | Nature biotechnology, 2012 | data | article XML only |
+| [Crowell2020catalyst](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Crowell2020catalyst_An-R-based-reproducible-and-user-friendly-preprocessing-pipeline-for-C.pdf) | [An R-based reproducible and user-friendly preprocessing pipeline for CyTOF data](https://doi.org/10.12688/f1000research.26073.2) | F1000Research, 2020 | original | PDF, CC BY |
+| [Maecker2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Maecker2015_Immune-monitoring-technology-primer-flow-and-mass-cytometry.pdf) | [Immune monitoring technology primer: flow and mass cytometry](https://doi.org/10.1186/s40425-015-0085-x) | Journal for immunotherapy of cancer, 2015 | review | PDF, CC BY |
+| [ZhangT2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ZhangT2020_Progress-and-applications-of-mass-cytometry-in-sketching-immune-landsc.pdf) | [Progress and applications of mass cytometry in sketching immune landscapes](https://doi.org/10.1002/ctm2.206) | Clinical and translational medicine, 2020 | review | PDF, CC BY |
+| [Couckuyt2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Couckuyt2024_Efficient-cytometry-analysis-with-FlowSOM-in-Python-boosts-interoperab.pdf) | [Efficient cytometry analysis with FlowSOM in Python boosts interoperability with other single-cell tools](https://doi.org/10.1093/bioinformatics/btae179) | Bioinformatics (Oxford, England), 2024 | original | PDF, CC BY |
+| [Liu2019cytof](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Liu2019cytof_A-comparison-framework-and-guideline-of-clustering-methods-for-mass-cy.pdf) | [A comparison framework and guideline of clustering methods for mass cytometry data](https://doi.org/10.1186/s13059-019-1917-7) | Genome biology, 2019 | benchmark | PDF, CC BY |
+| [Bao2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bao2019_The-genetics-of-human-hematopoiesis-and-its-disruption-in-disease.pdf) | [The genetics of human hematopoiesis and its disruption in disease](https://doi.org/10.15252/emmm.201910316) | EMBO molecular medicine, 2019 | background | PDF, CC BY |
+| [ProfitosPeleja2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ProfitosPeleja2022_Regulation-of-B-Cell-Receptor-Signaling-and-Its-Therapeutic-Relevance.pdf) | [Regulation of B-Cell Receptor Signaling and Its Therapeutic Relevance in Aggressive B-Cell Lymphomas](https://doi.org/10.3390/cancers14040860) | Cancers, 2022 | background | PDF, CC BY |
 
 </details>
 

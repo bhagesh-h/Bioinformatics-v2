@@ -41,7 +41,10 @@ pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212	30	Valesano2021	SRA PRJNA6822
 pathogen/MRSN-Klebsiella_PRJNA717739	30	Lam2021	NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms)	public domain (NCBI)	99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results
 pathogen/AMRFinderPlus_database	30	Feldgarden2021	NCBI Bacterial Antimicrobial Resistance Reference Gene Database	public domain (NCBI)	The curated catalogue and models that AMRFinderPlus searches
 metabolomics/Saghatelian2004_faahKO_bioconductor	32	Saghatelian2004	Bioconductor faahKO	open, see package	LC-MS of spinal cord, FAAH knock-out and wild-type mice
-cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Nowicka2017	Bioconductor HDCytoData	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation
+cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Bodenmiller2012	ExperimentHub EH2254 (HDCytoData)	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation
+cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github	33	Roca2021	CytoExploreRData 1.0.3	GPL-2	Control tubes with one dye each
+cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github	33	White2021	FlowKit test data	BSD-3-Clause	Three wells of an intracellular cytokine staining with FlowJo gates
+cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github	33	Levine2015	lmweber/benchmark-data-Levine-32-dim	open, see repository	CyTOF of bone marrow of two people with 14 manual gates
 protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Sequences, crystal structures and predicted models
 networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression and body weight of an F2 mouse cross
 multiomics/Dietrich2018_CLL_MOFAdata	36	Dietrich2018	Bioconductor MOFAdata	open, see package	200 leukaemia patients: drugs, methylation, RNA and mutations

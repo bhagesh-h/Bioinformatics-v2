@@ -696,3 +696,12 @@ Johansson2013|26|data|2013|Continuous Aging of the Human DNA Methylome Throughou
 Ramer2019|32|background|2019|Modulation of the Endocannabinoid System as a Potential Anticancer Strategy
 Blazenovic2018|32|review|2018|Software Tools and Approaches for Compound Identification of LC-MS/MS Data in Metabolomics
 Rankin2020|32|background|2020|The Basal Pharmacology of Palmitoylethanolamide
+White2021|33|data|2021|FlowKit: A Python Toolkit for Integrated Manual and Automated Cytometry Analysis Workflows
+Bodenmiller2012|33|data|2012|Multiplexed mass cytometry profiling of cellular states perturbed by small-molecule regulators
+Crowell2020catalyst|33|original|2020|An R-based reproducible and user-friendly preprocessing pipeline for CyTOF data
+Maecker2015|33|review|2015|Immune monitoring technology primer: flow and mass cytometry
+ZhangT2020|33|review|2020|Progress and applications of mass cytometry in sketching immune landscapes
+Couckuyt2024|33|original|2024|Efficient cytometry analysis with FlowSOM in Python boosts interoperability with other single-cell tools
+Liu2019cytof|33|benchmark|2019|A comparison framework and guideline of clustering methods for mass cytometry data
+Bao2019|33|background|2019|The genetics of human hematopoiesis and its disruption in disease
+ProfitosPeleja2022|33|background|2022|Regulation of B-Cell Receptor Signaling and Its Therapeutic Relevance in Aggressive B-Cell Lymphomas.

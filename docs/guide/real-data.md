@@ -56,6 +56,10 @@ million reads. The lesson says which part.
 | 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results | 30 | NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms) | public domain (NCBI) |
 | The curated catalogue and models that AMRFinderPlus searches | 30 | NCBI Bacterial Antimicrobial Resistance Reference Gene Database | public domain (NCBI) |
 | LC-MS of spinal cord, FAAH knock-out and wild-type mice | 32 | Bioconductor faahKO | open, see package |
+| CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation | 33 | ExperimentHub EH2254 (HDCytoData) | open, see package |
+| Control tubes with one dye each | 33 | CytoExploreRData 1.0.3 | GPL-2 |
+| Three wells of an intracellular cytokine staining with FlowJo gates | 33 | FlowKit test data | BSD-3-Clause |
+| CyTOF of bone marrow of two people with 14 manual gates | 33 | lmweber/benchmark-data-Levine-32-dim | open, see repository |
 | Sequences, crystal structures and predicted models | 4, 34 | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |
 | Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs | 35 | MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath) | see the licence pages of MSigDB and OmniPath |

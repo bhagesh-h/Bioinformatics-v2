@@ -1,0 +1,13 @@
+# F1 score
+
+<!-- find: f1 -->
+
+**In words.** One number for precision and recall together. It is high only if both are high.
+
+**Formula.** $F_1 = \dfrac{2PR}{P + R}$, with $P$ the precision and $R$ the recall.
+
+**Example.** Precision 0.9 and recall 0.1 give an F1 of 0.18. The plain average would be 0.5.
+
+<!-- BEGIN crossref:where -->
+**Where it appears.** [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lesson `09c`; [Topic 21: Single-cell multimodal data](../topics/topic-21-single-cell-multimodal-data.md), lesson `21b`; [Topic 33: Cytometry](../topics/topic-33-cytometry.md), lesson `33b`.
+<!-- END crossref:where -->

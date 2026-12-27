@@ -1,6 +1,6 @@
 # Topic 14: Bulk RNA-seq
 
-**Notebook:** `14a` [Python](../../modules/14_bulk_rnaseq/14a_reads_to_counts.ipynb), `14b` [R](../../modules/14_bulk_rnaseq/14b_counts_to_results.Rmd), step 17 of 33 in the [reading order](../guide/reading-order.md).
+**Notebook:** `14a` [Python](../../modules/14_bulk_rnaseq/14a_reads_to_counts.ipynb), `14b` [R](../../modules/14_bulk_rnaseq/14b_counts_to_results.Rmd), step 17 of 34 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
