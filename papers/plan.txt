@@ -515,14 +515,20 @@ X Three lessons. (a) control tubes to a spillover matrix by medians and by robus
 @34 Protein sequence and structure|proteins
 Q What does a protein look like and do, starting from its sequence?
 B Domains, families, folds, active sites, disorder.
-M Profile hidden Markov models; log-odds and E-values; RMSD by singular value decomposition (Kabsch); TM-score, pLDDT and PAE; attention.
+M Profiles as tables of log-odds, weights and pseudocounts; E-values; best rotation by singular value decomposition; RMSD, lDDT, TM-score, pLDDT and PAE; attention.
 S Databases|UniProt2023 Mistry2021 Varadi2022
-S Substitution matrices|Henikoff1992
+S Substitution matrices and pseudocounts|Henikoff1992 Altschul2009
 S Family search|Eddy2011 Jones2014 Steinegger2017
 S Structure prediction|Jumper2021 Mirdita2022 Lin2023 Abramson2024
+S Comparing structures|Kabsch1976 ZhangY2004 ZhangY2005 XuJ2010 Mariani2013
 S Structure search and docking|vanKempen2024 Eberhardt2021
-F Eddy2011:1 Jumper2021:1 Jumper2021:3 Varadi2022:3 vanKempen2024:1
-X Globin HMM against the human proteome compared with BLAST; AlphaFold model of TP53 against crystal 1TUP, with RMSD by hand and pLDDT.
+S Crystals of p53|Cho1994 Jeffrey1995
+S Biology|DeSimone2021 Reeder2024 Uversky2016
+F DeSimone2021:1 Eddy2011:1 Eddy2011:6 Reeder2024:2 Uversky2016:2 Uversky2016:5 Varadi2022:3 Jumper2021:1 Jumper2021:3 Reeder2024:3 vanKempen2024:1
+N AlphaFold learned from the Protein Data Bank up to 30 April 2018, so the comparison with crystal 1TUP is no test of AlphaFold.
+N The AlphaFold server answers "too many requests" to fast downloads. The notebook waits 1.5 seconds after each file.
+N Docking and own predictions are explained and not run.
+X Three lessons. (a) a globin profile by hand against 20,414 human proteins, compared with HMMER and BLAST: 12 of 13 globins with certainty, E-values tested on shuffled proteins, androglobin left open. (b) the AlphaFold model of p53 against three crystal copies: RMSD, lDDT against pLDDT, PAE, what the model leaves out. (c) search with one shape in 213 models, with our own aligner, TM-align and Foldseek; androglobin with its pieces swapped, 126 controls.
 @35 Functional enrichment|r
 Q What do the changed genes have in common?
 B Pathways, ontologies, annotation bias.

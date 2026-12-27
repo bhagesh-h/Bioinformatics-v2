@@ -1,6 +1,6 @@
 # Topic 22: Spatial transcriptomics
 
-**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 34 in the [reading order](../guide/reading-order.md).
+**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 35 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

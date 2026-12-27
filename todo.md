@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **34 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **35 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **34 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 705 | |
-| Papers stored as PDF | 599 (542 original or open copies, 57 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 361 | |
-| Figures chosen, licence and image checked | 291 | placing them |
+| Papers found and checked (title, first author, year) | 716 | |
+| Papers stored as PDF | 605 (548 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 366 | |
+| Figures chosen, licence and image checked | 297 | placing them |
 | Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
 | Data sets chosen | 96 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 34 | 15 |
+| Modules written | 35 | 14 |
 
 ## Rules for every module
 
@@ -104,7 +104,7 @@ State of 2026-12-26. **34 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [x] **Format of the lessons.** Jupyter for Python, R Markdown for R, both rendered as HTML. They download their own data.
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
-- [ ] **Paywalled papers.** 105 papers need your login at the university library.
+- [ ] **Paywalled papers.** 110 papers need your login at the university library.
 - [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
@@ -202,8 +202,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 1 of 5 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 15 | 9 | 0 of 1 on disk | r |
-| [33 Cytometry](#33-cytometry) | 26 | 21 | 4 of 4 on disk | cytometry |
-| [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 13 | 12 | 1 of 1 on disk | proteins |
+| [33 Cytometry](#33-cytometry) | 26 | 21 | 3 of 4 on disk | cytometry |
+| [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 1 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 1 of 2 on disk | r |
 | [37 CRISPR screens](#37-crispr-screens) | 11 | 10 | 1 of 1 on disk | crispr |
@@ -440,7 +440,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 - `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Sequences, crystal structures and predicted models. Source: UniProt, PDB, AlphaFold DB. *on disk (8.7 MB)*
+- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *on disk (43.7 MB)*
 
 **To do**
 
@@ -2563,10 +2563,10 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Data**
 
-- `cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData`: CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation. Source: ExperimentHub EH2254 (HDCytoData). *on disk (24.6 MB)*
-- `cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github`: Control tubes with one dye each. In the protected folder, never cleared. Source: CytoExploreRData 1.0.3. *on disk (16.8 MB)*
-- `cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github`: Three wells of an intracellular cytokine staining with FlowJo gates. In the protected folder, never cleared. Source: FlowKit test data. *on disk (52.0 MB)*
-- `cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github`: CyTOF of bone marrow of two people with 14 manual gates. In the protected folder, never cleared. Source: lmweber/benchmark-data-Levine-32-dim. *on disk (43.6 MB)*
+- `cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData`: CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation. Source: ExperimentHub EH2254 (HDCytoData). *not fetched*
+- `cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github`: Control tubes with one dye each. Source: CytoExploreRData 1.0.3. *on disk (16.8 MB)*
+- `cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github`: Three wells of an intracellular cytokine staining with FlowJo gates. Source: FlowKit test data. *on disk (52.0 MB)*
+- `cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github`: CyTOF of bone marrow of two people with 14 manual gates. Source: lmweber/benchmark-data-Levine-32-dim. *on disk (43.6 MB)*
 
 **Notes**
 
@@ -2623,40 +2623,55 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Biology.** Domains, families, folds, active sites, disorder.
 
-**Mathematics.** Profile hidden Markov models; log-odds and E-values; RMSD by singular value decomposition (Kabsch); TM-score, pLDDT and PAE; attention.
+**Mathematics.** Profiles as tables of log-odds, weights and pseudocounts; E-values; best rotation by singular value decomposition; RMSD, lDDT, TM-score, pLDDT and PAE; attention.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
 | Databases | [UniProt2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/UniProt2023_UniProt-the-Universal-Protein-Knowledgebase-in-2023.pdf), [Mistry2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mistry2021_Pfam-The-protein-families-database-in-2021.pdf), [Varadi2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Varadi2022_AlphaFold-Protein-Structure-Database-massively-expanding-the-structura.pdf) |
-| Substitution matrices | [Henikoff1992](https://doi.org/10.1073/pnas.89.22.10915)\* |
+| Substitution matrices and pseudocounts | [Henikoff1992](https://doi.org/10.1073/pnas.89.22.10915)\*, [Altschul2009](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Altschul2009_PSI-BLAST-pseudocounts-and-the-minimum-description-length-principle.pdf) |
 | Family search | [Eddy2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eddy2011_Accelerated-Profile-HMM-Searches.pdf), [Jones2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Jones2014_InterProScan-5-genome-scale-protein-function-classification.pdf), [Steinegger2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Steinegger2017_MMseqs2-enables-sensitive-protein-sequence-searching-for-the-analysis.pdf) |
 | Structure prediction | [Jumper2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Jumper2021_Highly-accurate-protein-structure-prediction-with-AlphaFold.pdf), [Mirdita2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mirdita2022_ColabFold-making-protein-folding-accessible-to-all.pdf), [Lin2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Lin2023_Evolutionary-scale-prediction-of-atomic-level-protein-structure-with-a.pdf), [Abramson2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Abramson2024_Accurate-structure-prediction-of-biomolecular-interactions-with-AlphaF.pdf) |
+| Comparing structures | [Kabsch1976](https://doi.org/10.1107/s0567739476001873)\*, [ZhangY2004](https://doi.org/10.1002/prot.20264)\*, [ZhangY2005](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/ZhangY2005_TM-align-a-protein-structure-alignment-algorithm-based-on-the-TM-score.pdf), [XuJ2010](https://doi.org/10.1093/bioinformatics/btq066)\*, [Mariani2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mariani2013_lDDT-a-local-superposition-free-score-for-comparing-protein-structures.pdf) |
 | Structure search and docking | [vanKempen2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/vanKempen2024_Fast-and-accurate-protein-structure-search-with-Foldseek.pdf), [Eberhardt2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eberhardt2021_AutoDock-Vina-1-2-0-New-Docking-Methods-Expanded-Force-Field-and-Pytho_from-PMC-XML.pdf) |
+| Crystals of p53 | [Cho1994](https://doi.org/10.1126/science.8023157)\*, [Jeffrey1995](https://doi.org/10.1126/science.7878469)\* |
+| Biology | [DeSimone2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/DeSimone2021_Structural-and-Pseudo-Enzymatic-Properties-of-Neuroglobin-Its-Possible.pdf), [Reeder2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Reeder2024_The-circularly-permuted-globin-domain-of-androglobin-exhibits-atypical.pdf), [Uversky2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Uversky2016_p53-Proteoforms-and-Intrinsic-Disorder-An-Illustration-of-the-Protein.pdf) |
 
 **Figures to reuse**
 
+- DeSimone2021, Figure 1 (CC BY): (A) Three-dimensional structure of wild-type human Ngb (ID PDB code: 4MPM) [53]. A, B, E, F, G, and H ...
 - Eddy2011, Figure 1 (CC BY): The MSV profile.A: Profile HMM architecture used by HMMER3 [4], [5], [31]. Regions homologously aligned to ...
+- Eddy2011, Figure 6 (CC BY): Benchmark of search sensitivity and specificity.For different programs, searches are performed either by ...
+- Reeder2024, Figure 2 (CC BY): Androglobin heme-binding globin domain alignment. The alignment of the traditional globins was generated by ...
+- Uversky2016, Figure 2 (CC BY): Schematic representation of the energy landscapes for (a) an ordered protein; (b) an IDP; and (c) a close-up ...
+- Uversky2016, Figure 5 (CC BY): Modeled structure of the DNA-bound 1–360 region of p53. Here, the average ensemble structure of the ...
+- Varadi2022, Figure 3 (CC BY): Visualization of Predicted Aligned Errors. Protein-specific pages contain an interactive 2D plot of the PAE ...
 - Jumper2021, Figure 1 (CC BY): AlphaFold produces highly accurate structures.a, The performance of AlphaFold on the CASP14 dataset (n = 87 ...
 - Jumper2021, Figure 3 (CC BY): Architectural details.a, Evoformer block. Arrows show the information flow. The shape of the arrays is shown ...
-- Varadi2022, Figure 3 (CC BY): Visualization of Predicted Aligned Errors. Protein-specific pages contain an interactive 2D plot of the PAE ...
+- Reeder2024, Figure 3 (CC BY): Structures of the heme-binding globin domain of androglobin. (A) The complex 1 structure determined using ...
 - vanKempen2024, Figure 1 (CC BY): Foldseek workflow.a, Foldseek searches a set of query structures through a set of target structures. (1) ...
 
 **Data**
 
-- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Sequences, crystal structures and predicted models. Source: UniProt, PDB, AlphaFold DB. *on disk (8.7 MB)*
+- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *on disk (43.7 MB)*
+
+**Notes**
+
+- AlphaFold learned from the Protein Data Bank up to 30 April 2018, so the comparison with crystal 1TUP is no test of AlphaFold.
+- The AlphaFold server answers "too many requests" to fast downloads. The notebook waits 1.5 seconds after each file.
+- Docking and own predictions are explained and not run.
 
 **To do**
 
-- [ ] Fetch by hand: Henikoff1992
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `proteins`, module Dockerfile on top
-- [ ] Analysis: Globin HMM against the human proteome compared with BLAST; AlphaFold model of TP53 against crystal 1TUP, with RMSD by hand and pLDDT.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Henikoff1992, ZhangY2004, Cho1994, Kabsch1976, XuJ2010, Jeffrey1995
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `proteins`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) a globin profile by hand against 20,414 human proteins, compared with HMMER and BLAST: 12 of 13 globins with certainty, E-values tested on shuffled proteins, androglobin left open. (b) the AlphaFold model of p53 against three crystal copies: RMSD, lDDT against pLDDT, PAE, what the model leaves out. (c) search with one shape in 213 models, with our own aligner, TM-align and Foldseek; androglobin with its pieces swapped, 126 controls.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 13 papers of module 34</summary>
+<details><summary>All 24 papers of module 34</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2673,6 +2688,17 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Jones2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Jones2014_InterProScan-5-genome-scale-protein-function-classification.pdf) | [InterProScan 5: genome-scale protein function classification](https://doi.org/10.1093/bioinformatics/btu031) | Bioinformatics (Oxford, England), 2014 | original | PDF, CC BY |
 | [Abramson2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Abramson2024_Accurate-structure-prediction-of-biomolecular-interactions-with-AlphaF.pdf) | [Accurate structure prediction of biomolecular interactions with AlphaFold 3](https://doi.org/10.1038/s41586-024-07487-w) | Nature, 2024 | original | PDF, CC BY |
 | [Eberhardt2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eberhardt2021_AutoDock-Vina-1-2-0-New-Docking-Methods-Expanded-Force-Field-and-Pytho_from-PMC-XML.pdf) | [AutoDock Vina 1.2.0: New Docking Methods, Expanded Force Field, and Python Bindings](https://doi.org/10.1021/acs.jcim.1c00203) | Journal of chemical information and modeling, 2021 | original | text PDF, no figures |
+| [Reeder2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Reeder2024_The-circularly-permuted-globin-domain-of-androglobin-exhibits-atypical.pdf) | [The circularly permuted globin domain of androglobin exhibits atypical heme stabilization and nitric oxide interaction](https://doi.org/10.1039/d4sc00953c) | Chemical science, 2024 | background | PDF, CC BY |
+| [DeSimone2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/DeSimone2021_Structural-and-Pseudo-Enzymatic-Properties-of-Neuroglobin-Its-Possible.pdf) | [Structural and (Pseudo-)Enzymatic Properties of Neuroglobin: Its Possible Role in Neuroprotection](https://doi.org/10.3390/cells10123366) | Cells, 2021 | background | PDF, CC BY |
+| [Altschul2009](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Altschul2009_PSI-BLAST-pseudocounts-and-the-minimum-description-length-principle.pdf) | [PSI-BLAST pseudocounts and the minimum description length principle](https://doi.org/10.1093/nar/gkn981) | Nucleic acids research, 2009 | statistics | PDF, CC BY-NC |
+| [ZhangY2005](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/ZhangY2005_TM-align-a-protein-structure-alignment-algorithm-based-on-the-TM-score.pdf) | [TM-align: a protein structure alignment algorithm based on the TM-score](https://doi.org/10.1093/nar/gki524) | Nucleic acids research, 2005 | original | PDF |
+| [ZhangY2004](https://doi.org/10.1002/prot.20264)\* | [Scoring function for automated assessment of protein structure template quality](https://doi.org/10.1002/prot.20264) | Proteins, 2004 | statistics | no |
+| [Mariani2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mariani2013_lDDT-a-local-superposition-free-score-for-comparing-protein-structures.pdf) | [lDDT: a local superposition-free score for comparing protein structures and models using distance difference tests](https://doi.org/10.1093/bioinformatics/btt473) | Bioinformatics (Oxford, England), 2013 | statistics | PDF, CC BY-NC |
+| [Uversky2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Uversky2016_p53-Proteoforms-and-Intrinsic-Disorder-An-Illustration-of-the-Protein.pdf) | [p53 Proteoforms and Intrinsic Disorder: An Illustration of the Protein Structure-Function Continuum Concept](https://doi.org/10.3390/ijms17111874) | International journal of molecular sciences, 2016 | background | PDF, CC BY |
+| [Cho1994](https://doi.org/10.1126/science.8023157)\* | [Crystal structure of a p53 tumor suppressor-DNA complex: understanding tumorigenic mutations](https://doi.org/10.1126/science.8023157) | Science (New York, N.Y.), 1994 | background | no |
+| [Kabsch1976](https://doi.org/10.1107/s0567739476001873)\* | [A solution for the best rotation to relate two sets of vectors](https://doi.org/10.1107/s0567739476001873) | Acta Crystallographica Section A, 1976 | statistics | no |
+| [XuJ2010](https://doi.org/10.1093/bioinformatics/btq066)\* | [How significant is a protein structure similarity with TM-score = 0.5?](https://doi.org/10.1093/bioinformatics/btq066) | Bioinformatics (Oxford, England), 2010 | statistics | no |
+| [Jeffrey1995](https://doi.org/10.1126/science.7878469)\* | [Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms](https://doi.org/10.1126/science.7878469) | Science (New York, N.Y.), 1995 | background | no |
 
 </details>
 
@@ -3670,7 +3696,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ## Papers to download by hand
 
-These 105 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
+These 110 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
 
 | Key | Module | Title | DOI | Free in PMC |
 |---|---|---|---|---|
@@ -3779,6 +3805,11 @@ These 105 papers have no open PDF that a program may download. Open the DOI with
 | Heyn2012 | 26 | Distinct DNA methylomes of newborns and centenarians | [10.1073/pnas.1120658109](https://doi.org/10.1073/pnas.1120658109) | [PMC3387108](https://pmc.ncbi.nlm.nih.gov/articles/PMC3387108/) |
 | Stergachis2020 | 49 | Single-molecule regulatory architectures captured by chromatin fiber sequencing | [10.1126/science.aaz1646](https://doi.org/10.1126/science.aaz1646) |  |
 | Freddolino2012 | 08 | Newly identified genetic variations in common Escherichia coli MG1655 stock cultures | [10.1128/jb.06087-11](https://doi.org/10.1128/jb.06087-11) | [PMC3256642](https://pmc.ncbi.nlm.nih.gov/articles/PMC3256642/) |
+| ZhangY2004 | 34 | Scoring function for automated assessment of protein structure template quality | [10.1002/prot.20264](https://doi.org/10.1002/prot.20264) |  |
+| Cho1994 | 34 | Crystal structure of a p53 tumor suppressor-DNA complex: understanding tumorigenic mutations | [10.1126/science.8023157](https://doi.org/10.1126/science.8023157) |  |
+| Kabsch1976 | 34 | A solution for the best rotation to relate two sets of vectors | [10.1107/s0567739476001873](https://doi.org/10.1107/s0567739476001873) |  |
+| XuJ2010 | 34 | How significant is a protein structure similarity with TM-score = 0.5? | [10.1093/bioinformatics/btq066](https://doi.org/10.1093/bioinformatics/btq066) |  |
+| Jeffrey1995 | 34 | Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms | [10.1126/science.7878469](https://doi.org/10.1126/science.7878469) |  |
 
 - [ ] Download the papers above
 - [ ] Write `tools/register_pdf.py` for them

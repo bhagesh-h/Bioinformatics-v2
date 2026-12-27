@@ -1,5 +1,5 @@
-# Module 34: Protein sequence and structure.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/proteins.yml.
+# Module 34: protein sequence and structure (Jupyter notebooks).
+# The shared image env/proteins.yml holds HMMER, BLAST, MMseqs2, Foldseek and Biopython.
 #   env/build.sh proteins
 #   docker build -t goldstandard/m34-proteins:1.0 modules/34_protein_sequence_and_structure
 FROM goldstandard/proteins:1.0

@@ -7,5 +7,5 @@
 **Example.** States "exon" and "intron", and the letters of the DNA.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lessons `09b`, `09c`; [Topic 12: Genome-wide association studies](../topics/topic-12-genome-wide-association-studies.md), lesson `12c`.
+**Where it appears.** [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lessons `09b`, `09c`; [Topic 12: Genome-wide association studies](../topics/topic-12-genome-wide-association-studies.md), lesson `12c`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`.
 <!-- END crossref:where -->

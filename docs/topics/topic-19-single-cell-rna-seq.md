@@ -1,6 +1,6 @@
 # Topic 19: Single-cell RNA-seq
 
-**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 23 of 34 in the [reading order](../guide/reading-order.md).
+**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 23 of 35 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -155,7 +155,7 @@ All steps run in scanpy (Wolf *et al.*, 2018).
 
 ### 19a: Single-cell RNA-seq, part A: from droplets to named cell types
 
-* **Starting from the filtered table.** You cannot see what was thrown away, and you lose the profile of the background.
+* **Starting from the filtered table.** You cannot see what was thrown away, and you lose [the profile](../terms/sequence-profile.md) of the background.
 * **Fixed limits copied from a tutorial.** "At most 5 % mitochondrial" removes whole cell types in some tissues. Look at your distribution.
 * **Clusters taken as facts.** The resolution made them. A cluster becomes a cell type only with independent evidence.
 * **P-values of marker genes.** The same data made the clusters and test them. The p-values are always too small. Use markers as a ranking.

@@ -1,6 +1,6 @@
 # Topic 4: Sequence alignment
 
-**Notebook:** `04` [Python](../../modules/04_sequence_alignment/04_sequence_alignment.ipynb), step 4 of 34 in the [reading order](../guide/reading-order.md).
+**Notebook:** `04` [Python](../../modules/04_sequence_alignment/04_sequence_alignment.ipynb), step 4 of 35 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -32,7 +32,7 @@ Fill the table from the top left. The score stands at the bottom right. This way
 
 $$s(a,b) \propto \log \frac{\text{how often } a \text{ and } b \text{ stand together in related proteins}}{\text{how often this would happen by chance}} \tag{4.1}$$
 
-A positive value means "more often than by chance". The table BLOSUM62 comes from conserved blocks of related proteins (Henikoff & Henikoff, 1992‡).
+A positive value means "more often than by chance". The table [BLOSUM62](../terms/substitution-matrix.md) comes from conserved blocks of related proteins (Henikoff & Henikoff, 1992‡).
 
 **Is the score good, or just luck?** A large database always holds something that fits a little. The expected number of chance hits with score $S$ or more is the **[E-value](../terms/e-value.md)**
 
@@ -105,7 +105,7 @@ The lessons download these open data themselves.
 |---|---|---|
 | E. coli K-12, Illumina MiSeq paired reads, complete run | SRA DRR171217 | INSDC open data |
 | Reference genome, proteins and annotation of E. coli K-12 MG1655 | RefSeq GCF_000005845.2 | public domain (NCBI) |
-| Sequences, crystal structures and predicted models | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
+| Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 
 ## Sources
 

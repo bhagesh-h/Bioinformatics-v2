@@ -1,6 +1,6 @@
 # Topic 33: Cytometry
 
-**Notebook:** `33a` [R](../../modules/33_cytometry/33a_from_light_to_cells.Rmd), `33b` [R](../../modules/33_cytometry/33b_groups_without_gates.Rmd), `33c` [R](../../modules/33_cytometry/33c_which_cells_respond.Rmd), step 34 of 34 in the [reading order](../guide/reading-order.md).
+**Notebook:** `33a` [R](../../modules/33_cytometry/33a_from_light_to_cells.Rmd), `33b` [R](../../modules/33_cytometry/33b_groups_without_gates.Rmd), `33c` [R](../../modules/33_cytometry/33c_which_cells_respond.Rmd), step 35 of 35 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -195,5 +195,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 32: Metabolomics](topic-32-metabolomics.md) | [All topics](../../README.md#topics)
+Previous: [Topic 34: Protein sequence and structure](topic-34-protein-sequence-and-structure.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

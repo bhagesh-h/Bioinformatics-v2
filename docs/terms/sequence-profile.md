@@ -1,0 +1,13 @@
+# Sequence profile
+
+<!-- find: profile hidden|a profile is|sequence profile|the profile -->
+
+**In words.** A table made from many related sequences. It says for each place which letters fit and which do not. A search with a profile finds more distant relatives than a search with one sequence.
+
+**Formula.** $s_k(a) = \log_2 \dfrac{p_k(a)}{f(a)}$, with $p_k(a)$ how often letter $a$ stands at place $k$ and $f(a)$ how often it stands anywhere.
+
+**Example.** In the globin family one histidine holds the iron. The profile gives this place a high score for H and a low score for everything else.
+
+<!-- BEGIN crossref:where -->
+**Where it appears.** [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lesson `09b`; [Topic 19: Single-cell RNA-seq](../topics/topic-19-single-cell-rna-seq.md), lesson `19a`; [Topic 22: Spatial transcriptomics](../topics/topic-22-spatial-transcriptomics.md), lesson `22b`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`.
+<!-- END crossref:where -->

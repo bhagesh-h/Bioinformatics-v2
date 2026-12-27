@@ -60,7 +60,7 @@ million reads. The lesson says which part.
 | Control tubes with one dye each | 33 | CytoExploreRData 1.0.3 | GPL-2 |
 | Three wells of an intracellular cytokine staining with FlowJo gates | 33 | FlowKit test data | BSD-3-Clause |
 | CyTOF of bone marrow of two people with 14 manual gates | 33 | lmweber/benchmark-data-Levine-32-dim | open, see repository |
-| Sequences, crystal structures and predicted models | 4, 34 | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
+| Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models | 4, 34 | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |
 | Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs | 35 | MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath) | see the licence pages of MSigDB and OmniPath |
 | RNA and open chromatin in the same blood cell nuclei, 2711 cells | 21 | 10x Genomics pbmc_granulocyte_sorted_3k (Cell Ranger ARC 2.0.0) | CC BY 4.0 (10x) |

@@ -78,6 +78,7 @@ something that is known, and names the paper behind each step.
 - [Topic 31: Proteomics](docs/topics/topic-31-proteomics.md)
 - [Topic 48: Affinity proteomics: Olink](docs/topics/topic-48-affinity-proteomics-olink.md)
 - [Topic 32: Metabolomics](docs/topics/topic-32-metabolomics.md)
+- [Topic 34: Protein sequence and structure](docs/topics/topic-34-protein-sequence-and-structure.md)
 - [Topic 33: Cytometry](docs/topics/topic-33-cytometry.md)
 
 **Reference**
@@ -132,6 +133,7 @@ something that is known, and names the paper behind each step.
 - [ChIP-seq](docs/terms/chip-seq.md)
 - [Chromatin](docs/terms/chromatin.md)
 - [CIGAR string](docs/terms/cigar-string.md)
+- [Circular permutation](docs/terms/circular-permutation.md)
 - [Clustering](docs/terms/clustering.md)
 - [Coalescent](docs/terms/coalescent.md)
 - [Codon](docs/terms/codon.md)
@@ -216,6 +218,7 @@ something that is known, and names the paper behind each step.
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
 - [Intraclass correlation](docs/terms/intraclass-correlation.md)
 - [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
+- [Intrinsic disorder](docs/terms/intrinsic-disorder.md)
 - [Isoform](docs/terms/isoform.md)
 - [Isotope pattern](docs/terms/isotope-pattern.md)
 
@@ -292,6 +295,7 @@ something that is known, and names the paper behind each step.
 - [Permutation test](docs/terms/permutation-test.md)
 - [Phosphorylation](docs/terms/phosphorylation.md)
 - [Plasmid](docs/terms/plasmid.md)
+- [pLDDT and PAE](docs/terms/plddt-and-pae.md)
 - [Poisson distribution](docs/terms/poisson-distribution.md)
 - [Polygenic score](docs/terms/polygenic-score.md)
 - [Pooled quality control sample](docs/terms/pooled-quality-control.md)
@@ -315,12 +319,14 @@ something that is known, and names the paper behind each step.
 - [Reproducibility](docs/terms/reproducibility.md)
 - [Retention time](docs/terms/retention-time.md)
 - [Ribosome profiling](docs/terms/ribosome-profiling.md)
+- [RMSD](docs/terms/rmsd.md)
 - [RNA velocity](docs/terms/rna-velocity.md)
 
 </details>
 <details><summary><b>S</b></summary>
 
 - [Self-organising map](docs/terms/self-organising-map.md)
+- [Sequence profile](docs/terms/sequence-profile.md)
 - [Sequence type](docs/terms/sequence-type.md)
 - [Somatic mutation](docs/terms/somatic-mutation.md)
 - [Spike-in](docs/terms/spike-in.md)
@@ -328,12 +334,14 @@ something that is known, and names the paper behind each step.
 - [Splicing](docs/terms/splicing.md)
 - [Strand bias](docs/terms/strand-bias.md)
 - [Structural variant](docs/terms/structural-variant.md)
+- [Substitution matrix](docs/terms/substitution-matrix.md)
 
 </details>
 <details><summary><b>T</b></summary>
 
 - [Target and decoy](docs/terms/target-and-decoy.md)
 - [Taxonomy](docs/terms/taxonomy.md)
+- [TM-score](docs/terms/tm-score.md)
 - [Tn5 transposase](docs/terms/tn5-transposase.md)
 - [Transcript](docs/terms/transcript.md)
 - [Transcription factor](docs/terms/transcription-factor.md)

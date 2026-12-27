@@ -1,22 +1,34 @@
-# 34 · Protein sequence and structure
+# Topic 34: Protein sequence and structure
 
-**Status: planned.** The lessons of this module are not written yet.
+**Status: 3 lessons written and run.** Summary with the equations and sources: [topic page](../../docs/topics/topic-34-protein-sequence-and-structure.md).
 
-**The question.** What does a protein look like and do, starting from its sequence?
+## Lessons
 
-**Biology.** Domains, families, folds, active sites, disorder.
+| lesson | the question | source | page |
+|---|---|---|---|
+| **34a** Finding the family of a protein | Two proteins can do the same job with the same shape and still share fewer than one letter in five. A search with one sequence misses such relatives. Can a search with a whole family find them? | [Jupyter notebook](34a_finding_the_family.ipynb) | [HTML](34a_finding_the_family.html) |
+| **34b** A predicted shape against a measured one | AlphaFold gives a shape for nearly every known protein. How close is such a model to a crystal, and can the model tell us itself which parts to trust? | [Jupyter notebook](34b_predicted_and_measured_shape.ipynb) | [HTML](34b_predicted_and_measured_shape.html) |
+| **34c** Searching with a shape | In lesson 34a one sequence was not enough to find all globins, and the lupin globin found none of the human ones. Is one *shape* enough? And can shapes settle the open case of androglobin, whose parts stand in another order? | [Jupyter notebook](34c_searching_with_a_shape.ipynb) | [HTML](34c_searching_with_a_shape.html) |
 
-**Mathematics.** Profile hidden Markov models; log-odds and E-values; RMSD by singular value decomposition (Kabsch); TM-score, pLDDT and PAE; attention.
+## How to run them
 
-## Planned steps
+From the top folder of the repository:
 
-| step | papers |
-|---|---|
-| Databases | [UniProt Consortium 2023](https://doi.org/10.1093/nar/gkac1052), [Mistry 2021](https://doi.org/10.1093/nar/gkaa913), [Varadi 2022](https://doi.org/10.1093/nar/gkab1061) |
-| Substitution matrices | [Henikoff 1992](https://doi.org/10.1073/pnas.89.22.10915) |
-| Family search | [Eddy 2011](https://doi.org/10.1371/journal.pcbi.1002195), [Jones 2014](https://doi.org/10.1093/bioinformatics/btu031), [Steinegger 2017](https://doi.org/10.1038/nbt.3988) |
-| Structure prediction | [Jumper 2021](https://doi.org/10.1038/s41586-021-03819-2), [Mirdita 2022](https://doi.org/10.1038/s41592-022-01488-1), [Lin 2023](https://doi.org/10.1126/science.ade2574), [Abramson 2024](https://doi.org/10.1038/s41586-024-07487-w) |
-| Structure search and docking | [van Kempen 2024](https://doi.org/10.1038/s41587-023-01773-0), [Eberhardt 2021](https://doi.org/10.1021/acs.jcim.1c00203) |
+```bash
+env/build.sh proteins                                                                            # the tools, once
+docker build -t goldstandard/m34-proteins:1.0 modules/34_protein_sequence_and_structure          # this module
+DATA_RW=1 tools/render.sh m34-proteins modules/34_protein_sequence_and_structure/34a_finding_the_family.ipynb
+DATA_RW=1 tools/render.sh m34-proteins modules/34_protein_sequence_and_structure/34b_predicted_and_measured_shape.ipynb
+DATA_RW=1 tools/render.sh m34-proteins modules/34_protein_sequence_and_structure/34c_searching_with_a_shape.ipynb
+```
+
+## Data
+
+The lessons download what they need.
+
+| data | from | licence |
+|---|---|---|
+| Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 
 ---
 

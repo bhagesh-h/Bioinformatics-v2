@@ -1,6 +1,6 @@
 # Topic 32: Metabolomics
 
-**Notebook:** `32a` [R](../../modules/32_metabolomics/32a_from_raw_files_to_features.Rmd), `32b` [R](../../modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd), `32c` [R](../../modules/32_metabolomics/32c_which_molecules_differ.Rmd), step 33 of 34 in the [reading order](../guide/reading-order.md).
+**Notebook:** `32a` [R](../../modules/32_metabolomics/32a_from_raw_files_to_features.Rmd), `32b` [R](../../modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd), `32c` [R](../../modules/32_metabolomics/32c_which_molecules_differ.Rmd), step 33 of 35 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -140,5 +140,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 48: Affinity proteomics: Olink](topic-48-affinity-proteomics-olink.md) | Next: [Topic 33: Cytometry](topic-33-cytometry.md) | [All topics](../../README.md#topics)
+Previous: [Topic 48: Affinity proteomics: Olink](topic-48-affinity-proteomics-olink.md) | Next: [Topic 34: Protein sequence and structure](topic-34-protein-sequence-and-structure.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

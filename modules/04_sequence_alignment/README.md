@@ -26,7 +26,7 @@ The lessons download what they need.
 |---|---|---|
 | E. coli K-12, Illumina MiSeq paired reads, complete run | SRA DRR171217 | INSDC open data |
 | Reference genome, proteins and annotation of E. coli K-12 MG1655 | RefSeq GCF_000005845.2 | public domain (NCBI) |
-| Sequences, crystal structures and predicted models | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
+| Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
 
 ---
 
