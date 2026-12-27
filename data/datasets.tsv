@@ -48,7 +48,8 @@ cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github	33	Levine2015	lmweb
 protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models
 networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression and body weight of an F2 mouse cross
 multiomics/Dietrich2018_CLL_MOFAdata	36	Dietrich2018	Bioconductor MOFAdata	open, see package	200 leukaemia patients: drugs, methylation, RNA and mutations
-crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	Counts of guide RNAs in two leukaemia cell lines, start and end
+crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines
+crispr/Kim2021_HAP1-TKOv3-screen_bagel2	37	Kim2021	github hart-lab/bagel (BAGEL2)	MIT	A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets
 viral/Ecoli-prophages-and-RefSeq-phages	39	Camargo2024	RefSeq, reuses the E. coli genome of module 04	public domain (NCBI)	Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls
 viral/geNomad-database-v1.9_zenodo-14886553	39	Camargo2024	Zenodo 14886553	CC BY 4.0	Marker and classifier database that geNomad needs. 842 MB: ask first
 nanopore/Ecoli-K12-ONT_ERR14686181	02,40	Wick2019	ENA ERR14686181 (PRJEB86481)	INSDC open data	E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb

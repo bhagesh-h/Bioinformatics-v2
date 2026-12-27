@@ -718,3 +718,8 @@ XuJ2010|34|statistics|2010|How significant is a protein structure similarity wit
 Jeffrey1995|34|background|1995|Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms
 Rosati2017|23|review|2017|Overview of methodologies for T-cell receptor repertoire analysis
 ZhangH2021|23|statistics|2021|GIANA allows computationally-efficient TCR clustering and multi-disease repertoire classification by isometric transformation
+Kim2021|37|original|2021|Improved analysis of CRISPR fitness screens and reduced off-target effects with the BAGEL2 gene essentiality classifier
+Hart2017|37|resource|2017|Evaluation and Design of Genome-Wide CRISPR/SpCas9 Knockout Screens
+Dibble2012|37|biology|2012|TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1
+Kolde2012|37|original|2012|Robust rank aggregation for gene list integration and meta-analysis
+Essletzbichler2014|37|resource|2014|Megabase-scale deletion using CRISPR/Cas9 to generate a fully haploid human cell line

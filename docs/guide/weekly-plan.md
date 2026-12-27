@@ -37,6 +37,7 @@ pace: some lessons are much longer than others.
 | 29 | 32a, 32b, 32c | Metabolomics |
 | 30 | 34a, 34b, 34c | Protein sequence and structure |
 | 31 | 33a, 33b, 33c | Cytometry |
+| 32 | 37a, 37b, 37c | CRISPR screens |
 <!-- END crossref:weeks -->
 
 ## Look back every week

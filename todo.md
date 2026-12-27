@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **36 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **37 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **36 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 718 | |
-| Papers stored as PDF | 607 (550 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 368 | |
-| Figures chosen, licence and image checked | 297 | placing them |
+| Papers found and checked (title, first author, year) | 723 | |
+| Papers stored as PDF | 611 (554 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 372 | |
+| Figures chosen, licence and image checked | 302 | placing them |
 | Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
-| Data sets chosen | 96 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Data sets chosen | 97 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 36 | 13 |
+| Modules written | 37 | 12 |
 
 ## Rules for every module
 
@@ -192,7 +192,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [20 Trajectories and RNA velocity](#20-trajectories-and-rna-velocity) | 13 | 11 | 0 of 1 on disk | scpy |
 | [21 Single-cell multimodal data](#21-single-cell-multimodal-data) | 8 | 8 | 0 of 2 on disk | scpy |
 | [22 Spatial transcriptomics](#22-spatial-transcriptomics) | 15 | 13 | 0 of 2 on disk | scpy |
-| [23 Immune repertoires](#23-immune-repertoires) | 12 | 8 | 1 of 1 on disk | scpy |
+| [23 Immune repertoires](#23-immune-repertoires) | 12 | 8 | 0 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
 | [26 DNA methylation](#26-dna-methylation) | 43 | 39 | 0 of 13 on disk | r |
@@ -206,7 +206,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 0 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 1 of 2 on disk | r |
-| [37 CRISPR screens](#37-crispr-screens) | 11 | 10 | 1 of 1 on disk | crispr |
+| [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 2 of 2 on disk | crispr |
 | [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 13 | 10 | 1 of 1 on disk | scpy |
 | [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 15 | 13 | 1 of 3 on disk | viral (to build) |
 | [40 Nanopore sequencing](#40-nanopore-sequencing) | 12 | 12 | 2 of 3 on disk | nanopore (to build) |
@@ -1735,7 +1735,7 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 
 **Data**
 
-- `immune_repertoire/Wu2020_scTCR-3k_GSE139555`: 3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains. Source: GEO GSE139555 (scirpy example). *on disk (17.3 MB)*
+- `immune_repertoire/Wu2020_scTCR-3k_GSE139555`: 3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains. Source: GEO GSE139555 (scirpy example). *not fetched*
 
 **Notes**
 
@@ -2843,11 +2843,11 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 
 ### 37 CRISPR screens
 
-**Question.** Which genes does a cell need?
+**Question.** Which genes does a cell need, and how sure can a screen be?
 
-**Biology.** Cas9 cuts, guides, dropout and enrichment, copy-number toxicity, Perturb-seq.
+**Biology.** Cas9 cuts, guides as labels, dropping out and enrichment, controls with and without a target, guides that cut in several places, Perturb-seq.
 
-**Mathematics.** Negative binomial guide test; robust rank aggregation; Bayes factors; precision and recall with reference gene sets.
+**Mathematics.** Median normalisation and size factors; a mean variance fit and a negative binomial guide test; rank aggregation with the beta distribution; Bayes factors from the ratio of two trained densities; precision, recall and AUROC against reference gene sets.
 
 **Workflow and its sources**
 
@@ -2855,36 +2855,48 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 |---|---|
 | Origin and protocol | [Shalem2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Shalem2014_Genome-scale-CRISPR-Cas9-knockout-screening-in-human-cells_from-PMC-XML.pdf), [Wang2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2014_Genetic-screens-in-human-cells-using-the-CRISPR-Cas9-system_from-PMC-XML.pdf), [Joung2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Joung2017_Genome-scale-CRISPR-Cas9-knockout-and-transcriptional-activation-scree.pdf) |
 | Guide design | [Doench2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Doench2016_Optimized-sgRNA-design-to-maximize-activity-and-minimize-off-target-ef.pdf) |
-| Statistics | [Li2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Li2014_MAGeCK-enables-robust-identification-of-essential-genes-from-genome-sc.pdf), [Hart2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2016_BAGEL-a-computational-framework-for-identifying-essential-genes-from-p.pdf), [Wang2019mageck](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2019mageck_Integrative-analysis-of-pooled-CRISPR-genetic-screens-using-MAGeCKFlut_from-PMC-XML.pdf) |
-| Reference genes | [Hart2015](https://doi.org/10.1016/j.cell.2015.11.015)\* |
-| Copy-number correction | [Meyers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Meyers2017_Computational-correction-of-copy-number-effect-improves-specificity-of.pdf) |
+| Counting and testing | [Li2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Li2014_MAGeCK-enables-robust-identification-of-essential-genes-from-genome-sc.pdf), [Wang2019mageck](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2019mageck_Integrative-analysis-of-pooled-CRISPR-genetic-screens-using-MAGeCKFlut_from-PMC-XML.pdf) |
+| Evidence instead of a p value | [Hart2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2016_BAGEL-a-computational-framework-for-identifying-essential-genes-from-p.pdf), [Kim2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kim2021_Improved-analysis-of-CRISPR-fitness-screens-and-reduced-off-target-eff.pdf) |
+| Rank aggregation | [Kolde2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kolde2012_Robust-rank-aggregation-for-gene-list-integration-and-meta-analysis.pdf) |
+| Reference genes and screen design | [Hart2015](https://doi.org/10.1016/j.cell.2015.11.015)\*, [Hart2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2017_Evaluation-and-Design-of-Genome-Wide-CRISPR-SpCas9-Knockout-Screens.pdf) |
+| Cuts, copy number and the cell line | [Meyers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Meyers2017_Computational-correction-of-copy-number-effect-improves-specificity-of.pdf), [Essletzbichler2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Essletzbichler2014_Megabase-scale-deletion-using-CRISPR-Cas9-to-generate-a-fully-haploid.pdf) |
 | Single-cell readout | [Dixit2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Dixit2016_Perturb-Seq-Dissecting-Molecular-Circuits-with-Scalable-Single-Cell-RN_from-PMC-XML.pdf), [Replogle2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Replogle2022_Mapping-information-rich-genotype-phenotype-landscapes-with-genome-sca.pdf) |
+| Biology | [Dibble2012](https://doi.org/10.1016/j.molcel.2012.06.009)\* |
 
 **Figures to reuse**
 
-- Li2014, Figure 1 (CC BY): Overview of the MAGeCK algorithm. Raw read counts corresponding to single-guided RNAs (sgRNAs) from different ...
 - Hart2016, Figure 1 (CC BY): BAGEL overview. a Simulated growth curves of wildtype cells (blue), which double at every time increment. ...
-- Hart2016, Figure 2 (CC BY): Precision-recall curves for BAGEL results for GBM (a), HCT116 (b), HeLa (c), and RPE1 (d) screens using the ...
+- Li2014, Figure 1 (CC BY): Overview of the MAGeCK algorithm. Raw read counts corresponding to single-guided RNAs (sgRNAs) from different ...
+- Hart2017, Figure 4 (CC BY): Sequence signature of high-performing guides. (A) Heatmap of the guide score derived from high-performing ...
+- Kim2021, Figure 3 (CC BY): Variable screen performance. a Kernel density estimates of reference core-essential genes (red) and ...
+- Hart2016, Figure 4 (CC BY): Comparing BAGEL with MAGeCK. For each cell line, precision-recall curves were plotted for BAGEL and MAGeCK ...
+- Hart2017, Figure 2 (CC BY): Effect of experimental design on screen performance. (A and B) Effect of number of gRNA per gene. (A) Subsets ...
+- Hart2017, Figure 3 (CC BY): Nonessentials vs. nontargeting controls. The distribution of observed fold-changes of gRNA targeting ...
+- Kim2021, Figure 2 (CC BY): The multi-targeting effect correction reduces false positives from off-targets with 1-bp mismatch. a, b ...
 - Replogle2022, Figure 1 (CC BY): Genome-scale Perturb-seq via multiplexed CRISPRi(A) Experimental strategy.(B) On-target knockdown statistics ...
 
 **Data**
 
-- `crispr/Wang2014_leukaemia-screen_mageck`: Counts of guide RNAs in two leukaemia cell lines, start and end. Source: MAGeCK source, demo. *on disk (0.5 MB)*
+- `crispr/Wang2014_leukaemia-screen_mageck`: MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines. Source: MAGeCK source, demo. *on disk (2.5 MB)*
+- `crispr/Kim2021_HAP1-TKOv3-screen_bagel2`: A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets. Source: github hart-lab/bagel (BAGEL2). *on disk (14.6 MB)*
 
 **Notes**
 
+- The MAGeCK demo counts hold only the first 1,000 genes in alphabetical order and no ribosomal genes, so they are used for `mageck count` alone. Every measurement comes from the HAP1 screen of Kim and Hart.
+- HAP1 carries one copy of every chromosome and a second copy of a 30 megabase piece of chromosome 15. The region was found from the fold changes alone and matches Essletzbichler et al. 2014.
+- Nothing is corrected here. The price of a cut, the effect of guides that cut in several places and the extra copy of chromosome 15 are measured and left in, and the tools that correct them are named.
 - Module 46 measures the edit itself; this module measures what the cell does afterwards.
 
 **To do**
 
-- [ ] Fetch by hand: Hart2015
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `crispr`, module Dockerfile on top
-- [ ] Analysis: MAGeCK demo counts of leukaemia lines: guide and gene tests, ribosomal genes as positive control.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Hart2015, Dibble2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `crispr`, module Dockerfile on top
+- [x] Analysis: Three lessons on a genome-wide knockout screen in HAP1 cells, 70,877 guides read at day 0, 3 and 18. (a) counts to genes: `mageck count` on the demo reads, library evenness, median normalisation against read totals, guide fold changes by reference set, gene ranking with precision, recall and AUROC, and `mageck test`. (b) how sure a gene is: a binned mean variance fit, our own negative binomial guide test, the rank aggregation rule rebuilt and fed with MAGeCK's p values, a Bayes factor from two trained densities with held out scoring, four rankings compared, and what guides, flasks and depth are worth. (c) what a screen measures besides the gene: the price of one cut from controls without a target, guides that cut in several places, the extra piece of chromosome 15 found from the data, starved against fed cells with `mageck test`, and Perturb-seq as the readout that answers more than one question.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 11 papers of module 37</summary>
+<details><summary>All 16 papers of module 37</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2899,6 +2911,11 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 | [Replogle2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Replogle2022_Mapping-information-rich-genotype-phenotype-landscapes-with-genome-sca.pdf) | [Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq](https://doi.org/10.1016/j.cell.2022.05.013) | Cell, 2022 | resource | PDF, CC BY |
 | [Meyers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Meyers2017_Computational-correction-of-copy-number-effect-improves-specificity-of.pdf) | [Computational correction of copy number effect improves specificity of CRISPR-Cas9 essentiality screens in cancer cells](https://doi.org/10.1038/ng.3984) | Nature genetics, 2017 | original | PDF |
 | [Wang2019mageck](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2019mageck_Integrative-analysis-of-pooled-CRISPR-genetic-screens-using-MAGeCKFlut_from-PMC-XML.pdf) | [Integrative analysis of pooled CRISPR genetic screens using MAGeCKFlute](https://doi.org/10.1038/s41596-018-0113-7) | Nature protocols, 2019 | protocol | text PDF, no figures |
+| [Kim2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kim2021_Improved-analysis-of-CRISPR-fitness-screens-and-reduced-off-target-eff.pdf) | [Improved analysis of CRISPR fitness screens and reduced off-target effects with the BAGEL2 gene essentiality classifier](https://doi.org/10.1186/s13073-020-00809-3) | Genome medicine, 2021 | original | PDF, CC BY |
+| [Hart2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2017_Evaluation-and-Design-of-Genome-Wide-CRISPR-SpCas9-Knockout-Screens.pdf) | [Evaluation and Design of Genome-Wide CRISPR/SpCas9 Knockout Screens](https://doi.org/10.1534/g3.117.041277) | G3 (Bethesda, Md.), 2017 | resource | PDF, CC BY |
+| [Dibble2012](https://doi.org/10.1016/j.molcel.2012.06.009)\* | [TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1](https://doi.org/10.1016/j.molcel.2012.06.009) | Molecular cell, 2012 | biology | article XML only |
+| [Kolde2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kolde2012_Robust-rank-aggregation-for-gene-list-integration-and-meta-analysis.pdf) | [Robust rank aggregation for gene list integration and meta-analysis](https://doi.org/10.1093/bioinformatics/btr709) | Bioinformatics (Oxford, England), 2012 | original | PDF, CC BY-NC |
+| [Essletzbichler2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Essletzbichler2014_Megabase-scale-deletion-using-CRISPR-Cas9-to-generate-a-fully-haploid.pdf) | [Megabase-scale deletion using CRISPR/Cas9 to generate a fully haploid human cell line](https://doi.org/10.1101/gr.177220.114) | Genome research, 2014 | resource | PDF, CC BY-NC |
 
 </details>
 

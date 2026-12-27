@@ -1,6 +1,6 @@
 # Topic 13: After a GWAS
 
-**Notebook:** `13a` [R](../../modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd), `13b` [R](../../modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd), `13c` [R](../../modules/13_post_gwas/13c_mendelian_randomisation.Rmd), step 13 of 36 in the [reading order](../guide/reading-order.md).
+**Notebook:** `13a` [R](../../modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd), `13b` [R](../../modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd), `13c` [R](../../modules/13_post_gwas/13c_mendelian_randomisation.Rmd), step 13 of 37 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -51,7 +51,7 @@ $R$ is the table of correlations between variants, $\hat b$ are the estimated ef
 
 ### 13b: From a region to a variant and a gene
 
-**Bayes factor.** For each variant we have an effect with its standard error $s$, and $z$ = effect divided by $s$. How much better does "this variant has an effect" explain the data than "it has none"? If real effects are spread around 0 with variance $W$, then with $r = W/(W+s^2)$
+**[Bayes factor](../terms/bayes-factor.md).** For each variant we have an effect with its standard error $s$, and $z$ = effect divided by $s$. How much better does "this variant has an effect" explain the data than "it has none"? If real effects are spread around 0 with variance $W$, then with $r = W/(W+s^2)$
 
 $$\log \mathrm{BF} = \tfrac{1}{2}\left[\log(1-r) + r z^2\right] \tag{13.5}$$
 

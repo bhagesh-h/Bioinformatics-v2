@@ -561,18 +561,24 @@ S Example data|Ghazalpour2006 Dietrich2018
 F Langfelder2008:1 Argelaguet2018:1 Argelaguet2018:2 HuynhThu2010:1 Cantini2021:1
 X WGCNA of mouse liver and body weight; MOFA on 200 CLL patients, recovering IGHV status and trisomy 12.
 @37 CRISPR screens|crispr
-Q Which genes does a cell need?
-B Cas9 cuts, guides, dropout and enrichment, copy-number toxicity, Perturb-seq.
-M Negative binomial guide test; robust rank aggregation; Bayes factors; precision and recall with reference gene sets.
+Q Which genes does a cell need, and how sure can a screen be?
+B Cas9 cuts, guides as labels, dropping out and enrichment, controls with and without a target, guides that cut in several places, Perturb-seq.
+M Median normalisation and size factors; a mean variance fit and a negative binomial guide test; rank aggregation with the beta distribution; Bayes factors from the ratio of two trained densities; precision, recall and AUROC against reference gene sets.
 S Origin and protocol|Shalem2014 Wang2014 Joung2017
 S Guide design|Doench2016
-S Statistics|Li2014 Hart2016 Wang2019mageck
-S Reference genes|Hart2015
-S Copy-number correction|Meyers2017
+S Counting and testing|Li2014 Wang2019mageck
+S Evidence instead of a p value|Hart2016 Kim2021
+S Rank aggregation|Kolde2012
+S Reference genes and screen design|Hart2015 Hart2017
+S Cuts, copy number and the cell line|Meyers2017 Essletzbichler2014
 S Single-cell readout|Dixit2016 Replogle2022
+S Biology|Dibble2012
+F Hart2016:1 Li2014:1 Hart2017:4 Kim2021:3 Hart2016:4 Hart2017:2 Hart2017:3 Kim2021:2 Replogle2022:1
+N The MAGeCK demo counts hold only the first 1,000 genes in alphabetical order and no ribosomal genes, so they are used for `mageck count` alone. Every measurement comes from the HAP1 screen of Kim and Hart.
+N HAP1 carries one copy of every chromosome and a second copy of a 30 megabase piece of chromosome 15. The region was found from the fold changes alone and matches Essletzbichler et al. 2014.
+N Nothing is corrected here. The price of a cut, the effect of guides that cut in several places and the extra copy of chromosome 15 are measured and left in, and the tools that correct them are named.
 N Module 46 measures the edit itself; this module measures what the cell does afterwards.
-F Li2014:1 Hart2016:1 Hart2016:2 Replogle2022:1
-X MAGeCK demo counts of leukaemia lines: guide and gene tests, ribosomal genes as positive control.
+X Three lessons on a genome-wide knockout screen in HAP1 cells, 70,877 guides read at day 0, 3 and 18. (a) counts to genes: `mageck count` on the demo reads, library evenness, median normalisation against read totals, guide fold changes by reference set, gene ranking with precision, recall and AUROC, and `mageck test`. (b) how sure a gene is: a binned mean variance fit, our own negative binomial guide test, the rank aggregation rule rebuilt and fed with MAGeCK's p values, a Bayes factor from two trained densities with held out scoring, four rankings compared, and what guides, flasks and depth are worth. (c) what a screen measures besides the gene: the price of one cut from controls without a target, guides that cut in several places, the extra piece of chromosome 15 found from the data, starved against fed cells with `mageck test`, and Perturb-seq as the readout that answers more than one question.
 @38 Machine learning and foundation models|scpy
 Q When does a trained model really predict biology?
 B Regulatory code, homology between chromosomes, variant effects.

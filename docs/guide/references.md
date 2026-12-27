@@ -674,6 +674,25 @@ belongs to, is in [todo.md](../../todo.md).
 - Wu T, et al. (2021). clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. *Innovation (Cambridge (Mass.))* 2:100141. [doi](https://doi.org/10.1016/j.xinn.2021.100141)
 - Young MD, Wakefield MJ, Smyth GK, Oshlack A (2010). Gene ontology analysis for RNA-seq: accounting for selection bias. *Genome biology* 11:R14. [doi](https://doi.org/10.1186/gb-2010-11-2-r14)
 
+## [Topic 37: CRISPR screens](../topics/topic-37-crispr-screens.md)
+
+- Dibble CC, et al. (2012). TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1. *Molecular cell* 47:535-546. [doi](https://doi.org/10.1016/j.molcel.2012.06.009)
+- Dixit A, et al. (2016). Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens. *Cell* 167:1853-1866.e17. [doi](https://doi.org/10.1016/j.cell.2016.11.038)
+- Doench JG, et al. (2016). Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9. *Nature biotechnology* 34:184-191. [doi](https://doi.org/10.1038/nbt.3437)
+- Essletzbichler P, et al. (2014). Megabase-scale deletion using CRISPR/Cas9 to generate a fully haploid human cell line. *Genome research* 24:2059-2065. [doi](https://doi.org/10.1101/gr.177220.114)
+- Hart T, Moffat J (2016). BAGEL: a computational framework for identifying essential genes from pooled library screens. *BMC bioinformatics* 17:164. [doi](https://doi.org/10.1186/s12859-016-1015-8)
+- Hart T, et al. (2015). High-Resolution CRISPR Screens Reveal Fitness Genes and Genotype-Specific Cancer Liabilities. *Cell* 163:1515-1526. [doi](https://doi.org/10.1016/j.cell.2015.11.015)
+- Hart T, et al. (2017). Evaluation and Design of Genome-Wide CRISPR/SpCas9 Knockout Screens. *G3 (Bethesda, Md.)* 7:2719-2727. [doi](https://doi.org/10.1534/g3.117.041277)
+- Joung J, et al. (2017). Genome-scale CRISPR-Cas9 knockout and transcriptional activation screening. *Nature protocols* 12:828-863. [doi](https://doi.org/10.1038/nprot.2017.016)
+- Kim E, Hart T (2021). Improved analysis of CRISPR fitness screens and reduced off-target effects with the BAGEL2 gene essentiality classifier. *Genome medicine* 13:2. [doi](https://doi.org/10.1186/s13073-020-00809-3)
+- Kolde R, Laur S, Adler P, Vilo J (2012). Robust rank aggregation for gene list integration and meta-analysis. *Bioinformatics (Oxford, England)* 28:573-580. [doi](https://doi.org/10.1093/bioinformatics/btr709)
+- Li W, et al. (2014). MAGeCK enables robust identification of essential  genes from genome-scale CRISPR/Cas9 knockout  screens. *Genome biology* 15:554. [doi](https://doi.org/10.1186/s13059-014-0554-4)
+- Meyers RM, et al. (2017). Computational correction of copy number effect improves specificity of CRISPR-Cas9 essentiality screens in cancer cells. *Nature genetics* 49:1779-1784. [doi](https://doi.org/10.1038/ng.3984)
+- Replogle JM, et al. (2022). Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. *Cell* 185:2559-2575.e28. [doi](https://doi.org/10.1016/j.cell.2022.05.013)
+- Shalem O, et al. (2014). Genome-scale CRISPR-Cas9 knockout screening in human cells. *Science (New York, N.Y.)* 343:84-87. [doi](https://doi.org/10.1126/science.1247005)
+- Wang B, et al. (2019). Integrative analysis of pooled CRISPR genetic screens using MAGeCKFlute. *Nature protocols* 14:756-780. [doi](https://doi.org/10.1038/s41596-018-0113-7)
+- Wang T, Wei JJ, Sabatini DM, Lander ES (2014). Genetic screens in human cells using the CRISPR-Cas9 system. *Science (New York, N.Y.)* 343:80-84. [doi](https://doi.org/10.1126/science.1246981)
+
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
 - Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)

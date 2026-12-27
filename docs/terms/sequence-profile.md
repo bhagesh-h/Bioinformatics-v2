@@ -9,5 +9,5 @@
 **Example.** In the globin family one histidine holds the iron. The profile gives this place a high score for H and a low score for everything else.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lesson `09b`; [Topic 19: Single-cell RNA-seq](../topics/topic-19-single-cell-rna-seq.md), lesson `19a`; [Topic 22: Spatial transcriptomics](../topics/topic-22-spatial-transcriptomics.md), lesson `22b`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`.
+**Where it appears.** [Topic 9: Genome annotation](../topics/topic-9-genome-annotation.md), lesson `09b`; [Topic 19: Single-cell RNA-seq](../topics/topic-19-single-cell-rna-seq.md), lesson `19a`; [Topic 22: Spatial transcriptomics](../topics/topic-22-spatial-transcriptomics.md), lesson `22b`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`; [Topic 37: CRISPR screens](../topics/topic-37-crispr-screens.md), lesson `37c`.
 <!-- END crossref:where -->

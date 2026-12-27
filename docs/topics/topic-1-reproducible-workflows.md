@@ -1,6 +1,6 @@
 # Topic 1: Reproducible workflows
 
-**Notebook:** `01` [Python](../../modules/01_reproducible_workflows/01_reproducible_workflows.ipynb), step 1 of 36 in the [reading order](../guide/reading-order.md).
+**Notebook:** `01` [Python](../../modules/01_reproducible_workflows/01_reproducible_workflows.ipynb), step 1 of 37 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

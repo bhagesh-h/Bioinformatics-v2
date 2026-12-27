@@ -1,5 +1,5 @@
-# Module 37: CRISPR screens.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/crispr.yml.
+# Module 37: CRISPR screens (Jupyter notebooks).
+# The shared image env/crispr.yml holds MAGeCK 0.5.9.5 with its own numpy, scipy and R.
 #   env/build.sh crispr
 #   docker build -t goldstandard/m37-crispr:1.0 modules/37_crispr_screens
 FROM goldstandard/crispr:1.0

@@ -9,5 +9,5 @@
 **Example.** $Q = 30$ means $p = 10^{-3}$: one wrong letter in 1,000.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 2: Sequencing technologies](../topics/topic-2-sequencing-technologies.md), lesson `02`; [Topic 3: Read quality control](../topics/topic-3-read-quality-control.md), lesson `03`; [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 25: ATAC-seq](../topics/topic-25-atac-seq.md), lesson `25a`.
+**Where it appears.** [Topic 2: Sequencing technologies](../topics/topic-2-sequencing-technologies.md), lesson `02`; [Topic 3: Read quality control](../topics/topic-3-read-quality-control.md), lesson `03`; [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 25: ATAC-seq](../topics/topic-25-atac-seq.md), lesson `25a`; [Topic 37: CRISPR screens](../topics/topic-37-crispr-screens.md), lesson `37b`.
 <!-- END crossref:where -->

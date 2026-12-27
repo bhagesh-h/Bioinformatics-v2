@@ -82,6 +82,10 @@ something that is known, and names the paper behind each step.
 - [Topic 34: Protein sequence and structure](docs/topics/topic-34-protein-sequence-and-structure.md)
 - [Topic 33: Cytometry](docs/topics/topic-33-cytometry.md)
 
+**10. Screens, networks and learning**
+
+- [Topic 37: CRISPR screens](docs/topics/topic-37-crispr-screens.md)
+
 **Reference**
 
 - [Notation](docs/guide/notation.md)
@@ -109,6 +113,7 @@ something that is known, and names the paper behind each step.
 - [Arcsinh and cofactor](docs/terms/arcsinh-and-cofactor.md)
 - [Assembly](docs/terms/assembly.md)
 - [ATAC-seq](docs/terms/atac-seq.md)
+- [AUROC](docs/terms/auroc.md)
 
 </details>
 <details><summary><b>B</b></summary>
@@ -117,6 +122,7 @@ something that is known, and names the paper behind each step.
 - [BAM and SAM](docs/terms/bam-and-sam.md)
 - [Base quality](docs/terms/base-quality.md)
 - [Batch effect](docs/terms/batch-effect.md)
+- [Bayes factor](docs/terms/bayes-factor.md)
 - [Benjamini-Hochberg](docs/terms/benjamini-hochberg.md)
 - [Beta value](docs/terms/beta-value.md)
 - [Binning](docs/terms/binning.md)
@@ -148,6 +154,7 @@ something that is known, and names the paper behind each step.
 - [Contact map](docs/terms/contact-map.md)
 - [Contig](docs/terms/contig.md)
 - [Copy number](docs/terms/copy-number.md)
+- [Core essential gene](docs/terms/core-essential-gene.md)
 - [Coverage](docs/terms/coverage.md)
 - [CpG](docs/terms/cpg.md)
 - [Credible set](docs/terms/credible-set.md)
@@ -165,6 +172,7 @@ something that is known, and names the paper behind each step.
 - [Dispersion](docs/terms/dispersion.md)
 - [Distance matrix](docs/terms/distance-matrix.md)
 - [Domain (TAD)](docs/terms/domain-tad.md)
+- [Double strand break](docs/terms/double-strand-break.md)
 - [Doublet](docs/terms/doublet.md)
 - [Duplicate](docs/terms/duplicate.md)
 
@@ -199,6 +207,7 @@ something that is known, and names the paper behind each step.
 - [Gate](docs/terms/gate.md)
 - [Genotype](docs/terms/genotype.md)
 - [Genotype likelihood](docs/terms/genotype-likelihood.md)
+- [Guide RNA](docs/terms/guide-rna.md)
 - [GWAS](docs/terms/gwas.md)
 
 </details>
@@ -266,6 +275,7 @@ something that is known, and names the paper behind each step.
 - [Molecular identifier (UMI)](docs/terms/molecular-identifier-umi.md)
 - [Moran's I](docs/terms/moran-s-i.md)
 - [Motif](docs/terms/motif.md)
+- [Multi site guide](docs/terms/multi-site-guide.md)
 - [Multiple testing](docs/terms/multiple-testing.md)
 - [Mutational signature](docs/terms/mutational-signature.md)
 
@@ -303,6 +313,7 @@ something that is known, and names the paper behind each step.
 - [Poisson distribution](docs/terms/poisson-distribution.md)
 - [Polygenic score](docs/terms/polygenic-score.md)
 - [Pooled quality control sample](docs/terms/pooled-quality-control.md)
+- [Pooled screen](docs/terms/pooled-screen.md)
 - [Posterior probability](docs/terms/posterior-probability.md)
 - [Precision and recall](docs/terms/precision-and-recall.md)
 - [Primer scheme](docs/terms/primer-scheme.md)
@@ -317,6 +328,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>R</b></summary>
 
+- [Rank aggregation](docs/terms/rank-aggregation.md)
 - [Rarefaction](docs/terms/rarefaction.md)
 - [Read](docs/terms/read.md)
 - [Reference genome](docs/terms/reference-genome.md)
