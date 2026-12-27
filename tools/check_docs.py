@@ -15,7 +15,7 @@ import sys
 import course
 from course import ROOT
 
-DOCS = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*/*.md"))
+DOCS = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*/*.md")) + sorted((ROOT / "modules").glob("*/README.md"))
 fail = []
 
 

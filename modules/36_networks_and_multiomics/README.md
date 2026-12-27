@@ -1,7 +1,5 @@
 # 36 · Networks and multi-omics
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** Which genes work together, and how do layers of data join?
@@ -9,6 +7,8 @@
 **Biology.** Co-expression modules, regulators, driver mutations, layers from DNA to phenotype.
 
 **Mathematics.** Soft threshold $a_{ij}=|r_{ij}|^\beta$, topological overlap; sparse factor analysis; similarity network fusion; tree-based regulator ranking.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -18,3 +18,7 @@
 | Other integration | [Rohart 2017](https://doi.org/10.1371/journal.pcbi.1005752), [Wang 2014](https://doi.org/10.1038/nmeth.2810), [Cantini 2021](https://doi.org/10.1038/s41467-020-20430-7) |
 | Known interactions | [Szklarczyk 2023](https://doi.org/10.1093/nar/gkac1000) |
 | Example data | [Ghazalpour 2006](https://doi.org/10.1371/journal.pgen.0020130), [Dietrich 2018](https://doi.org/10.1172/jci93801) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

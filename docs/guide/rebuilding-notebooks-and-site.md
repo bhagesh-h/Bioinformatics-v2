@@ -3,6 +3,7 @@
 ```bash
 bash start.sh 14b                         # run a lesson again and write its page
 python3 tools/build_docs.py               # topic pages, terms, tables, README lists
+python3 tools/build_readmes.py            # the README.md of every module folder
 python3 tools/build_html.py               # the web site, in html/
 ```
 

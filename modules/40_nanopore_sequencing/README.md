@@ -1,7 +1,5 @@
 # 40 · Nanopore sequencing
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** What can a nanopore read that short reads cannot, and how far can we trust it?
@@ -9,6 +7,8 @@
 **Biology.** DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.
 
 **Mathematics.** The signal as a hidden Markov or neural model; CTC loss for basecalling; read identity against reference identity; consensus accuracy against depth; log-likelihood ratio for a modified base.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -19,3 +19,7 @@
 | Variants from long reads | [Zheng 2022](https://doi.org/10.1038/s43588-022-00387-x), [Hall 2024](https://doi.org/10.7554/elife.98300) |
 | Assembly from nanopore alone | [Koren 2024](https://doi.org/10.1101/gr.279334.124) |
 | The human genome by long reads | [Jain 2018](https://doi.org/10.1038/nbt.4060), [Logsdon 2020](https://doi.org/10.1038/s41576-020-0236-x) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

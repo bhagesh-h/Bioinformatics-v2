@@ -1,7 +1,5 @@
 # 49 · Epigenome with nanopore reads
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** One long DNA molecule carries its sequence, its methylation and, after a trick in the lab, its open chromatin and its bound proteins. How do we read all of this from the same molecule?
@@ -9,6 +7,8 @@
 **Biology.** 5mC and 5hmC stay on the DNA because nothing is copied and no bisulfite is used; the two parental copies told apart on one read; imprinted genes; enzymes that write a mark on open DNA (GpC or adenine) or next to one protein; repeats and centromeres that short reads cannot reach.
 
 **Mathematics.** From the raw signal to a probability for each base (hidden Markov model, neural network); the threshold on this probability and its two kinds of error; share of methylated reads as a binomial number with its interval; phasing as a vote over heterozygous positions; difference between the two copies as a test on reads; runs of protected letters as footprints on one molecule.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -21,4 +21,6 @@
 | Regions that short reads cannot reach | [Gershman 2022](https://doi.org/10.1126/science.abj5089) |
 | An aging clock from nanopore methylation | [Găitănaru 2025](https://doi.org/10.3390/epigenomes9030025) |
 
-The pictures in `figures/` were fetched ahead of time from open access papers.
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

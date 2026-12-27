@@ -1,7 +1,5 @@
 # 45 · Multiplexed tissue imaging
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** How do we see forty proteins at once, in the tissue, and read the neighbourhood of each cell?
@@ -9,6 +7,8 @@
 **Biology.** Metal-tagged or barcoded antibodies, cycles of staining, ablation; the tissue stays whole, so position means something.
 
 **Mathematics.** Stitching and registration; spillover between metal channels; segmentation into cells; expression per cell as the mean inside the mask; neighbourhood graphs and permutation tests for cell types sitting together.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -19,3 +19,7 @@
 | Neighbourhoods | [Patrick 2023](https://doi.org/10.1002/cyto.a.24729) |
 | Data structures | [Marconato 2025](https://doi.org/10.1038/s41592-024-02212-x) |
 | Where the field stands | [Bussi 2024](https://doi.org/10.1038/s41592-024-02539-5) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

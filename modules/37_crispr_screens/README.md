@@ -1,7 +1,5 @@
 # 37 · CRISPR screens
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** Which genes does a cell need?
@@ -9,6 +7,8 @@
 **Biology.** Cas9 cuts, guides, dropout and enrichment, copy-number toxicity, Perturb-seq.
 
 **Mathematics.** Negative binomial guide test; robust rank aggregation; Bayes factors; precision and recall with reference gene sets.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -18,3 +18,7 @@
 | Reference genes | [Hart 2015](https://doi.org/10.1016/j.cell.2015.11.015) |
 | Copy-number correction | [Meyers 2017](https://doi.org/10.1038/ng.3984) |
 | Single-cell readout | [Dixit 2016](https://doi.org/10.1016/j.cell.2016.11.038), [Replogle 2022](https://doi.org/10.1016/j.cell.2022.05.013) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

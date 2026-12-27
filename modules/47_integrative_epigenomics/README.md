@@ -1,7 +1,5 @@
 # 47 · Integrative epigenomics
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** Many marks, one genome. How do they become a map of what each piece does?
@@ -9,6 +7,8 @@
 **Biology.** Histone marks and what they usually mean; promoters, enhancers, insulators, repressed and quiescent chromatin; the same DNA, different states in different cells.
 
 **Mathematics.** A multivariate hidden Markov model over binarised marks; emission and transition matrices; choosing the number of states; imputation of a missing mark; enrichment of a state in annotated features.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -18,3 +18,7 @@
 | Many data sets at once | [Vu 2022](https://doi.org/10.1186/s13059-021-02572-z) |
 | Regulatory elements as a registry | [Moore 2026](https://doi.org/10.1038/s41586-025-09909-9) |
 | From states to disease loci | [Boix 2021](https://doi.org/10.1038/s41586-020-03145-z) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

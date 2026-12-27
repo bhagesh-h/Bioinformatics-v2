@@ -1,7 +1,5 @@
 # 43 · Microscopy and bioimage analysis
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** How does a picture of cells become a number you can count on?
@@ -9,6 +7,8 @@
 **Biology.** Light, objectives and resolution; fluorescence, channels, bleed-through, bleaching and background; pixel size and what it can resolve; a cell in an image is a decision, not a fact.
 
 **Mathematics.** An image as a matrix; convolution, filtering and thresholding (Otsu); watershed; a U-net; intersection over union, and the F1 score of segmentation against a hand-drawn truth.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -20,3 +20,7 @@
 | Following cells over time | [Tinevez 2017](https://doi.org/10.1016/j.ymeth.2016.09.016), [Ershov 2022](https://doi.org/10.1038/s41592-022-01507-1) |
 | Quality of the microscope itself | [Boehm 2021](https://doi.org/10.1038/s41592-021-01162-y), [Nelson 2021](https://doi.org/10.1111/jmi.13041), [Montero Llopis 2021](https://doi.org/10.1038/s41592-021-01156-w) |
 | Formats, metadata and archives | [Moore 2021](https://doi.org/10.1038/s41592-021-01326-w), [Moore 2023](https://doi.org/10.1007/s00418-023-02209-1), [Allan 2012](https://doi.org/10.1038/nmeth.1896), [Sarkans 2021](https://doi.org/10.1038/s41592-021-01166-8), [Rigano 2021](https://doi.org/10.1038/s41592-021-01315-z), [Williams 2017](https://doi.org/10.1038/nmeth.4326), [Hartley 2022](https://doi.org/10.1016/j.jmb.2022.167505) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)

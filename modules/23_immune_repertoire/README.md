@@ -1,7 +1,5 @@
 # 23 · Immune repertoires
 
-<!-- written by tools/planned_modules.py -->
-
 **Status: planned.** The lessons of this module are not written yet.
 
 **The question.** Which T and B cell clones are present, and which have expanded?
@@ -9,6 +7,8 @@
 **Biology.** V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
 
 **Mathematics.** Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+
+## Planned steps
 
 | step | papers |
 |---|---|
@@ -18,3 +18,7 @@
 | Single cell | [Sturm 2020](https://doi.org/10.1093/bioinformatics/btaa611) |
 | Specificity groups | [Glanville 2017](https://doi.org/10.1038/nature22976), [Dash 2017](https://doi.org/10.1038/nature22383) |
 | Example data | [Wu 2020](https://doi.org/10.1038/s41586-020-2056-8) |
+
+---
+
+[All topics](../../README.md#topics) | [Module map](../../docs/guide/module-map.md)
