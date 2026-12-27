@@ -1,23 +1,32 @@
-# 23 · Immune repertoires
+# Topic 23: Immune repertoires
 
-**Status: planned.** The lessons of this module are not written yet.
+**Status: 2 lessons written and run.** Summary with the equations and sources: [topic page](../../docs/topics/topic-23-immune-repertoires.md).
 
-**The question.** Which T and B cell clones are present, and which have expanded?
+## Lessons
 
-**Biology.** V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
+| lesson | the question | source | page |
+|---|---|---|---|
+| **23a** From receptor chains to clones | Every T cell carries its own receptor, built by cutting and joining gene pieces. Cells that come from the same mother cell carry the same receptor. How do we group cells into such families, and what do the families tell us about a tumour? | [Jupyter notebook](23a_chains_to_clones.ipynb) | [HTML](23a_chains_to_clones.html) |
+| **23b** Receptors that look alike | Two T cells of different people can recognise the same antigen with receptors that are not equal but similar. Can we find such pairs in a small dataset, and how do we know that a resemblance is more than chance? | [Jupyter notebook](23b_receptors_that_look_alike.ipynb) | [HTML](23b_receptors_that_look_alike.html) |
 
-**Mathematics.** Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+## How to run them
 
-## Planned steps
+From the top folder of the repository:
 
-| step | papers |
-|---|---|
-| Assign V, D and J | [Ye 2013](https://doi.org/10.1093/nar/gkt382), [Bolotin 2015](https://doi.org/10.1038/nmeth.3364) |
-| Bulk workflow | [Vander Heiden 2014](https://doi.org/10.1093/bioinformatics/btu138), [Gupta 2015](https://doi.org/10.1093/bioinformatics/btv359), [Yaari 2015](https://doi.org/10.1186/s13073-015-0243-2) |
-| Standard format | [Vander Heiden 2018](https://doi.org/10.3389/fimmu.2018.02206) |
-| Single cell | [Sturm 2020](https://doi.org/10.1093/bioinformatics/btaa611) |
-| Specificity groups | [Glanville 2017](https://doi.org/10.1038/nature22976), [Dash 2017](https://doi.org/10.1038/nature22383) |
-| Example data | [Wu 2020](https://doi.org/10.1038/s41586-020-2056-8) |
+```bash
+env/build.sh scpy                                                                     # the tools, once
+docker build -t goldstandard/m23-scpy:1.0 modules/23_immune_repertoire                # this module
+DATA_RW=1 tools/render.sh m23-scpy modules/23_immune_repertoire/23a_chains_to_clones.ipynb
+DATA_RW=1 tools/render.sh m23-scpy modules/23_immune_repertoire/23b_receptors_that_look_alike.ipynb
+```
+
+## Data
+
+The lessons download what they need.
+
+| data | from | licence |
+|---|---|---|
+| 3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains | GEO GSE139555 (scirpy example) | open (GEO) |
 
 ---
 

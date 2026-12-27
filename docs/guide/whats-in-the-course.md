@@ -3,13 +3,13 @@
 <!-- BEGIN crossref:facts -->
 | What | Count |
 |---|---|
-| topics with finished lessons | 35 |
-| lessons | 81 |
-| Python lessons (Jupyter) | 49 |
+| topics with finished lessons | 36 |
+| lessons | 83 |
+| Python lessons (Jupyter) | 51 |
 | R lessons (R Markdown) | 32 |
-| numbered equations on the topic pages | 210 |
-| term pages | 182 |
-| papers in the list | 713 |
+| numbered equations on the topic pages | 213 |
+| term pages | 188 |
+| papers in the list | 715 |
 <!-- END crossref:facts -->
 
 | Path | What it is |
@@ -35,7 +35,6 @@ These topics are planned and have no lesson yet. The plan with all papers is in
 <!-- BEGIN crossref:planned -->
 | Topic | Title |
 |---|---|
-| 23 | Immune repertoires |
 | 36 | Networks and multi-omics |
 | 37 | CRISPR screens |
 | 38 | Machine learning and foundation models |

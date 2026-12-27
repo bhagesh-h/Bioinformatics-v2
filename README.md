@@ -65,6 +65,7 @@ something that is known, and names the paper behind each step.
 - [Topic 20: Trajectories and RNA velocity](docs/topics/topic-20-trajectories-and-rna-velocity.md)
 - [Topic 21: Single-cell multimodal data](docs/topics/topic-21-single-cell-multimodal-data.md)
 - [Topic 22: Spatial transcriptomics](docs/topics/topic-22-spatial-transcriptomics.md)
+- [Topic 23: Immune repertoires](docs/topics/topic-23-immune-repertoires.md)
 
 **8. Chromatin and methylation**
 
@@ -128,12 +129,14 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>C</b></summary>
 
+- [CDR3](docs/terms/cdr3.md)
 - [Cell type annotation](docs/terms/cell-type-annotation.md)
 - [Chimera](docs/terms/chimera.md)
 - [ChIP-seq](docs/terms/chip-seq.md)
 - [Chromatin](docs/terms/chromatin.md)
 - [CIGAR string](docs/terms/cigar-string.md)
 - [Circular permutation](docs/terms/circular-permutation.md)
+- [Clonotype](docs/terms/clonotype.md)
 - [Clustering](docs/terms/clustering.md)
 - [Coalescent](docs/terms/coalescent.md)
 - [Codon](docs/terms/codon.md)
@@ -206,6 +209,7 @@ something that is known, and names the paper behind each step.
 - [Hazard ratio](docs/terms/hazard-ratio.md)
 - [Hi-C](docs/terms/hi-c.md)
 - [Hidden Markov model](docs/terms/hidden-markov-model.md)
+- [Hill number](docs/terms/hill-number.md)
 - [Homology](docs/terms/homology.md)
 - [Hypergeometric test](docs/terms/hypergeometric-test.md)
 
@@ -313,6 +317,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>R</b></summary>
 
+- [Rarefaction](docs/terms/rarefaction.md)
 - [Read](docs/terms/read.md)
 - [Reference genome](docs/terms/reference-genome.md)
 - [Replicate](docs/terms/replicate.md)
@@ -328,6 +333,7 @@ something that is known, and names the paper behind each step.
 - [Self-organising map](docs/terms/self-organising-map.md)
 - [Sequence profile](docs/terms/sequence-profile.md)
 - [Sequence type](docs/terms/sequence-type.md)
+- [Single linkage](docs/terms/single-linkage.md)
 - [Somatic mutation](docs/terms/somatic-mutation.md)
 - [Spike-in](docs/terms/spike-in.md)
 - [Spillover and compensation](docs/terms/spillover-and-compensation.md)
@@ -356,6 +362,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>V</b></summary>
 
+- [V(D)J recombination](docs/terms/vdj-recombination.md)
 - [Variant calling](docs/terms/variant-calling.md)
 - [VCF](docs/terms/vcf.md)
 

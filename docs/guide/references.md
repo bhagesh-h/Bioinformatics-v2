@@ -388,6 +388,22 @@ belongs to, is in [todo.md](../../todo.md).
 - Wagstyl K, et al. (2020). BigBrain 3D atlas of cortical layers: Cortical and laminar thickness gradients diverge in sensory and motor cortices. *PLoS biology* 18:e3000678. [doi](https://doi.org/10.1371/journal.pbio.3000678)
 - Zhao E, et al. (2021). Spatial transcriptomics at subspot resolution with BayesSpace. *Nature biotechnology* 39:1375-1384. [doi](https://doi.org/10.1038/s41587-021-00935-2)
 
+## [Topic 23: Immune repertoires](../topics/topic-23-immune-repertoires.md)
+
+- Bolotin DA, et al. (2015). MiXCR: software for comprehensive adaptive immunity profiling. *Nature methods* 12:380-381. [doi](https://doi.org/10.1038/nmeth.3364)
+- Dash P, et al. (2017). Quantifiable predictive features define epitope-specific T cell receptor repertoires. *Nature* 547:89-93. [doi](https://doi.org/10.1038/nature22383)
+- Glanville J, et al. (2017). Identifying specificity groups in the T cell receptor repertoire. *Nature* 547:94-98. [doi](https://doi.org/10.1038/nature22976)
+- Gupta NT, et al. (2015). Change-O: a toolkit for analyzing large-scale B cell immunoglobulin repertoire sequencing data. *Bioinformatics (Oxford, England)* 31:3356-3358. [doi](https://doi.org/10.1093/bioinformatics/btv359)
+- Henikoff S, Henikoff JG (1992). Amino acid substitution matrices from protein blocks. *Proceedings of the National Academy of Sciences of the United States of America* 89:10915-10919. [doi](https://doi.org/10.1073/pnas.89.22.10915)
+- Rosati E, et al. (2017). Overview of methodologies for T-cell receptor repertoire analysis. *BMC biotechnology* 17:61. [doi](https://doi.org/10.1186/s12896-017-0379-9)
+- Sturm G, et al. (2020). Scirpy: a Scanpy extension for analyzing single-cell T-cell receptor-sequencing data. *Bioinformatics (Oxford, England)* 36:4817-4818. [doi](https://doi.org/10.1093/bioinformatics/btaa611)
+- Vander Heiden JA, et al. (2014). pRESTO: a toolkit for processing high-throughput sequencing raw reads of lymphocyte receptor repertoires. *Bioinformatics (Oxford, England)* 30:1930-1932. [doi](https://doi.org/10.1093/bioinformatics/btu138)
+- Vander Heiden JA, et al. (2018). AIRR Community Standardized Representations for Annotated Immune Repertoires. *Frontiers in immunology* 9:2206. [doi](https://doi.org/10.3389/fimmu.2018.02206)
+- Wu TD, et al. (2020). Peripheral T cell expansion predicts tumour infiltration and clinical response. *Nature* 579:274-278. [doi](https://doi.org/10.1038/s41586-020-2056-8)
+- Yaari G, Kleinstein SH (2015). Practical guidelines for B-cell receptor repertoire sequencing analysis. *Genome medicine* 7:121. [doi](https://doi.org/10.1186/s13073-015-0243-2)
+- Ye J, Ma N, Madden TL, Ostell JM (2013). IgBLAST: an immunoglobulin variable domain sequence analysis tool. *Nucleic acids research* 41:W34-40. [doi](https://doi.org/10.1093/nar/gkt382)
+- Zhang H, Zhan X, Li B (2021). GIANA allows computationally-efficient TCR clustering and multi-disease repertoire classification by isometric transformation. *Nature communications* 12:4699. [doi](https://doi.org/10.1038/s41467-021-25006-7)
+
 ## [Topic 24: ChIP-seq, CUT&RUN and CUT&Tag](../topics/topic-24-chip-seq-cutandrun-and-cutandtag.md)
 
 - Amemiya HM, Kundaje A, Boyle AP (2019). The ENCODE Blacklist: Identification of Problematic Regions of the Genome. *Scientific reports* 9:9354. [doi](https://doi.org/10.1038/s41598-019-45839-z)

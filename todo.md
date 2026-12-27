@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **35 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **36 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **35 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 716 | |
-| Papers stored as PDF | 605 (548 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 366 | |
+| Papers found and checked (title, first author, year) | 718 | |
+| Papers stored as PDF | 607 (550 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 368 | |
 | Figures chosen, licence and image checked | 297 | placing them |
 | Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
 | Data sets chosen | 96 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 35 | 14 |
+| Modules written | 36 | 13 |
 
 ## Rules for every module
 
@@ -173,7 +173,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 1 of 1 on disk | workflow |
 | [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 4 of 4 on disk | reads |
 | [03 Read quality control](#03-read-quality-control) | 8 | 7 | 3 of 3 on disk | reads |
-| [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 3 of 3 on disk | reads |
+| [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 2 of 3 on disk | reads |
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
@@ -192,7 +192,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [20 Trajectories and RNA velocity](#20-trajectories-and-rna-velocity) | 13 | 11 | 0 of 1 on disk | scpy |
 | [21 Single-cell multimodal data](#21-single-cell-multimodal-data) | 8 | 8 | 0 of 2 on disk | scpy |
 | [22 Spatial transcriptomics](#22-spatial-transcriptomics) | 15 | 13 | 0 of 2 on disk | scpy |
-| [23 Immune repertoires](#23-immune-repertoires) | 10 | 6 | 1 of 1 on disk | scpy |
+| [23 Immune repertoires](#23-immune-repertoires) | 12 | 8 | 1 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
 | [26 DNA methylation](#26-dna-methylation) | 43 | 39 | 0 of 13 on disk | r |
@@ -203,7 +203,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
 | [32 Metabolomics](#32-metabolomics) | 15 | 9 | 0 of 1 on disk | r |
 | [33 Cytometry](#33-cytometry) | 26 | 21 | 3 of 4 on disk | cytometry |
-| [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 1 of 1 on disk | proteins |
+| [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 0 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 1 of 2 on disk | r |
 | [37 CRISPR screens](#37-crispr-screens) | 11 | 10 | 1 of 1 on disk | crispr |
@@ -440,7 +440,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 - `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *on disk (43.7 MB)*
+- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *not fetched*
 
 **To do**
 
@@ -1708,11 +1708,11 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 
 ### 23 Immune repertoires
 
-**Question.** Which T and B cell clones are present, and which have expanded?
+**Question.** Which T cell clones are present, and which have expanded?
 
-**Biology.** V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
+**Biology.** V(D)J recombination, CDR3, clonal selection, public and private receptors.
 
-**Mathematics.** Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+**Mathematics.** Hill numbers and rarefaction; single linkage on a distance; TCRdist from BLOSUM62; controls by shuffling.
 
 **Workflow and its sources**
 
@@ -1722,29 +1722,37 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 | Bulk workflow | [VanderHeiden2014](https://doi.org/10.1093/bioinformatics/btu138)\*, [Gupta2015](https://doi.org/10.1093/bioinformatics/btv359)\*, [Yaari2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Yaari2015_Practical-guidelines-for-B-cell-receptor-repertoire-sequencing-analysi.pdf) |
 | Standard format | [VanderHeiden2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/VanderHeiden2018_AIRR-Community-Standardized-Representations-for-Annotated-Immune-Reper.pdf) |
 | Single cell | [Sturm2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Sturm2020_Scirpy-a-Scanpy-extension-for-analyzing-single-cell-T-cell-receptor-se.pdf) |
-| Specificity groups | [Glanville2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Glanville2017_Identifying-specificity-groups-in-the-T-cell-receptor-repertoire_from-PMC-XML.pdf), [Dash2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Dash2017_Quantifiable-predictive-features-define-epitope-specific-T-cell-recept_from-PMC-XML.pdf) |
+| Receptor biology | [Rosati2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Rosati2017_Overview-of-methodologies-for-T-cell-receptor-repertoire-analysis.pdf) |
+| Specificity groups | [Glanville2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Glanville2017_Identifying-specificity-groups-in-the-T-cell-receptor-repertoire_from-PMC-XML.pdf), [Dash2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Dash2017_Quantifiable-predictive-features-define-epitope-specific-T-cell-recept_from-PMC-XML.pdf), [ZhangH2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/ZhangH2021_GIANA-allows-computationally-efficient-TCR-clustering-and-multi-diseas.pdf) |
+| Substitution matrices | [Henikoff1992](https://doi.org/10.1073/pnas.89.22.10915)\* |
 | Example data | [Wu2020](https://doi.org/10.1038/s41586-020-2056-8)\* |
 
 **Figures to reuse**
 
-- Yaari2015, Figure 1 (CC BY): An overview of repertoire sequencing data production. The B-cell immunoglobulin receptor (BCR) is composed of ...
+- Rosati2017, Figure 1 (CC BY): Interaction between an antigen presenting cell (APC) and a T cell, and V(D)J recombination. a Interaction ...
 - Yaari2015, Figure 2 (CC BY): The essential steps in repertoire sequencing analysis. Repertoire sequencing (Rep-seq) analysis can be ...
-- Sturm2020, Figure 1 (CC BY): Schematization of the Scirpy workflow. Definition of clonotype networks (top panel), clonotype analysis and ...
+- ZhangH2021, Figure 1 (CC BY): Schematic illustration of GIANA.GIANA workflow. GIANA began with encoding of short CDR3 peptide sequences ...
 
 **Data**
 
-- `immune_repertoire/Wu2020_scTCR-3k_GSE139555`: T cells from tumour, normal tissue and blood with receptor sequences. Source: GEO GSE139555 (scirpy example). *on disk (17.3 MB)*
+- `immune_repertoire/Wu2020_scTCR-3k_GSE139555`: 3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains. Source: GEO GSE139555 (scirpy example). *on disk (17.3 MB)*
+
+**Notes**
+
+- The file holds 3,000 cells that the scirpy authors prepared from the data of Wu et al., so clone sizes and diversity describe this sample and not the whole study.
+- Our TCRdist agrees exactly with the one of scirpy for pairs of equal length; for different lengths we put the gaps in the middle and the tool tries several places.
+- The J piece writes the end of the CDR3, which our distance compares, so agreement in J is no evidence. The V piece is kept out and is used as the check.
 
 **To do**
 
 - [ ] Fetch by hand: Bolotin2015, Gupta2015, VanderHeiden2014, Wu2020
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `scpy`, module Dockerfile on top
-- [ ] Analysis: Wu 3k: receptor quality, clonotypes, expansion by tissue, diversity with rarefaction to equal cell numbers.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `scpy`, module Dockerfile on top
+- [x] Analysis: Two lessons. (a) chains per cell, three clone rules against the published grouping, clone sizes by tissue and cell state, clones shared by blood and tumour, diversity by Hill numbers with rarefaction. (b) V usage and CDR3 length, our own TCRdist against scirpy, a limit chosen with shuffled letters, groups by single linkage and how they collapse, public sequences.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 10 papers of module 23</summary>
+<details><summary>All 12 papers of module 23</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -1758,6 +1766,8 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 | [Ye2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Ye2013_IgBLAST-an-immunoglobulin-variable-domain-sequence-analysis-tool.pdf) | [IgBLAST: an immunoglobulin variable domain sequence analysis tool](https://doi.org/10.1093/nar/gkt382) | Nucleic acids research, 2013 | original | PDF |
 | [VanderHeiden2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/VanderHeiden2018_AIRR-Community-Standardized-Representations-for-Annotated-Immune-Reper.pdf) | [AIRR Community Standardized Representations for Annotated Immune Repertoires](https://doi.org/10.3389/fimmu.2018.02206) | Frontiers in immunology, 2018 | resource | PDF, CC BY |
 | [Wu2020](https://doi.org/10.1038/s41586-020-2056-8)\* | [Peripheral T cell expansion predicts tumour infiltration and clinical response](https://doi.org/10.1038/s41586-020-2056-8) | Nature, 2020 | data | no |
+| [Rosati2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Rosati2017_Overview-of-methodologies-for-T-cell-receptor-repertoire-analysis.pdf) | [Overview of methodologies for T-cell receptor repertoire analysis](https://doi.org/10.1186/s12896-017-0379-9) | BMC biotechnology, 2017 | review | PDF, CC BY |
+| [ZhangH2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/ZhangH2021_GIANA-allows-computationally-efficient-TCR-clustering-and-multi-diseas.pdf) | [GIANA allows computationally-efficient TCR clustering and multi-disease repertoire classification by isometric transformation](https://doi.org/10.1038/s41467-021-25006-7) | Nature communications, 2021 | statistics | PDF, CC BY |
 
 </details>
 
@@ -2654,7 +2664,7 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Data**
 
-- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *on disk (43.7 MB)*
+- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *not fetched*
 
 **Notes**
 

@@ -42,6 +42,7 @@ million reads. The lesson says which part.
 | Mouse pancreas development with spliced and unspliced counts | 20 | GEO GSE132188 (scVelo notebooks) | open (GEO) |
 | RNA and 32 surface proteins in the same blood cells | 21 | 10x Genomics 5k_pbmc_protein_v3 | CC BY 4.0 (10x) |
 | Visium section of human prefrontal cortex with hand-drawn layers | 22 | spatialLIBD 151673 | open, see source |
+| 3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains | 23 | GEO GSE139555 (scirpy example) | open (GEO) |
 | CTCF ChIP-seq, two replicates and input, chr20-22 | 24, 25, 38, 47 | ENCODE ENCSR000DZN, control ENCSR000EYX | open (ENCODE) |
 | ATAC-seq of 50,000 GM12878 cells, enriched for chr22 | 25 | SRA SRR891268, Zenodo 3862793 | CC BY 4.0 (Zenodo) |
 | 450k arrays of sorted T cells of three donors | 26 | GEO GSE49667, Bioconductor methylationArrayAnalysis | open (GEO) |

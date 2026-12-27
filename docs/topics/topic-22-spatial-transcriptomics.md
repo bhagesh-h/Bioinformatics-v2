@@ -1,6 +1,6 @@
 # Topic 22: Spatial transcriptomics
 
-**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 35 in the [reading order](../guide/reading-order.md).
+**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 36 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -161,5 +161,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 21: Single-cell multimodal data](topic-21-single-cell-multimodal-data.md) | Next: [Topic 24: ChIP-seq, CUT&RUN and CUT&Tag](topic-24-chip-seq-cutandrun-and-cutandtag.md) | [All topics](../../README.md#topics)
+Previous: [Topic 21: Single-cell multimodal data](topic-21-single-cell-multimodal-data.md) | Next: [Topic 23: Immune repertoires](topic-23-immune-repertoires.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

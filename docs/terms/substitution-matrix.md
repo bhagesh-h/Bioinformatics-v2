@@ -7,5 +7,5 @@
 **Example.** In BLOSUM62 isoleucine for valine scores +3 and tryptophan for glycine scores -2.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 4: Sequence alignment](../topics/topic-4-sequence-alignment.md), lesson `04`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`.
+**Where it appears.** [Topic 4: Sequence alignment](../topics/topic-4-sequence-alignment.md), lesson `04`; [Topic 23: Immune repertoires](../topics/topic-23-immune-repertoires.md), lesson `23b`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`.
 <!-- END crossref:where -->

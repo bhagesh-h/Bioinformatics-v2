@@ -26,7 +26,7 @@ single_cell/Kang2018_lupus-IFNb_GSE96583	19	Kang2018	GEO GSE96583, Bioconductor 
 single_cell/BastidasPonce2019_pancreas-E15.5_GSE132188	20	BastidasPonce2019	GEO GSE132188 (scVelo notebooks)	open (GEO)	Mouse pancreas development with spliced and unspliced counts
 single_cell/10x_PBMC5k-CITEseq_v3	21	-	10x Genomics 5k_pbmc_protein_v3	CC BY 4.0 (10x)	RNA and 32 surface proteins in the same blood cells
 spatial/Maynard2021_DLPFC-151673_spatialLIBD	22	Maynard2021	spatialLIBD 151673	open, see source	Visium section of human prefrontal cortex with hand-drawn layers
-immune_repertoire/Wu2020_scTCR-3k_GSE139555	23	Wu2020	GEO GSE139555 (scirpy example)	open (GEO)	T cells from tumour, normal tissue and blood with receptor sequences
+immune_repertoire/Wu2020_scTCR-3k_GSE139555	23	Wu2020	GEO GSE139555 (scirpy example)	open (GEO)	3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains
 chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN	24,25,38,47	ENCODE2020	ENCODE ENCSR000DZN, control ENCSR000EYX	open (ENCODE)	CTCF ChIP-seq, two replicates and input, chr20-22
 atacseq/Buenrostro2013_GM12878-chr22_zenodo-3862793	25	Buenrostro2013	SRA SRR891268, Zenodo 3862793	CC BY 4.0 (Zenodo)	ATAC-seq of 50,000 GM12878 cells, enriched for chr22
 dna_methylation/Zhang2013_sorted-T-cells-450k_GSE49667	26	Maksimovic2016	GEO GSE49667, Bioconductor methylationArrayAnalysis	open (GEO)	450k arrays of sorted T cells of three donors

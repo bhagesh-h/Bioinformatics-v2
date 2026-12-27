@@ -26,16 +26,17 @@ pace: some lessons are much longer than others.
 | 18 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |
 | 19 | 21a, 21b | Single-cell multimodal data |
 | 20 | 22a, 22b | Spatial transcriptomics |
-| 21 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
-| 22 | 25a, 25b, 25c | ATAC-seq |
-| 23 | 26a, 26b, 26c | DNA methylation |
-| 24 | 26d, 26e | DNA methylation |
-| 25 | 27a, 27b, 27c | Hi-C and the 3D genome |
-| 26 | 31a, 31b, 31c | Proteomics |
-| 27 | 48a, 48b, 48c | Affinity proteomics: Olink |
-| 28 | 32a, 32b, 32c | Metabolomics |
-| 29 | 34a, 34b, 34c | Protein sequence and structure |
-| 30 | 33a, 33b, 33c | Cytometry |
+| 21 | 23a, 23b | Immune repertoires |
+| 22 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
+| 23 | 25a, 25b, 25c | ATAC-seq |
+| 24 | 26a, 26b, 26c | DNA methylation |
+| 25 | 26d, 26e | DNA methylation |
+| 26 | 27a, 27b, 27c | Hi-C and the 3D genome |
+| 27 | 31a, 31b, 31c | Proteomics |
+| 28 | 48a, 48b, 48c | Affinity proteomics: Olink |
+| 29 | 32a, 32b, 32c | Metabolomics |
+| 30 | 34a, 34b, 34c | Protein sequence and structure |
+| 31 | 33a, 33b, 33c | Cytometry |
 <!-- END crossref:weeks -->
 
 ## Look back every week

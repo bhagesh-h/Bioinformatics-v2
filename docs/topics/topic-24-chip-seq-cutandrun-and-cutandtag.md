@@ -1,6 +1,6 @@
 # Topic 24: ChIP-seq, CUT&RUN and CUT&Tag
 
-**Notebook:** `24a` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24a_chipseq_from_reads_to_peaks.ipynb), `24b` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24b_cutandrun.ipynb), `24c` [R](../../modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd), step 27 of 35 in the [reading order](../guide/reading-order.md).
+**Notebook:** `24a` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24a_chipseq_from_reads_to_peaks.ipynb), `24b` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24b_cutandrun.ipynb), `24c` [R](../../modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd), step 28 of 36 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -235,5 +235,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 22: Spatial transcriptomics](topic-22-spatial-transcriptomics.md) | Next: [Topic 25: ATAC-seq](topic-25-atac-seq.md) | [All topics](../../README.md#topics)
+Previous: [Topic 23: Immune repertoires](topic-23-immune-repertoires.md) | Next: [Topic 25: ATAC-seq](topic-25-atac-seq.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

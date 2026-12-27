@@ -311,17 +311,22 @@ S Example data and biology|Maynard2021 Lake2018 Wagstyl2020
 F Wagstyl2020:1 Palla2022:2 Li2023spatial:1 Li2023spatial:4
 X Two lessons. 22a: DLPFC section 151673, Moran's I, regions with and without position, adjusted Rand index against hand-drawn layers. 22b: deconvolution with nuclei of Lake 2018, artificial spots, missing types, effect of the technology.
 @23 Immune repertoires|scpy
-Q Which T and B cell clones are present, and which have expanded?
-B V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
-M Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+Q Which T cell clones are present, and which have expanded?
+B V(D)J recombination, CDR3, clonal selection, public and private receptors.
+M Hill numbers and rarefaction; single linkage on a distance; TCRdist from BLOSUM62; controls by shuffling.
 S Assign V, D and J|Ye2013 Bolotin2015
 S Bulk workflow|VanderHeiden2014 Gupta2015 Yaari2015
 S Standard format|VanderHeiden2018
 S Single cell|Sturm2020
-S Specificity groups|Glanville2017 Dash2017
+S Receptor biology|Rosati2017
+S Specificity groups|Glanville2017 Dash2017 ZhangH2021
+S Substitution matrices|Henikoff1992
 S Example data|Wu2020
-F Yaari2015:1 Yaari2015:2 Sturm2020:1
-X Wu 3k: receptor quality, clonotypes, expansion by tissue, diversity with rarefaction to equal cell numbers.
+F Rosati2017:1 Yaari2015:2 ZhangH2021:1
+N The file holds 3,000 cells that the scirpy authors prepared from the data of Wu et al., so clone sizes and diversity describe this sample and not the whole study.
+N Our TCRdist agrees exactly with the one of scirpy for pairs of equal length; for different lengths we put the gaps in the middle and the tool tries several places.
+N The J piece writes the end of the CDR3, which our distance compares, so agreement in J is no evidence. The V piece is kept out and is used as the check.
+X Two lessons. (a) chains per cell, three clone rules against the published grouping, clone sizes by tissue and cell state, clones shared by blood and tumour, diversity by Hill numbers with rarefaction. (b) V usage and CDR3 length, our own TCRdist against scirpy, a limit chosen with shuffled letters, groups by single linkage and how they collapse, public sequences.
 @24 ChIP-seq, CUT&RUN and CUT&Tag|epigenome
 Q Where does a protein bind, or a histone mark sit?
 B Crosslinking, antibody specificity, input control, narrow against broad signal, tethered enzymes.
