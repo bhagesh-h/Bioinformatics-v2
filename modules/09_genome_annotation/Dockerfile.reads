@@ -1,0 +1,7 @@
+# Module 09: genome annotation, lesson 09c (Jupyter).
+# The image of module 14 already holds the read aligner and Jupyter, so nothing is added.
+#   env/build.sh reads
+#   docker build -t goldstandard/m14-reads:1.0 modules/14_bulk_rnaseq
+#   docker build -f modules/09_genome_annotation/Dockerfile.reads -t goldstandard/m09-reads:1.0 modules/09_genome_annotation
+FROM goldstandard/m14-reads:1.0
+WORKDIR /course

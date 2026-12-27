@@ -15,9 +15,15 @@
 From the top folder of the repository:
 
 ```bash
-DATA_RW=1 tools/render.sh m08-assembly modules/09_genome_annotation/09a_finding_genes_in_bacteria.ipynb
-DATA_RW=1 tools/render.sh m08-assembly modules/09_genome_annotation/09b_names_for_genes.ipynb
-DATA_RW=1 tools/render.sh m14-reads modules/09_genome_annotation/09c_genes_with_introns.ipynb
+env/build.sh assembly
+docker build -t goldstandard/m08-assembly:1.0 modules/08_genome_assembly
+docker build -t goldstandard/m09-assembly:1.0 modules/09_genome_annotation
+DATA_RW=1 tools/render.sh m09-assembly modules/09_genome_annotation/09a_finding_genes_in_bacteria.ipynb
+DATA_RW=1 tools/render.sh m09-assembly modules/09_genome_annotation/09b_names_for_genes.ipynb
+env/build.sh reads
+docker build -t goldstandard/m14-reads:1.0 modules/14_bulk_rnaseq
+docker build -f modules/09_genome_annotation/Dockerfile.reads -t goldstandard/m09-reads:1.0 modules/09_genome_annotation
+DATA_RW=1 tools/render.sh m09-reads modules/09_genome_annotation/09c_genes_with_introns.ipynb
 ```
 
 ## Data

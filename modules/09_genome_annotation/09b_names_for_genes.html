@@ -207,12 +207,15 @@ li:has(> input[type=checkbox]) {list-style: none; margin-left: -20px;} li > inpu
 <h1 id="09b-%C2%B7-What-do-the-genes-do?-Names-from-relatives">09b · What do the genes do? Names from relatives<a class="anchor-link" href="#09b-%C2%B7-What-do-the-genes-do?-Names-from-relatives">¶</a></h1><p><strong>The question.</strong> A gene finder gives us places in the genome, but no names. Where do names such as <em>dnaE</em> or "DNA polymerase" come from, and when can we trust them?</p>
 <p><strong>What you need</strong></p>
 <ul>
-<li>the image <code>goldstandard/m08-assembly:1.0</code>, the same as for module 08;</li>
+<li>the image <code>goldstandard/m09-assembly:1.0</code>, built from <code>modules/09_genome_annotation/Dockerfile</code>;</li>
 <li>about 3 minutes on four cores and 4 GB of memory;</li>
 <li>no other files. The notebook downloads its own data (3 MB, shared with module 08);</li>
 <li>lesson 09a for the genes, and module 04 for alignments and BLAST.</li>
 </ul>
-<div class="highlight"><pre><span></span><span class="nv">DATA_RW</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>tools/render.sh<span class="w"> </span>m08-assembly<span class="w"> </span>modules/09_genome_annotation/09b_names_for_genes.ipynb
+<div class="highlight"><pre><span></span>env/build.sh assembly
+docker build -t goldstandard/m08-assembly:1.0 modules/08_genome_assembly
+docker build -t goldstandard/m09-assembly:1.0 modules/09_genome_annotation
+<span class="nv">DATA_RW</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>tools/render.sh<span class="w"> </span>m09-assembly<span class="w"> </span>modules/09_genome_annotation/09b_names_for_genes.ipynb
 </pre></div>
 <p><strong>How we check the answers</strong></p>
 <ul>
