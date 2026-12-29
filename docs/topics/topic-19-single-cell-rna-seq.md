@@ -1,6 +1,6 @@
 # Topic 19: Single-cell RNA-seq
 
-**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 23 of 39 in the [reading order](../guide/reading-order.md).
+**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 24 of 40 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -193,7 +193,7 @@ The lessons download these open data themselves.
 - Heumos L, et al. (2023). Best practices for single-cell analysis across modalities. *Nature reviews. Genetics* 24:550-572. [doi](https://doi.org/10.1038/s41576-023-00586-w)
 - Kang HM, et al. (2018). Multiplexed droplet single-cell RNA-sequencing using natural genetic variation. *Nature biotechnology* 36:89-94. [doi](https://doi.org/10.1038/nbt.4042)
 - Korsunsky I, et al. (2019). Fast, sensitive and accurate integration of single-cell data with Harmony. *Nature methods* 16:1289-1296. [doi](https://doi.org/10.1038/s41592-019-0619-0)
-- Liberzon A, et al. (2015). The Molecular [Signatures](../terms/mutational-signature.md) Database (MSigDB) hallmark gene set collection. *Cell systems* 1:417-425. [doi](https://doi.org/10.1016/j.cels.2015.12.004)
+- Liberzon A, et al. (2015). The Molecular [Signatures](../terms/mutational-signature.md) Database (MSigDB) [hallmark gene](../terms/hallmark-gene.md) set collection. *Cell systems* 1:417-425. [doi](https://doi.org/10.1016/j.cels.2015.12.004)
 - Lopez R, Regier J, Cole MB, Jordan MI, Yosef N (2018). Deep generative modeling for single-cell transcriptomics. *Nature methods* 15:1053-1058. [doi](https://doi.org/10.1038/s41592-018-0229-2)
 - Love MI, Huber W, Anders S (2014). Moderated estimation of [fold change](../terms/fold-change.md) and  [dispersion](../terms/dispersion.md) for RNA-seq data with DESeq2. *Genome biology* 15:550. [doi](https://doi.org/10.1186/s13059-014-0550-8)
 - Luecken MD, Theis FJ (2019). Current best practices in single-cell RNA-seq analysis: a tutorial. *Molecular systems biology* 15:e8746. [doi](https://doi.org/10.15252/msb.20188746)

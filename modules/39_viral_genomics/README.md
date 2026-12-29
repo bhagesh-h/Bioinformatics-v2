@@ -1,26 +1,38 @@
-# 39 · Viral genomics and viromes
+# Topic 39: Viral genomics and viromes
 
-**Status: planned.** The lessons of this module are not written yet.
+**Status: 3 lessons written and run.** Summary with the equations and sources: [topic page](../../docs/topics/topic-39-viral-genomics-and-viromes.md).
 
-**The question.** Which viruses are in this sample, including the ones nobody has named?
+## Lessons
 
-**Biology.** Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").
+| lesson | the question | source | page |
+|---|---|---|---|
+| **39a** Which pieces are virus | Bacteria can be named from one gene that every one of them carries. Viruses have no such gene. Given a pile of DNA, how do we decide which pieces came from a virus, and how do we find a virus that is sitting inside a bacterial genome? | [Jupyter notebook](39a_which_pieces_are_virus.ipynb) | [HTML](39a_which_pieces_are_virus.html) |
+| **39b** Is the piece a whole virus? | Lesson 39a ended with ten sequences that geNomad calls virus. A piece of a virus is also a virus, so that call says nothing about how much of a genome we are holding. How much of each genome is there, how much of what is left is host DNA that should not be there, and when can we say a genome is finished? | [Jupyter notebook](39b_is_the_piece_a_whole_virus.ipynb) | [HTML](39b_is_the_piece_a_whole_virus.html) |
+| **39c** Naming it, grouping it, and finding its host | We have ten viral sequences, and for five of them we know how much of a genome is there. None of that says what they are. What can we call a virus when its closest named relative is far away, which of our sequences belong together, and which bacterium does each one infect? | [Jupyter notebook](39c_naming_grouping_and_the_host.ipynb) | [HTML](39c_naming_grouping_and_the_host.html) |
 
-**Mathematics.** Marker genes and a classifier score; completeness from a reference set of viral genomes; gene-sharing networks and clustering; host prediction from CRISPR spacers and k-mer similarity; sensitivity and precision against a mock virome.
+## How to run them
 
-## Planned steps
+From the top folder of the repository:
 
-| step | papers |
-|---|---|
-| How a virus is recognised in a contig | [Camargo 2024](https://doi.org/10.1038/s41587-023-01953-y), [Guo 2021](https://doi.org/10.1186/s40168-020-00990-y) |
-| Is the piece a whole virus? | [Nayfach 2021](https://doi.org/10.1038/s41587-020-00774-7) |
-| Name it and group it | [Bin Jang 2019](https://doi.org/10.1038/s41587-019-0100-8), [Simmonds 2017](https://doi.org/10.1038/nrmicro.2016.177), [Camargo 2023](https://doi.org/10.1093/nar/gkac1037) |
-| Which host? | [Roux 2023](https://doi.org/10.1371/journal.pbio.3002083) |
-| Annotate a phage genome | [Bouras 2023](https://doi.org/10.1093/bioinformatics/btac776) |
-| Reference collections | [Nayfach 2021](https://doi.org/10.1038/s41564-021-00928-6) |
-| Sample preparation decides the result | [Conceição-Neto 2015](https://doi.org/10.1038/srep16532) |
-| Benchmarks | [Ho 2023](https://doi.org/10.1186/s40168-023-01533-x), [Wu 2024](https://doi.org/10.1186/s13059-024-03236-4), [de Vries 2021](https://doi.org/10.1016/j.jcv.2021.104908), [Cook 2024](https://doi.org/10.1099/mgen.0.001198) |
-| Remove the human reads first | [Forbes 2025](https://doi.org/10.1016/j.crmeth.2025.101218) |
+```bash
+env/build.sh viral                                                    # the tools, once
+docker build -t goldstandard/m39-viral:1.0 modules/39_viral_genomics  # this module
+DATA_RW=1 tools/render.sh m39-viral modules/39_viral_genomics/39a_which_pieces_are_virus.ipynb
+DATA_RW=1 tools/render.sh m39-viral modules/39_viral_genomics/39b_is_the_piece_a_whole_virus.ipynb
+DATA_RW=1 tools/render.sh m39-viral modules/39_viral_genomics/39c_naming_grouping_and_the_host.ipynb
+```
+
+## Data
+
+The lessons download what they need.
+
+| data | from | licence |
+|---|---|---|
+| Reference genome, proteins and annotation of E. coli K-12 MG1655 | RefSeq GCF_000005845.2 | public domain (NCBI) |
+| Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls | RefSeq, reuses the E. coli genome of module 04 | public domain (NCBI) |
+| Marker and classifier database that geNomad needs. 842 MB: ask first | Zenodo 14886553 | CC BY 4.0 |
+| Reference viral genomes and marker genes that CheckV needs. 1.7 GB | CheckV release v1.5 | public domain (JGI) |
+| Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB | RefSeq | public domain (NCBI) |
 
 ---
 

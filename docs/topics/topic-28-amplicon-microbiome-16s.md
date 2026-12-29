@@ -1,6 +1,6 @@
 # Topic 28: Amplicon microbiome (16S)
 
-**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 39 in the [reading order](../guide/reading-order.md).
+**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 40 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

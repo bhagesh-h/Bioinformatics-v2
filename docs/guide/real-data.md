@@ -68,6 +68,10 @@ million reads. The lesson says which part.
 | 200 leukaemia patients: drugs, methylation, RNA and mutations | 36 | Bioconductor MOFAdata | open, see package |
 | MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines | 37 | MAGeCK source, demo | BSD |
 | A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets | 37 | github hart-lab/bagel (BAGEL2) | MIT |
+| Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls | 39 | RefSeq, reuses the E. coli genome of module 04 | public domain (NCBI) |
+| Marker and classifier database that geNomad needs. 842 MB: ask first | 39 | Zenodo 14886553 | CC BY 4.0 |
+| Reference viral genomes and marker genes that CheckV needs. 1.7 GB | 39 | CheckV release v1.5 | public domain (JGI) |
+| Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB | 39 | RefSeq | public domain (NCBI) |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |
 | Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs | 35 | MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath) | see the licence pages of MSigDB and OmniPath |
 | RNA and open chromatin in the same blood cell nuclei, 2711 cells | 21 | 10x Genomics pbmc_granulocyte_sorted_3k (Cell Ranger ARC 2.0.0) | CC BY 4.0 (10x) |

@@ -76,3 +76,7 @@ crispr/Kim2021_HAP1-TKOv3-screen_bagel2	14615497	37
 networks/Ghazalpour2006_mouse-liver_GSE2814	39769770	36
 networks/Ghazalpour2006_published-network_plos	9360384	36
 networks/STRING-v12_mouse	77248126	36
+viral/Ecoli-prophages-and-RefSeq-phages	394695	39
+viral/geNomad-database-v1.9_zenodo-14886553	842023773	39
+viral/CheckV-database-v1.5_nersc	1681539865	39
+viral/Candidate-host-genomes_RefSeq	6751563	39

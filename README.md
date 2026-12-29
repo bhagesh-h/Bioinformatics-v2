@@ -49,6 +49,7 @@ something that is known, and names the paper behind each step.
 - [Topic 28: Amplicon microbiome (16S)](docs/topics/topic-28-amplicon-microbiome-16s.md)
 - [Topic 29: Shotgun metagenomics](docs/topics/topic-29-shotgun-metagenomics.md)
 - [Topic 30: Pathogen genomics](docs/topics/topic-30-pathogen-genomics.md)
+- [Topic 39: Viral genomics and viromes](docs/topics/topic-39-viral-genomics-and-viromes.md)
 
 **6. RNA**
 
@@ -117,6 +118,7 @@ something that is known, and names the paper behind each step.
 - [Assembly](docs/terms/assembly.md)
 - [ATAC-seq](docs/terms/atac-seq.md)
 - [AUROC](docs/terms/auroc.md)
+- [Average amino acid identity](docs/terms/average-amino-acid-identity.md)
 
 </details>
 <details><summary><b>B</b></summary>
@@ -154,6 +156,7 @@ something that is known, and names the paper behind each step.
 - [Colocalisation](docs/terms/colocalisation.md)
 - [Completeness and contamination](docs/terms/completeness-and-contamination.md)
 - [Compositional data](docs/terms/compositional-data.md)
+- [Conditional random field](docs/terms/conditional-random-field.md)
 - [Confounder](docs/terms/confounder.md)
 - [Consensus genome](docs/terms/consensus-genome.md)
 - [Contact map](docs/terms/contact-map.md)
@@ -213,6 +216,7 @@ something that is known, and names the paper behind each step.
 
 - [G+C content](docs/terms/gc-content.md)
 - [Gate](docs/terms/gate.md)
+- [Gene-sharing network](docs/terms/gene-sharing-network.md)
 - [Genotype](docs/terms/genotype.md)
 - [Genotype likelihood](docs/terms/genotype-likelihood.md)
 - [Guide RNA](docs/terms/guide-rna.md)
@@ -221,6 +225,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>H</b></summary>
 
+- [Hallmark gene](docs/terms/hallmark-gene.md)
 - [Haplotype](docs/terms/haplotype.md)
 - [Hardy-Weinberg equilibrium](docs/terms/hardy-weinberg-equilibrium.md)
 - [Hazard ratio](docs/terms/hazard-ratio.md)
@@ -228,6 +233,7 @@ something that is known, and names the paper behind each step.
 - [Hidden Markov model](docs/terms/hidden-markov-model.md)
 - [Hill number](docs/terms/hill-number.md)
 - [Homology](docs/terms/homology.md)
+- [Host prediction](docs/terms/host-prediction.md)
 - [Hypergeometric test](docs/terms/hypergeometric-test.md)
 
 </details>
@@ -273,7 +279,9 @@ something that is known, and names the paper behind each step.
 
 - [Mapping quality](docs/terms/mapping-quality.md)
 - [Marker gene](docs/terms/marker-gene.md)
+- [Marker specificity](docs/terms/marker-specificity.md)
 - [Mass spectrometry](docs/terms/mass-spectrometry.md)
+- [Matthews correlation](docs/terms/matthews-correlation.md)
 - [Mendelian randomisation](docs/terms/mendelian-randomisation.md)
 - [Meta-analysis](docs/terms/meta-analysis.md)
 - [Metagenome](docs/terms/metagenome.md)
@@ -333,6 +341,7 @@ something that is known, and names the paper behind each step.
 - [Principal component analysis](docs/terms/principal-component-analysis.md)
 - [Probabilistic quotient normalisation](docs/terms/probabilistic-quotient-normalisation.md)
 - [Promoter](docs/terms/promoter.md)
+- [Prophage](docs/terms/prophage.md)
 - [Proximity extension assay](docs/terms/proximity-extension-assay.md)
 - [Pseudobulk](docs/terms/pseudobulk.md)
 - [Pseudoreplication](docs/terms/pseudoreplication.md)
@@ -377,6 +386,7 @@ something that is known, and names the paper behind each step.
 
 - [Target and decoy](docs/terms/target-and-decoy.md)
 - [Taxonomy](docs/terms/taxonomy.md)
+- [Terminal repeat](docs/terms/terminal-repeat.md)
 - [TM-score](docs/terms/tm-score.md)
 - [Tn5 transposase](docs/terms/tn5-transposase.md)
 - [Topological overlap](docs/terms/topological-overlap.md)
@@ -396,6 +406,7 @@ something that is known, and names the paper behind each step.
 - [V(D)J recombination](docs/terms/vdj-recombination.md)
 - [Variant calling](docs/terms/variant-calling.md)
 - [VCF](docs/terms/vcf.md)
+- [Viral dark matter](docs/terms/viral-dark-matter.md)
 
 </details>
 <details><summary><b>W</b></summary>

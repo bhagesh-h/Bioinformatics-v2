@@ -19,27 +19,28 @@ pace: some lessons are much longer than others.
 | 11 | 28a, 28b, 28c | Amplicon microbiome (16S) |
 | 12 | 29a, 29b | Shotgun metagenomics |
 | 13 | 30a, 30b, 30c | Pathogen genomics |
-| 14 | 14a, 14b, 35 | Bulk RNA-seq, Functional enrichment |
-| 15 | 18, 15a, 15b | Microarrays, Isoforms, splicing and long-read RNA |
-| 16 | 16a, 16b, 16c | Small RNA |
-| 17 | 17a, 17b, 17c | Translation and RNA-binding proteins |
-| 18 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |
-| 19 | 21a, 21b | Single-cell multimodal data |
-| 20 | 22a, 22b | Spatial transcriptomics |
-| 21 | 23a, 23b | Immune repertoires |
-| 22 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
-| 23 | 25a, 25b, 25c | ATAC-seq |
-| 24 | 26a, 26b, 26c | DNA methylation |
-| 25 | 26d, 26e | DNA methylation |
-| 26 | 27a, 27b, 27c | Hi-C and the 3D genome |
-| 27 | 31a, 31b, 31c | Proteomics |
-| 28 | 48a, 48b, 48c | Affinity proteomics: Olink |
-| 29 | 32a, 32b, 32c | Metabolomics |
-| 30 | 34a, 34b, 34c | Protein sequence and structure |
-| 31 | 33a, 33b, 33c | Cytometry |
-| 32 | 37a, 37b, 37c | CRISPR screens |
-| 33 | 36a, 36b, 36c | Networks and multi-omics |
-| 34 | 38a, 38b, 38c | Machine learning and foundation models |
+| 14 | 39a, 39b, 39c | Viral genomics and viromes |
+| 15 | 14a, 14b, 35 | Bulk RNA-seq, Functional enrichment |
+| 16 | 18, 15a, 15b | Microarrays, Isoforms, splicing and long-read RNA |
+| 17 | 16a, 16b, 16c | Small RNA |
+| 18 | 17a, 17b, 17c | Translation and RNA-binding proteins |
+| 19 | 19a, 19b, 20 | Single-cell RNA-seq, Trajectories and RNA velocity |
+| 20 | 21a, 21b | Single-cell multimodal data |
+| 21 | 22a, 22b | Spatial transcriptomics |
+| 22 | 23a, 23b | Immune repertoires |
+| 23 | 24a, 24b, 24c | ChIP-seq, CUT&RUN and CUT&Tag |
+| 24 | 25a, 25b, 25c | ATAC-seq |
+| 25 | 26a, 26b, 26c | DNA methylation |
+| 26 | 26d, 26e | DNA methylation |
+| 27 | 27a, 27b, 27c | Hi-C and the 3D genome |
+| 28 | 31a, 31b, 31c | Proteomics |
+| 29 | 48a, 48b, 48c | Affinity proteomics: Olink |
+| 30 | 32a, 32b, 32c | Metabolomics |
+| 31 | 34a, 34b, 34c | Protein sequence and structure |
+| 32 | 33a, 33b, 33c | Cytometry |
+| 33 | 37a, 37b, 37c | CRISPR screens |
+| 34 | 36a, 36b, 36c | Networks and multi-omics |
+| 35 | 38a, 38b, 38c | Machine learning and foundation models |
 <!-- END crossref:weeks -->
 
 ## Look back every week

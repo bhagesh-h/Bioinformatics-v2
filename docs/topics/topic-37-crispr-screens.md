@@ -1,6 +1,6 @@
 # Topic 37: CRISPR screens
 
-**Notebook:** `37a` [Python](../../modules/37_crispr_screens/37a_counts_to_genes.ipynb), `37b` [Python](../../modules/37_crispr_screens/37b_how_sure_is_essential.ipynb), `37c` [Python](../../modules/37_crispr_screens/37c_beyond_the_gene.ipynb), step 37 of 39 in the [reading order](../guide/reading-order.md).
+**Notebook:** `37a` [Python](../../modules/37_crispr_screens/37a_counts_to_genes.ipynb), `37b` [Python](../../modules/37_crispr_screens/37b_how_sure_is_essential.ipynb), `37c` [Python](../../modules/37_crispr_screens/37c_beyond_the_gene.ipynb), step 38 of 40 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

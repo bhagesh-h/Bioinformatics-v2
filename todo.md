@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **39 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **40 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **39 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 726 | |
-| Papers stored as PDF | 614 (557 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 375 | |
-| Figures chosen, licence and image checked | 308 | placing them |
-| Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
-| Data sets chosen | 99 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 39 | 10 |
+| Papers found and checked (title, first author, year) | 732 | |
+| Papers stored as PDF | 618 (561 original or open copies, 57 made from PMC text, without figures) | 112 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 377 | |
+| Figures chosen, licence and image checked | 312 | placing them |
+| Rules read in the paper itself | 50 | 18 marked "to check", and every number written later |
+| Data sets chosen | 101 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Software images built | 15: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 40 | 9 |
 
 ## Rules for every module
 
@@ -104,7 +104,7 @@ State of 2026-12-26. **39 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [x] **Format of the lessons.** Jupyter for Python, R Markdown for R, both rendered as HTML. They download their own data.
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
-- [ ] **Paywalled papers.** 110 papers need your login at the university library.
+- [ ] **Paywalled papers.** 112 papers need your login at the university library.
 - [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
@@ -208,7 +208,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 0 of 4 on disk | r |
 | [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
 | [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 16 | 13 | 2 of 2 on disk | scpy |
-| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 15 | 13 | 1 of 3 on disk | viral (to build) |
+| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 5 of 5 on disk | viral |
 | [40 Nanopore sequencing](#40-nanopore-sequencing) | 12 | 12 | 2 of 3 on disk | nanopore (to build) |
 | [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 5 | 5 | 3 of 3 on disk | assembly |
 | [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 1 of 1 on disk | reads |
@@ -3021,55 +3021,73 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Question.** Which viruses are in this sample, including the ones nobody has named?
 
-**Biology.** Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").
+**Biology.** Viruses share no single gene, so there is no 16S for them. A phage can burst its host or paste itself into the chromosome as a prophage, and a prophage that has decayed is cryptic. Most viral sequence in a metagenome matches nothing known.
 
-**Mathematics.** Marker genes and a classifier score; completeness from a reference set of viral genomes; gene-sharing networks and clustering; host prediction from CRISPR spacers and k-mer similarity; sensitivity and precision against a mock virome.
+**Mathematics.** Marker profiles sorted by which class they are specific to; a neural branch and a tree branch combined by attention; a conditional random field over the genes of a contig; completeness as a length ratio to the closest complete genome, with an error table for confidence; precision, sensitivity and the Matthews correlation on an unbalanced problem; protein clusters and the Jaccard index; the L1 distance between tetranucleotide profiles.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
 | How a virus is recognised in a contig | [Camargo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Camargo2024_Identification-of-mobile-genetic-elements-with-geNomad.pdf), [Guo2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Guo2021_VirSorter2-a-multi-classifier-expert-guided-approach-to-detect-diverse.pdf) |
-| Is the piece a whole virus? | [Nayfach2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021_CheckV-assesses-the-quality-and-completeness-of-metagenome-assembled-v.pdf) |
-| Name it and group it | [BinJang2019](https://doi.org/10.1038/s41587-019-0100-8)\*, [Simmonds2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Simmonds2017_Consensus-statement-Virus-taxonomy-in-the-age-of-metagenomics.pdf), [Camargo2023](https://doi.org/10.1093/nar/gkac1037)\* |
+| Is the piece a whole virus? | [Nayfach2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021_CheckV-assesses-the-quality-and-completeness-of-metagenome-assembled-v.pdf), [Roux2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2019_Minimum-Information-about-an-Uncultivated-Virus-Genome-MIUViG.pdf) |
+| Name it and group it | [BinJang2019](https://doi.org/10.1038/s41587-019-0100-8)\*, [Simmonds2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Simmonds2017_Consensus-statement-Virus-taxonomy-in-the-age-of-metagenomics.pdf), [Camargo2023](https://doi.org/10.1093/nar/gkac1037)\*, [Turner2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Turner2023_Abolishment-of-morphology-based-taxa-and-change-to-binomial-species-na.pdf) |
 | Which host? | [Roux2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2023_iPHoP-An-integrated-machine-learning-framework-to-maximize-host-predic.pdf) |
 | Annotate a phage genome | [Bouras2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Bouras2023_Pharokka-a-fast-scalable-bacteriophage-annotation-tool.pdf) |
 | Reference collections | [Nayfach2021gvd](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021gvd_Metagenomic-compendium-of-189-680-DNA-viruses-from-the-human-gut-micro.pdf) |
 | Sample preparation decides the result | [ConceicaoNeto2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/ConceicaoNeto2015_Modular-approach-to-customise-sample-preparation-procedures-for-viral.pdf) |
 | Benchmarks | [Ho2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Ho2023_Gauge-your-phage-benchmarking-of-bacteriophage-identification-tools-in.pdf), [Wu2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wu2024_Benchmarking-bioinformatic-virus-identification-tools-using-real-world.pdf), [deVries2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/deVries2021_Benchmark-of-thirteen-bioinformatic-pipelines-for-metagenomic-virus-di.pdf), [Cook2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Cook2024_The-long-and-short-of-it-benchmarking-viromics-using-Illumina-Nanopore.pdf) |
 | Remove the human reads first | [Forbes2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Forbes2025_Benchmarking-of-human-read-removal-strategies-for-viral-and-microbial.pdf) |
+| What the cryptic prophages of E. coli still do | [Wang2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wang2010_Cryptic-prophages-help-bacteria-cope-with-adverse-environments.pdf) |
+| The genome the module runs on | [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* |
+| The tools underneath | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf), [Steinegger2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Steinegger2017_MMseqs2-enables-sensitive-protein-sequence-searching-for-the-analysis.pdf), [Buchfink2015](https://doi.org/10.1038/nmeth.3176)\*, [Laslett2004](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Laslett2004_ARAGORN-a-program-to-detect-tRNA-genes-and-tmRNA-genes-in-nucleotide-s.pdf), [Eddy2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eddy2011_Accelerated-Profile-HMM-Searches.pdf) |
 
 **Rules to teach**
 
-- Combining several identification tools raises the false-positive rate, it does not lower it ([Wu2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wu2024_Benchmarking-bioinformatic-virus-identification-tools-using-real-world.pdf), to check)
+- Combining several identification tools raises the false-positive rate, it does not lower it ([Wu2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wu2024_Benchmarking-bioinformatic-virus-identification-tools-using-real-world.pdf), checked)
 - Report completeness and contamination for every viral genome, as for bacterial MAGs ([Nayfach2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021_CheckV-assesses-the-quality-and-completeness-of-metagenome-assembled-v.pdf), to check)
+- A tool that recognises viruses by their genes cannot find a prophage that has lost its genes: four of the nine large prophages of E. coli K-12 were missed by geNomad and are also missed when given to it on their own ([Camargo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Camargo2024_Identification-of-mobile-genetic-elements-with-geNomad.pdf), checked)
+- Score host prediction at the genus or family level: on five known phages neither homology nor composition named E. coli itself ([Roux2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2023_iPHoP-An-integrated-machine-learning-framework-to-maximize-host-predic.pdf), to check)
 
 **Figures to reuse**
 
+- Guo2021, Figure 2 (CC BY): Boxplot of different features across non-viral and viral groups. “Nonviral” includes bacteria and archaea, ...
 - Camargo2024, Figure 1 (CC BY): A hybrid framework for identifying and annotating plasmids and viruses.a, geNomad processes user-provided ...
-- Guo2021, Figure 1 (CC BY): Overview of the VirSorter2 framework. Schematic of the viral prediction pipeline used in VirSorter2. “hmmDB” ...
+- Camargo2024, Figure 4 (CC BY): geNomad uses marker information to demarcate provirus boundaries.a, Provirus identification starts by ...
 - Nayfach2021, Figure 1 (CC BY): A framework for assessing the quality of single-contig viral genomes.a–c, CheckV estimates the quality of ...
+- Nayfach2021, Figure 3 (CC BY): Benchmarking completeness estimation for CheckV and existing tools.a–d, Benchmarking completeness for a mock ...
+- Nayfach2021gvd, Figure 1 (CC BY): Thousands of high-quality viral genomes recovered from human gut metagenomes.a, Overview of viral discovery ...
+- Nayfach2021gvd, Figure 2 (CC BY): Viral connections to human gut Bacteria and Archaea.a, Bar plots indicating the number of CRISPR spacers ...
+- Roux2023, Figure 1 (CC BY): Comparison of different host prediction approaches on a single test dataset.(A) Total number of predictions ...
 - Ho2023, Figure 2 (CC BY): Comparison of viral identification tools on artificial RefSeq contigs. Contigs were generated by randomly ...
 - Wu2024, Figure 3 (CC BY): Percentage of contigs identified as viral in the viral (true positive rate, blue) and microbial (false ...
-- Cook2024, Figure 3 (CC BY): Comparison of genome recovery across sequencing technologies and assemblies. The mock community contained 15 ...
 
 **Data**
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `viral/Ecoli-prophages-and-RefSeq-phages`: Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls. Source: RefSeq, reuses the E. coli genome of module 04. *not fetched*
-- `viral/geNomad-database-v1.9_zenodo-14886553`: Marker and classifier database that geNomad needs. 842 MB: ask first. Source: Zenodo 14886553. *not fetched*
+- `viral/Ecoli-prophages-and-RefSeq-phages`: Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls. Source: RefSeq, reuses the E. coli genome of module 04. *on disk (0.4 MB)*
+- `viral/geNomad-database-v1.9_zenodo-14886553`: Marker and classifier database that geNomad needs. 842 MB: ask first. Source: Zenodo 14886553. *on disk (842.0 MB)*
+- `viral/CheckV-database-v1.5_nersc`: Reference viral genomes and marker genes that CheckV needs. 1.7 GB. Source: CheckV release v1.5. *on disk (1681.5 MB)*
+- `viral/Candidate-host-genomes_RefSeq`: Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB. Source: RefSeq. *on disk (6.8 MB)*
+
+**Notes**
+
+- The module uses the E. coli K-12 genome of module 04, five RefSeq phage genomes as positive controls, and five more finished bacterial genomes as candidate hosts. The two databases, geNomad 842 MB and CheckV 1.7 GB, are the only large downloads.
+- Figures Guo2021:1 and Nayfach2021gvd fig 1 panel b were fetched and are not used in a lesson. They are kept in the folder with the others.
+- The nine prophages of E. coli K-12 longer than 6 kb add up to 166,108 bp, the same 166 kb that Wang et al. 2010 deleted one by one.
+- geNomad and CheckV are not in the Ho2023 or Wu2024 benchmarks: both benchmarks predate or exclude them, and the module says so instead of borrowing their numbers.
 
 **To do**
 
-- [ ] Fetch by hand: BinJang2019, Camargo2023
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `viral`, module Dockerfile on top
-- [ ] Analysis: Run geNomad on the E. coli K-12 genome of module 04: it should find the known prophages, and the five RefSeq phages added as positive controls. CheckV on the results.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [ ] Fetch by hand: BinJang2019, Camargo2023, Blattner1997, Buchfink2015
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `viral`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) which pieces are virus: geNomad on one FASTA holding the whole E. coli K-12 chromosome and five RefSeq phages, all five phages called virus at 0.9631 to 0.9837, five proviruses found, precision 0.8604 and sensitivity 0.5177 and MCC 0.6584 against the twelve annotated prophage regions, five of the nine large prophages found and the four missed carrying at most two virus-marker genes and no hallmark gene, and the conservative and relaxed presets giving exactly the same ten calls. (b) is the piece a whole virus: CheckV on those ten plus twenty pieces cut to known length, correlation 0.9977 and median unsigned error 0.52 points over 25 sequences with a known answer, 27 answers from the reference method and 2 marker-based lower bounds and 1 terminal repeat, T7 closed by a 160 bp direct repeat, and two proviruses still 52 and 38 per cent host. (c) naming, grouping and the host: taxonomy reaching the family only for T4 and T7 because the morphology-based families were abolished in 2022, 676 proteins in 616 clusters with lambda sharing 8 with DLP12 and T7 sharing nothing with anything, nine CRISPR spacers of E. coli K-12 matching none of the five phages, and homology and composition both right at the family level four times in five and never naming E. coli itself.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 15 papers of module 39</summary>
+<details><summary>All 21 papers of module 39</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3088,6 +3106,12 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Cook2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Cook2024_The-long-and-short-of-it-benchmarking-viromics-using-Illumina-Nanopore.pdf) | [The long and short of it: benchmarking viromics using Illumina, Nanopore and PacBio sequencing technologies](https://doi.org/10.1099/mgen.0.001198) | Microbial genomics, 2024 | benchmark | PDF, CC BY |
 | [ConceicaoNeto2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/ConceicaoNeto2015_Modular-approach-to-customise-sample-preparation-procedures-for-viral.pdf) | [Modular approach to customise sample preparation procedures for viral metagenomics: a reproducible protocol for virome analysis](https://doi.org/10.1038/srep16532) | Scientific reports, 2015 | protocol | PDF |
 | [Forbes2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Forbes2025_Benchmarking-of-human-read-removal-strategies-for-viral-and-microbial.pdf) | [Benchmarking of human read removal strategies for viral and microbial metagenomics](https://doi.org/10.1016/j.crmeth.2025.101218) | Cell reports methods, 2025 | benchmark | PDF, CC BY |
+| [Wang2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wang2010_Cryptic-prophages-help-bacteria-cope-with-adverse-environments.pdf) | [Cryptic prophages help bacteria cope with adverse environments](https://doi.org/10.1038/ncomms1146) | Nature communications, 2010 | background | PDF |
+| [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* | [The complete genome sequence of Escherichia coli K-12](https://doi.org/10.1126/science.277.5331.1453) | Science (New York, N.Y.), 1997 | background | no |
+| [Laslett2004](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Laslett2004_ARAGORN-a-program-to-detect-tRNA-genes-and-tmRNA-genes-in-nucleotide-s.pdf) | [ARAGORN, a program to detect tRNA genes and tmRNA genes in nucleotide sequences](https://doi.org/10.1093/nar/gkh152) | Nucleic acids research, 2004 | original | PDF |
+| [Roux2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2019_Minimum-Information-about-an-Uncultivated-Virus-Genome-MIUViG.pdf) | [Minimum Information about an Uncultivated Virus Genome (MIUViG)](https://doi.org/10.1038/nbt.4306) | Nature biotechnology, 2019 | standard | PDF, CC BY |
+| [Buchfink2015](https://doi.org/10.1038/nmeth.3176)\* | [Fast and sensitive protein alignment using DIAMOND](https://doi.org/10.1038/nmeth.3176) | Nature methods, 2015 | original | no |
+| [Turner2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Turner2023_Abolishment-of-morphology-based-taxa-and-change-to-binomial-species-na.pdf) | [Abolishment of morphology-based taxa and change to binomial species names: 2022 taxonomy update of the ICTV bacterial viruses subcommittee](https://doi.org/10.1007/s00705-022-05694-2) | Archives of virology, 2023 | standard | PDF, CC BY |
 
 </details>
 
@@ -3753,7 +3777,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ## Papers to download by hand
 
-These 110 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
+These 112 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
 
 | Key | Module | Title | DOI | Free in PMC |
 |---|---|---|---|---|
@@ -3867,6 +3891,8 @@ These 110 papers have no open PDF that a program may download. Open the DOI with
 | Kabsch1976 | 34 | A solution for the best rotation to relate two sets of vectors | [10.1107/s0567739476001873](https://doi.org/10.1107/s0567739476001873) |  |
 | XuJ2010 | 34 | How significant is a protein structure similarity with TM-score = 0.5? | [10.1093/bioinformatics/btq066](https://doi.org/10.1093/bioinformatics/btq066) |  |
 | Jeffrey1995 | 34 | Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms | [10.1126/science.7878469](https://doi.org/10.1126/science.7878469) |  |
+| Blattner1997 | 39 | The complete genome sequence of Escherichia coli K-12 | [10.1126/science.277.5331.1453](https://doi.org/10.1126/science.277.5331.1453) |  |
+| Buchfink2015 | 39 | Fast and sensitive protein alignment using DIAMOND | [10.1038/nmeth.3176](https://doi.org/10.1038/nmeth.3176) |  |
 
 - [ ] Download the papers above
 - [ ] Write `tools/register_pdf.py` for them

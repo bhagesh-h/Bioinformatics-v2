@@ -1,6 +1,6 @@
 # Topic 27: Hi-C and the 3D genome
 
-**Notebook:** `27a` [Python](../../modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb), `27b` [Python](../../modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb), `27c` [Python](../../modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb), step 31 of 39 in the [reading order](../guide/reading-order.md).
+**Notebook:** `27a` [Python](../../modules/27_hic_3d_genome/27a_from_reads_to_a_contact_map.ipynb), `27b` [Python](../../modules/27_hic_3d_genome/27b_distance_compartments_domains.ipynb), `27c` [Python](../../modules/27_hic_3d_genome/27c_loops_and_loop_extrusion.ipynb), step 32 of 40 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -218,7 +218,7 @@ The lessons download these open data themselves.
 - Fudenberg G, et al. (2016). Formation of Chromosomal Domains by Loop Extrusion. *Cell reports* 15:2038-2049. [doi](https://doi.org/10.1016/j.celrep.2016.04.085)
 - Hansen AS (2020). CTCF as a boundary factor for cohesin-mediated loop extrusion: evidence for a multi-step mechanism. *Nucleus (Austin, Tex.)* 11:132-148. [doi](https://doi.org/10.1080/19491034.2020.1782024)
 - Hsieh TS, et al. (2022). Enhancer-promoter interactions and transcription are largely maintained upon acute loss of CTCF, cohesin, WAPL or YY1. *Nature genetics* 54:1919-1932. [doi](https://doi.org/10.1038/s41588-022-01223-8)
-- Imakaev M, et al. (2012). Iterative correction of Hi-C data reveals hallmarks of chromosome organization. *Nature methods* 9:999-1003. [doi](https://doi.org/10.1038/nmeth.2148)
+- Imakaev M, et al. (2012). Iterative correction of Hi-C data reveals [hallmarks](../terms/hallmark-gene.md) of chromosome organization. *Nature methods* 9:999-1003. [doi](https://doi.org/10.1038/nmeth.2148)
 - Krietenstein N, et al. (2020). Ultrastructural Details of Mammalian Chromosome Architecture. *Molecular cell* 78:554-565.e7. [doi](https://doi.org/10.1016/j.molcel.2020.03.003)
 - Lajoie BR, Dekker J, Kaplan N (2015). The Hitchhiker's guide to Hi-C analysis: practical guidelines. *Methods (San Diego, Calif.)* 72:65-75. [doi](https://doi.org/10.1016/j.ymeth.2014.10.031)
 - Lazar-Stefanita L, et al. (2017). Cohesins and condensins orchestrate the 4D dynamics of yeast chromosomes during the cell cycle. *The EMBO journal* 36:2684-2697. [doi](https://doi.org/10.15252/embj.201797342)

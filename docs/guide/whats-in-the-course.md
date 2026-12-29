@@ -3,13 +3,13 @@
 <!-- BEGIN crossref:facts -->
 | What | Count |
 |---|---|
-| topics with finished lessons | 39 |
-| lessons | 92 |
-| Python lessons (Jupyter) | 57 |
+| topics with finished lessons | 40 |
+| lessons | 95 |
+| Python lessons (Jupyter) | 60 |
 | R lessons (R Markdown) | 35 |
-| numbered equations on the topic pages | 227 |
-| term pages | 214 |
-| papers in the list | 723 |
+| numbered equations on the topic pages | 236 |
+| term pages | 224 |
+| papers in the list | 729 |
 <!-- END crossref:facts -->
 
 | Path | What it is |
@@ -35,7 +35,6 @@ These topics are planned and have no lesson yet. The plan with all papers is in
 <!-- BEGIN crossref:planned -->
 | Topic | Title |
 |---|---|
-| 39 | Viral genomics and viromes |
 | 40 | Nanopore sequencing |
 | 41 | PacBio HiFi sequencing |
 | 42 | Multiplexing and demultiplexing |

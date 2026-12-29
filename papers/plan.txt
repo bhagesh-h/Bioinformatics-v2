@@ -608,21 +608,30 @@ N No deep network is trained anywhere in the module. The scpy image has no frame
 X Three lessons. (a) a model that looks right: 2,536 CTCF peak windows of 150 bp against plain and GC matched negatives, 2,080 counts of six-letter words, AUROC 0.875 on a random split and 0.798 once the negatives are matched for GC content, GC alone 0.759 against the plain negatives, shuffled labels 0.522, five overlapping windows per peak giving 0.924 split at random against 0.890 kept together, and AUPRC falling from 0.795 to 0.214 as the test goes from one negative per positive to twenty. (b) what the model learned: the JASPAR profile MA0139.1 with 17.00 bits and the exact null distribution of its score, one motif score reaching AUROC 0.937 against 0.785 for all 2,080 words, 80.7 per cent of peak windows holding a match that sits 5 bp from the summit in the median, 12,360 matches on chromosome 22 of which 6.3 per cent are bound, and word weights that find the motif only as a group and are unstable one by one. (c) when someone else tests the model: seven models on one split with bootstrap intervals, boosted trees on words and motif at 0.952 beating the motif score by 0.015 with an interval of 0.009 to 0.021, learning curves still rising at 3,045 windows, and the published independent tests of Geneformer, scGPT and perturbation prediction.
 @39 Viral genomics and viromes|viral
 Q Which viruses are in this sample, including the ones nobody has named?
-B Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").
-M Marker genes and a classifier score; completeness from a reference set of viral genomes; gene-sharing networks and clustering; host prediction from CRISPR spacers and k-mer similarity; sensitivity and precision against a mock virome.
+B Viruses share no single gene, so there is no 16S for them. A phage can burst its host or paste itself into the chromosome as a prophage, and a prophage that has decayed is cryptic. Most viral sequence in a metagenome matches nothing known.
+M Marker profiles sorted by which class they are specific to; a neural branch and a tree branch combined by attention; a conditional random field over the genes of a contig; completeness as a length ratio to the closest complete genome, with an error table for confidence; precision, sensitivity and the Matthews correlation on an unbalanced problem; protein clusters and the Jaccard index; the L1 distance between tetranucleotide profiles.
 S How a virus is recognised in a contig|Camargo2024 Guo2021
-S Is the piece a whole virus?|Nayfach2021
-S Name it and group it|BinJang2019 Simmonds2017 Camargo2023
+S Is the piece a whole virus?|Nayfach2021 Roux2019
+S Name it and group it|BinJang2019 Simmonds2017 Camargo2023 Turner2023
 S Which host?|Roux2023
 S Annotate a phage genome|Bouras2023
 S Reference collections|Nayfach2021gvd
 S Sample preparation decides the result|ConceicaoNeto2015
 S Benchmarks|Ho2023 Wu2024 deVries2021 Cook2024
 S Remove the human reads first|Forbes2025
-R? Combining several identification tools raises the false-positive rate, it does not lower it|Wu2024
+S What the cryptic prophages of E. coli still do|Wang2010
+S The genome the module runs on|Blattner1997
+S The tools underneath|Hyatt2010 Steinegger2017 Buchfink2015 Laslett2004 Eddy2011
+R! Combining several identification tools raises the false-positive rate, it does not lower it|Wu2024
 R? Report completeness and contamination for every viral genome, as for bacterial MAGs|Nayfach2021
-F Camargo2024:1 Guo2021:1 Nayfach2021:1 Ho2023:2 Wu2024:3 Cook2024:3
-X Run geNomad on the E. coli K-12 genome of module 04: it should find the known prophages, and the five RefSeq phages added as positive controls. CheckV on the results.
+R! A tool that recognises viruses by their genes cannot find a prophage that has lost its genes: four of the nine large prophages of E. coli K-12 were missed by geNomad and are also missed when given to it on their own|Camargo2024
+R? Score host prediction at the genus or family level: on five known phages neither homology nor composition named E. coli itself|Roux2023
+F Guo2021:2 Camargo2024:1 Camargo2024:4 Nayfach2021:1 Nayfach2021:3 Nayfach2021gvd:1 Nayfach2021gvd:2 Roux2023:1 Ho2023:2 Wu2024:3
+N The module uses the E. coli K-12 genome of module 04, five RefSeq phage genomes as positive controls, and five more finished bacterial genomes as candidate hosts. The two databases, geNomad 842 MB and CheckV 1.7 GB, are the only large downloads.
+N Figures Guo2021:1 and Nayfach2021gvd fig 1 panel b were fetched and are not used in a lesson. They are kept in the folder with the others.
+N The nine prophages of E. coli K-12 longer than 6 kb add up to 166,108 bp, the same 166 kb that Wang et al. 2010 deleted one by one.
+N geNomad and CheckV are not in the Ho2023 or Wu2024 benchmarks: both benchmarks predate or exclude them, and the module says so instead of borrowing their numbers.
+X Three lessons. (a) which pieces are virus: geNomad on one FASTA holding the whole E. coli K-12 chromosome and five RefSeq phages, all five phages called virus at 0.9631 to 0.9837, five proviruses found, precision 0.8604 and sensitivity 0.5177 and MCC 0.6584 against the twelve annotated prophage regions, five of the nine large prophages found and the four missed carrying at most two virus-marker genes and no hallmark gene, and the conservative and relaxed presets giving exactly the same ten calls. (b) is the piece a whole virus: CheckV on those ten plus twenty pieces cut to known length, correlation 0.9977 and median unsigned error 0.52 points over 25 sequences with a known answer, 27 answers from the reference method and 2 marker-based lower bounds and 1 terminal repeat, T7 closed by a 160 bp direct repeat, and two proviruses still 52 and 38 per cent host. (c) naming, grouping and the host: taxonomy reaching the family only for T4 and T7 because the morphology-based families were abolished in 2022, 676 proteins in 616 clusters with lambda sharing 8 with DLP12 and T7 sharing nothing with anything, nine CRISPR spacers of E. coli K-12 matching none of the five phages, and homology and composition both right at the family level four times in five and never naming E. coli itself.
 @40 Nanopore sequencing|nanopore
 Q What can a nanopore read that short reads cannot, and how far can we trust it?
 B DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.

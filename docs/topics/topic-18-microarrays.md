@@ -1,6 +1,6 @@
 # Topic 18: Microarrays
 
-**Notebook:** `18` [R](../../modules/18_microarrays/18_microarrays.Rmd), step 19 of 39 in the [reading order](../guide/reading-order.md).
+**Notebook:** `18` [R](../../modules/18_microarrays/18_microarrays.Rmd), step 20 of 40 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

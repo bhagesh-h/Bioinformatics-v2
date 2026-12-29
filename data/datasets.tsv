@@ -54,6 +54,8 @@ crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	MAGe
 crispr/Kim2021_HAP1-TKOv3-screen_bagel2	37	Kim2021	github hart-lab/bagel (BAGEL2)	MIT	A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets
 viral/Ecoli-prophages-and-RefSeq-phages	39	Camargo2024	RefSeq, reuses the E. coli genome of module 04	public domain (NCBI)	Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls
 viral/geNomad-database-v1.9_zenodo-14886553	39	Camargo2024	Zenodo 14886553	CC BY 4.0	Marker and classifier database that geNomad needs. 842 MB: ask first
+viral/CheckV-database-v1.5_nersc	39	Nayfach2021	CheckV release v1.5	public domain (JGI)	Reference viral genomes and marker genes that CheckV needs. 1.7 GB
+viral/Candidate-host-genomes_RefSeq	39	-	RefSeq	public domain (NCBI)	Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB
 nanopore/Ecoli-K12-ONT_ERR14686181	02,40	Wick2019	ENA ERR14686181 (PRJEB86481)	INSDC open data	E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb
 nanopore/modified-base-example	40	Simpson2017	still to be chosen	-	A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built
 imaging/BBBC039_nuclei-U2OS_broad	43	Caicedo2017	Broad Bioimage Benchmark Collection BBBC039	CC0 / open, see source	200 fields of stained nuclei with hand-drawn masks: the truth for segmentation

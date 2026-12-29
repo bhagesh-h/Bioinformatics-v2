@@ -732,6 +732,26 @@ belongs to, is in [todo.md](../../todo.md).
 - Whalen S, Schreiber J, Noble WS, Pollard KS (2022). Navigating the pitfalls of applying machine learning in genomics. *Nature reviews. Genetics* 23:169-181. [doi](https://doi.org/10.1038/s41576-021-00434-9)
 - Zhou J, Troyanskaya OG (2015). Predicting effects of noncoding variants with deep learning-based sequence model. *Nature methods* 12:931-934. [doi](https://doi.org/10.1038/nmeth.3547)
 
+## [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md)
+
+- Bin Jang H, et al. (2019). Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks. *Nature biotechnology* 37:632-639. [doi](https://doi.org/10.1038/s41587-019-0100-8)
+- Blattner FR, et al. (1997). The complete genome sequence of Escherichia coli K-12. *Science (New York, N.Y.)* 277:1453-1462. [doi](https://doi.org/10.1126/science.277.5331.1453)
+- Buchfink B, Xie C, Huson DH (2015). Fast and sensitive protein alignment using DIAMOND. *Nature methods* 12:59-60. [doi](https://doi.org/10.1038/nmeth.3176)
+- Camargo AP, et al. (2024). Identification of mobile genetic elements with geNomad. *Nature biotechnology* 42:1303-1312. [doi](https://doi.org/10.1038/s41587-023-01953-y)
+- Eddy SR (2011). Accelerated Profile HMM Searches. *PLoS computational biology* 7:e1002195. [doi](https://doi.org/10.1371/journal.pcbi.1002195)
+- Guo J, et al. (2021). VirSorter2: a multi-classifier, expert-guided approach to detect diverse DNA and RNA viruses. *Microbiome* 9:37. [doi](https://doi.org/10.1186/s40168-020-00990-y)
+- Ho SFS, Wheeler NE, Millard AD, van Schaik W (2023). Gauge your phage: benchmarking of bacteriophage identification tools in metagenomic sequencing data. *Microbiome* 11:84. [doi](https://doi.org/10.1186/s40168-023-01533-x)
+- Hyatt D, et al. (2010). Prodigal: prokaryotic gene recognition and translation initiation site identification. *BMC bioinformatics* 11:119. [doi](https://doi.org/10.1186/1471-2105-11-119)
+- Laslett D, Canback B (2004). ARAGORN, a program to detect tRNA genes and tmRNA genes in nucleotide sequences. *Nucleic acids research* 32:11-16. [doi](https://doi.org/10.1093/nar/gkh152)
+- Nayfach S, et al. (2021). CheckV assesses the quality and completeness of metagenome-assembled viral genomes. *Nature biotechnology* 39:578-585. [doi](https://doi.org/10.1038/s41587-020-00774-7)
+- Nayfach S, et al. (2021). Metagenomic compendium of 189,680 DNA viruses from the human gut microbiome. *Nature microbiology* 6:960-970. [doi](https://doi.org/10.1038/s41564-021-00928-6)
+- Roux S, et al. (2019). Minimum Information about an Uncultivated Virus Genome (MIUViG). *Nature biotechnology* 37:29-37. [doi](https://doi.org/10.1038/nbt.4306)
+- Roux S, et al. (2023). iPHoP: An integrated machine learning framework to maximize host prediction for metagenome-derived viruses of archaea and bacteria. *PLoS biology* 21:e3002083. [doi](https://doi.org/10.1371/journal.pbio.3002083)
+- Steinegger M, Söding J (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. *Nature biotechnology* 35:1026-1028. [doi](https://doi.org/10.1038/nbt.3988)
+- Turner D, et al. (2023). Abolishment of morphology-based taxa and change to binomial species names: 2022 taxonomy update of the ICTV bacterial viruses subcommittee. *Archives of virology* 168:74. [doi](https://doi.org/10.1007/s00705-022-05694-2)
+- Wang X, et al. (2010). Cryptic prophages help bacteria cope with adverse environments. *Nature communications* 1:147. [doi](https://doi.org/10.1038/ncomms1146)
+- Wu LY, et al. (2024). Benchmarking bioinformatic virus identification tools using real-world metagenomic data across biomes. *Genome biology* 25:97. [doi](https://doi.org/10.1186/s13059-024-03236-4)
+
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
 - Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)

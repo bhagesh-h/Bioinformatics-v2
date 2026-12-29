@@ -1,6 +1,6 @@
 # Topic 30: Pathogen genomics
 
-**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 39 in the [reading order](../guide/reading-order.md).
+**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 40 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -225,5 +225,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 29: Shotgun metagenomics](topic-29-shotgun-metagenomics.md) | Next: [Topic 14: Bulk RNA-seq](topic-14-bulk-rna-seq.md) | [All topics](../../README.md#topics)
+Previous: [Topic 29: Shotgun metagenomics](topic-29-shotgun-metagenomics.md) | Next: [Topic 39: Viral genomics and viromes](topic-39-viral-genomics-and-viromes.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

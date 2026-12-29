@@ -1,5 +1,5 @@
 # Module 39: Viral genomics and viromes.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/viral.yml.
+# All three lessons are Python. geNomad and CheckV come from the shared image env/viral.yml; this one adds Jupyter.
 #   env/build.sh viral
 #   docker build -t goldstandard/m39-viral:1.0 modules/39_viral_genomics
 FROM goldstandard/viral:1.0
