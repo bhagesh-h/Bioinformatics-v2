@@ -1,6 +1,6 @@
 # Topic 30: Pathogen genomics
 
-**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 42 in the [reading order](../guide/reading-order.md).
+**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 43 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

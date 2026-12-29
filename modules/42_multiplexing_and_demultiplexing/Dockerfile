@@ -1,5 +1,5 @@
 # Module 42: Multiplexing and demultiplexing.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/reads.yml.
+# All three lessons are Python. The tools come from the shared image env/reads.yml; this one adds Jupyter.
 #   env/build.sh reads
 #   docker build -t goldstandard/m42-reads:1.0 modules/42_multiplexing_and_demultiplexing
 FROM goldstandard/reads:1.0

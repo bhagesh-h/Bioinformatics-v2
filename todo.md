@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **42 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **43 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -36,11 +36,11 @@ State of 2026-12-26. **42 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 | Papers found and checked (title, first author, year) | 739 | |
 | Papers stored as PDF | 624 (567 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
 | Papers whose figures may be reused | 383 | |
-| Figures chosen, licence and image checked | 318 | placing them |
-| Rules read in the paper itself | 58 | 20 marked "to check", and every number written later |
+| Figures chosen, licence and image checked | 319 | placing them |
+| Rules read in the paper itself | 63 | 19 marked "to check", and every number written later |
 | Data sets chosen | 101 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 16: assembly, crispr, cytometry, epigenome, hic, metagenome, nanopore, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 42 | 7 |
+| Modules written | 43 | 6 |
 
 ## Rules for every module
 
@@ -170,15 +170,15 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 | Module | Papers | Stored | Data | Image |
 |---|---|---|---|---|
-| [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 1 of 1 on disk | workflow |
-| [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 3 of 4 on disk | reads |
-| [03 Read quality control](#03-read-quality-control) | 8 | 7 | 3 of 3 on disk | reads |
-| [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 2 of 3 on disk | reads |
+| [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 0 of 1 on disk | workflow |
+| [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 0 of 4 on disk | reads |
+| [03 Read quality control](#03-read-quality-control) | 8 | 7 | 1 of 3 on disk | reads |
+| [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 0 of 3 on disk | reads |
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
-| [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 3 of 3 on disk | assembly |
-| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 3 of 3 on disk | assembly |
+| [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 0 of 3 on disk | assembly |
+| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 2 of 3 on disk | assembly |
 | [10 Phylogenetics](#10-phylogenetics) | 16 | 10 | 0 of 1 on disk | popgen |
 | [11 Population genetics](#11-population-genetics) | 13 | 7 | 0 of 1 on disk | popgen |
 | [12 Genome-wide association studies](#12-genome-wide-association-studies) | 16 | 13 | 0 of 3 on disk | popgen |
@@ -208,9 +208,9 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 0 of 4 on disk | r |
 | [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
 | [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 16 | 13 | 2 of 2 on disk | scpy |
-| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 1 of 5 on disk | viral |
-| [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 1 of 2 on disk | nanopore |
-| [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 7 | 7 | 3 of 3 on disk | assembly |
+| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 0 of 5 on disk | viral |
+| [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 0 of 2 on disk | nanopore |
+| [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 7 | 7 | 0 of 3 on disk | assembly |
 | [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 1 of 1 on disk | reads |
 | [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 25 | 23 | 0 of 1 on disk | imaging (to build) |
 | [44 Image-based profiling (Cell Painting)](#44-image-based-profiling-cell-painting) | 7 | 7 | 0 of 1 on disk | profiling (to build) |
@@ -251,7 +251,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
 
 **To do**
 
@@ -310,9 +310,9 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *not fetched*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *not fetched*
 
 **Notes**
@@ -379,8 +379,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
 
 **To do**
@@ -438,8 +438,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *not fetched*
 
 **To do**
@@ -709,9 +709,9 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 **Data**
 
-- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *not fetched*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 
 **To do**
 
@@ -775,7 +775,7 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 **Data**
 
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
 - `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
 
@@ -3064,7 +3064,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Data**
 
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `viral/Ecoli-prophages-and-RefSeq-phages`: Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls. Source: RefSeq, reuses the E. coli genome of module 04. *not fetched*
 - `viral/geNomad-database-v1.9_zenodo-14886553`: Marker and classifier database that geNomad needs. 842 MB: ask first. Source: Zenodo 14886553. *not fetched*
 - `viral/CheckV-database-v1.5_nersc`: Reference viral genomes and marker genes that CheckV needs. 1.7 GB. Source: CheckV release v1.5. *not fetched*
@@ -3167,7 +3167,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Data**
 
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *not fetched*
 
 **Notes**
@@ -3251,9 +3251,9 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Data**
 
-- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *not fetched*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 
 **Notes**
 
@@ -3288,47 +3288,61 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ### 42 Multiplexing and demultiplexing
 
-**Question.** Many samples share one run. How do reads find their sample, and when do they go wrong?
+**Question.** Many samples share one run. How do reads find their sample, when do they go wrong, and what does that do to the answer?
 
-**Biology.** Index (barcode) sequences, single and dual indexing, free adapters on patterned flow cells, pooled libraries of very different size.
+**Biology.** A sequencing library is the sample's DNA with an adapter at each end, and the index is a short sequence inside the adapter. It is read as a separate short read, which keeps phasing out of it and lets it be skipped. Two things move a read to the wrong sample, and they have nothing in common. A sequencing error in the index read is a damaged index, and a well separated barcode set survives it. Index hopping is a correct reading of the wrong index, put there by a free adapter extended during exclusion amplification on a patterned flow cell, and no barcode design and no quality filter can see it.
 
-**Mathematics.** Hamming distance between barcodes and error correction; the hopping rate as a probability; a mixture model that assigns a read to its sample; how a rare sample is harmed most.
+**Mathematics.** Hamming distance between barcodes, the number of errors a minimum distance corrects, and the binomial probability of that many errors; the hopping rate as a probability and the foreign share h(1-f) it leaves in each file; the expected number of reads that survive unique dual indexing in the wrong sample; estimating the hopping rate from the off-diagonal cells of the index table, and the bias of the quick estimator; the count matrix as C times a mixing matrix, and the closed-form inverse of that matrix.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
-| Why two indexes | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf) |
+| Why an index is read on its own, and why two are better than one | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf) |
+| Designing a barcode set, and what its minimum distance buys | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf) |
 | Index hopping and how to stop it | [Sinha2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Sinha2017_Index-switching-causes-spreading-of-signal-among-multiplexed-samples-i.pdf), [Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf) |
+| Measuring the hopping rate from the run itself | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf), [Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf) |
+| What it does to a count matrix and a fold change | [vanderValk2020](https://doi.org/)\*, [Sinha2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Sinha2017_Index-switching-causes-spreading-of-signal-among-multiplexed-samples-i.pdf) |
 | Correcting it afterwards | [Larsson2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Larsson2018_Computational-correction-of-index-switching-in-multiplexed-sequencing.pdf), [Farouni2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Farouni2020_Model-based-analysis-of-sample-index-hopping-reveals-its-widespread-ar.pdf) |
-| What it does to results | [vanderValk2020](https://doi.org/)\* |
 | Other platforms, other error patterns | [Simmons2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Simmons2023_Mostly-natural-sequencing-by-synthesis-for-scRNA-seq-using-Ultima-sequ.pdf), [Carroll2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Carroll2025_Accurate-human-genome-analysis-with-element-avidity-sequencing.pdf) |
 
 **Rules to teach**
 
-- Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), to check)
+- Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not: at a 2 per cent rate the same reads and the same hops leave 0.006 per cent in the wrong file with unique indexes and 2.27 per cent with combinatorial ones ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
+- A sequencing error in the index read costs reads and never costs correctness, as long as the set is well separated: 5,773 reads undetermined, 0 in the wrong sample, and a set at distance 1 puts 274 in the wrong sample from the same errors ([Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf), checked)
+- A quality filter on the index read cannot see a hopped read: the mean lowest index quality is 31.78 for hopped reads and 31.75 for the rest, and a cutoff of 30 removes them at the same rate as everything else ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
+- The hopping rate can be read off the run with no special experiment: the 30 off-diagonal cells of the index table give 0.00993 against a true 0.01, and the quick estimate of half the off-diagonal share is low by exactly the factor 1 minus the sum of squared library shares ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
+- At realistic rates an ordinary fold change between two very different tissues barely moves, and the genes that are silent in one group are the ones that are damaged ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
 
 **Figures to reuse**
 
 - Kircher2012, Figure 1 (CC BY-NC): (A) Regular Illumina multiplex library design. The grafting sequences (P5 and P7) are used for template ...
-- Kircher2012, Figure 3 (CC BY-NC): Heat map with the counts observed for all index combinations in the experiments no-CAP, SP-CAP and MP-CAP ...
-- Costello2018, Figure 2 (CC BY): Contamination for single versus dual indexed pooled PCR-free libraries on HiSeqX. Percent contamination month ...
+- Kircher2012, Figure 2 (CC BY-NC): Changes in the fraction of false (blue) and correct (red) index pairs when applying two different types of ...
 - Farouni2020, Figure 1 (CC BY): A model for sample index hopping.a A schematic representation of sample index hopping. b A toy example ...
-- Carroll2025, Figure 1 (CC BY): Variant calling accuracy for Element and Illumina sequencing. A Variant calling accuracy (precision and ...
+- Costello2018, Figure 2 (CC BY): Contamination for single versus dual indexed pooled PCR-free libraries on HiSeqX. Percent contamination month ...
+- Costello2018, Figure 5 (CC BY): Characterization of index swapping mechanism. a Diagram of a HiSeqX flow cell lane colored by number of index ...
+- Costello2018, Figure 3 (CC BY): Index swapping leads to incorrect assignment of reads from fusion transcripts in cell line RNA-seq data. ...
 
 **Data**
 
 - `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
 
+**Notes**
+
+- The module builds its own pooled run from the six HBR and UHR libraries of module 14, because every file in an archive has already been demultiplexed. The reads are real, the index reads and the hopping are simulated, and the true sample of every read is written to a file the demultiplexer never sees.
+- The index read of these files does not exist, so it is given the quality of the first eight cycles of read 1 and each base is then changed with the probability that quality states. That gives 0.075 per cent of index bases wrong, a little under the 0.5 per cent Kircher et al. assumed for their arithmetic.
+- The hopping model replaces a read's index with one drawn from the pool in proportion to library size, which is what free adapter abundance follows. It gives a foreign share of h(1-f) in each file, so a small library in a large pool is hurt most, and that is the formula the lessons check.
+- Figure Kircher2012:3, the heat map of all index combinations, was fetched and is not used. Lesson 42b draws the same table from its own run and uses Costello2018:5 instead.
+- Lesson 42c aligns with HISAT2 rather than STAR, which module 14 used, because featureCounts -R CORE is wanted for the per-read gene assignment and HISAT2 is lighter on memory. The alignment is of the original per-sample files, which are what the demultiplexer returns unchanged.
+
 **To do**
 
 - [ ] Fetch by hand: vanderValk2020
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `reads`, module Dockerfile on top
-- [ ] Analysis: Simulate a pool from the HBR/UHR reads of module 14, demultiplex with exact and with one-mismatch barcodes, then add hopping at 0.1%, 1% and 2% and watch what it does to a small sample next to a large one.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `reads`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) how a read finds its sample: 968,390 read pairs from six libraries pooled into one run, 12 barcodes designed at a minimum distance of 3 with the six used here at 5, the whole 8-base space holding 736 barcodes at distance 3, Kircher's 4.31 per million and 172 reads per lane reproduced exactly, 99.404 per cent of index reads perfect against 99.402 predicted by the quality scores, 5,705 with one error and 68 with two, exact matching leaving 5,773 undetermined and 0 misplaced, one mismatch leaving 68 and still 0, a set at distance 1 putting 274 in the wrong sample from the same errors with 182 of them in one file, and a minimum index quality of 15 removing 1.04 per cent of reads to catch 42 per cent of the misread indexes. (b) when a read finds the wrong sample: at a 1 per cent hopping rate every file holds 0.74 to 0.91 per cent foreign reads against h(1-f) of 0.77 to 0.88, nothing at all in the undetermined pile and file sizes unchanged, a library cut to 1 per cent of the pool reaching 1.15 per cent foreign against 0.75 for the largest, unique dual indexes at 2 per cent throwing away 3.27 per cent of reads and leaving 55 in the wrong file against the formula's 55, combinatorial indexes throwing away nothing and leaving 22,006, the 30 off-diagonal cells of the index table estimating the rate at 0.00993, and the index read quality of hopped reads being 31.78 against 31.75 for the rest. (c) what it does to the answer: 781,825 of 981,494 fragments assigned to one of 923 genes, the ERCC spike-ins measuring their known ratios with a slope of 0.960, hopping at 2 per cent moving the median gene by 0.022 in log2 and the spike-in slope only to 0.942, the 159 strongest fold changes shrinking by 0.43, 292 genes above a log2 fold change of 1 becoming 290, six genes with no HBR fragment at all picking up 51, three of them immunoglobulin lambda genes and one PRAME, the foreign part of each file matching h f (N - C) with a correlation of 0.995, and unmixing with the closed-form inverse cutting the mean error per cell from 1.26 to 0.76 and the silent genes from 51 fragments to 13.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
 <details><summary>All 8 papers of module 42</summary>
 
@@ -3342,6 +3356,8 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Simmons2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Simmons2023_Mostly-natural-sequencing-by-synthesis-for-scRNA-seq-using-Ultima-sequ.pdf) | [Mostly natural sequencing-by-synthesis for scRNA-seq using Ultima sequencing](https://doi.org/10.1038/s41587-022-01452-6) | Nature biotechnology, 2023 | original | PDF, CC BY |
 | [Carroll2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Carroll2025_Accurate-human-genome-analysis-with-element-avidity-sequencing.pdf) | [Accurate human genome analysis with element avidity sequencing](https://doi.org/10.1186/s12859-025-06191-4) | BMC bioinformatics, 2025 | benchmark | PDF, CC BY |
 | [Sinha2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Sinha2017_Index-switching-causes-spreading-of-signal-among-multiplexed-samples-i.pdf) | [Index switching causes “spreading-of-signal” among multiplexed samples in Illumina HiSeq 4000 DNA sequencing](https://doi.org/10.1101/125724) | bioRxiv, 2017 | original | PDF |
+
+Stored with another module: [Kim2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/14_bulk_rnaseq/Kim2019_Graph-based-genome-alignment-and-genotyping-with-HISAT2-and-HISAT-geno_from-PMC-XML.pdf), [Liao2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/14_bulk_rnaseq/Liao2014_featureCounts-an-efficient-general-purpose-program-for-assigning-seque.pdf), [Griffith2015rnaseq](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/14_bulk_rnaseq/Griffith2015rnaseq_Informatics-for-RNA-Sequencing-A-Web-Resource-for-Analysis-on-the-Clou.pdf)
 
 </details>
 

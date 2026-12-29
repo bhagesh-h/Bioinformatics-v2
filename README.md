@@ -91,6 +91,7 @@ something that is known, and names the paper behind each step.
 
 **11. Platforms**
 
+- [Topic 42: Multiplexing and demultiplexing](docs/topics/topic-42-multiplexing-and-demultiplexing.md)
 - [Topic 40: Nanopore sequencing](docs/topics/topic-40-nanopore-sequencing.md)
 - [Topic 41: PacBio HiFi sequencing](docs/topics/topic-41-pacbio-hifi-sequencing.md)
 
@@ -185,6 +186,7 @@ something that is known, and names the paper behind each step.
 
 - [De Bruijn graph](docs/terms/de-bruijn-graph.md)
 - [Deconvolution](docs/terms/deconvolution.md)
+- [Demultiplexing](docs/terms/demultiplexing.md)
 - [Differential expression](docs/terms/differential-expression.md)
 - [Dispersion](docs/terms/dispersion.md)
 - [Distance matrix](docs/terms/distance-matrix.md)
@@ -233,6 +235,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>H</b></summary>
 
 - [Hallmark gene](docs/terms/hallmark-gene.md)
+- [Hamming distance](docs/terms/hamming-distance.md)
 - [Haplotype](docs/terms/haplotype.md)
 - [Hardy-Weinberg equilibrium](docs/terms/hardy-weinberg-equilibrium.md)
 - [Hazard ratio](docs/terms/hazard-ratio.md)
@@ -302,6 +305,7 @@ something that is known, and names the paper behind each step.
 - [MicroRNA](docs/terms/microrna.md)
 - [Minimizer](docs/terms/minimizer.md)
 - [Minimum inhibitory concentration](docs/terms/minimum-inhibitory-concentration.md)
+- [Mixing matrix](docs/terms/mixing-matrix.md)
 - [Mock community](docs/terms/mock-community.md)
 - [Module eigengene](docs/terms/module-eigengene.md)
 - [Molecular identifier (UMI)](docs/terms/molecular-identifier-umi.md)
@@ -423,6 +427,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>U</b></summary>
 
 - [UMAP](docs/terms/umap.md)
+- [Unique dual index](docs/terms/unique-dual-index.md)
 
 </details>
 <details><summary><b>V</b></summary>

@@ -5,7 +5,7 @@ List of packages in environment: "/opt/conda/envs/tools"
   _openmp_mutex                     4.5           20_gnu                conda-forge
   _python_abi3_support              1.0           hd8ed1ab_3            conda-forge
   alsa-lib                          1.2.16.1      h7cc23a3_1            conda-forge
-  annotated-types                   0.8.0         pyhd8ed1ab_0          conda-forge
+  annotated-types                   0.9.0         pyhd8ed1ab_0          conda-forge
   attrs                             26.1.0        pyhcf101f3_0          conda-forge
   aws-c-auth                        1.1.0         h4b265a4_1            conda-forge
   aws-c-cal                         1.0.0         hcf7459e_2            conda-forge
@@ -52,7 +52,7 @@ List of packages in environment: "/opt/conda/envs/tools"
   font-ttf-inconsolata              3.000         hc364b38_1            conda-forge
   font-ttf-source-code-pro          2.038         hc364b38_1            conda-forge
   font-ttf-ubuntu                   0.83          hc364b38_5            conda-forge
-  fontconfig                        2.18.4        h4db4eae_0            conda-forge
+  fontconfig                        2.19.0        h4db4eae_0            conda-forge
   fonts-conda-ecosystem             1             hc364b38_1            conda-forge
   fonts-conda-forge                 1             hc364b38_1            conda-forge
   future                            1.0.0         pyhd8ed1ab_2          conda-forge
@@ -80,7 +80,7 @@ List of packages in environment: "/opt/conda/envs/tools"
   kallisto                          0.52.0        hd638d68_1            bioconda   
   kernel-headers_linux-64           5.14.0        he073ed8_3            conda-forge
   keyutils                          1.6.3         hebe6cf0_2            conda-forge
-  krb5                              1.22.5        h60a1d8a_1            conda-forge
+  krb5                              1.22.5        h60a1d8a_2            conda-forge
   lazy-importer                     0.1.0         pyh5ded981_0          conda-forge
   lcms2                             2.20          h9073bf1_0            conda-forge
   ld_impl_linux-64                  2.46.1        default_hbd61a6d_103  conda-forge
@@ -102,7 +102,7 @@ List of packages in environment: "/opt/conda/envs/tools"
   libcrc32c                         1.1.2         hee9eb32_1            conda-forge
   libcups                           2.4.21        h78cb948_0            conda-forge
   libcurl                           8.23.0        ha042cf0_0            conda-forge
-  libdeflate                        1.25          hd45a770_1            conda-forge
+  libdeflate                        1.26          h351257e_0            conda-forge
   libedit                           3.1.20260512  pl5321h373387f_0      conda-forge
   libev                             4.33          h280c20c_3            conda-forge
   libevent                          2.1.13        h5348a74_0            conda-forge
@@ -145,7 +145,7 @@ List of packages in environment: "/opt/conda/envs/tools"
   libsystemd                        263           h26e0ef7_0            conda-forge
   libsystemd0                       263           h26e0ef7_0            conda-forge
   libthrift                         0.25.0        h06f262d_3            conda-forge
-  libtiff                           4.7.2         hcc2c06a_1            conda-forge
+  libtiff                           4.7.2         h6d37cbf_2            conda-forge
   libutf8proc                       2.12.0        h485b5c2_1            conda-forge
   libuuid                           2.42.4        hcfc3c73_1            conda-forge
   libwebp-base                      1.6.0         hd42ef1d_1            conda-forge
@@ -201,7 +201,7 @@ List of packages in environment: "/opt/conda/envs/tools"
   pysam                             0.24.1        py313h4b224ce_0       bioconda   
   python                            3.13.18       hf47f18c_101_cp313    conda-forge
   python-dateutil                   4.0.0         pyh5ded981_0          conda-forge
-  python-dotenv                     1.2.4         pyh5ded981_0          conda-forge
+  python-dotenv                     1.2.5         pyh5ded981_0          conda-forge
   python-gil                        3.13.18       h4df99d1_101          conda-forge
   python-isal                       1.9.1         py313h995f894_1       conda-forge
   python-kaleido                    0.2.1         pyhd8ed1ab_0          conda-forge
@@ -212,11 +212,11 @@ List of packages in environment: "/opt/conda/envs/tools"
   re2                               2026.12.08    hbf548d4_0            conda-forge
   readline                          8.3           h45f7bd0_2            conda-forge
   referencing                       0.37.0        pyhcf101f3_0          conda-forge
-  regex                             2026.12.23    py313hd42f317_0       conda-forge
+  regex                             2026.12.31    py313hd42f317_0       conda-forge
   requests                          2.34.2        pyhcf101f3_0          conda-forge
   rich                              15.0.0        pyhcf101f3_0          conda-forge
   rich-click                        1.9.9         pyhfa0c392_0          conda-forge
-  rpds-py                           2026.9.1      py313ha296275_1       conda-forge
+  rpds-py                           2026.12.2     py313ha296275_0       conda-forge
   s2n                               1.7.16        h0b383e7_1            conda-forge
   salmon                            2.14.0        hfa8f182_0            bioconda   
   samtools                          1.25          h9dcdb79_0            bioconda   

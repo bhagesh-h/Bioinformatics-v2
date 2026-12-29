@@ -1,22 +1,34 @@
-# 42 · Multiplexing and demultiplexing
+# Topic 42: Multiplexing and demultiplexing
 
-**Status: planned.** The lessons of this module are not written yet.
+**Status: 3 lessons written and run.** Summary with the equations and sources: [topic page](../../docs/topics/topic-42-multiplexing-and-demultiplexing.md).
 
-**The question.** Many samples share one run. How do reads find their sample, and when do they go wrong?
+## Lessons
 
-**Biology.** Index (barcode) sequences, single and dual indexing, free adapters on patterned flow cells, pooled libraries of very different size.
+| lesson | the question | source | page |
+|---|---|---|---|
+| **42a** How a read finds its sample | Six libraries share one sequencing run. Nothing in a read says which library it came from, except eight bases of index sequence that the machine reads separately. How are those eight bases chosen, what happens when the machine misreads one of them, and how many reads does that cost? | [Jupyter notebook](42a_how_a_read_finds_its_sample.ipynb) | [HTML](42a_how_a_read_finds_its_sample.html) |
+| **42b** When a read finds the wrong sample | Lesson 42a built a demultiplexer that never put a read in the wrong file. Real runs put between 0.2 and 6 per cent of their reads in the wrong file. Where does that come from, which samples pay for it, what stops it, and can the rate be measured from the run itself? | [Jupyter notebook](42b_when_a_read_finds_the_wrong_sample.ipynb) | [HTML](42b_when_a_read_finds_the_wrong_sample.html) |
+| **42c** What it does to the answer | Lesson 42b moved about one read in a hundred into the wrong file and nothing in the data showed it. Those reads come from genes. What does one per cent of the wrong sample do to a measured fold change, which genes feel it, and how much of it can be taken back out afterwards? | [Jupyter notebook](42c_what_it_does_to_the_answer.ipynb) | [HTML](42c_what_it_does_to_the_answer.html) |
 
-**Mathematics.** Hamming distance between barcodes and error correction; the hopping rate as a probability; a mixture model that assigns a read to its sample; how a rare sample is harmed most.
+## How to run them
 
-## Planned steps
+From the top folder of the repository:
 
-| step | papers |
-|---|---|
-| Why two indexes | [Kircher 2012](https://doi.org/10.1093/nar/gkr771) |
-| Index hopping and how to stop it | [Sinha R 2017](https://doi.org/10.1101/125724), [Costello 2018](https://doi.org/10.1186/s12864-018-4703-0) |
-| Correcting it afterwards | [Larsson 2018](https://doi.org/10.1038/nmeth.4666), [Farouni 2020](https://doi.org/10.1038/s41467-020-16522-z) |
-| What it does to results | vanderValk2020 |
-| Other platforms, other error patterns | [Simmons 2023](https://doi.org/10.1038/s41587-022-01452-6), [Carroll 2025](https://doi.org/10.1186/s12859-025-06191-4) |
+```bash
+env/build.sh reads                                                               # the tools, once
+docker build -t goldstandard/m42-reads:1.0 modules/42_multiplexing_and_demultiplexing
+DATA_RW=1 tools/render.sh m42-reads modules/42_multiplexing_and_demultiplexing/42a_how_a_read_finds_its_sample.ipynb
+DATA_RW=1 tools/render.sh m42-reads modules/42_multiplexing_and_demultiplexing/42b_when_a_read_finds_the_wrong_sample.ipynb
+DATA_RW=1 tools/render.sh m42-reads modules/42_multiplexing_and_demultiplexing/42c_what_it_does_to_the_answer.ipynb
+```
+
+## Data
+
+The lessons download what they need.
+
+| data | from | licence |
+|---|---|---|
+| Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22 | genomedata.org rnaseq-tutorial | open, see source |
 
 ---
 

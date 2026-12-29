@@ -1,6 +1,6 @@
 # Topic 20: Trajectories and RNA velocity
 
-**Notebook:** `20` [Python](../../modules/20_trajectories_and_velocity/20_trajectories_and_velocity.ipynb), step 25 of 42 in the [reading order](../guide/reading-order.md).
+**Notebook:** `20` [Python](../../modules/20_trajectories_and_velocity/20_trajectories_and_velocity.ipynb), step 25 of 43 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

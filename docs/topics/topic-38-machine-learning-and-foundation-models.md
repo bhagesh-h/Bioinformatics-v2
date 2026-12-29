@@ -1,6 +1,6 @@
 # Topic 38: Machine learning and foundation models
 
-**Notebook:** `38a` [Python](../../modules/38_machine_learning/38a_a_model_that_looks_right.ipynb), `38b` [Python](../../modules/38_machine_learning/38b_what_the_model_learned.ipynb), `38c` [Python](../../modules/38_machine_learning/38c_when_someone_else_tests.ipynb), step 40 of 42 in the [reading order](../guide/reading-order.md).
+**Notebook:** `38a` [Python](../../modules/38_machine_learning/38a_a_model_that_looks_right.ipynb), `38b` [Python](../../modules/38_machine_learning/38b_what_the_model_learned.ipynb), `38c` [Python](../../modules/38_machine_learning/38c_when_someone_else_tests.ipynb), step 40 of 43 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -150,5 +150,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 36: Networks and multi-omics](topic-36-networks-and-multi-omics.md) | Next: [Topic 40: Nanopore sequencing](topic-40-nanopore-sequencing.md) | [All topics](../../README.md#topics)
+Previous: [Topic 36: Networks and multi-omics](topic-36-networks-and-multi-omics.md) | Next: [Topic 42: Multiplexing and demultiplexing](topic-42-multiplexing-and-demultiplexing.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

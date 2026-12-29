@@ -787,6 +787,17 @@ belongs to, is in [todo.md](../../todo.md).
 - Wang B, et al. (2025). Long and Accurate: How HiFi Sequencing is Transforming Genomics. *Genomics, proteomics & bioinformatics* 23:qzaf003. [doi](https://doi.org/10.1093/gpbjnl/qzaf003)
 - Wenger AM, et al. (2019). Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature biotechnology* 37:1155-1162. [doi](https://doi.org/10.1038/s41587-019-0217-9)
 
+## [Topic 42: Multiplexing and demultiplexing](../topics/topic-42-multiplexing-and-demultiplexing.md)
+
+- Costello M, et al. (2018). Characterization and remediation of sample index swaps by non-redundant dual indexing on massively parallel sequencing platforms. *BMC genomics* 19:332. [doi](https://doi.org/10.1186/s12864-018-4703-0)
+- Farouni R, Djambazian H, Ferri LE, Ragoussis J, Najafabadi HS (2020). Model-based analysis of sample index hopping reveals its widespread artifacts in multiplexed single-cell RNA-sequencing. *Nature communications* 11:2704. [doi](https://doi.org/10.1038/s41467-020-16522-z)
+- Griffith M, Walker JR, Spies NC, Ainscough BJ, Griffith OL (2015). Informatics for RNA Sequencing: A Web Resource for Analysis on the Cloud. *PLoS computational biology* 11:e1004393. [doi](https://doi.org/10.1371/journal.pcbi.1004393)
+- Kim D, Paggi JM, Park C, Bennett C, Salzberg SL (2019). Graph-based genome alignment and genotyping with HISAT2 and HISAT-genotype. *Nature biotechnology* 37:907-915. [doi](https://doi.org/10.1038/s41587-019-0201-4)
+- Kircher M, Sawyer S, Meyer M (2012). Double indexing overcomes inaccuracies in multiplex sequencing on the Illumina platform. *Nucleic acids research* 40:e3. [doi](https://doi.org/10.1093/nar/gkr771)
+- Larsson AJM, Stanley G, Sinha R, Weissman IL, Sandberg R (2018). Computational correction of index switching in multiplexed sequencing libraries. *Nature methods* 15:305-307. [doi](https://doi.org/10.1038/nmeth.4666)
+- Liao Y, Smyth GK, Shi W (2014). featureCounts: an efficient general purpose program for assigning sequence reads to genomic features. *Bioinformatics (Oxford, England)* 30:923-930. [doi](https://doi.org/10.1093/bioinformatics/btt656)
+- Sinha R, et al. (2017). Index switching causes “spreading-of-signal” among multiplexed samples in Illumina HiSeq 4000 DNA sequencing. *bioRxiv*. [doi](https://doi.org/10.1101/125724)
+
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
 - Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)

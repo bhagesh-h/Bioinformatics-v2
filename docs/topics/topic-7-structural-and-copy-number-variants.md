@@ -1,6 +1,6 @@
 # Topic 7: Structural and copy-number variants
 
-**Notebook:** `07a` [Python](../../modules/07_structural_variants/07a_finding_structural_variants.ipynb), `07b` [Python](../../modules/07_structural_variants/07b_comparing_and_interpreting.ipynb), step 7 of 42 in the [reading order](../guide/reading-order.md).
+**Notebook:** `07a` [Python](../../modules/07_structural_variants/07a_finding_structural_variants.ipynb), `07b` [Python](../../modules/07_structural_variants/07b_comparing_and_interpreting.ipynb), step 7 of 43 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -47,7 +47,7 @@ We take the $C$ with the highest probability. **Example:** two copies would give
 
 $$\text{size} = \frac{\min(|A|, |B|)}{\max(|A|, |B|)} \qquad\qquad \text{letters} = 1 - \frac{e(A, B)}{|A| + |B|} \tag{7.4}$$
 
-$e(A,B)$ is the **edit distance**: the smallest number of letters to change, add or remove to turn $A$ into $B$. **Example:** ACTG and CTGA. Remove the A in front and add one at the end: $e = 2$, similarity $1 - 2/8 = 0.75$. If we turn the word like a wheel, CTGA becomes ACTG, and the similarity is 1.
+$e(A,B)$ is the **[edit distance](../terms/hamming-distance.md)**: the smallest number of letters to change, add or remove to turn $A$ into $B$. **Example:** ACTG and CTGA. Remove the A in front and add one at the end: $e = 2$, similarity $1 - 2/8 = 0.75$. If we turn the word like a wheel, CTGA becomes ACTG, and the similarity is 1.
 
 The standard limits are 0.7 for both, and a distance of 500 letters.
 

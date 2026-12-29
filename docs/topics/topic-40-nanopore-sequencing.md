@@ -1,6 +1,6 @@
 # Topic 40: Nanopore sequencing
 
-**Notebook:** `40a` [Python](../../modules/40_nanopore_sequencing/40a_one_long_read.ipynb), `40b` [Python](../../modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb), `40c` [Python](../../modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb), step 41 of 42 in the [reading order](../guide/reading-order.md).
+**Notebook:** `40a` [Python](../../modules/40_nanopore_sequencing/40a_one_long_read.ipynb), `40b` [Python](../../modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb), `40c` [Python](../../modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb), step 42 of 43 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -194,5 +194,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 38: Machine learning and foundation models](topic-38-machine-learning-and-foundation-models.md) | Next: [Topic 41: PacBio HiFi sequencing](topic-41-pacbio-hifi-sequencing.md) | [All topics](../../README.md#topics)
+Previous: [Topic 42: Multiplexing and demultiplexing](topic-42-multiplexing-and-demultiplexing.md) | Next: [Topic 41: PacBio HiFi sequencing](topic-41-pacbio-hifi-sequencing.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

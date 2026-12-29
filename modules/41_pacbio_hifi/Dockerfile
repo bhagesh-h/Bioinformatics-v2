@@ -1,5 +1,5 @@
 # Module 41: PacBio HiFi sequencing.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/assembly.yml.
+# Both lessons are Python. The tools come from the shared image env/assembly.yml; this one adds Jupyter.
 #   env/build.sh assembly
 #   docker build -t goldstandard/m41-assembly:1.0 modules/41_pacbio_hifi
 FROM goldstandard/assembly:1.0

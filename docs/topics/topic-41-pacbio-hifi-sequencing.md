@@ -1,6 +1,6 @@
 # Topic 41: PacBio HiFi sequencing
 
-**Notebook:** `41a` [Python](../../modules/41_pacbio_hifi/41a_one_molecule_read_many_times.ipynb), `41b` [Python](../../modules/41_pacbio_hifi/41b_the_genome_that_falls_out.ipynb), step 42 of 42 in the [reading order](../guide/reading-order.md).
+**Notebook:** `41a` [Python](../../modules/41_pacbio_hifi/41a_one_molecule_read_many_times.ipynb), `41b` [Python](../../modules/41_pacbio_hifi/41b_the_genome_that_falls_out.ipynb), step 43 of 43 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
