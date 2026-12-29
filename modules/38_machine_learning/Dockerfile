@@ -1,5 +1,5 @@
 # Module 38: Machine learning and foundation models.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/scpy.yml.
+# All three lessons are Python. The shared image already holds numpy, pandas, scikit-learn, matplotlib and Jupyter.
 #   env/build.sh scpy
 #   docker build -t goldstandard/m38-scpy:1.0 modules/38_machine_learning
 FROM goldstandard/scpy:1.0

@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **38 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **39 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **38 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 723 | |
-| Papers stored as PDF | 611 (554 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 372 | |
-| Figures chosen, licence and image checked | 305 | placing them |
+| Papers found and checked (title, first author, year) | 726 | |
+| Papers stored as PDF | 614 (557 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 375 | |
+| Figures chosen, licence and image checked | 308 | placing them |
 | Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
 | Data sets chosen | 99 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 38 | 11 |
+| Modules written | 39 | 10 |
 
 ## Rules for every module
 
@@ -151,7 +151,7 @@ One folder on disk serves all modules in the row.
 
 | Data set | Modules |
 |---|---|
-| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 09, 17, 24, 25, 47, 49 |
+| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 09, 17, 24, 25, 38, 47, 49 |
 | `reference/Ecoli-K12-MG1655_GCF_000005845.2` | 02, 03, 04, 08, 09, 39, 40, 41 |
 | `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217` | 01, 02, 03, 04, 08, 41 |
 | `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata` | 03, 09, 14, 42 |
@@ -205,9 +205,9 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [33 Cytometry](#33-cytometry) | 26 | 21 | 3 of 4 on disk | cytometry |
 | [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 0 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
-| [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 3 of 4 on disk | r |
+| [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 0 of 4 on disk | r |
 | [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
-| [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 13 | 10 | 1 of 1 on disk | scpy |
+| [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 16 | 13 | 2 of 2 on disk | scpy |
 | [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 15 | 13 | 1 of 3 on disk | viral (to build) |
 | [40 Nanopore sequencing](#40-nanopore-sequencing) | 12 | 12 | 2 of 3 on disk | nanopore (to build) |
 | [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 5 | 5 | 3 of 3 on disk | assembly |
@@ -2813,9 +2813,9 @@ Stored with another module: [Himes2014](../../sync_laptop/2026/ReadingList/Perso
 
 **Data**
 
-- `networks/Ghazalpour2006_mouse-liver_GSE2814`: Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse. Source: GEO GSE2814. *on disk (39.8 MB)*
-- `networks/Ghazalpour2006_published-network_plos`: The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight. Source: PLoS Genet supporting information. *on disk (9.4 MB)*
-- `networks/STRING-v12_mouse`: Known and predicted links between mouse proteins with a combined score, and the name of each protein. Source: STRING v12.0, Mus musculus. *on disk (77.2 MB)*
+- `networks/Ghazalpour2006_mouse-liver_GSE2814`: Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse. Source: GEO GSE2814. *not fetched*
+- `networks/Ghazalpour2006_published-network_plos`: The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight. Source: PLoS Genet supporting information. *not fetched*
+- `networks/STRING-v12_mouse`: Known and predicted links between mouse proteins with a combined score, and the name of each protein. Source: STRING v12.0, Mus musculus. *not fetched*
 - `multiomics/Dietrich2018_CLL_MOFAdata`: 200 leukaemia patients: drugs, methylation, RNA and mutations. Source: Bioconductor MOFAdata. *not fetched*
 
 **Notes**
@@ -2936,9 +2936,9 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 
 **Question.** When does a trained model really predict biology?
 
-**Biology.** Regulatory code, homology between chromosomes, variant effects.
+**Biology.** CTCF reads nineteen letters with eleven zinc fingers, about half of its places are bound at any moment, and nearly all matches of its pattern in the genome are never bound.
 
-**Mathematics.** Convolution as motif scan; attention; cross-entropy; data leakage; AUROC against AUPRC.
+**Mathematics.** Counts of six-letter words and logistic regression with a ridge penalty; cross-entropy; AUROC against AUPRC when the classes are unbalanced; convolution and max pooling as a motif scan; the exact distribution of a profile score on random DNA; the paired bootstrap; learning curves.
 
 **Workflow and its sources**
 
@@ -2951,6 +2951,9 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 | Protein models | [Lin2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Lin2023_Evolutionary-scale-prediction-of-atomic-level-protein-structure-with-a.pdf) |
 | Cell models | [Lopez2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/19_single_cell_rnaseq/Lopez2018_Deep-generative-modeling-for-single-cell-transcriptomics.pdf), [Theodoris2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Theodoris2023_Transfer-learning-enables-predictions-in-network-biology_from-PMC-XML.pdf), [Cui2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Cui2024_scGPT-toward-building-a-foundation-model-for-single-cell-multi-omics-u.pdf) |
 | Independent tests | [Kedzierska2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kedzierska2025_Zero-shot-evaluation-reveals-limitations-of-single-cell-foundation-mod.pdf), [AhlmannEltze2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/AhlmannEltze2025_Deep-learning-based-gene-perturbation-effect-prediction-does-not-yet-o.pdf) |
+| Features and scanning | [Ghandi2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Ghandi2014_Enhanced-regulatory-sequence-prediction-using-gapped-k-mer-features.pdf), [Grant2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Grant2011_FIMO-scanning-for-occurrences-of-a-given-motif.pdf), [Rauluseviciute2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/Rauluseviciute2024_JASPAR-2024-20th-anniversary-of-the-open-access-database-of-transcript.pdf) |
+| Measures | [Saito2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Saito2015_The-precision-recall-plot-is-more-informative-than-the-ROC-plot-when-e.pdf) |
+| The example data | [ENCODE2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/ENCODE2020_Expanded-encyclopaedias-of-DNA-elements-in-the-human-and-mouse-genomes.pdf), [Landt2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/Landt2012_ChIP-seq-guidelines-and-practices-of-the-ENCODE-and-modENCODE-consorti.pdf), [Amemiya2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/Amemiya2019_The-ENCODE-Blacklist-Identification-of-Problematic-Regions-of-the-Geno.pdf), [Hansen2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/27_hic_3d_genome/Hansen2020_CTCF-as-a-boundary-factor-for-cohesin-mediated-loop-extrusion-evidence.pdf) |
 
 **Rules to teach**
 
@@ -2960,25 +2963,36 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 **Figures to reuse**
 
 - Kelley2016, Figure 1 (CC BY): Deep convolutional neural network (CNN) for DNA sequence analysis. Basset predicts the cell-specific ...
+- Kelley2016, Figure 3 (CC BY): Basset initial convolutional layer discovers known and novel sequence motifs. (A) In the scatter plot, the ...
 - Avsec2021, Figure 1 (CC BY): Enformer improves gene expression prediction in held-out genes by using a larger receptive field.a, Enformer ...
-- AhlmannEltze2025, Figure 1 (CC BY): Double perturbation prediction.a, Beeswarm plot of the prediction errors for 62 double perturbations across ...
+- AhlmannEltze2025, Figure 2 (CC BY): Single perturbation prediction.a, Beeswarm plot of the prediction errors for 134, 210 and 24 unseen single ...
 - Kedzierska2025, Figure 1 (CC BY): Evaluation of the cell embedding space generated by the models. A Overview of the evaluation setup. We ...
 - Kapoor2023, Figure 1 (CC BY): Survey of 22 papers that identify pitfalls in the adoption of ML methods across 17 fields, collectively ...
+- Grant2011, Figure 1 (CC BY-NC): Using FIMO to identify candidate CTCF binding sites in the human genome. (A) Sample FIMO HTML output, showing ...
+- Hansen2020, Figure 2 (CC BY): Overview of cohesin, CTCF, and loop extrusion. (a) Overview of mammalian cohesin and some of its regulatory ...
 
 **Data**
 
+- `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
 - `chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN`: CTCF ChIP-seq, two replicates and input, chr20-22. Source: ENCODE ENCSR000DZN, control ENCSR000EYX. *on disk (93.6 MB)*
+
+**Notes**
+
+- The three lessons use the CTCF peaks of module 24 and the three chromosomes of the reference folder, so they need no data of their own.
+- The peak file of ENCODE holds 44,217 peaks of the whole genome, of which 2,536 lie on chromosomes 20 to 22. That is a small training set, and the lessons say so rather than hiding it.
+- Figure 1 of Kelley et al. 2016 was fetched for the module and is not used in a lesson. It is kept in the folder with the others.
+- No deep network is trained anywhere in the module. The scpy image has no framework for it, and the point of the module is the comparison, not the fitting.
 
 **To do**
 
 - [ ] Fetch by hand: Whalen2022, Eraslan2019, Cheng2023
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `scpy`, module Dockerfile on top
-- [ ] Analysis: k-mer model for CTCF peaks of module 24: random split against split by chromosome, with a shuffled-label control.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `scpy`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) a model that looks right: 2,536 CTCF peak windows of 150 bp against plain and GC matched negatives, 2,080 counts of six-letter words, AUROC 0.875 on a random split and 0.798 once the negatives are matched for GC content, GC alone 0.759 against the plain negatives, shuffled labels 0.522, five overlapping windows per peak giving 0.924 split at random against 0.890 kept together, and AUPRC falling from 0.795 to 0.214 as the test goes from one negative per positive to twenty. (b) what the model learned: the JASPAR profile MA0139.1 with 17.00 bits and the exact null distribution of its score, one motif score reaching AUROC 0.937 against 0.785 for all 2,080 words, 80.7 per cent of peak windows holding a match that sits 5 bp from the summit in the median, 12,360 matches on chromosome 22 of which 6.3 per cent are bound, and word weights that find the motif only as a group and are unstable one by one. (c) when someone else tests the model: seven models on one split with bootstrap intervals, boosted trees on words and motif at 0.952 beating the motif score by 0.015 with an interval of 0.009 to 0.021, learning curves still rising at 3,045 windows, and the published independent tests of Geneformer, scGPT and perturbation prediction.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 13 papers of module 38</summary>
+<details><summary>All 16 papers of module 38</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2995,6 +3009,9 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 | [Walsh2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Walsh2021_DOME-recommendations-for-supervised-machine-learning-validation-in-bio.pdf) | [DOME: recommendations for supervised machine learning validation in biology](https://doi.org/10.1038/s41592-021-01205-4) | Nature methods, 2021 | guideline | PDF |
 | [Kapoor2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kapoor2023_Leakage-and-the-reproducibility-crisis-in-machine-learning-based-scien.pdf) | [Leakage and the reproducibility crisis in machine-learning-based science](https://doi.org/10.1016/j.patter.2023.100804) | Patterns (New York, N.Y.), 2023 | guideline | PDF, CC BY |
 | [Cheng2023](https://doi.org/10.1126/science.adg7492)\* | [Accurate proteome-wide missense variant effect prediction with AlphaMissense](https://doi.org/10.1126/science.adg7492) | Science (New York, N.Y.), 2023 | original | no |
+| [Ghandi2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Ghandi2014_Enhanced-regulatory-sequence-prediction-using-gapped-k-mer-features.pdf) | [Enhanced regulatory sequence prediction using gapped k-mer features](https://doi.org/10.1371/journal.pcbi.1003711) | PLoS computational biology, 2014 | original | PDF, CC BY |
+| [Saito2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Saito2015_The-precision-recall-plot-is-more-informative-than-the-ROC-plot-when-e.pdf) | [The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets](https://doi.org/10.1371/journal.pone.0118432) | PloS one, 2015 | guideline | PDF, CC BY |
+| [Grant2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Grant2011_FIMO-scanning-for-occurrences-of-a-given-motif.pdf) | [FIMO: scanning for occurrences of a given motif](https://doi.org/10.1093/bioinformatics/btr064) | Bioinformatics (Oxford, England), 2011 | original | PDF, CC BY-NC |
 
 Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/05_germline_variants/Poplin2018dv_A-universal-SNP-and-small-indel-variant-caller-using-deep-neural-netwo.pdf), [Lopez2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/19_single_cell_rnaseq/Lopez2018_Deep-generative-modeling-for-single-cell-transcriptomics.pdf), [Lin2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Lin2023_Evolutionary-scale-prediction-of-atomic-level-protein-structure-with-a.pdf)
 

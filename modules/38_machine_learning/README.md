@@ -1,24 +1,35 @@
-# 38 · Machine learning and foundation models
+# Topic 38: Machine learning and foundation models
 
-**Status: planned.** The lessons of this module are not written yet.
+**Status: 3 lessons written and run.** Summary with the equations and sources: [topic page](../../docs/topics/topic-38-machine-learning-and-foundation-models.md).
 
-**The question.** When does a trained model really predict biology?
+## Lessons
 
-**Biology.** Regulatory code, homology between chromosomes, variant effects.
+| lesson | the question | source | page |
+|---|---|---|---|
+| **38a** A model that looks right | A model that reads DNA and says where a protein binds can reach a score of 0.9 and still be worthless. The score depends on which windows we call negative, on how the windows are split into training and test, and on how many negatives the test holds. How do we build such a model, and how do we tell a real result from a result that comes from the way the data were arranged? | [Jupyter notebook](38a_a_model_that_looks_right.ipynb) | [HTML](38a_a_model_that_looks_right.html) |
+| **38b** What the model learned | The model of lesson 38a counts words of six letters and reaches an AUROC of 0.79 against negatives of the same base composition. The protein itself reads one pattern of nineteen letters. What does that pattern look like as mathematics, how much better is a model that is given it, and why does a perfect match still not mean that the protein is there? | [Jupyter notebook](38b_what_the_model_learned.ipynb) | [HTML](38b_what_the_model_learned.html) |
+| **38c** When someone else tests the model | A new model is published with a number that beats the old one. Before that number means anything, two things have to be true. The new model has to beat the simplest thing that could work, and the gap has to be larger than the noise of the test. How do we build that ladder of simple models, how do we put an interval on a difference, and what happened when outside groups did this for the foundation models of biology? | [Jupyter notebook](38c_when_someone_else_tests.ipynb) | [HTML](38c_when_someone_else_tests.html) |
 
-**Mathematics.** Convolution as motif scan; attention; cross-entropy; data leakage; AUROC against AUPRC.
+## How to run them
 
-## Planned steps
+From the top folder of the repository:
 
-| step | papers |
-|---|---|
-| Pitfalls and reporting | [Whalen 2022](https://doi.org/10.1038/s41576-021-00434-9), [Kapoor 2023](https://doi.org/10.1016/j.patter.2023.100804), [Walsh 2021](https://doi.org/10.1038/s41592-021-01205-4) |
-| Overview | [Eraslan 2019](https://doi.org/10.1038/s41576-019-0122-6) |
-| Sequence to function | [Zhou 2015](https://doi.org/10.1038/nmeth.3547), [Kelley 2016](https://doi.org/10.1101/gr.200535.115), [Avsec 2021](https://doi.org/10.1038/s41592-021-01252-x), [Ji 2021](https://doi.org/10.1093/bioinformatics/btab083) |
-| Variant effect | [Cheng 2023](https://doi.org/10.1126/science.adg7492), [Poplin 2018](https://doi.org/10.1038/nbt.4235) |
-| Protein models | [Lin 2023](https://doi.org/10.1126/science.ade2574) |
-| Cell models | [Lopez 2018](https://doi.org/10.1038/s41592-018-0229-2), [Theodoris 2023](https://doi.org/10.1038/s41586-023-06139-9), [Cui 2024](https://doi.org/10.1038/s41592-024-02201-0) |
-| Independent tests | [Kedzierska 2025](https://doi.org/10.1186/s13059-025-03574-x), [Ahlmann-Eltze 2025](https://doi.org/10.1038/s41592-025-02772-6) |
+```bash
+env/build.sh scpy                                                      # the tools, once
+docker build -t goldstandard/m38-scpy:1.0 modules/38_machine_learning  # this module
+DATA_RW=1 tools/render.sh m38-scpy modules/38_machine_learning/38a_a_model_that_looks_right.ipynb
+DATA_RW=1 tools/render.sh m38-scpy modules/38_machine_learning/38b_what_the_model_learned.ipynb
+DATA_RW=1 tools/render.sh m38-scpy modules/38_machine_learning/38c_when_someone_else_tests.ipynb
+```
+
+## Data
+
+The lessons download what they need.
+
+| data | from | licence |
+|---|---|---|
+| Single chromosomes of GRCh38 for the region-sized human examples | UCSC hg38 | public domain (UCSC) |
+| CTCF ChIP-seq, two replicates and input, chr20-22 | ENCODE ENCSR000DZN, control ENCSR000EYX | open (ENCODE) |
 
 ---
 

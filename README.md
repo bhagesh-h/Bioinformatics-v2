@@ -86,6 +86,7 @@ something that is known, and names the paper behind each step.
 
 - [Topic 37: CRISPR screens](docs/topics/topic-37-crispr-screens.md)
 - [Topic 36: Networks and multi-omics](docs/topics/topic-36-networks-and-multi-omics.md)
+- [Topic 38: Machine learning and foundation models](docs/topics/topic-38-machine-learning-and-foundation-models.md)
 
 **Reference**
 
@@ -144,6 +145,7 @@ something that is known, and names the paper behind each step.
 - [Chromatin](docs/terms/chromatin.md)
 - [CIGAR string](docs/terms/cigar-string.md)
 - [Circular permutation](docs/terms/circular-permutation.md)
+- [Class imbalance](docs/terms/class-imbalance.md)
 - [Clonotype](docs/terms/clonotype.md)
 - [Clustering](docs/terms/clustering.md)
 - [Co-expression module](docs/terms/co-expression-module.md)
@@ -156,11 +158,13 @@ something that is known, and names the paper behind each step.
 - [Consensus genome](docs/terms/consensus-genome.md)
 - [Contact map](docs/terms/contact-map.md)
 - [Contig](docs/terms/contig.md)
+- [Convolution](docs/terms/convolution.md)
 - [Copy number](docs/terms/copy-number.md)
 - [Core essential gene](docs/terms/core-essential-gene.md)
 - [Coverage](docs/terms/coverage.md)
 - [CpG](docs/terms/cpg.md)
 - [Credible set](docs/terms/credible-set.md)
+- [Cross-entropy](docs/terms/cross-entropy.md)
 - [Cross-validation](docs/terms/cross-validation.md)
 - [Ct value](docs/terms/ct-value.md)
 - [CTCF](docs/terms/ctcf.md)
@@ -200,6 +204,7 @@ something that is known, and names the paper behind each step.
 - [Flow cytometry and mass cytometry](docs/terms/flow-and-mass-cytometry.md)
 - [Fold change](docs/terms/fold-change.md)
 - [Footprint](docs/terms/footprint.md)
+- [Foundation model](docs/terms/foundation-model.md)
 - [FRiP](docs/terms/frip.md)
 - [FST](docs/terms/fst.md)
 
@@ -254,10 +259,12 @@ something that is known, and names the paper behind each step.
 - [Label-free quantification](docs/terms/label-free-quantification.md)
 - [Latent factor](docs/terms/latent-factor.md)
 - [Leakage](docs/terms/data-leakage.md)
+- [Learning curve](docs/terms/learning-curve.md)
 - [Library](docs/terms/library.md)
 - [Library size](docs/terms/library-size.md)
 - [Limit of detection](docs/terms/limit-of-detection.md)
 - [Linkage disequilibrium](docs/terms/linkage-disequilibrium.md)
+- [Logistic regression](docs/terms/logistic-regression.md)
 - [Long reads](docs/terms/long-reads.md)
 - [Lowest common ancestor](docs/terms/lowest-common-ancestor.md)
 
@@ -319,6 +326,7 @@ something that is known, and names the paper behind each step.
 - [Polygenic score](docs/terms/polygenic-score.md)
 - [Pooled quality control sample](docs/terms/pooled-quality-control.md)
 - [Pooled screen](docs/terms/pooled-screen.md)
+- [Position weight matrix](docs/terms/position-weight-matrix.md)
 - [Posterior probability](docs/terms/posterior-probability.md)
 - [Precision and recall](docs/terms/precision-and-recall.md)
 - [Primer scheme](docs/terms/primer-scheme.md)
@@ -338,6 +346,7 @@ something that is known, and names the paper behind each step.
 - [Rarefaction](docs/terms/rarefaction.md)
 - [Read](docs/terms/read.md)
 - [Reference genome](docs/terms/reference-genome.md)
+- [Regularisation](docs/terms/regularisation.md)
 - [Replicate](docs/terms/replicate.md)
 - [Reproducibility](docs/terms/reproducibility.md)
 - [Retention time](docs/terms/retention-time.md)
@@ -392,6 +401,11 @@ something that is known, and names the paper behind each step.
 <details><summary><b>W</b></summary>
 
 - [Workflow](docs/terms/workflow.md)
+
+</details>
+<details><summary><b>Z</b></summary>
+
+- [Zero-shot use](docs/terms/zero-shot.md)
 
 </details>
 <!-- END crossref:readme-terms -->

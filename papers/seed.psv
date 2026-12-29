@@ -723,3 +723,6 @@ Hart2017|37|resource|2017|Evaluation and Design of Genome-Wide CRISPR/SpCas9 Kno
 Dibble2012|37|biology|2012|TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1
 Kolde2012|37|original|2012|Robust rank aggregation for gene list integration and meta-analysis
 Essletzbichler2014|37|resource|2014|Megabase-scale deletion using CRISPR/Cas9 to generate a fully haploid human cell line
+Ghandi2014|38|original|2014|Enhanced regulatory sequence prediction using gapped k-mer features
+Saito2015|38|guideline|2015|The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets
+Grant2011|38|original|2011|FIMO: scanning for occurrences of a given motif

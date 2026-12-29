@@ -1,6 +1,6 @@
 # Topic 33: Cytometry
 
-**Notebook:** `33a` [R](../../modules/33_cytometry/33a_from_light_to_cells.Rmd), `33b` [R](../../modules/33_cytometry/33b_groups_without_gates.Rmd), `33c` [R](../../modules/33_cytometry/33c_which_cells_respond.Rmd), step 36 of 38 in the [reading order](../guide/reading-order.md).
+**Notebook:** `33a` [R](../../modules/33_cytometry/33a_from_light_to_cells.Rmd), `33b` [R](../../modules/33_cytometry/33b_groups_without_gates.Rmd), `33c` [R](../../modules/33_cytometry/33c_which_cells_respond.Rmd), step 36 of 39 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -1,6 +1,6 @@
 # Topic 10: Phylogenetics
 
-**Notebook:** `10a` [Python](../../modules/10_phylogenetics/10a_from_sequences_to_a_tree.ipynb), `10b` [Python](../../modules/10_phylogenetics/10b_which_tree_is_right.ipynb), step 10 of 38 in the [reading order](../guide/reading-order.md).
+**Notebook:** `10a` [Python](../../modules/10_phylogenetics/10a_from_sequences_to_a_tree.ipynb), `10b` [Python](../../modules/10_phylogenetics/10b_which_tree_is_right.ipynb), step 10 of 39 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

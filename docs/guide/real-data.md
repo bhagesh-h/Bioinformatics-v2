@@ -18,7 +18,7 @@ million reads. The lesson says which part.
 | E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514 | 2, 8, 41 | SRA SRR10971019 (PRJNA603343) | INSDC open data |
 | E. coli K-12, Illumina MiSeq paired reads, complete run | 1, 2, 3, 4, 8, 41 | SRA DRR171217 | INSDC open data |
 | Reference genome, proteins and annotation of E. coli K-12 MG1655 | 2, 3, 4, 8, 9, 39, 40, 41 | RefSeq GCF_000005845.2 | public domain (NCBI) |
-| Single chromosomes of GRCh38 for the region-sized human examples | 5, 6, 7, 9, 17, 24, 25, 47, 49 | UCSC hg38 | public domain (UCSC) |
+| Single chromosomes of GRCh38 for the region-sized human examples | 5, 6, 7, 9, 17, 24, 25, 38, 47, 49 | UCSC hg38 | public domain (UCSC) |
 | HG002, HG003, HG004: Illumina reads, truth sets and difficult regions for chr20:10-13 Mb, cut out of the remote files by the lesson | 5 | GIAB NIST HiSeq 60x, NISTv4.2.1, stratifications v3.6; ClinVar; gnomAD v4.1 | public domain (NIST, NCBI); gnomAD open |
 | HG002, both ends of chr20: PacBio HiFi Revio (48x), Illumina NovaSeq (30x), the draft T2T-Q100 structural variant benchmark, and the gnomAD-SV v4.1 list of chr20 | 7 | GIAB defrabb V0.020 | public domain (NIST) |
 | Tumour line HCC1395 and matched normal HCC1395BL, WGS, region chr20:31.5-50 Mb, with the consensus truth set | 6, 7 | SEQC2 (PRJNA489865) | public domain (NCBI) |

@@ -1,6 +1,6 @@
 # Topic 21: Single-cell multimodal data
 
-**Notebook:** `21a` [Python](../../modules/21_single_cell_multimodal/21a_rna_and_protein.ipynb), `21b` [Python](../../modules/21_single_cell_multimodal/21b_rna_and_chromatin.ipynb), step 25 of 38 in the [reading order](../guide/reading-order.md).
+**Notebook:** `21a` [Python](../../modules/21_single_cell_multimodal/21a_rna_and_protein.ipynb), `21b` [Python](../../modules/21_single_cell_multimodal/21b_rna_and_chromatin.ipynb), step 25 of 39 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -1,6 +1,6 @@
 # Topic 36: Networks and multi-omics
 
-**Notebook:** `36a` [R](../../modules/36_networks_and_multiomics/36a_genes_that_move_together.Rmd), `36b` [R](../../modules/36_networks_and_multiomics/36b_four_views_one_patient.Rmd), `36c` [R](../../modules/36_networks_and_multiomics/36c_which_gene_drives_which.Rmd), step 38 of 38 in the [reading order](../guide/reading-order.md).
+**Notebook:** `36a` [R](../../modules/36_networks_and_multiomics/36a_genes_that_move_together.Rmd), `36b` [R](../../modules/36_networks_and_multiomics/36b_four_views_one_patient.Rmd), `36c` [R](../../modules/36_networks_and_multiomics/36c_which_gene_drives_which.Rmd), step 38 of 39 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -148,5 +148,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 37: CRISPR screens](topic-37-crispr-screens.md) | [All topics](../../README.md#topics)
+Previous: [Topic 37: CRISPR screens](topic-37-crispr-screens.md) | Next: [Topic 38: Machine learning and foundation models](topic-38-machine-learning-and-foundation-models.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

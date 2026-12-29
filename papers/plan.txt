@@ -586,8 +586,8 @@ N Module 46 measures the edit itself; this module measures what the cell does af
 X Three lessons on a genome-wide knockout screen in HAP1 cells, 70,877 guides read at day 0, 3 and 18. (a) counts to genes: `mageck count` on the demo reads, library evenness, median normalisation against read totals, guide fold changes by reference set, gene ranking with precision, recall and AUROC, and `mageck test`. (b) how sure a gene is: a binned mean variance fit, our own negative binomial guide test, the rank aggregation rule rebuilt and fed with MAGeCK's p values, a Bayes factor from two trained densities with held out scoring, four rankings compared, and what guides, flasks and depth are worth. (c) what a screen measures besides the gene: the price of one cut from controls without a target, guides that cut in several places, the extra piece of chromosome 15 found from the data, starved against fed cells with `mageck test`, and Perturb-seq as the readout that answers more than one question.
 @38 Machine learning and foundation models|scpy
 Q When does a trained model really predict biology?
-B Regulatory code, homology between chromosomes, variant effects.
-M Convolution as motif scan; attention; cross-entropy; data leakage; AUROC against AUPRC.
+B CTCF reads nineteen letters with eleven zinc fingers, about half of its places are bound at any moment, and nearly all matches of its pattern in the genome are never bound.
+M Counts of six-letter words and logistic regression with a ridge penalty; cross-entropy; AUROC against AUPRC when the classes are unbalanced; convolution and max pooling as a motif scan; the exact distribution of a profile score on random DNA; the paired bootstrap; learning curves.
 S Pitfalls and reporting|Whalen2022 Kapoor2023 Walsh2021
 S Overview|Eraslan2019
 S Sequence to function|Zhou2015 Kelley2016 Avsec2021 Ji2021
@@ -595,10 +595,17 @@ S Variant effect|Cheng2023 Poplin2018dv
 S Protein models|Lin2023
 S Cell models|Lopez2018 Theodoris2023 Cui2024
 S Independent tests|Kedzierska2025 AhlmannEltze2025
+S Features and scanning|Ghandi2014 Grant2011 Rauluseviciute2024
+S Measures|Saito2015
+S The example data|ENCODE2020 Landt2012 Amemiya2019 Hansen2020
 R! In zero-shot use, Geneformer and scGPT were in some cases outperformed by simpler methods|Kedzierska2025
 R! No tested deep model beat simple baselines for perturbation effects|AhlmannEltze2025
-F Kelley2016:1 Avsec2021:1 AhlmannEltze2025:1 Kedzierska2025:1 Kapoor2023:1
-X k-mer model for CTCF peaks of module 24: random split against split by chromosome, with a shuffled-label control.
+F Kelley2016:1 Kelley2016:3 Avsec2021:1 AhlmannEltze2025:2 Kedzierska2025:1 Kapoor2023:1 Grant2011:1 Hansen2020:2
+N The three lessons use the CTCF peaks of module 24 and the three chromosomes of the reference folder, so they need no data of their own.
+N The peak file of ENCODE holds 44,217 peaks of the whole genome, of which 2,536 lie on chromosomes 20 to 22. That is a small training set, and the lessons say so rather than hiding it.
+N Figure 1 of Kelley et al. 2016 was fetched for the module and is not used in a lesson. It is kept in the folder with the others.
+N No deep network is trained anywhere in the module. The scpy image has no framework for it, and the point of the module is the comparison, not the fitting.
+X Three lessons. (a) a model that looks right: 2,536 CTCF peak windows of 150 bp against plain and GC matched negatives, 2,080 counts of six-letter words, AUROC 0.875 on a random split and 0.798 once the negatives are matched for GC content, GC alone 0.759 against the plain negatives, shuffled labels 0.522, five overlapping windows per peak giving 0.924 split at random against 0.890 kept together, and AUPRC falling from 0.795 to 0.214 as the test goes from one negative per positive to twenty. (b) what the model learned: the JASPAR profile MA0139.1 with 17.00 bits and the exact null distribution of its score, one motif score reaching AUROC 0.937 against 0.785 for all 2,080 words, 80.7 per cent of peak windows holding a match that sits 5 bp from the summit in the median, 12,360 matches on chromosome 22 of which 6.3 per cent are bound, and word weights that find the motif only as a group and are unstable one by one. (c) when someone else tests the model: seven models on one split with bootstrap intervals, boosted trees on words and motif at 0.952 beating the motif score by 0.015 with an interval of 0.009 to 0.021, learning curves still rising at 3,045 windows, and the published independent tests of Geneformer, scGPT and perturbation prediction.
 @39 Viral genomics and viromes|viral
 Q Which viruses are in this sample, including the ones nobody has named?
 B Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").

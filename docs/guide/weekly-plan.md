@@ -39,6 +39,7 @@ pace: some lessons are much longer than others.
 | 31 | 33a, 33b, 33c | Cytometry |
 | 32 | 37a, 37b, 37c | CRISPR screens |
 | 33 | 36a, 36b, 36c | Networks and multi-omics |
+| 34 | 38a, 38b, 38c | Machine learning and foundation models |
 <!-- END crossref:weeks -->
 
 ## Look back every week

@@ -1,6 +1,6 @@
 # Topic 32: Metabolomics
 
-**Notebook:** `32a` [R](../../modules/32_metabolomics/32a_from_raw_files_to_features.Rmd), `32b` [R](../../modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd), `32c` [R](../../modules/32_metabolomics/32c_which_molecules_differ.Rmd), step 34 of 38 in the [reading order](../guide/reading-order.md).
+**Notebook:** `32a` [R](../../modules/32_metabolomics/32a_from_raw_files_to_features.Rmd), `32b` [R](../../modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd), `32c` [R](../../modules/32_metabolomics/32c_which_molecules_differ.Rmd), step 34 of 39 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
