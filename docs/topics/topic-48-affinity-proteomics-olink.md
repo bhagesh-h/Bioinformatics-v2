@@ -1,6 +1,6 @@
 # Topic 48: Affinity proteomics: Olink
 
-**Notebook:** `48a` [R](../../modules/48_affinity_proteomics/48a_from_barcode_reads_to_npx.Rmd), `48b` [R](../../modules/48_affinity_proteomics/48b_covid_plasma.Rmd), `48c` [R](../../modules/48_affinity_proteomics/48c_aging_clocks_from_plasma.Rmd), step 34 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `48a` [R](../../modules/48_affinity_proteomics/48a_from_barcode_reads_to_npx.Rmd), `48b` [R](../../modules/48_affinity_proteomics/48b_covid_plasma.Rmd), `48c` [R](../../modules/48_affinity_proteomics/48c_aging_clocks_from_plasma.Rmd), step 34 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

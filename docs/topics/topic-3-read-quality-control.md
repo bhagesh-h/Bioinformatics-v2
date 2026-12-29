@@ -1,6 +1,6 @@
 # Topic 3: Read quality control
 
-**Notebook:** `03` [Python](../../modules/03_read_quality_control/03_read_quality_control.ipynb), step 3 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `03` [Python](../../modules/03_read_quality_control/03_read_quality_control.ipynb), step 3 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -18,7 +18,7 @@ You have new sequencing [reads](../terms/read.md). Can you trust them, and shoul
 
 ## Key equations
 
-**[Quality score](../terms/base-quality.md).** The sequencer gives each base a probability $p$ of being wrong. It is stored as
+**[Quality score](../terms/phred-quality.md).** The sequencer gives each base a probability $p$ of being wrong. It is stored as
 
 $$Q = -10 \log_{10} p \qquad\text{and back:}\qquad p = 10^{-Q/10} \tag{3.1}$$
 
@@ -67,7 +67,7 @@ The lessons download these open data themselves.
 
 - Bolger AM, Lohse M, Usadel B (2014). Trimmomatic: a flexible trimmer for Illumina sequence data. *Bioinformatics (Oxford, England)* 30:2114-2120. [doi](https://doi.org/10.1093/bioinformatics/btu170)
 - Chen S, Zhou Y, Chen Y, Gu J (2018). fastp: an ultra-fast all-in-one [FASTQ](../terms/fasta-and-fastq.md) preprocessor. *Bioinformatics (Oxford, England)* 34:i884-i890. [doi](https://doi.org/10.1093/bioinformatics/bty560)
-- Cock PJ, Fields CJ, Goto N, Heuer ML, Rice PM (2010). The Sanger FASTQ file format for sequences with quality scores, and the Solexa/Illumina FASTQ variants. *Nucleic acids research* 38:1767-1771. [doi](https://doi.org/10.1093/nar/gkp1137)
+- Cock PJ, Fields CJ, Goto N, Heuer ML, Rice PM (2010). The Sanger FASTQ file format for sequences with [quality scores](../terms/base-quality.md), and the Solexa/Illumina FASTQ variants. *Nucleic acids research* 38:1767-1771. [doi](https://doi.org/10.1093/nar/gkp1137)
 - De Coster W, D'Hert S, Schultz DT, Cruts M, Van Broeckhoven C (2018). NanoPack: visualizing and processing long-read sequencing data. *Bioinformatics (Oxford, England)* 34:2666-2669. [doi](https://doi.org/10.1093/bioinformatics/bty149)
 - Ewels P, Magnusson M, Lundin S, Käller M (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. *Bioinformatics (Oxford, England)* 32:3047-3048. [doi](https://doi.org/10.1093/bioinformatics/btw354)
 - Griffith M, Walker JR, Spies NC, Ainscough BJ, Griffith OL (2015). Informatics for RNA Sequencing: A Web Resource for Analysis on the Cloud. *PLoS computational biology* 11:e1004393. [doi](https://doi.org/10.1371/journal.pcbi.1004393)

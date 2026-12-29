@@ -1,24 +1,36 @@
-# 40 · Nanopore sequencing
+# Topic 40: Nanopore sequencing
 
-**Status: planned.** The lessons of this module are not written yet.
+**Status: 3 lessons written and run.** Summary with the equations and sources: [topic page](../../docs/topics/topic-40-nanopore-sequencing.md).
 
-**The question.** What can a nanopore read that short reads cannot, and how far can we trust it?
+## Lessons
 
-**Biology.** DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.
+| lesson | the question | source | page |
+|---|---|---|---|
+| **40a** One long read, and how much of it is right | A nanopore read can be seventy thousand letters long, and about one letter in twenty of it is wrong. Which letters are wrong, can the machine tell us in advance which read to trust, and what do we get for living with that error rate? | [Jupyter notebook](40a_one_long_read.ipynb) | [HTML](40a_one_long_read.html) |
+| **40b** From many wrong reads to one right answer | Every read is four per cent wrong. Lay forty of them on top of each other and most of that disappears. How much disappears, what is left, and can we pick out the one letter in this genome that makes the bacterium survive an antibiotic? | [Jupyter notebook](40b_from_reads_to_consensus.ipynb) | [HTML](40b_from_reads_to_consensus.html) |
+| **40c** A genome from nanopore reads alone | No reference, no short reads, nothing but 57,000 noisy long reads. Can we put the chromosome back together, how right is the result, and does it tell us anything that mapping to a reference could not? | [Jupyter notebook](40c_assembly_from_nanopore.ipynb) | [HTML](40c_assembly_from_nanopore.html) |
 
-**Mathematics.** The signal as a hidden Markov or neural model; CTC loss for basecalling; read identity against reference identity; consensus accuracy against depth; log-likelihood ratio for a modified base.
+## How to run them
 
-## Planned steps
+From the top folder of the repository:
 
-| step | papers |
-|---|---|
-| Basecalling, and how good it is | [Wick 2019](https://doi.org/10.1186/s13059-019-1727-y), [Pagès-Gallego 2023](https://doi.org/10.1186/s13059-023-02903-2) |
-| Modified bases from the signal | [Simpson 2017](https://doi.org/10.1038/nmeth.4184), [Flusberg 2010](https://doi.org/10.1038/nmeth.1459) |
-| Which methylation caller | [Liu 2021](https://doi.org/10.1186/s13059-021-02510-z), [Yuen 2021](https://doi.org/10.1038/s41467-021-23778-6), [Kulkarni 2026](https://doi.org/10.1038/s41467-026-75183-6) |
-| Direct RNA | [Garalde 2018](https://doi.org/10.1038/nmeth.4577), [Workman 2019](https://doi.org/10.1038/s41592-019-0617-2), [Chen 2025](https://doi.org/10.1038/s41592-025-02623-4) |
-| Variants from long reads | [Zheng 2022](https://doi.org/10.1038/s43588-022-00387-x), [Hall 2024](https://doi.org/10.7554/elife.98300) |
-| Assembly from nanopore alone | [Koren 2024](https://doi.org/10.1101/gr.279334.124) |
-| The human genome by long reads | [Jain 2018](https://doi.org/10.1038/nbt.4060), [Logsdon 2020](https://doi.org/10.1038/s41576-020-0236-x) |
+```bash
+env/build.sh nanopore                                                       # the tools, once
+docker build -t goldstandard/m40-nanopore:1.0 modules/40_nanopore_sequencing  # plus Jupyter
+DATA_RW=1 tools/render.sh m40-nanopore modules/40_nanopore_sequencing/40a_one_long_read.ipynb
+env/build.sh nanopore                                                         # the tools, once
+DATA_RW=1 tools/render.sh m40-nanopore modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb
+DATA_RW=1 tools/render.sh m40-nanopore modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb
+```
+
+## Data
+
+The lessons download what they need.
+
+| data | from | licence |
+|---|---|---|
+| Reference genome, proteins and annotation of E. coli K-12 MG1655 | RefSeq GCF_000005845.2 | public domain (NCBI) |
+| E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | ENA ERR14686181 (PRJEB86481) | INSDC open data |
 
 ---
 

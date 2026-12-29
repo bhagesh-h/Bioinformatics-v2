@@ -1,6 +1,6 @@
 # Topic 28: Amplicon microbiome (16S)
 
-**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -22,7 +22,7 @@
 
 ### 28a: Which bacteria are there? From 16S reads to exact sequences
 
-**1. Expected errors.** A quality value $Q$ means an error probability of $10^{-Q/10}$ (module 02). The expected number of errors in a read is the sum over its letters:
+**1. Expected errors.** A [quality value](../terms/quality-value.md) $Q$ means an error probability of $10^{-Q/10}$ (module 02). The expected number of errors in a read is the sum over its letters:
 
 $$EE = \sum_i 10^{-Q_i/10} \tag{28.1}$$
 

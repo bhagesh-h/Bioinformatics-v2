@@ -89,6 +89,10 @@ something that is known, and names the paper behind each step.
 - [Topic 36: Networks and multi-omics](docs/topics/topic-36-networks-and-multi-omics.md)
 - [Topic 38: Machine learning and foundation models](docs/topics/topic-38-machine-learning-and-foundation-models.md)
 
+**11. Platforms**
+
+- [Topic 40: Nanopore sequencing](docs/topics/topic-40-nanopore-sequencing.md)
+
 **Reference**
 
 - [Notation](docs/guide/notation.md)
@@ -126,6 +130,7 @@ something that is known, and names the paper behind each step.
 - [Background](docs/terms/background.md)
 - [BAM and SAM](docs/terms/bam-and-sam.md)
 - [Base quality](docs/terms/base-quality.md)
+- [Basecalling](docs/terms/basecalling.md)
 - [Batch effect](docs/terms/batch-effect.md)
 - [Bayes factor](docs/terms/bayes-factor.md)
 - [Benjamini-Hochberg](docs/terms/benjamini-hochberg.md)
@@ -233,6 +238,7 @@ something that is known, and names the paper behind each step.
 - [Hidden Markov model](docs/terms/hidden-markov-model.md)
 - [Hill number](docs/terms/hill-number.md)
 - [Homology](docs/terms/homology.md)
+- [Homopolymer](docs/terms/homopolymer.md)
 - [Host prediction](docs/terms/host-prediction.md)
 - [Hypergeometric test](docs/terms/hypergeometric-test.md)
 
@@ -243,6 +249,7 @@ something that is known, and names the paper behind each step.
 - [Imputation](docs/terms/imputation.md)
 - [Indel](docs/terms/indel.md)
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
+- [Insertion sequence](docs/terms/insertion-sequence.md)
 - [Intraclass correlation](docs/terms/intraclass-correlation.md)
 - [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
 - [Intrinsic disorder](docs/terms/intrinsic-disorder.md)
@@ -303,6 +310,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>N</b></summary>
 
 - [N50](docs/terms/n50.md)
+- [Nanopore sequencing](docs/terms/nanopore-sequencing.md)
 - [Negative binomial distribution](docs/terms/negative-binomial-distribution.md)
 - [Neighbour graph](docs/terms/neighbour-graph.md)
 - [Normalisation](docs/terms/normalisation.md)
@@ -328,9 +336,11 @@ something that is known, and names the paper behind each step.
 - [PERMANOVA](docs/terms/permanova.md)
 - [Permutation test](docs/terms/permutation-test.md)
 - [Phosphorylation](docs/terms/phosphorylation.md)
+- [Phred quality](docs/terms/phred-quality.md)
 - [Plasmid](docs/terms/plasmid.md)
 - [pLDDT and PAE](docs/terms/plddt-and-pae.md)
 - [Poisson distribution](docs/terms/poisson-distribution.md)
+- [Polishing](docs/terms/polishing.md)
 - [Polygenic score](docs/terms/polygenic-score.md)
 - [Pooled quality control sample](docs/terms/pooled-quality-control.md)
 - [Pooled screen](docs/terms/pooled-screen.md)
@@ -348,14 +358,21 @@ something that is known, and names the paper behind each step.
 - [Pseudotime](docs/terms/pseudotime.md)
 
 </details>
+<details><summary><b>Q</b></summary>
+
+- [Quality value](docs/terms/quality-value.md)
+
+</details>
 <details><summary><b>R</b></summary>
 
 - [Random forest](docs/terms/random-forest.md)
 - [Rank aggregation](docs/terms/rank-aggregation.md)
 - [Rarefaction](docs/terms/rarefaction.md)
 - [Read](docs/terms/read.md)
+- [Read identity](docs/terms/read-identity.md)
 - [Reference genome](docs/terms/reference-genome.md)
 - [Regularisation](docs/terms/regularisation.md)
+- [Repeat graph](docs/terms/repeat-graph.md)
 - [Replicate](docs/terms/replicate.md)
 - [Reproducibility](docs/terms/reproducibility.md)
 - [Retention time](docs/terms/retention-time.md)

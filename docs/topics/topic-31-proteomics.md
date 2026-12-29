@@ -1,6 +1,6 @@
 # Topic 31: Proteomics
 
-**Notebook:** `31a` [R](../../modules/31_proteomics/31a_spectra_to_peptides.Rmd), `31b` [R](../../modules/31_proteomics/31b_peptides_to_proteins.Rmd), `31c` [R](../../modules/31_proteomics/31c_dia.Rmd), step 33 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `31a` [R](../../modules/31_proteomics/31a_spectra_to_peptides.Rmd), `31b` [R](../../modules/31_proteomics/31b_peptides_to_proteins.Rmd), `31c` [R](../../modules/31_proteomics/31c_dia.Rmd), step 33 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -58,7 +58,7 @@ $\text{peptide}_p$ is the layer of the peptide, $\text{run}_r$ is what we want.
 
 **Three ways to solve the model:**
 
-* **median polish:** take away the median of each row, then of each column, and repeat;
+* **median [polish](../terms/polishing.md):** take away the median of each row, then of each column, and repeat;
 * **robust regression:** least squares, but a value far away from the rest gets a small weight;
 * **MaxLFQ** (Cox *et al.*, 2014): for each pair of runs $i$, $j$ take the median difference $r_{ij}$ of the peptides seen in both. Then find the values that fit best to all pairs:
 

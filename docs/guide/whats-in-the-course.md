@@ -3,13 +3,13 @@
 <!-- BEGIN crossref:facts -->
 | What | Count |
 |---|---|
-| topics with finished lessons | 40 |
-| lessons | 95 |
-| Python lessons (Jupyter) | 60 |
+| topics with finished lessons | 41 |
+| lessons | 98 |
+| Python lessons (Jupyter) | 63 |
 | R lessons (R Markdown) | 35 |
-| numbered equations on the topic pages | 236 |
-| term pages | 224 |
-| papers in the list | 729 |
+| numbered equations on the topic pages | 248 |
+| term pages | 233 |
+| papers in the list | 734 |
 <!-- END crossref:facts -->
 
 | Path | What it is |
@@ -35,7 +35,6 @@ These topics are planned and have no lesson yet. The plan with all papers is in
 <!-- BEGIN crossref:planned -->
 | Topic | Title |
 |---|---|
-| 40 | Nanopore sequencing |
 | 41 | PacBio HiFi sequencing |
 | 42 | Multiplexing and demultiplexing |
 | 43 | Microscopy and bioimage analysis |

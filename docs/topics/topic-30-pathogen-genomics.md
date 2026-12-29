@@ -1,6 +1,6 @@
 # Topic 30: Pathogen genomics
 
-**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `30a` [Python](../../modules/30_pathogen_genomics/30a_from_amplicons_to_a_consensus_genome.ipynb), `30b` [Python](../../modules/30_pathogen_genomics/30b_rare_variants_inside_one_patient.ipynb), `30c` [Python](../../modules/30_pathogen_genomics/30c_from_a_genome_to_a_resistance_report.ipynb), step 16 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -217,7 +217,7 @@ The lessons download these open data themselves.
 - Li H, et al. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics (Oxford, England)* 25:2078-2079. [doi](https://doi.org/10.1093/bioinformatics/btp352)
 - O'Toole Á, et al. (2021). Assignment of epidemiological lineages in an emerging pandemic using the [pangolin](../terms/pango-lineage.md) tool. *Virus evolution* 7:veab064. [doi](https://doi.org/10.1093/ve/veab064)
 - Ondov BD, et al. (2016). Mash: fast genome and [metagenome](../terms/metagenome.md) distance estimation using MinHash. *Genome biology* 17:132. [doi](https://doi.org/10.1186/s13059-016-0997-x)
-- Quick J, et al. (2017). Multiplex PCR method for MinION and Illumina sequencing of Zika and other virus genomes directly from clinical samples. *Nature protocols* 12:1261-1276. [doi](https://doi.org/10.1038/nprot.2017.066)
+- Quick J, et al. (2017). Multiplex PCR method for [MinION](../terms/nanopore-sequencing.md) and Illumina sequencing of Zika and other virus genomes directly from clinical samples. *Nature protocols* 12:1261-1276. [doi](https://doi.org/10.1038/nprot.2017.066)
 - Rambaut A, et al. (2020). A dynamic nomenclature proposal for SARS-CoV-2 lineages to assist genomic epidemiology. *Nature microbiology* 5:1403-1407. [doi](https://doi.org/10.1038/s41564-020-0770-5)
 - Valesano AL, et al. (2021). Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts. *PLoS pathogens* 17:e1009499. [doi](https://doi.org/10.1371/journal.ppat.1009499)
 - Wu F, et al. (2020). A new coronavirus associated with human respiratory disease in China. *Nature* 579:265-269. [doi](https://doi.org/10.1038/s41586-020-2008-3)

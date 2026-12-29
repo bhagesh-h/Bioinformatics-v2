@@ -1,6 +1,6 @@
 # Topic 39: Viral genomics and viromes
 
-**Notebook:** `39a` [Python](../../modules/39_viral_genomics/39a_which_pieces_are_virus.ipynb), `39b` [Python](../../modules/39_viral_genomics/39b_is_the_piece_a_whole_virus.ipynb), `39c` [Python](../../modules/39_viral_genomics/39c_naming_grouping_and_the_host.ipynb), step 17 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `39a` [Python](../../modules/39_viral_genomics/39a_which_pieces_are_virus.ipynb), `39b` [Python](../../modules/39_viral_genomics/39b_is_the_piece_a_whole_virus.ipynb), `39c` [Python](../../modules/39_viral_genomics/39c_naming_grouping_and_the_host.ipynb), step 17 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -167,7 +167,7 @@ The lessons download these open data themselves.
 - Bin Jang H, et al. (2019). Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks. *Nature biotechnology* 37:632-639. [doi](https://doi.org/10.1038/s41587-019-0100-8)
 - Blattner FR, et al. (1997). The complete genome sequence of Escherichia coli K-12. *Science (New York, N.Y.)* 277:1453-1462. [doi](https://doi.org/10.1126/science.277.5331.1453)
 - Buchfink B, Xie C, Huson DH (2015). Fast and sensitive protein alignment using DIAMOND. *Nature methods* 12:59-60. [doi](https://doi.org/10.1038/nmeth.3176)
-- Camargo AP, et al. (2024). Identification of mobile genetic elements with geNomad. *Nature biotechnology* 42:1303-1312. [doi](https://doi.org/10.1038/s41587-023-01953-y)
+- Camargo AP, et al. (2024). Identification of [mobile genetic elements](../terms/insertion-sequence.md) with geNomad. *Nature biotechnology* 42:1303-1312. [doi](https://doi.org/10.1038/s41587-023-01953-y)
 - Eddy SR (2011). Accelerated Profile HMM Searches. *PLoS computational biology* 7:e1002195. [doi](https://doi.org/10.1371/journal.pcbi.1002195)
 - Guo J, et al. (2021). VirSorter2: a multi-classifier, expert-guided approach to detect diverse DNA and RNA viruses. *Microbiome* 9:37. [doi](https://doi.org/10.1186/s40168-020-00990-y)
 - Ho SFS, Wheeler NE, Millard AD, van Schaik W (2023). Gauge your phage: benchmarking of bacteriophage identification tools in metagenomic sequencing data. *Microbiome* 11:84. [doi](https://doi.org/10.1186/s40168-023-01533-x)

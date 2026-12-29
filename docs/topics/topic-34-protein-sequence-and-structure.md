@@ -1,6 +1,6 @@
 # Topic 34: Protein sequence and structure
 
-**Notebook:** `34a` [Python](../../modules/34_protein_sequence_and_structure/34a_finding_the_family.ipynb), `34b` [Python](../../modules/34_protein_sequence_and_structure/34b_predicted_and_measured_shape.ipynb), `34c` [Python](../../modules/34_protein_sequence_and_structure/34c_searching_with_a_shape.ipynb), step 36 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `34a` [Python](../../modules/34_protein_sequence_and_structure/34a_finding_the_family.ipynb), `34b` [Python](../../modules/34_protein_sequence_and_structure/34b_predicted_and_measured_shape.ipynb), `34c` [Python](../../modules/34_protein_sequence_and_structure/34c_searching_with_a_shape.ipynb), step 36 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -1,6 +1,6 @@
 # Topic 26: DNA methylation
 
-**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), `26e` [R](../../modules/26_dna_methylation/26e_aging_clocks_compared.Rmd), step 31 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), `26e` [R](../../modules/26_dna_methylation/26e_aging_clocks_compared.Rmd), step 31 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -344,7 +344,7 @@ The lessons download these open data themselves.
 - Koestler DC, et al. (2016). Improving cell mixture [deconvolution](../terms/deconvolution.md) by identifying optimal DNA methylation libraries (IDOL). *BMC bioinformatics* 17:120. [doi](https://doi.org/10.1186/s12859-016-0943-7)
 - Krueger F, Andrews SR (2011). Bismark: a flexible aligner and methylation [caller](../terms/variant-calling.md) for Bisulfite-Seq applications. *Bioinformatics (Oxford, England)* 27:1571-1572. [doi](https://doi.org/10.1093/bioinformatics/btr167)
 - Levine ME, et al. (2018). An epigenetic biomarker of aging for lifespan and healthspan. *Aging* 10:573-591. [doi](https://doi.org/10.18632/aging.101414)
-- Liu Y, et al. (2021). DNA methylation-calling tools for Oxford Nanopore sequencing: a survey and human epigenome-wide evaluation. *Genome biology* 22:295. [doi](https://doi.org/10.1186/s13059-021-02510-z)
+- Liu Y, et al. (2021). DNA methylation-calling tools for Oxford [Nanopore](../terms/nanopore-sequencing.md) sequencing: a survey and human epigenome-wide evaluation. *Genome biology* 22:295. [doi](https://doi.org/10.1186/s13059-021-02510-z)
 - Lu AT, et al. (2019). DNA methylation GrimAge strongly predicts lifespan and healthspan. *Aging* 11:303-327. [doi](https://doi.org/10.18632/aging.101684)
 - Maksimovic J, Phipson B, Oshlack A (2016). A cross-package Bioconductor [workflow](../terms/workflow.md) for analysing methylation array data. *F1000Research* 5:1281. [doi](https://doi.org/10.12688/f1000research.8839.3)
 - McEwen LM, et al. (2018). Systematic evaluation of DNA methylation age estimation with common preprocessing methods and the Infinium MethylationEPIC BeadChip array. *Clinical epigenetics* 10:123. [doi](https://doi.org/10.1186/s13148-018-0556-2)

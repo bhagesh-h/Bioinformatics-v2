@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **40 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **41 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **40 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 732 | |
-| Papers stored as PDF | 618 (561 original or open copies, 57 made from PMC text, without figures) | 112 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 377 | |
-| Figures chosen, licence and image checked | 312 | placing them |
-| Rules read in the paper itself | 50 | 18 marked "to check", and every number written later |
+| Papers found and checked (title, first author, year) | 737 | |
+| Papers stored as PDF | 622 (565 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 381 | |
+| Figures chosen, licence and image checked | 317 | placing them |
+| Rules read in the paper itself | 54 | 19 marked "to check", and every number written later |
 | Data sets chosen | 101 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 15: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 40 | 9 |
+| Software images built | 16: assembly, crispr, cytometry, epigenome, hic, metagenome, nanopore, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 41 | 8 |
 
 ## Rules for every module
 
@@ -104,7 +104,7 @@ State of 2026-12-26. **40 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [x] **Format of the lessons.** Jupyter for Python, R Markdown for R, both rendered as HTML. They download their own data.
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
-- [ ] **Paywalled papers.** 112 papers need your login at the university library.
+- [ ] **Paywalled papers.** 113 papers need your login at the university library.
 - [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
@@ -208,8 +208,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 0 of 4 on disk | r |
 | [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
 | [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 16 | 13 | 2 of 2 on disk | scpy |
-| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 5 of 5 on disk | viral |
-| [40 Nanopore sequencing](#40-nanopore-sequencing) | 12 | 12 | 2 of 3 on disk | nanopore (to build) |
+| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 1 of 5 on disk | viral |
+| [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 2 of 2 on disk | nanopore |
 | [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 5 | 5 | 3 of 3 on disk | assembly |
 | [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 1 of 1 on disk | reads |
 | [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 25 | 23 | 0 of 1 on disk | imaging (to build) |
@@ -218,7 +218,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [46 CRISPR editing outcomes](#46-crispr-editing-outcomes) | 14 | 14 | 0 of 1 on disk | editing (to build) |
 | [47 Integrative epigenomics](#47-integrative-epigenomics) | 9 | 9 | 2 of 4 on disk | chromatin (to build) |
 | [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 1 of 3 on disk | r |
-| [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 11 | 10 | 1 of 1 on disk | nanopore (to build) |
+| [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 11 | 10 | 1 of 2 on disk | nanopore |
 
 ### 01 Reproducible workflows
 
@@ -3065,10 +3065,10 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 **Data**
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `viral/Ecoli-prophages-and-RefSeq-phages`: Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls. Source: RefSeq, reuses the E. coli genome of module 04. *on disk (0.4 MB)*
-- `viral/geNomad-database-v1.9_zenodo-14886553`: Marker and classifier database that geNomad needs. 842 MB: ask first. Source: Zenodo 14886553. *on disk (842.0 MB)*
-- `viral/CheckV-database-v1.5_nersc`: Reference viral genomes and marker genes that CheckV needs. 1.7 GB. Source: CheckV release v1.5. *on disk (1681.5 MB)*
-- `viral/Candidate-host-genomes_RefSeq`: Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB. Source: RefSeq. *on disk (6.8 MB)*
+- `viral/Ecoli-prophages-and-RefSeq-phages`: Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls. Source: RefSeq, reuses the E. coli genome of module 04. *not fetched*
+- `viral/geNomad-database-v1.9_zenodo-14886553`: Marker and classifier database that geNomad needs. 842 MB: ask first. Source: Zenodo 14886553. *not fetched*
+- `viral/CheckV-database-v1.5_nersc`: Reference viral genomes and marker genes that CheckV needs. 1.7 GB. Source: CheckV release v1.5. *not fetched*
+- `viral/Candidate-host-genomes_RefSeq`: Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB. Source: RefSeq. *not fetched*
 
 **Notes**
 
@@ -3119,52 +3119,75 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Question.** What can a nanopore read that short reads cannot, and how far can we trust it?
 
-**Biology.** DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.
+**Biology.** DNA pulled through a protein pore by a motor that ratchets it one base at a time; the current depends on several bases at once, so the letter is never read alone. One read is one molecule, so an error in a read is not an error in the sample. The errors are not spread evenly: they gather in runs of the same letter and at the motifs a bacterium methylates. A read long enough to cross a repeat tells an assembler which copy is which, and sequence that is in the sample but not in the reference has nowhere to map at all.
 
-**Mathematics.** The signal as a hidden Markov or neural model; CTC loss for basecalling; read identity against reference identity; consensus accuracy against depth; log-likelihood ratio for a modified base.
+**Mathematics.** Phred quality, and why the mean of the Q values of a read is not the quality of that read; read identity from the CIGAR, and the gap between claimed and achieved quality; error rates per aligned base split into mismatch, insertion and deletion; the consensus as a majority vote, and the quality value of what it produces; a repeat graph, and the number of reads expected to span a repeat of length R; recurrent models over a pile of reads, for polishing and for variant calling.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
+| What a nanopore run looks like, and how long the reads are | [Jain2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Jain2016_The-Oxford-Nanopore-MinION-delivery-of-nanopore-sequencing-to-the-geno.pdf), [Rang2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Rang2018_From-squiggle-to-basepair-computational-approaches-for-improving-nanop.pdf) |
 | Basecalling, and how good it is | [Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), [PagesGallego2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/PagesGallego2023_Comprehensive-benchmark-and-architectural-analysis-of-deep-learning-mo.pdf) |
+| Where the errors sit: runs of one letter, and methylated motifs | [Rang2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Rang2018_From-squiggle-to-basepair-computational-approaches-for-improving-nanop.pdf), [Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf) |
+| Variants from long reads | [Zheng2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Zheng2022_Symphonizing-pileup-and-full-alignment-for-deep-learning-based-long-re.pdf), [Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf) |
+| Quinolone resistance, and what one letter does | [Hooper2015](https://doi.org/10.1111/nyas.12830)\*, [Sokurenko2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Sokurenko2026_Fluoroquinolone-resistance-without-fluoroquinolone-use-the-genie-is-tr.pdf) |
+| Assembly from nanopore reads alone | [Kolmogorov2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Kolmogorov2019_Assembly-of-long-error-prone-reads-using-repeat-graphs.pdf), [Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf) |
+| Polishing a consensus | [Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), [Amarasinghe2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Amarasinghe2020_Opportunities-and-challenges-in-long-read-sequencing-data-analysis.pdf) |
+| Judging an assembly | [Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf) |
 | Modified bases from the signal | [Simpson2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Simpson2017_Detecting-DNA-cytosine-methylation-using-nanopore-sequencing.pdf), [Flusberg2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Flusberg2010_Direct-detection-of-DNA-methylation-during-single-molecule-real-time-s.pdf) |
 | Which methylation caller | [Liu2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Liu2021_DNA-methylation-calling-tools-for-Oxford-Nanopore-sequencing-a-survey.pdf), [Yuen2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Yuen2021_Systematic-benchmarking-of-tools-for-CpG-methylation-detection-from-na.pdf), [Kulkarni2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Kulkarni2026_Comprehensive-benchmarking-of-tools-for-nanopore-based-detection-of-DN.pdf) |
 | Direct RNA | [Garalde2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Garalde2018_Highly-parallel-direct-RNA-sequencing-on-an-array-of-nanopores.pdf), [Workman2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Workman2019_Nanopore-native-RNA-sequencing-of-a-human-poly-A-transcriptome.pdf), [Chen2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Chen2025_A-systematic-benchmark-of-Nanopore-long-read-RNA-sequencing-for-transc.pdf) |
-| Variants from long reads | [Zheng2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Zheng2022_Symphonizing-pileup-and-full-alignment-for-deep-learning-based-long-re.pdf), [Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf) |
-| Assembly from nanopore alone | [Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf) |
 | The human genome by long reads | [Jain2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Jain2018_Nanopore-sequencing-and-assembly-of-a-human-genome-with-ultra-long-rea.pdf), [Logsdon2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Logsdon2020_Long-read-human-genome-sequencing-and-its-applications_from-PMC-XML.pdf) |
+| The tools underneath | [Li2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/04_sequence_alignment/Li2018_Minimap2-pairwise-alignment-for-nucleotide-sequences.pdf), [Danecek2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/04_sequence_alignment/Danecek2021_Twelve-years-of-SAMtools-and-BCFtools.pdf), [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* |
 
 **Rules to teach**
 
-- Basecalling model and version change the result; state both ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), to check)
+- State the basecalling model and its version, because the same reads give a different answer under a different one ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), to check)
+- Say which Clair3 model was used: on one alignment the general model passed 106 variants and the bacteria-finetuned model 187 ([Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf), to check)
+- The errors are not spread evenly: 4.95 per cent of positions hold 20.7 per cent of them, and the indel rate climbs from 2.7 per cent in a lone base to 23.2 per cent in a run of nine ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), checked)
+- Most indel calls from a long-read caller sit in a run of the same letter: 85.9 per cent for the general model and 95.3 per cent for the finetuned one, and dropping them leaves 33 and 25 calls ([Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf), checked)
+- Depth helps the consensus far more than it helps a read: at 44x a read of median quality 14 becomes a consensus of QV 34.9, which is 123 times fewer errors ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), checked)
+- An assembly finds what mapping cannot: a copy of IS1 777 bases long inside dgcJ, which the caller never reported, and a plasmid of 85,315 bases holding 1,118 of the 5,193 reads the reference could not place ([Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf), checked)
 
 **Figures to reuse**
 
+- Jain2016, Figure 1 (CC BY): Data for a 2D read of a full-length λ phage dsDNA from the MinION nanopore sequencer. a Steps in DNA ...
+- Rang2018, Figure 2 (CC BY): Overview of MinION nanopore sequencing. The left panel shows sources of errors during MinION sequencing and ...
+- Rang2018, Figure 3 (CC BY): Schematic overview of the algorithms underlying nanopore base callers. a Nanocall uses a Hidden Markov Model ...
 - Wick2019, Figure 1 (CC BY): Read accuracy, consensus accuracy and speed performance for each basecaller version, plotted against the ...
 - Wick2019, Figure 3 (CC BY): Consensus errors per basecaller for the K. pneumoniae benchmarking set, broken down by type. Dcm refers to ...
-- PagesGallego2023, Figure 2 (CC BY): Latest basecallers benchmark on the human task. a Basecalling reads failure rates: pass, failed mapping, ...
-- Liu2021, Figure 1 (CC BY): Technological development of methylation-calling tools and benchmark strategy. A Timeline of publication and ...
-- Yuen2021, Figure 1 (CC BY): Analysis pipeline for 5mC detection at CpG sites from nanopore sequencing.The diagram describes the approach ...
-- Chen2025, Figure 2 (CC BY): Comparison of RNA-seq protocols.a, Violin plot showing the median, upper and lower quartiles and 1.5 times ...
+- Wick2019, Figure 4 (CC BY): Consensus accuracy before (red) and after Nanopolish (blue) for the assemblies of K. pneumoniae benchmarking ...
+- Amarasinghe2020, Figure 2 (CC BY): Paradigms of error correction (a) and polishing (b). Errors in long reads and assembly are denoted by red ...
+- Hall2024, Figure 1 (CC BY): Median alignment-based read identity (x-axis) for each sample (points) stratified by basecalling model ...
 - Hall2024, Figure 2 (CC BY): The highest F1 score for each sample (points), stratified by basecalling model (colours), variant type ...
+- Hall2024, Figure 5 (CC BY): Clair3 sup model recall (y-axis) at the highest F1 score for each sample (x-axis), stratified by variant type ...
+- Koren2024, Figure 2 (CC BY-NC): Duplex data from ONT is accurate and long. A comparison of human HG002 sequencing read length and quality for ...
+- Koren2024, Figure 3 (CC BY-NC): ONT-only assemblies accurately resolve centromeric arrays for both haplotypes. The figure shows StainedGlass ...
 
 **Data**
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
 - `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *on disk (185.8 MB)*
-- `nanopore/modified-base-example`: A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built. Source: still to be chosen. *not fetched*
+
+**Notes**
+
+- The module uses one MinION run of E. coli K-12, ENA ERR14686181, 57,437 reads and 206,232,451 bases, which is 44.4x of the 4,641,652 base genome. The sample is labelled a ciprofloxacin-resistant mutant, and the lessons find the change that makes it one without being told where to look. The reference and its annotation are the same files module 04 uses.
+- Methylation from the nanopore signal is listed here as part of the field, but no lesson in this module does it. Module 49 does, with data of its own, because these reads were basecalled without modified-base tags.
+- Figure PagesGallego2023:1 was fetched and is not used in a lesson. It is kept in the folder with the others.
+- No open-access figure was found for the mechanism of quinolone resistance, so lesson 40b tells it in prose and cites Hooper and Jacoby 2015.
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `nanopore`, module Dockerfile on top
-- [ ] Analysis: E. coli K-12 on a MinION: read-length and quality distributions, minimap2 against the reference, read identity against consensus identity by depth, and a Flye assembly compared with module 08.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [ ] Fetch by hand: Hooper2015
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `nanopore`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) one long read: 57,437 reads, N50 7,938 and longest 72,300, median read quality 13.72 against a median identity of 0.9602, the mean of the Q values of one read overstating its quality by four times, 4.829 per cent of aligned bases wrong split into 1.733 mismatch and 1.072 insertion and 2.024 deletion, the indel rate rising from 0.0273 in a lone base to 0.2324 in a run of nine, the Dcm motif CCWGG carrying 1.6 to 1.7 times the error of its control at two positions, 4.95 per cent of positions holding 20.7 per cent of the errors, and all seven ribosomal operons and all fifty mobile elements crossed end to end by 13 to 24 reads. (b) from many wrong reads to one right answer: samtools consensus at 5x, 10x, 20x and 44x giving QV 20.06, 29.11, 34.00 and 34.90, 68.4 per cent of the remaining wrong positions in a run of four or more, Clair3 with two models giving 106 and 187 passing calls of which 85.9 and 95.3 per cent of the indels sit in a run of five or more, gyrA D87Y found at quality 36 and 17 with all 44 reads carrying it and found again at 10x and 20x, sixteen single-letter calls in fimA at allele fractions 0.11 to 0.94 explained by eighteen reads carrying a deletion of about 427 bases, and sixteen reads carrying an insertion of about 772 bases at 1,873,031 that the caller never reported. (c) a genome from nanopore reads alone: Flye in 133 seconds giving two closed circles of 4,642,018 and 85,315 bases, QV 37.08 against the parent genome and 38.26 after medaka with 214 of the 216 repairs being missing bases put back, every ribosomal operon found as often in the assembly as in the real genome, 777 bases inserted in dgcJ matching seven annotated IS1 elements, 534 bases of fimA reduced to 88, two prophage stretches different rather than missing, a plasmid of 85,315 bases at 47.58 per cent GC holding 1,118 of the unmapped reads, and 10x giving 21 pieces at QV 28.26 against 20x giving 7 at 34.99.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 12 papers of module 40</summary>
+<details><summary>All 17 papers of module 40</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3180,6 +3203,11 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Zheng2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Zheng2022_Symphonizing-pileup-and-full-alignment-for-deep-learning-based-long-re.pdf) | [Symphonizing pileup and full-alignment for deep learning-based long-read variant calling](https://doi.org/10.1038/s43588-022-00387-x) | Nature computational science, 2022 | original | PDF |
 | [Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf) | [Benchmarking reveals superiority of deep learning variant callers on bacterial nanopore sequence data](https://doi.org/10.7554/elife.98300) | eLife, 2024 | benchmark | PDF, CC BY |
 | [Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf) | [Gapless assembly of complete human and plant chromosomes using only nanopore sequencing](https://doi.org/10.1101/gr.279334.124) | Genome research, 2024 | original | PDF, CC BY-NC |
+| [Jain2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Jain2016_The-Oxford-Nanopore-MinION-delivery-of-nanopore-sequencing-to-the-geno.pdf) | [The Oxford Nanopore MinION: delivery of nanopore sequencing to the genomics community](https://doi.org/10.1186/s13059-016-1103-0) | Genome biology, 2016 | review | PDF, CC BY |
+| [Rang2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Rang2018_From-squiggle-to-basepair-computational-approaches-for-improving-nanop.pdf) | [From squiggle to basepair: computational approaches for improving nanopore sequencing read accuracy](https://doi.org/10.1186/s13059-018-1462-9) | Genome biology, 2018 | review | PDF, CC BY |
+| [Amarasinghe2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Amarasinghe2020_Opportunities-and-challenges-in-long-read-sequencing-data-analysis.pdf) | [Opportunities and challenges in long-read sequencing data analysis](https://doi.org/10.1186/s13059-020-1935-5) | Genome biology, 2020 | review | PDF, CC BY |
+| [Sokurenko2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Sokurenko2026_Fluoroquinolone-resistance-without-fluoroquinolone-use-the-genie-is-tr.pdf) | [Fluoroquinolone resistance without fluoroquinolone use; the genie is truly out of the bottle](https://doi.org/10.3389/fmicb.2026.1842637) | Frontiers in microbiology, 2026 | review | PDF, CC BY |
+| [Hooper2015](https://doi.org/10.1111/nyas.12830)\* | [Mechanisms of drug resistance: quinolone resistance](https://doi.org/10.1111/nyas.12830) | Annals of the New York Academy of Sciences, 2015 | review | no |
 
 </details>
 
@@ -3741,6 +3769,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 **Data**
 
 - `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
+- `nanopore/modified-base-example`: A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built. Source: still to be chosen. *not fetched*
 
 **Notes**
 
@@ -3751,7 +3780,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 - [ ] Fetch by hand: Stergachis2020
 - [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `nanopore`, module Dockerfile on top
+- [ ] Test the image `nanopore`, module Dockerfile on top
 - [ ] Analysis: Planned as Jupyter lessons. (a) A small region of a public human sample with modified-base calls, read from the remote file and not downloaded as a whole: thresholds, methylation shares, comparison with bisulfite or enzymatic data of the same sample. (b) The two parental copies: phasing, an imprinted region as the known answer. (c) Open chromatin on single molecules around CTCF sites, checked against modules 24 and 25. The data sets are chosen and their sizes checked when the module is built.
 - [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
@@ -3777,7 +3806,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ## Papers to download by hand
 
-These 112 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
+These 113 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
 
 | Key | Module | Title | DOI | Free in PMC |
 |---|---|---|---|---|
@@ -3893,6 +3922,7 @@ These 112 papers have no open PDF that a program may download. Open the DOI with
 | Jeffrey1995 | 34 | Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms | [10.1126/science.7878469](https://doi.org/10.1126/science.7878469) |  |
 | Blattner1997 | 39 | The complete genome sequence of Escherichia coli K-12 | [10.1126/science.277.5331.1453](https://doi.org/10.1126/science.277.5331.1453) |  |
 | Buchfink2015 | 39 | Fast and sensitive protein alignment using DIAMOND | [10.1038/nmeth.3176](https://doi.org/10.1038/nmeth.3176) |  |
+| Hooper2015 | 40 | Mechanisms of drug resistance: quinolone resistance | [10.1111/nyas.12830](https://doi.org/10.1111/nyas.12830) |  |
 
 - [ ] Download the papers above
 - [ ] Write `tools/register_pdf.py` for them

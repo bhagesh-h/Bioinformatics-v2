@@ -1,12 +1,12 @@
 name: nanopore
 channels: [conda-forge, bioconda]
 dependencies:
-  - minimap2
-  - samtools
-  - nanoplot
-  - clair3
-  - flye
-  - medaka
-  - modkit
-  - pycoqc
-  - seqkit
+  - minimap2=2.31
+  - samtools=1.24
+  - nanoplot=1.48.0
+  - clair3=2.0.6
+  - flye=2.9.7
+  - medaka=2.2.1
+  - ont-modkit=0.6.4   # the package name on bioconda; the program is called modkit
+  - pycoqc=2.5.0.3
+  - seqkit=2.14.0

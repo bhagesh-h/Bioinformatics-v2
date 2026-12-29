@@ -1,5 +1,5 @@
 # Module 40: Nanopore sequencing.
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/nanopore.yml.
+# All three lessons are Python. The tools come from the shared image env/nanopore.yml; this one adds Jupyter.
 #   env/build.sh nanopore
 #   docker build -t goldstandard/m40-nanopore:1.0 modules/40_nanopore_sequencing
 FROM goldstandard/nanopore:1.0

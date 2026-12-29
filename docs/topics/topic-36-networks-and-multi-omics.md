@@ -1,6 +1,6 @@
 # Topic 36: Networks and multi-omics
 
-**Notebook:** `36a` [R](../../modules/36_networks_and_multiomics/36a_genes_that_move_together.Rmd), `36b` [R](../../modules/36_networks_and_multiomics/36b_four_views_one_patient.Rmd), `36c` [R](../../modules/36_networks_and_multiomics/36c_which_gene_drives_which.Rmd), step 39 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `36a` [R](../../modules/36_networks_and_multiomics/36a_genes_that_move_together.Rmd), `36b` [R](../../modules/36_networks_and_multiomics/36b_four_views_one_patient.Rmd), `36c` [R](../../modules/36_networks_and_multiomics/36c_which_gene_drives_which.Rmd), step 39 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

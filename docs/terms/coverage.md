@@ -9,5 +9,5 @@
 **Example.** 100,000 reads of 150 letters and a genome of 5 million letters: $C = 3$. About $e^{-3} = 5$ % of the places have no read.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 2: Sequencing technologies](../topics/topic-2-sequencing-technologies.md), lesson `02`; [Topic 15: Isoforms, splicing and long-read RNA](../topics/topic-15-isoforms-splicing-and-long-read-rna.md), lesson `15a`; [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26e`; [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md), lesson `48c`.
+**Where it appears.** [Topic 2: Sequencing technologies](../topics/topic-2-sequencing-technologies.md), lesson `02`; [Topic 15: Isoforms, splicing and long-read RNA](../topics/topic-15-isoforms-splicing-and-long-read-rna.md), lesson `15a`; [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26e`; [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md), lesson `40a`; [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md), lesson `48c`.
 <!-- END crossref:where -->

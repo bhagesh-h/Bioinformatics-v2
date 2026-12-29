@@ -7,5 +7,5 @@
 **Example.** Sliding the CTCF profile along one window of 150 bp gives 132 scores. In the strongest peak of chromosomes 20 to 22 two of them stand out, 18.60 and 17.56, while the rest sit near the value of random DNA.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 38: Machine learning and foundation models](../topics/topic-38-machine-learning-and-foundation-models.md), lesson `38b`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lessons `39a`, `39c`.
+**Where it appears.** [Topic 38: Machine learning and foundation models](../topics/topic-38-machine-learning-and-foundation-models.md), lesson `38b`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lessons `39a`, `39c`; [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md), lesson `40a`.
 <!-- END crossref:where -->

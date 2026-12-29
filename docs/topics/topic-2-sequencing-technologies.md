@@ -1,6 +1,6 @@
 # Topic 2: Sequencing technologies
 
-**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 40 in the [reading order](../guide/reading-order.md).
+**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 41 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -78,7 +78,7 @@ The lessons download these open data themselves.
 - Carroll A, et al. (2025). Accurate human genome analysis with element avidity sequencing. *BMC bioinformatics* 26:194. [doi](https://doi.org/10.1186/s12859-025-06191-4)
 - Goodwin S, McPherson JD, McCombie WR (2016). Coming of age: ten years of next-generation sequencing technologies. *Nature reviews. Genetics* 17:333-351. [doi](https://doi.org/10.1038/nrg.2016.49)
 - Heather JM, Chain B (2016). The sequence of sequencers: The history of sequencing DNA. *Genomics* 107:1-8. [doi](https://doi.org/10.1016/j.ygeno.2015.11.003)
-- Jain M, et al. (2018). Nanopore sequencing and [assembly](../terms/assembly.md) of a human genome with ultra-long reads. *Nature biotechnology* 36:338-345. [doi](https://doi.org/10.1038/nbt.4060)
+- Jain M, et al. (2018). [Nanopore](../terms/nanopore-sequencing.md) sequencing and [assembly](../terms/assembly.md) of a human genome with ultra-long reads. *Nature biotechnology* 36:338-345. [doi](https://doi.org/10.1038/nbt.4060)
 - Kivioja T, et al. (2011). Counting absolute numbers of molecules using unique molecular identifiers. *Nature methods* 9:72-74. [doi](https://doi.org/10.1038/nmeth.1778)
 - Li H (2018). Minimap2: pairwise [alignment](../terms/alignment.md) for nucleotide sequences. *Bioinformatics (Oxford, England)* 34:3094-3100. [doi](https://doi.org/10.1093/bioinformatics/bty191)
 - Logsdon GA, Vollger MR, Eichler EE (2020). Long-read human genome sequencing and its applications. *Nature reviews. Genetics* 21:597-614. [doi](https://doi.org/10.1038/s41576-020-0236-x)

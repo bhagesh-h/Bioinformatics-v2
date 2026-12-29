@@ -752,6 +752,25 @@ belongs to, is in [todo.md](../../todo.md).
 - Wang X, et al. (2010). Cryptic prophages help bacteria cope with adverse environments. *Nature communications* 1:147. [doi](https://doi.org/10.1038/ncomms1146)
 - Wu LY, et al. (2024). Benchmarking bioinformatic virus identification tools using real-world metagenomic data across biomes. *Genome biology* 25:97. [doi](https://doi.org/10.1186/s13059-024-03236-4)
 
+## [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md)
+
+- Amarasinghe SL, et al. (2020). Opportunities and challenges in long-read sequencing data analysis. *Genome biology* 21:30. [doi](https://doi.org/10.1186/s13059-020-1935-5)
+- Blattner FR, et al. (1997). The complete genome sequence of Escherichia coli K-12. *Science (New York, N.Y.)* 277:1453-1462. [doi](https://doi.org/10.1126/science.277.5331.1453)
+- Cock PJ, Fields CJ, Goto N, Heuer ML, Rice PM (2010). The Sanger FASTQ file format for sequences with quality scores, and the Solexa/Illumina FASTQ variants. *Nucleic acids research* 38:1767-1771. [doi](https://doi.org/10.1093/nar/gkp1137)
+- Danecek P, et al. (2021). Twelve years of SAMtools and BCFtools. *GigaScience* 10:giab008. [doi](https://doi.org/10.1093/gigascience/giab008)
+- Hall MB, et al. (2024). Benchmarking reveals superiority of deep learning variant callers on bacterial nanopore sequence data. *eLife* 13:RP98300. [doi](https://doi.org/10.7554/eLife.98300)
+- Hooper D, Jacoby G (2015). Mechanisms of drug resistance: quinolone resistance. *Annals of the New York Academy of Sciences* 1354:12-31. [doi](https://doi.org/10.1111/nyas.12830)
+- Jain M, Olsen HE, Paten B, Akeson M (2016). The Oxford Nanopore MinION: delivery of nanopore sequencing to the genomics community. *Genome biology* 17:239. [doi](https://doi.org/10.1186/s13059-016-1103-0)
+- Jain M, et al. (2018). Nanopore sequencing and assembly of a human genome with ultra-long reads. *Nature biotechnology* 36:338-345. [doi](https://doi.org/10.1038/nbt.4060)
+- Kolmogorov M, Yuan J, Lin Y, Pevzner PA (2019). Assembly of long, error-prone reads using repeat graphs. *Nature biotechnology* 37:540-546. [doi](https://doi.org/10.1038/s41587-019-0072-8)
+- Koren S, et al. (2024). Gapless assembly of complete human and plant chromosomes using only nanopore sequencing. *Genome research* 34:1919-1930. [doi](https://doi.org/10.1101/gr.279334.124)
+- Li H (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics (Oxford, England)* 34:3094-3100. [doi](https://doi.org/10.1093/bioinformatics/bty191)
+- Pagès-Gallego M, de Ridder J (2023). Comprehensive benchmark and architectural analysis of deep learning models for nanopore sequencing basecalling. *Genome biology* 24:71. [doi](https://doi.org/10.1186/s13059-023-02903-2)
+- Rang FJ, Kloosterman WP, de Ridder J (2018). From squiggle to basepair: computational approaches for improving nanopore sequencing read accuracy. *Genome biology* 19:90. [doi](https://doi.org/10.1186/s13059-018-1462-9)
+- Rhie A, Walenz BP, Koren S, Phillippy AM (2020). Merqury: reference-free quality, completeness, and phasing assessment for genome assemblies. *Genome biology* 21:245. [doi](https://doi.org/10.1186/s13059-020-02134-9)
+- Wick RR, Judd LM, Holt KE (2019). Performance of neural network basecalling tools for Oxford Nanopore sequencing. *Genome biology* 20:129. [doi](https://doi.org/10.1186/s13059-019-1727-y)
+- Zheng Z, et al. (2022). Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. *Nature computational science* 2:797-803. [doi](https://doi.org/10.1038/s43588-022-00387-x)
+
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
 - Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)
