@@ -3,9 +3,9 @@
 You need to know a little Python or R to change the code. You do not need it to
 read the lessons.
 
-**Read it online:** <https://bhagesh-h.github.io/Bioinformatics-v2/>. Every
-lesson is there, already run, with nothing to install. To run and change the
-code yourself, follow the three steps below.
+The [course website](https://bhagesh-h.github.io/Bioinformatics-v2/) has every
+lesson, already run, with nothing to install. To run and change the code
+yourself, follow the three steps below.
 
 ## Three steps
 

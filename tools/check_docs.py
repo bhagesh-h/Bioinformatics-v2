@@ -6,7 +6,8 @@
   3. every heading link and every link to a file leads somewhere
   4. every footnote has a definition
   5. the generated pages, tables and lists are up to date
-  6. the home page of the site can be built
+  6. no formula is split so that the web pages would print it as raw code
+  7. the home page of the site can be built
 """
 import re
 import subprocess
@@ -44,6 +45,11 @@ for path in DOCS:
     text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
     name = path.relative_to(ROOT)
     heads = {slug(h) for h in re.findall(r"^#{1,6}\s+(.*)$", text, re.M)}
+    titles = len(re.findall(r"^# .+$", text, re.M))
+    if titles != 1:
+        fail.append(f"{name}: {titles} page titles (lines starting with '# '), expected 1")
+    # the converter of the site reads a formula line that starts with - + or * as a bullet point
+    fail += [f"{name}: a formula line starts with - + or *: {m.group(1).strip()[:60]}" for m in re.finditer(r"\$\$(.+?)\$\$", text, re.S) if re.search(r"\n\s*[-+*] ", m.group(1))]
     fail += [f"{name}: heading link #{l} leads nowhere" for l in re.findall(r"\]\(#([^)]+)\)", text) if l not in heads]
     for target in re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'src="([^"]+)"', text):
         if not re.match(r"^([a-z]+:|#)", target) and not (path.parent / target.split("#")[0]).exists():

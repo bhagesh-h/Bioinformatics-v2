@@ -30,9 +30,32 @@ def needs(lesson, keys):
     return [k for k in dict.fromkeys(out) if k != lesson.key]
 
 
+SYMBOLS = {"alpha": "\u03b1", "beta": "\u03b2", "tau": "\u03c4", "omega": "\u03c9", "lambda": "\u03bb", "rho": "\u03c1",
+           "pi": "\u03c0", "sigma": "\u03c3", "mu": "\u03bc", "varepsilon": "\u03b5", "Delta": "\u0394", "phi": "\u03c6",
+           "times": "\u00d7", "chi": "\u03c7", "theta": "\u03b8", "gamma": "\u03b3", "delta": "\u03b4"}
+DIGITS = {"^": "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079",
+          "_": "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"}
+
+
+def plain_math(tex):
+    """Short LaTeX as readable text: '\\\\hat\\\\pi_0' becomes a pi with a small 0."""
+    tex = re.sub(r"\\(?:hat|mathbf|boldsymbol|mathrm|text)(?![A-Za-z])\s*", "", tex)
+    tex = re.sub(r"\\([A-Za-z]+)", lambda m: SYMBOLS.get(m.group(1), m.group(1)), tex)
+    tex = re.sub(r"([_^])(\d|\{\d+\})",
+                 lambda m: "".join(DIGITS[m.group(1)][int(d)] for d in m.group(2).strip("{}")), tex)
+    return re.sub(r"[{}]", "", tex)
+
+
 def plain(text):
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", re.sub(r"\$([^$]*)\$", r"\1", text))
+    text = re.sub(r"\$([^$]*)\$", lambda m: plain_math(m.group(1)), text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     return html.escape(re.sub(r"\*\*|\*|`", "", text), quote=False)
+
+
+def learn_list(lesson):
+    "What a lesson does: the headings of its steps."
+    steps = [re.sub(r"^Step \d+\s*[.:]\s*", "", name) for name in lesson.sections if re.match(r"Step \d+", name)]
+    return [plain(s[:1].upper() + s[1:]) for s in steps]
 
 
 def collect():
@@ -42,7 +65,7 @@ def collect():
     for m in modules:
         for l in m.lessons:
             nodes.append(dict(key=l.key, id=l.id, track=m.track, title=plain(l.title), topic=html.escape(m.heading, quote=False),
-                              desc=plain(l.question), math=m.topic, lang=l.lang, file=l.repo))
+                              learn=learn_list(l), math=m.topic, lang=l.lang))
             edges += [{"from": lessons[k].id, "to": l.id, "kind": "dep"} for k in needs(l, list(lessons))]
     stages = [{"name": s, "ids": [l.id for m in modules if m.stage == s for l in m.lessons]} for s in dict.fromkeys(m.stage for m in modules)]
     return {"nodes": nodes, "edges": edges, "stages": stages}
