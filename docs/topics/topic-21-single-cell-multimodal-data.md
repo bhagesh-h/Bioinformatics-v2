@@ -1,6 +1,6 @@
 # Topic 21: Single-cell multimodal data
 
-**Notebook:** `21a` [Python](../../modules/21_single_cell_multimodal/21a_rna_and_protein.ipynb), `21b` [Python](../../modules/21_single_cell_multimodal/21b_rna_and_chromatin.ipynb), step 26 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `21a` [Python](../../modules/21_single_cell_multimodal/21a_rna_and_protein.ipynb), `21b` [Python](../../modules/21_single_cell_multimodal/21b_rna_and_chromatin.ipynb), step 26 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -132,7 +132,7 @@ Heumos *et al.* (2023) give this advice: there is no best method to join the two
 
 ### 21b: RNA and open chromatin in the same cell (multiome)
 
-- [ ] Quality control for RNA and chromatin separately, then the cells that pass both. (For chromatin also look at the [enrichment](../terms/enrichment.md) at gene starts and at the fragment lengths, module 25.)
+- [ ] Quality control for RNA and chromatin separately, then the cells that [pass](../terms/circular-consensus.md) both. (For chromatin also look at the [enrichment](../terms/enrichment.md) at gene starts and at the fragment lengths, module 25.)
 - [ ] I looked at the correlation of **every** component with depth.
 - [ ] I analysed RNA alone and chromatin alone before I joined them.
 - [ ] I know if my cells are paired. If not, I speak only about cell types.

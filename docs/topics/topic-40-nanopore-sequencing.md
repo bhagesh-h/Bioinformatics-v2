@@ -1,6 +1,6 @@
 # Topic 40: Nanopore sequencing
 
-**Notebook:** `40a` [Python](../../modules/40_nanopore_sequencing/40a_one_long_read.ipynb), `40b` [Python](../../modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb), `40c` [Python](../../modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb), step 41 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `40a` [Python](../../modules/40_nanopore_sequencing/40a_one_long_read.ipynb), `40b` [Python](../../modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb), `40c` [Python](../../modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb), step 41 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -12,7 +12,7 @@
 
 ![The steps of a DNA molecule going through a nanopore, with the measured current for each step](../../modules/40_nanopore_sequencing/figures/Jain2016_fig1.jpg)
 
-**Figure 1. What the machine actually measures.** **a:** the eight steps of one molecule, read left to right. (i) the empty pore; (ii) double-stranded DNA with its [adapter](../terms/adapter.md) is caught; (iii) the motor protein starts to unwind it; (iv) the first strand, in yellow, is pulled through; (v) the hairpin that joins the two strands passes; (vi) the second strand, in blue, follows; (vii) the end of the molecule; (viii) the pore is empty again. **b:** the current over the whole hour and a half this one molecule took. The yellow stretch is the first strand, the blue stretch the second. The current sits near 70 picoampere while DNA is in the pore. It jumps to over 200 when the pore is open. **c:** Five short windows of the same trace, one second each, where the steps are visible as a staircase.
+**Figure 1. What the machine actually measures.** **a:** the eight steps of one molecule, read left to right. (i) the empty pore; (ii) double-stranded DNA with its [adapter](../terms/adapter.md) is caught; (iii) the motor protein starts to unwind it; (iv) the first strand, in yellow, is pulled through; (v) the hairpin that joins the two strands [passes](../terms/circular-consensus.md); (vi) the second strand, in blue, follows; (vii) the end of the molecule; (viii) the pore is empty again. **b:** the current over the whole hour and a half this one molecule took. The yellow stretch is the first strand, the blue stretch the second. The current sits near 70 picoampere while DNA is in the pore. It jumps to over 200 when the pore is open. **c:** Five short windows of the same trace, one second each, where the steps are visible as a staircase.
 
 **What to take from it:** panel c is the data. Each step of that staircase is a group of letters sitting in the pore, not a single letter, and the height of the step is all the information there is. Two different groups of letters can give almost the same height, and a group that does not change when the strand moves on gives no step at all. Everything measured in this lesson follows from those two facts.
 
@@ -187,12 +187,12 @@ The lessons download these open data themselves.
 - Li H (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics (Oxford, England)* 34:3094-3100. [doi](https://doi.org/10.1093/bioinformatics/bty191)
 - Pagès-Gallego M, de Ridder J (2023). Comprehensive benchmark and architectural analysis of deep learning models for nanopore sequencing basecalling. *Genome biology* 24:71. [doi](https://doi.org/10.1186/s13059-023-02903-2)
 - Rang FJ, Kloosterman WP, de Ridder J (2018). From squiggle to basepair: computational approaches for improving nanopore sequencing read accuracy. *Genome biology* 19:90. [doi](https://doi.org/10.1186/s13059-018-1462-9)
-- Rhie A, Walenz BP, Koren S, Phillippy AM (2020). Merqury: reference-free quality, [completeness](../terms/completeness-and-contamination.md), and phasing assessment for genome assemblies. *Genome biology* 21:245. [doi](https://doi.org/10.1186/s13059-020-02134-9)
+- Rhie A, Walenz BP, Koren S, Phillippy AM (2020). [Merqury](../terms/reference-free-quality.md): reference-free quality, [completeness](../terms/completeness-and-contamination.md), and phasing assessment for genome assemblies. *Genome biology* 21:245. [doi](https://doi.org/10.1186/s13059-020-02134-9)
 - Wick RR, Judd LM, Holt KE (2019). Performance of neural network basecalling tools for Oxford Nanopore sequencing. *Genome biology* 20:129. [doi](https://doi.org/10.1186/s13059-019-1727-y)
 - Zheng Z, et al. (2022). Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. *Nature computational science* 2:797-803. [doi](https://doi.org/10.1038/s43588-022-00387-x)
 
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 38: Machine learning and foundation models](topic-38-machine-learning-and-foundation-models.md) | [All topics](../../README.md#topics)
+Previous: [Topic 38: Machine learning and foundation models](topic-38-machine-learning-and-foundation-models.md) | Next: [Topic 41: PacBio HiFi sequencing](topic-41-pacbio-hifi-sequencing.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

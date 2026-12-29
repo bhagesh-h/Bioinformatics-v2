@@ -771,6 +771,22 @@ belongs to, is in [todo.md](../../todo.md).
 - Wick RR, Judd LM, Holt KE (2019). Performance of neural network basecalling tools for Oxford Nanopore sequencing. *Genome biology* 20:129. [doi](https://doi.org/10.1186/s13059-019-1727-y)
 - Zheng Z, et al. (2022). Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. *Nature computational science* 2:797-803. [doi](https://doi.org/10.1038/s43588-022-00387-x)
 
+## [Topic 41: PacBio HiFi sequencing](../topics/topic-41-pacbio-hifi-sequencing.md)
+
+- Amarasinghe SL, et al. (2020). Opportunities and challenges in long-read sequencing data analysis. *Genome biology* 21:30. [doi](https://doi.org/10.1186/s13059-020-1935-5)
+- Blattner FR, et al. (1997). The complete genome sequence of Escherichia coli K-12. *Science (New York, N.Y.)* 277:1453-1462. [doi](https://doi.org/10.1126/science.277.5331.1453)
+- Cheng H, Concepcion GT, Feng X, Zhang H, Li H (2021). Haplotype-resolved de novo assembly using phased assembly graphs with hifiasm. *Nature methods* 18:170-175. [doi](https://doi.org/10.1038/s41592-020-01056-5)
+- Flusberg BA, et al. (2010). Direct detection of DNA methylation during single-molecule, real-time sequencing. *Nature methods* 7:461-465. [doi](https://doi.org/10.1038/nmeth.1459)
+- Hall MB, et al. (2024). Benchmarking reveals superiority of deep learning variant callers on bacterial nanopore sequence data. *eLife* 13:RP98300. [doi](https://doi.org/10.7554/eLife.98300)
+- Hon T, et al. (2020). Highly accurate long-read HiFi sequencing data for five complex genomes. *Scientific data* 7:399. [doi](https://doi.org/10.1038/s41597-020-00743-4)
+- Hyatt D, et al. (2010). Prodigal: prokaryotic gene recognition and translation initiation site identification. *BMC bioinformatics* 11:119. [doi](https://doi.org/10.1186/1471-2105-11-119)
+- Jain M, et al. (2018). Nanopore sequencing and assembly of a human genome with ultra-long reads. *Nature biotechnology* 36:338-345. [doi](https://doi.org/10.1038/nbt.4060)
+- Li H (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics (Oxford, England)* 34:3094-3100. [doi](https://doi.org/10.1093/bioinformatics/bty191)
+- Nurk S, et al. (2022). The complete sequence of a human genome. *Science (New York, N.Y.)* 376:44-53. [doi](https://doi.org/10.1126/science.abj6987)
+- Rhie A, Walenz BP, Koren S, Phillippy AM (2020). Merqury: reference-free quality, completeness, and phasing assessment for genome assemblies. *Genome biology* 21:245. [doi](https://doi.org/10.1186/s13059-020-02134-9)
+- Wang B, et al. (2025). Long and Accurate: How HiFi Sequencing is Transforming Genomics. *Genomics, proteomics & bioinformatics* 23:qzaf003. [doi](https://doi.org/10.1093/gpbjnl/qzaf003)
+- Wenger AM, et al. (2019). Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature biotechnology* 37:1155-1162. [doi](https://doi.org/10.1038/s41587-019-0217-9)
+
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
 - Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)

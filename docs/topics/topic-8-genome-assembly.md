@@ -1,6 +1,6 @@
 # Topic 8: Genome assembly
 
-**Notebook:** `08a` [Python](../../modules/08_genome_assembly/08a_why_assembly_is_hard.ipynb), `08b` [Python](../../modules/08_genome_assembly/08b_three_assemblies.ipynb), step 8 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `08a` [Python](../../modules/08_genome_assembly/08a_why_assembly_is_hard.ipynb), `08b` [Python](../../modules/08_genome_assembly/08b_three_assemblies.ipynb), step 8 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -37,7 +37,7 @@ $C_k$ is the [peak](../terms/peak.md) of the curve. **Example (step 2):** $260{,
 
 **5. Errors.** One wrong letter in a read spoils up to $k$ words. If each letter is wrong with probability $e$, a word is right with probability $(1-e)^k$. So from the share $w$ of wrong words we get $e = 1 - (1-w)^{1/k}$.
 
-**6. [N50](../terms/n50.md).** Sort the pieces by length, longest first, and add them up. N50 is the length of the piece with which we pass half of the sum. **Example:** pieces of 5, 3, 2, 1 and 1. The sum is 12. $5 + 3 = 8$ passes 6, so N50 is 3.
+**6. [N50](../terms/n50.md).** Sort the pieces by length, longest first, and add them up. N50 is the length of the piece with which we [pass](../terms/circular-consensus.md) half of the sum. **Example:** pieces of 5, 3, 2, 1 and 1. The sum is 12. $5 + 3 = 8$ passes 6, so N50 is 3.
 
 ### 08b: Three real assemblies, and how to judge them
 
@@ -136,7 +136,7 @@ The lessons download these open data themselves.
 - Marçais G, Kingsford C (2011). A fast, lock-free approach for efficient parallel counting of occurrences of k-mers. *Bioinformatics (Oxford, England)* 27:764-770. [doi](https://doi.org/10.1093/bioinformatics/btr011)
 - Nurk S, et al. (2022). The complete sequence of a human genome. *Science (New York, N.Y.)* 376:44-53. [doi](https://doi.org/10.1126/science.abj6987)
 - Pevzner PA, Tang H, Waterman MS (2001). An Eulerian path approach to DNA fragment assembly. *Proceedings of the National Academy of Sciences of the United States of America* 98:9748-9753. [doi](https://doi.org/10.1073/pnas.171285098)
-- Ranallo-Benavidez TR, Jaron KS, Schatz MC (2020). GenomeScope 2.0 and Smudgeplot for reference-free profiling of polyploid genomes. *Nature communications* 11:1432. [doi](https://doi.org/10.1038/s41467-020-14998-3)
+- Ranallo-Benavidez TR, Jaron KS, Schatz MC (2020). GenomeScope 2.0 and Smudgeplot for [reference-free](../terms/reference-free-quality.md) profiling of polyploid genomes. *Nature communications* 11:1432. [doi](https://doi.org/10.1038/s41467-020-14998-3)
 - Rhie A, Walenz BP, Koren S, Phillippy AM (2020). Merqury: reference-free quality, completeness, and phasing assessment for genome assemblies. *Genome biology* 21:245. [doi](https://doi.org/10.1186/s13059-020-02134-9)
 - Wick RR, Judd LM, Gorrie CL, Holt KE (2017). Unicycler: Resolving bacterial genome assemblies from short and long sequencing reads. *PLoS computational biology* 13:e1005595. [doi](https://doi.org/10.1371/journal.pcbi.1005595)
 

@@ -7,5 +7,5 @@
 **Example.** The E. coli K-12 reference carries 50 annotated mobile elements of 102 to 1,748 bases. The sequenced mutant has one more: 777 bases inside dgcJ that match seven of those 50 almost letter for letter, each of them an IS1 carrying insA and insB.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 8: Genome assembly](../topics/topic-8-genome-assembly.md), lessons `08a`, `08b`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lesson `39c`; [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md), lessons `40a`, `40b`, `40c`.
+**Where it appears.** [Topic 8: Genome assembly](../topics/topic-8-genome-assembly.md), lesson `08b`; [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md), lessons `40a`, `40b`, `40c`; [Topic 41: PacBio HiFi sequencing](../topics/topic-41-pacbio-hifi-sequencing.md), lessons `41a`, `41b`.
 <!-- END crossref:where -->

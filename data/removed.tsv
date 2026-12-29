@@ -81,3 +81,6 @@ viral/geNomad-database-v1.9_zenodo-14886553	842023773	39
 viral/CheckV-database-v1.5_nersc	1681539865	39
 viral/Candidate-host-genomes_RefSeq	6751563	39
 nanopore/Ecoli-K12-ONT_ERR14686181	185842916	02,40
+long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019	334603483	02,08,41
+long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217	328849195	01,02,03,04,08,41
+reference/Ecoli-K12-MG1655_GCF_000005845.2	2670615	02,03,04,08,09,39,40,41

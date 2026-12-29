@@ -1,6 +1,6 @@
 # Topic 32: Metabolomics
 
-**Notebook:** `32a` [R](../../modules/32_metabolomics/32a_from_raw_files_to_features.Rmd), `32b` [R](../../modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd), `32c` [R](../../modules/32_metabolomics/32c_which_molecules_differ.Rmd), step 35 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `32a` [R](../../modules/32_metabolomics/32a_from_raw_files_to_features.Rmd), `32b` [R](../../modules/32_metabolomics/32b_quality_control_and_normalisation.Rmd), `32c` [R](../../modules/32_metabolomics/32c_which_molecules_differ.Rmd), step 35 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -86,7 +86,7 @@ $s_{\text{QC}}$ is the standard deviation across the pooled quality control samp
 * median: the median feature in that sample;
 * [probabilistic quotient normalisation](../terms/probabilistic-quotient-normalisation.md): for each feature, the ratio of that sample to a reference sample, and then the median of those ratios.
 
-The third one is from Dieterle et al. 2006. Write $x_{ij}$ for feature $i$ in sample $j$ and $r_i$ for the reference, which is the median of the samples after a first pass of total area normalisation. The factor for sample $j$ is
+The third one is from Dieterle et al. 2006. Write $x_{ij}$ for feature $i$ in sample $j$ and $r_i$ for the reference, which is the median of the samples after a first [pass](../terms/circular-consensus.md) of total area normalisation. The factor for sample $j$ is
 
 $$f_j = \underset{i}{\mathrm{median}}\;\frac{x_{ij}}{r_i} \tag{32.6}$$
 

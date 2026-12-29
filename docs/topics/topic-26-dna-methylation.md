@@ -1,6 +1,6 @@
 # Topic 26: DNA methylation
 
-**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), `26e` [R](../../modules/26_dna_methylation/26e_aging_clocks_compared.Rmd), step 31 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `26a` [Python](../../modules/26_dna_methylation/26a_from_bisulfite_reads_to_calls.ipynb), `26b` [R](../../modules/26_dna_methylation/26b_differentially_methylated_regions.Rmd), `26c` [R](../../modules/26_dna_methylation/26c_arrays.Rmd), `26d` [R](../../modules/26_dna_methylation/26d_cell_mixtures_and_clock.Rmd), `26e` [R](../../modules/26_dna_methylation/26e_aging_clocks_compared.Rmd), step 31 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

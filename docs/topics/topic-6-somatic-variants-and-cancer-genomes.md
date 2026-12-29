@@ -1,6 +1,6 @@
 # Topic 6: Somatic variants and cancer genomes
 
-**Notebook:** `06a` [Python](../../modules/06_somatic_variants/06a_finding_somatic_mutations.ipynb), `06b` [Python](../../modules/06_somatic_variants/06b_signatures_and_cohorts.ipynb), step 6 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `06a` [Python](../../modules/06_somatic_variants/06a_finding_somatic_mutations.ipynb), `06b` [Python](../../modules/06_somatic_variants/06b_signatures_and_cohorts.ipynb), step 6 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -31,7 +31,7 @@ $$\text{LOD}_T = \log_{10} \frac{L(\hat f)}{L(0)} \; \geq \; 6.3 \tag{6.1}$$
 
 **Why 6.3?** Mutations are rare. The paper assumes 3 per million bases, and one third of this for each of the three possible letters: $10^{-6}$. We want to be at least twice as sure of a mutation as of an error. So the reads must speak for the mutation by a factor of $2 / 10^{-6} = 2 \cdot 10^{6}$, and $\log_{10}(2 \cdot 10^6) = 6.3$.
 
-**Example.** 40 reads, 4 of them with the new letter, all with quality 30 ($e = 0.001$), so $\hat f = 0.1$. A read with the new letter is about $0.1 / 0.00033 = 300$ times more likely under the mutation: $\log_{10} = 2.48$. A read with the old letter speaks a little against it: $\log_{10} 0.9 = -0.046$. Together $4 \cdot 2.48 - 36 \cdot 0.046 = 8.3$. This passes. With 3 of 40 reads the same sum gives 5.8, which does not.
+**Example.** 40 reads, 4 of them with the new letter, all with quality 30 ($e = 0.001$), so $\hat f = 0.1$. A read with the new letter is about $0.1 / 0.00033 = 300$ times more likely under the mutation: $\log_{10} = 2.48$. A read with the old letter speaks a little against it: $\log_{10} 0.9 = -0.046$. Together $4 \cdot 2.48 - 36 \cdot 0.046 = 8.3$. This [passes](../terms/circular-consensus.md). With 3 of 40 reads the same sum gives 5.8, which does not.
 
 **Is it inherited?** Now the normal sample must speak **against** an inherited variant with one copy, $f = 0.5$:
 

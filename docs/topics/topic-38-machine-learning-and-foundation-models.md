@@ -1,6 +1,6 @@
 # Topic 38: Machine learning and foundation models
 
-**Notebook:** `38a` [Python](../../modules/38_machine_learning/38a_a_model_that_looks_right.ipynb), `38b` [Python](../../modules/38_machine_learning/38b_what_the_model_learned.ipynb), `38c` [Python](../../modules/38_machine_learning/38c_when_someone_else_tests.ipynb), step 40 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `38a` [Python](../../modules/38_machine_learning/38a_a_model_that_looks_right.ipynb), `38b` [Python](../../modules/38_machine_learning/38b_what_the_model_learned.ipynb), `38c` [Python](../../modules/38_machine_learning/38c_when_someone_else_tests.ipynb), step 40 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

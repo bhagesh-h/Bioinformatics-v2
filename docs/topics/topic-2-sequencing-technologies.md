@@ -1,6 +1,6 @@
 # Topic 2: Sequencing technologies
 
-**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 41 in the [reading order](../guide/reading-order.md).
+**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 42 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -56,7 +56,7 @@ $$K\left(1 - e^{-n/K}\right) \text{ different tags.} \tag{2.4}$$
 ## What goes wrong
 
 * **Average coverage hides gaps.** Always look at the share of the genome with too few reads as well.
-* **Long does not mean wrong, and short does not mean right.** HiFi reads had fewer errors than the Illumina reads in this test.
+* **Long does not mean wrong, and short does not mean right.** [HiFi](../terms/circular-consensus.md) reads had fewer errors than the Illumina reads in this test.
 * **Do not trust the length of long runs of equal letters** in [long reads](../terms/long-reads.md) without a second source.
 * **More coverage removes random errors only.** An error that comes back in every read stays.
 * **Copies are not evidence.** Ten copies of one molecule carry the information of one molecule.

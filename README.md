@@ -92,6 +92,7 @@ something that is known, and names the paper behind each step.
 **11. Platforms**
 
 - [Topic 40: Nanopore sequencing](docs/topics/topic-40-nanopore-sequencing.md)
+- [Topic 41: PacBio HiFi sequencing](docs/topics/topic-41-pacbio-hifi-sequencing.md)
 
 **Reference**
 
@@ -151,6 +152,7 @@ something that is known, and names the paper behind each step.
 - [ChIP-seq](docs/terms/chip-seq.md)
 - [Chromatin](docs/terms/chromatin.md)
 - [CIGAR string](docs/terms/cigar-string.md)
+- [Circular consensus](docs/terms/circular-consensus.md)
 - [Circular permutation](docs/terms/circular-permutation.md)
 - [Class imbalance](docs/terms/class-imbalance.md)
 - [Clonotype](docs/terms/clonotype.md)
@@ -250,6 +252,7 @@ something that is known, and names the paper behind each step.
 - [Indel](docs/terms/indel.md)
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
 - [Insertion sequence](docs/terms/insertion-sequence.md)
+- [Interpulse duration](docs/terms/interpulse-duration.md)
 - [Intraclass correlation](docs/terms/intraclass-correlation.md)
 - [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
 - [Intrinsic disorder](docs/terms/intrinsic-disorder.md)
@@ -265,6 +268,8 @@ something that is known, and names the paper behind each step.
 <details><summary><b>K</b></summary>
 
 - [k-mer](docs/terms/k-mer.md)
+- [K-mer completeness](docs/terms/k-mer-completeness.md)
+- [K-mer spectrum](docs/terms/k-mer-spectrum.md)
 
 </details>
 <details><summary><b>L</b></summary>
@@ -330,6 +335,7 @@ something that is known, and names the paper behind each step.
 - [p-value](docs/terms/p-value.md)
 - [Pango lineage](docs/terms/pango-lineage.md)
 - [Parts per million](docs/terms/parts-per-million.md)
+- [Pass count](docs/terms/pass-count.md)
 - [PCR](docs/terms/pcr.md)
 - [Peak](docs/terms/peak.md)
 - [Peptide](docs/terms/peptide.md)
@@ -371,6 +377,7 @@ something that is known, and names the paper behind each step.
 - [Read](docs/terms/read.md)
 - [Read identity](docs/terms/read-identity.md)
 - [Reference genome](docs/terms/reference-genome.md)
+- [Reference-free quality](docs/terms/reference-free-quality.md)
 - [Regularisation](docs/terms/regularisation.md)
 - [Repeat graph](docs/terms/repeat-graph.md)
 - [Replicate](docs/terms/replicate.md)

@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **41 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **42 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **41 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 737 | |
-| Papers stored as PDF | 622 (565 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 381 | |
-| Figures chosen, licence and image checked | 317 | placing them |
-| Rules read in the paper itself | 54 | 19 marked "to check", and every number written later |
+| Papers found and checked (title, first author, year) | 739 | |
+| Papers stored as PDF | 624 (567 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 383 | |
+| Figures chosen, licence and image checked | 318 | placing them |
+| Rules read in the paper itself | 58 | 20 marked "to check", and every number written later |
 | Data sets chosen | 101 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 16: assembly, crispr, cytometry, epigenome, hic, metagenome, nanopore, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 41 | 8 |
+| Modules written | 42 | 7 |
 
 ## Rules for every module
 
@@ -171,7 +171,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | Module | Papers | Stored | Data | Image |
 |---|---|---|---|---|
 | [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 1 of 1 on disk | workflow |
-| [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 4 of 4 on disk | reads |
+| [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 3 of 4 on disk | reads |
 | [03 Read quality control](#03-read-quality-control) | 8 | 7 | 3 of 3 on disk | reads |
 | [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 2 of 3 on disk | reads |
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
@@ -209,8 +209,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
 | [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 16 | 13 | 2 of 2 on disk | scpy |
 | [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 1 of 5 on disk | viral |
-| [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 2 of 2 on disk | nanopore |
-| [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 5 | 5 | 3 of 3 on disk | assembly |
+| [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 1 of 2 on disk | nanopore |
+| [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 7 | 7 | 3 of 3 on disk | assembly |
 | [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 1 of 1 on disk | reads |
 | [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 25 | 23 | 0 of 1 on disk | imaging (to build) |
 | [44 Image-based profiling (Cell Painting)](#44-image-based-profiling-cell-painting) | 7 | 7 | 0 of 1 on disk | profiling (to build) |
@@ -313,7 +313,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 - `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
 - `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *on disk (185.8 MB)*
+- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *not fetched*
 
 **Notes**
 
@@ -3168,7 +3168,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 **Data**
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *on disk (185.8 MB)*
+- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *not fetched*
 
 **Notes**
 
@@ -3213,31 +3213,41 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 ### 41 PacBio HiFi sequencing
 
-**Question.** How does reading the same molecule many times make a long read accurate?
+**Question.** How does reading the same molecule many times make a long read accurate, and what does that buy downstream?
 
-**Biology.** A circular library, the polymerase going round and round, subreads of one molecule; the kinetics of the polymerase reveal modified bases; full-length transcripts without assembly.
+**Biology.** The library is a closed circle, because the two adapters are hairpins. One polymerase in one well holds that circle and copies round it, so the same insert is read again and again, and each time round is a pass. One pass is worse than a nanopore read; the consensus of many passes is far better than one. The insert has to be short enough for the polymerase to go round it many times, which is why HiFi reads stop near 20 kilobases while nanopore reads do not. The kinetics of the polymerase also carry the modified bases, in the timing rather than in the letters.
 
-**Mathematics.** Consensus of subreads, accuracy against the number of passes; quality as $Q=-10\log_{10}P(\text{error})$; interpulse duration for methylation; the transformer that replaces the old consensus.
+**Mathematics.** The consensus of n independent passes as a binomial tail, and the quality it reaches; the number of passes as polymerase read length divided by insert length; Phred quality taken over error probabilities and not over Q values; read identity from the CIGAR; the quality value of an assembly from a reference, and from the k-mers of short reads with no reference at all; k-mer completeness; the depth at which a read is expected to span a repeat.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
-| Circular consensus | [Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf) |
+| Circular consensus, and what it gives | [Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), [Hon2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Hon2020_Highly-accurate-long-read-HiFi-sequencing-data-for-five-complex-genome.pdf) |
+| CLR and CCS, and where HiFi is used | [Wang2025hifi](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Wang2025hifi_Long-and-Accurate-How-HiFi-Sequencing-is-Transforming-Genomics.pdf) |
 | Better consensus by deep learning | [Baid2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Baid2023_DeepConsensus-improves-the-accuracy-of-sequences-with-a-gap-aware-sequ.pdf) |
-| Methylation from the polymerase | [Flusberg2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Flusberg2010_Direct-detection-of-DNA-methylation-during-single-molecule-real-time-s.pdf), [Ni2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Ni2023_DNA-5-methylcytosine-detection-and-methylation-phasing-using-PacBio-ci.pdf) |
-| Full-length transcripts | [Shi2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Shi2023_High-throughput-and-high-accuracy-single-cell-RNA-isoform-analysis-usi.pdf), [Guizard2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Guizard2023_nf-core-isoseq-simple-gene-and-isoform-annotation-with-PacBio-Iso-Seq.pdf) |
 | Assembly with HiFi | [Cheng2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Cheng2021_Haplotype-resolved-de-novo-assembly-using-phased-assembly-graphs-with.pdf), [Nurk2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Nurk2022_The-complete-sequence-of-a-human-genome.pdf) |
+| Judging an assembly without a reference | [Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf) |
+| Methylation from the polymerase | [Flusberg2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Flusberg2010_Direct-detection-of-DNA-methylation-during-single-molecule-real-time-s.pdf), [Ni2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Ni2023_DNA-5-methylcytosine-detection-and-methylation-phasing-using-PacBio-ci.pdf), [Amarasinghe2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Amarasinghe2020_Opportunities-and-challenges-in-long-read-sequencing-data-analysis.pdf) |
+| Full-length transcripts | [Shi2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Shi2023_High-throughput-and-high-accuracy-single-cell-RNA-isoform-analysis-usi.pdf), [Guizard2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Guizard2023_nf-core-isoseq-simple-gene-and-isoform-annotation-with-PacBio-Iso-Seq.pdf) |
+| Gene prediction on a finished genome | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf) |
+| The tools underneath | [Li2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/04_sequence_alignment/Li2018_Minimap2-pairwise-alignment-for-nucleotide-sequences.pdf), [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* |
 
 **Rules to teach**
 
 - HiFi quality rises with the number of passes: report the pass distribution, not only the mean quality ([Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), to check)
+- Judge an assembly twice, once against a reference and once from the k-mers of independent reads, and say which k-mers were counted as solid ([Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf), to check)
+- A read quality must be taken over the error probabilities: on these reads the mean of the Q values gives a median of 76.35 where the right calculation gives 30.00 ([Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), checked)
+- The errors that survive the consensus are the ones the passes share: 96 per cent of what is left is an indel, and the indel rate climbs from 0.0010 at a lone base to 0.0267 in a run of nine ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), checked)
+- A longer insert is a worse read, because it gets fewer passes: reads under 12 kb claim Q33.3 and reads over 16 kb claim Q28.6 in the same run ([Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), checked)
+- At 20x these reads give the finished chromosome, and every one of the four differences from the published genome is a real difference of the strain, not an error ([Cheng2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Cheng2021_Haplotype-resolved-de-novo-assembly-using-phased-assembly-graphs-with.pdf), checked)
 
 **Figures to reuse**
 
-- Ni2023, Figure 1 (CC BY): ccsmeth for 5mCpG detection using PacBio CCS reads.a Illustration of PacBio CCS. b, c Schema of ccsmeth to ...
-- Shi2023, Figure 1 (CC BY): Overview of the workflow and the performance of HIT-scISOseq.a Schematic diagram of the experimental steps of ...
-- Shi2023, Figure 2 (CC BY): Demultiplexing of HIT-scISOseq concatemers.a Four types of terminal combinations present after the ligation ...
+- Wang2025hifi, Figure 1 (CC BY): PacBio HiFi sequencing modesThe PacBio platform produces long reads with two types of sequencing modes: CLR ...
+- Amarasinghe2020, Figure 3 (CC BY): Methods to detect base modifications in long-read sequencing. Base modifications can be inferred from their ...
+- Nurk2022, Figure 2 (CC BY): High-resolution assembly string graph of the CHM13 genome.(A) Bandage (60) visualization, where nodes ...
+- Rhie2020, Figure 1 (CC BY): Merqury copy number spectrum plots for haploid and diploid assemblies of an Arabidopsis thaliana F1 hybrid ...
 
 **Data**
 
@@ -3245,16 +3255,24 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
 
+**Notes**
+
+- The module uses the first 24,000 reads of SRR10971019, from Wenger et al. 2019: E. coli K-12 MG1655 on a Sequel II, 349,523,318 bases and 75.3x. Module 08 assembled the same file. The Illumina reads of DRR171217, also from module 08, are used only to judge the assembly without a reference.
+- The file at the archive is named SRR10971019_subreads.fastq.gz, but it holds finished circular consensus reads. Lesson 41a checks this from the data: the lowest read quality in the file is exactly Q20, which is the HiFi cut-off, and the median read achieves 99.88 per cent identity. Raw passes reach neither.
+- The archive copy carries no pass count, so the pass effect is measured through read length instead. With the instrument BAM the np tag gives it directly.
+- Figures Hon2020:1, Hon2020:2, Hon2020:3 and Wang2025hifi:4 were fetched and are not used in a lesson. They are kept in the folder with the others.
+- Three of the four differences from the reference found in module 40, in a ciprofloxacin-resistant mutant sequenced on a nanopore in another laboratory, are found again here in an unrelated culture: the IS1 in dgcJ, the insertion near 1,097,159 and the deletion near 4,296,270. The fimA deletion of module 40 is absent here.
+
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `assembly`, module Dockerfile on top
-- [ ] Analysis: The E. coli HiFi reads of module 02: quality against pass number, then an hifiasm assembly compared with the Illumina assembly of module 08.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `assembly`, module Dockerfile on top
+- [x] Analysis: Two lessons. (a) one molecule read many times: 24,000 reads of median length 14,305 at 75.3x, all of them mapping, median read identity 0.9988 against a claimed median of exactly Q30.00, the mean of the Q values giving a median of 76.35 instead, mismatch 0.0105 and insertion 0.1354 and deletion 0.1041 per cent of aligned bases against the nanopore figures of 1.733 and 1.072 and 2.024, Spearman 0.944 between claimed quality and achieved identity, claimed quality falling from 33.28 to 28.57 as read length rises from under 12 kb to over 16 kb, 88.76 per cent of positions with no error in any read, 2.93 per cent of positions holding half the errors with 63.5 per cent of those in a run of three or more, the indel rate rising from 0.0010 to 0.0267 between a lone base and a run of nine, the Dam motif GATC carrying 3.25 and 3.46 times the error of positions with the same run length while the Dcm motif cannot be separated from its context, and three places where every spanning read disagrees with the reference. (b) the genome that falls out: hifiasm in about three minutes giving one circular piece of 4,642,499 bases, 4 wrong letters and no short indel against the reference for QV 60.65, all four of those letters being real differences of the strain, three long differences matching the ones module 40 found, QV 56.57 and completeness 99.53 per cent from the k-mers of independent short reads with no reference, every ribosomal operon found as often as in the real genome, 4,319 predicted proteins against the reference's 4,319 with 4,309 of identical length, and 20x giving the same final answer as 76x while 10x gives three pieces and 5x gives 43.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 5 papers of module 41</summary>
+<details><summary>All 7 papers of module 41</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3263,6 +3281,8 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Ni2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Ni2023_DNA-5-methylcytosine-detection-and-methylation-phasing-using-PacBio-ci.pdf) | [DNA 5-methylcytosine detection and methylation phasing using PacBio circular consensus sequencing](https://doi.org/10.1038/s41467-023-39784-9) | Nature communications, 2023 | original | PDF, CC BY |
 | [Shi2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Shi2023_High-throughput-and-high-accuracy-single-cell-RNA-isoform-analysis-usi.pdf) | [High-throughput and high-accuracy single-cell RNA isoform analysis using PacBio circular consensus sequencing](https://doi.org/10.1038/s41467-023-38324-9) | Nature communications, 2023 | original | PDF, CC BY |
 | [Guizard2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Guizard2023_nf-core-isoseq-simple-gene-and-isoform-annotation-with-PacBio-Iso-Seq.pdf) | [nf-core/isoseq: simple gene and isoform annotation with PacBio Iso-Seq long-read sequencing](https://doi.org/10.1093/bioinformatics/btad150) | Bioinformatics (Oxford, England), 2023 | original | PDF, CC BY |
+| [Hon2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Hon2020_Highly-accurate-long-read-HiFi-sequencing-data-for-five-complex-genome.pdf) | [Highly accurate long-read HiFi sequencing data for five complex genomes](https://doi.org/10.1038/s41597-020-00743-4) | Scientific data, 2020 | resource | PDF, CC BY |
+| [Wang2025hifi](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Wang2025hifi_Long-and-Accurate-How-HiFi-Sequencing-is-Transforming-Genomics.pdf) | [Long and Accurate: How HiFi Sequencing is Transforming Genomics](https://doi.org/10.1093/gpbjnl/qzaf003) | Genomics, proteomics & bioinformatics, 2025 | review | PDF, CC BY |
 
 </details>
 
