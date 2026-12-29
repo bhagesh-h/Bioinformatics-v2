@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **37 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **38 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -36,11 +36,11 @@ State of 2026-12-26. **37 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 | Papers found and checked (title, first author, year) | 723 | |
 | Papers stored as PDF | 611 (554 original or open copies, 57 made from PMC text, without figures) | 110 need your library access, [listed below](#papers-to-download-by-hand) |
 | Papers whose figures may be reused | 372 | |
-| Figures chosen, licence and image checked | 302 | placing them |
+| Figures chosen, licence and image checked | 305 | placing them |
 | Rules read in the paper itself | 48 | 18 marked "to check", and every number written later |
-| Data sets chosen | 97 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Data sets chosen | 99 | fetched one module at a time; a first part (1.8 GB) is already on disk |
 | Software images built | 14: assembly, crispr, cytometry, epigenome, hic, metagenome, pathogen, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 37 | 12 |
+| Modules written | 38 | 11 |
 
 ## Rules for every module
 
@@ -205,8 +205,8 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [33 Cytometry](#33-cytometry) | 26 | 21 | 3 of 4 on disk | cytometry |
 | [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 0 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
-| [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 1 of 2 on disk | r |
-| [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 2 of 2 on disk | crispr |
+| [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 3 of 4 on disk | r |
+| [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
 | [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 13 | 10 | 1 of 1 on disk | scpy |
 | [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 15 | 13 | 1 of 3 on disk | viral (to build) |
 | [40 Nanopore sequencing](#40-nanopore-sequencing) | 12 | 12 | 2 of 3 on disk | nanopore (to build) |
@@ -2782,11 +2782,11 @@ Stored with another module: [Himes2014](../../sync_laptop/2026/ReadingList/Perso
 
 ### 36 Networks and multi-omics
 
-**Question.** Which genes work together, and how do layers of data join?
+**Question.** Which genes move together, which of them drives the rest, and how do several kinds of measurement join?
 
-**Biology.** Co-expression modules, regulators, driver mutations, layers from DNA to phenotype.
+**Biology.** Co-expression modules in mouse liver, transcription factors and their targets, four kinds of measurement on one set of leukaemia patients.
 
-**Mathematics.** Soft threshold $a_{ij}=|r_{ij}|^\beta$, topological overlap; sparse factor analysis; similarity network fusion; tree-based regulator ranking.
+**Mathematics.** Soft threshold $a_{ij}=|r_{ij}|^\beta$ with the scale free criterion; topological overlap and the dynamic tree cut; module eigengenes and module membership; sparse factor analysis with the variance explained per view and factor; forests of regression trees for the importance of a regulator; similarity network fusion.
 
 **Workflow and its sources**
 
@@ -2797,29 +2797,42 @@ Stored with another module: [Himes2014](../../sync_laptop/2026/ReadingList/Perso
 | Factors | [Argelaguet2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Argelaguet2018_Multi-Omics-Factor-Analysis-a-framework-for-unsupervised-integration-o.pdf), [Argelaguet2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/21_single_cell_multimodal/Argelaguet2020_MOFA-a-statistical-framework-for-comprehensive-integration-of-multi-mo.pdf) |
 | Other integration | [Rohart2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Rohart2017_mixOmics-An-R-package-for-omics-feature-selection-and-multiple-data-in.pdf), [Wang2014snf](https://doi.org/10.1038/nmeth.2810)\*, [Cantini2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Cantini2021_Benchmarking-joint-multi-omics-dimensionality-reduction-approaches-for.pdf) |
 | Known interactions | [Szklarczyk2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Szklarczyk2023_The-STRING-database-in-2023-protein-protein-association-networks-and-f.pdf) |
+| Biology | [Michalska2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/25_atacseq/Michalska2018_A-Positive-Feedback-Amplifier-Circuit-That-Regulates-Interferon-IFN-St.pdf) |
 | Example data | [Ghazalpour2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Ghazalpour2006_Integrating-genetic-and-network-analysis-to-characterize-genes-related.pdf), [Dietrich2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Dietrich2018_Drug-perturbation-based-stratification-of-blood-cancer.pdf) |
 
 **Figures to reuse**
 
-- Langfelder2008, Figure 1 (CC BY): Overview of WGCNA methodology. This flowchart presents a brief overview of the main steps of Weighted Gene ...
-- Argelaguet2018, Figure 1 (CC BY): Multi‐Omics Factor Analysis: model overview and downstream analyses Model overview: MOFA takes M data ...
+- Langfelder2008, Figure 2 (CC BY): Network visualization plots. A. Log-log plot of whole-network connectivity distribution. The x-axis shows the ...
+- Dietrich2018, Figure 10 (CC BY): Impact of IGHV and trisomy 12 status on drug sensitivity in CLL.(A) Drug responses are modulated by IGHV ...
 - Argelaguet2018, Figure 2 (CC BY): Application of MOFA to a study of chronic lymphocytic leukaemia AStudy overview and data types. Data ...
+- Argelaguet2018, Figure 3 (CC BY): Characterization of the inferred factor associated with the differentiation state of the cell of origin ...
+- Argelaguet2018, Figure EV4 (CC BY): Imputation of missing values in the drug response assay of the CLL data A, BConsidered were MOFA, SoftImpute, ...
+- Michalska2018, Figure 3 (CC BY): IFN-dependent and -independent ISG transcription mediated by IRF1. According to the current state of ...
 - HuynhThu2010, Figure 1 (CC BY): GENIE3 procedure.For each gene , a learning sample is generated with expression levels of j as output values ...
 - Cantini2021, Figure 1 (CC BY): Joint Dimensionality Reduction methods and benchmark workflow overview.a Multiomics are profiled from the ...
 
 **Data**
 
-- `networks/Ghazalpour2006_mouse-liver_GSE2814`: Liver expression and body weight of an F2 mouse cross. Source: GEO GSE2814. *on disk (37.8 MB)*
+- `networks/Ghazalpour2006_mouse-liver_GSE2814`: Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse. Source: GEO GSE2814. *on disk (39.8 MB)*
+- `networks/Ghazalpour2006_published-network_plos`: The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight. Source: PLoS Genet supporting information. *on disk (9.4 MB)*
+- `networks/STRING-v12_mouse`: Known and predicted links between mouse proteins with a combined score, and the name of each protein. Source: STRING v12.0, Mus musculus. *on disk (77.2 MB)*
 - `multiomics/Dietrich2018_CLL_MOFAdata`: 200 leukaemia patients: drugs, methylation, RNA and mutations. Source: Bioconductor MOFAdata. *not fetched*
+
+**Notes**
+
+- The three figures of Ghazalpour et al. 2006 are not in the open access package of PMC, so they are listed in papers/figures.tsv by hand with the PLOS figure address. Their licence is CC BY.
+- GEO holds 134 of the 135 female mice of the paper, and lists 4 of them as male. The body weights were never deposited, so the gene significance for weight is read from the published supplement.
+- MOFA fits its model in Python through reticulate. The Python side prints every iteration, which R cannot catch with capture.output, so the call is wrapped in reticulate::py_capture_output.
+- Lesson 36c reuses the network of 36a and the patients of 36b, so the three lessons run in order.
 
 **To do**
 
 - [ ] Fetch by hand: Zhang2005, Wang2014snf
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: WGCNA of mouse liver and body weight; MOFA on 200 CLL patients, recovering IGHV status and trisomy 12.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `r`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) genes that move together: 23,388 probes on 311 mice from GSE2814, the soft threshold scan rebuilt by hand and checked against pickSoftThreshold, topological overlap, the dynamic tree cut over eight settings, 10 modules against the 12 published ones at an adjusted Rand index of 0.661, eigengenes, hub genes and the gene significance for body weight from the published supplement. (b) four views one patient: 310 drug measurements, 4,248 methylation sites, 5,000 transcripts and 69 mutations on 200 CLL patients, principal components of the glued matrix against MOFA, ten factors, factor 1 as the IGHV status at p 4e-28 and factor 3 as trisomy 12, the weights that carry a factor, hidden drug values predicted back at a correlation of 0.955, and what the seed, the likelihood and the number of factors change. (c) which gene drives which: 243 regulators from the array annotation, GENIE3 over 3,421 targets with 500 trees, a control with the mice shuffled inside every gene, the links against the modules and against the plain correlation, 15.9 per cent of the best 1,000 links found again in STRING against 2.5 per cent for random pairs, and similarity network fusion on the patients of 36b agreeing with MOFA for 95.9 per cent of them.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
 <details><summary>All 11 papers of module 36</summary>
 
@@ -2877,8 +2890,8 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 
 **Data**
 
-- `crispr/Wang2014_leukaemia-screen_mageck`: MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines. Source: MAGeCK source, demo. *on disk (2.5 MB)*
-- `crispr/Kim2021_HAP1-TKOv3-screen_bagel2`: A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets. Source: github hart-lab/bagel (BAGEL2). *on disk (14.6 MB)*
+- `crispr/Wang2014_leukaemia-screen_mageck`: MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines. Source: MAGeCK source, demo. *not fetched*
+- `crispr/Kim2021_HAP1-TKOv3-screen_bagel2`: A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets. Source: github hart-lab/bagel (BAGEL2). *not fetched*
 
 **Notes**
 

@@ -1,6 +1,6 @@
 # Topic 22: Spatial transcriptomics
 
-**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 37 in the [reading order](../guide/reading-order.md).
+**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 26 of 38 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -35,7 +35,7 @@ $$\log P(z_i = k) = \log N(y_i \mid \mu_k, \Sigma) + 2\gamma \cdot \frac{\text{n
 
 *Example.* By its genes a spot fits region B better than A: −10 against −12. But five of its six neighbours are in A. With $\gamma = 3$: A gets $-12 + 6 \cdot 5/6 = -7$, B gets $-10 + 6 \cdot 1/6 = -9$. Now A wins, with probability $1/(1 + e^{-2}) = 0.88$.
 
-**4. Adjusted Rand index (ARI).** Take all pairs of spots. Count the pairs on which two drawings agree ("together" in both, or "apart" in both), and correct for chance. Two equal drawings give 1. Random [labels](../terms/permutation-test.md) give about 0. The names of the [clusters](../terms/clustering.md) do not matter.
+**4. [Adjusted Rand index](../terms/adjusted-rand-index.md) (ARI).** Take all pairs of spots. Count the pairs on which two drawings agree ("together" in both, or "apart" in both), and correct for chance. Two equal drawings give 1. Random [labels](../terms/permutation-test.md) give about 0. The names of the [clusters](../terms/clustering.md) do not matter.
 
 ### 22b: Which cells are in a spot? (deconvolution)
 

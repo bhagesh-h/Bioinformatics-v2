@@ -73,3 +73,6 @@ protein/TP53-and-globins_uniprot-pdb-alphafold	9381078	04,34
 immune_repertoire/Wu2020_scTCR-3k_GSE139555	17285062	23
 crispr/Wang2014_leukaemia-screen_mageck	2479573	37
 crispr/Kim2021_HAP1-TKOv3-screen_bagel2	14615497	37
+networks/Ghazalpour2006_mouse-liver_GSE2814	39769770	36
+networks/Ghazalpour2006_published-network_plos	9360384	36
+networks/STRING-v12_mouse	77248126	36

@@ -1,6 +1,6 @@
 # Topic 33: Cytometry
 
-**Notebook:** `33a` [R](../../modules/33_cytometry/33a_from_light_to_cells.Rmd), `33b` [R](../../modules/33_cytometry/33b_groups_without_gates.Rmd), `33c` [R](../../modules/33_cytometry/33c_which_cells_respond.Rmd), step 36 of 37 in the [reading order](../guide/reading-order.md).
+**Notebook:** `33a` [R](../../modules/33_cytometry/33a_from_light_to_cells.Rmd), `33b` [R](../../modules/33_cytometry/33b_groups_without_gates.Rmd), `33c` [R](../../modules/33_cytometry/33c_which_cells_respond.Rmd), step 36 of 38 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -75,7 +75,7 @@ $$P = \frac{\text{cells in both}}{\text{gated cells in the cluster}}, \qquad R =
 
 $P$ is the [precision](../terms/precision-and-recall.md) and $R$ the recall. $F_1$ is high only if both are high. Each gate gets one cluster of its own, chosen so that the sum of all $F_1$ is as large as possible. The **mean [F1](../terms/f1-score.md)** is the average over the 14 gates. A gate with 304 cells counts as much as one with 26,366.
 
-**A second score.** The adjusted Rand index looks at pairs of cells. Are two cells that share a gate also in one cluster? It is 1 for perfect agreement and about 0 for chance. Here large populations dominate.
+**A second score.** The [adjusted Rand index](../terms/adjusted-rand-index.md) looks at pairs of cells. Are two cells that share a gate also in one cluster? It is 1 for perfect agreement and about 0 for chance. Here large populations dominate.
 
 ![FlowSOM as a tree, and its performance](../../modules/33_cytometry/figures/Couckuyt2024_fig1.jpg)
 

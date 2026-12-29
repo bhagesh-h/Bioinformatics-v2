@@ -46,7 +46,9 @@ cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github	33	
 cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github	33	White2021	FlowKit test data	BSD-3-Clause	Three wells of an intracellular cytokine staining with FlowJo gates
 cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github	33	Levine2015	lmweber/benchmark-data-Levine-32-dim	open, see repository	CyTOF of bone marrow of two people with 14 manual gates
 protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models
-networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression and body weight of an F2 mouse cross
+networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse
+networks/Ghazalpour2006_published-network_plos	36	Ghazalpour2006	PLoS Genet supporting information	CC BY	The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight
+networks/STRING-v12_mouse	36	Szklarczyk2023	STRING v12.0, Mus musculus	CC BY	Known and predicted links between mouse proteins with a combined score, and the name of each protein
 multiomics/Dietrich2018_CLL_MOFAdata	36	Dietrich2018	Bioconductor MOFAdata	open, see package	200 leukaemia patients: drugs, methylation, RNA and mutations
 crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines
 crispr/Kim2021_HAP1-TKOv3-screen_bagel2	37	Kim2021	github hart-lab/bagel (BAGEL2)	MIT	A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets

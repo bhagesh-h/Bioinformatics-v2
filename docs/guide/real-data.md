@@ -62,6 +62,10 @@ million reads. The lesson says which part.
 | Three wells of an intracellular cytokine staining with FlowJo gates | 33 | FlowKit test data | BSD-3-Clause |
 | CyTOF of bone marrow of two people with 14 manual gates | 33 | lmweber/benchmark-data-Levine-32-dim | open, see repository |
 | Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models | 4, 34 | UniProt, PDB, AlphaFold DB | CC BY 4.0 / CC0 |
+| Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse | 36 | GEO GSE2814 | open (GEO) |
+| The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight | 36 | PLoS Genet supporting information | CC BY |
+| Known and predicted links between mouse proteins with a combined score, and the name of each protein | 36 | STRING v12.0, Mus musculus | CC BY |
+| 200 leukaemia patients: drugs, methylation, RNA and mutations | 36 | Bioconductor MOFAdata | open, see package |
 | MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines | 37 | MAGeCK source, demo | BSD |
 | A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets | 37 | github hart-lab/bagel (BAGEL2) | MIT |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |

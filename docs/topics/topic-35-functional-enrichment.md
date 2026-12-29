@@ -1,6 +1,6 @@
 # Topic 35: Functional enrichment
 
-**Notebook:** `35` [R](../../modules/35_functional_enrichment/35_functional_enrichment.Rmd), step 18 of 37 in the [reading order](../guide/reading-order.md).
+**Notebook:** `35` [R](../../modules/35_functional_enrichment/35_functional_enrichment.Rmd), step 18 of 38 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -549,17 +549,22 @@ R! Tests that permute genes are very sensitive to correlation between genes|Wu20
 F Wijesooriya2022:2 Wu2012camera:1 Young2010:2 Badia2022:1
 X airway result of module 14 with known answers: random genes against three backgrounds, swapped labels for ORA, fgsea, camera and fry, activity of the receptor of the drug (NR3C1) by regression, length correction, overlap of sets.
 @36 Networks and multi-omics|r
-Q Which genes work together, and how do layers of data join?
-B Co-expression modules, regulators, driver mutations, layers from DNA to phenotype.
-M Soft threshold $a_{ij}=|r_{ij}|^\beta$, topological overlap; sparse factor analysis; similarity network fusion; tree-based regulator ranking.
+Q Which genes move together, which of them drives the rest, and how do several kinds of measurement join?
+B Co-expression modules in mouse liver, transcription factors and their targets, four kinds of measurement on one set of leukaemia patients.
+M Soft threshold $a_{ij}=|r_{ij}|^\beta$ with the scale free criterion; topological overlap and the dynamic tree cut; module eigengenes and module membership; sparse factor analysis with the variance explained per view and factor; forests of regression trees for the importance of a regulator; similarity network fusion.
 S Co-expression|Zhang2005 Langfelder2008
 S Regulators|HuynhThu2010 Aibar2017
 S Factors|Argelaguet2018 Argelaguet2020
 S Other integration|Rohart2017 Wang2014snf Cantini2021
 S Known interactions|Szklarczyk2023
+S Biology|Michalska2018
 S Example data|Ghazalpour2006 Dietrich2018
-F Langfelder2008:1 Argelaguet2018:1 Argelaguet2018:2 HuynhThu2010:1 Cantini2021:1
-X WGCNA of mouse liver and body weight; MOFA on 200 CLL patients, recovering IGHV status and trisomy 12.
+F Langfelder2008:2 Dietrich2018:10 Argelaguet2018:2 Argelaguet2018:3 Argelaguet2018:EV4 Michalska2018:3 HuynhThu2010:1 Cantini2021:1
+N The three figures of Ghazalpour et al. 2006 are not in the open access package of PMC, so they are listed in papers/figures.tsv by hand with the PLOS figure address. Their licence is CC BY.
+N GEO holds 134 of the 135 female mice of the paper, and lists 4 of them as male. The body weights were never deposited, so the gene significance for weight is read from the published supplement.
+N MOFA fits its model in Python through reticulate. The Python side prints every iteration, which R cannot catch with capture.output, so the call is wrapped in reticulate::py_capture_output.
+N Lesson 36c reuses the network of 36a and the patients of 36b, so the three lessons run in order.
+X Three lessons. (a) genes that move together: 23,388 probes on 311 mice from GSE2814, the soft threshold scan rebuilt by hand and checked against pickSoftThreshold, topological overlap, the dynamic tree cut over eight settings, 10 modules against the 12 published ones at an adjusted Rand index of 0.661, eigengenes, hub genes and the gene significance for body weight from the published supplement. (b) four views one patient: 310 drug measurements, 4,248 methylation sites, 5,000 transcripts and 69 mutations on 200 CLL patients, principal components of the glued matrix against MOFA, ten factors, factor 1 as the IGHV status at p 4e-28 and factor 3 as trisomy 12, the weights that carry a factor, hidden drug values predicted back at a correlation of 0.955, and what the seed, the likelihood and the number of factors change. (c) which gene drives which: 243 regulators from the array annotation, GENIE3 over 3,421 targets with 500 trees, a control with the mice shuffled inside every gene, the links against the modules and against the plain correlation, 15.9 per cent of the best 1,000 links found again in STRING against 2.5 per cent for random pairs, and similarity network fusion on the patients of 36b agreeing with MOFA for 95.9 per cent of them.
 @37 CRISPR screens|crispr
 Q Which genes does a cell need, and how sure can a screen be?
 B Cas9 cuts, guides as labels, dropping out and enrichment, controls with and without a target, guides that cut in several places, Perturb-seq.

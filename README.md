@@ -85,6 +85,7 @@ something that is known, and names the paper behind each step.
 **10. Screens, networks and learning**
 
 - [Topic 37: CRISPR screens](docs/topics/topic-37-crispr-screens.md)
+- [Topic 36: Networks and multi-omics](docs/topics/topic-36-networks-and-multi-omics.md)
 
 **Reference**
 
@@ -105,6 +106,7 @@ something that is known, and names the paper behind each step.
 
 - [Adapter](docs/terms/adapter.md)
 - [Adduct](docs/terms/adduct.md)
+- [Adjusted Rand index](docs/terms/adjusted-rand-index.md)
 - [Age acceleration](docs/terms/age-acceleration.md)
 - [Alignment](docs/terms/alignment.md)
 - [Allele](docs/terms/allele.md)
@@ -144,6 +146,7 @@ something that is known, and names the paper behind each step.
 - [Circular permutation](docs/terms/circular-permutation.md)
 - [Clonotype](docs/terms/clonotype.md)
 - [Clustering](docs/terms/clustering.md)
+- [Co-expression module](docs/terms/co-expression-module.md)
 - [Coalescent](docs/terms/coalescent.md)
 - [Codon](docs/terms/codon.md)
 - [Colocalisation](docs/terms/colocalisation.md)
@@ -249,6 +252,7 @@ something that is known, and names the paper behind each step.
 <details><summary><b>L</b></summary>
 
 - [Label-free quantification](docs/terms/label-free-quantification.md)
+- [Latent factor](docs/terms/latent-factor.md)
 - [Leakage](docs/terms/data-leakage.md)
 - [Library](docs/terms/library.md)
 - [Library size](docs/terms/library-size.md)
@@ -272,6 +276,7 @@ something that is known, and names the paper behind each step.
 - [Minimizer](docs/terms/minimizer.md)
 - [Minimum inhibitory concentration](docs/terms/minimum-inhibitory-concentration.md)
 - [Mock community](docs/terms/mock-community.md)
+- [Module eigengene](docs/terms/module-eigengene.md)
 - [Molecular identifier (UMI)](docs/terms/molecular-identifier-umi.md)
 - [Moran's I](docs/terms/moran-s-i.md)
 - [Motif](docs/terms/motif.md)
@@ -328,6 +333,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>R</b></summary>
 
+- [Random forest](docs/terms/random-forest.md)
 - [Rank aggregation](docs/terms/rank-aggregation.md)
 - [Rarefaction](docs/terms/rarefaction.md)
 - [Read](docs/terms/read.md)
@@ -345,12 +351,15 @@ something that is known, and names the paper behind each step.
 - [Self-organising map](docs/terms/self-organising-map.md)
 - [Sequence profile](docs/terms/sequence-profile.md)
 - [Sequence type](docs/terms/sequence-type.md)
+- [Similarity network fusion](docs/terms/similarity-network-fusion.md)
 - [Single linkage](docs/terms/single-linkage.md)
+- [Soft threshold](docs/terms/soft-threshold.md)
 - [Somatic mutation](docs/terms/somatic-mutation.md)
 - [Spike-in](docs/terms/spike-in.md)
 - [Spillover and compensation](docs/terms/spillover-and-compensation.md)
 - [Splicing](docs/terms/splicing.md)
 - [Strand bias](docs/terms/strand-bias.md)
+- [STRING](docs/terms/string-database.md)
 - [Structural variant](docs/terms/structural-variant.md)
 - [Substitution matrix](docs/terms/substitution-matrix.md)
 
@@ -361,6 +370,7 @@ something that is known, and names the paper behind each step.
 - [Taxonomy](docs/terms/taxonomy.md)
 - [TM-score](docs/terms/tm-score.md)
 - [Tn5 transposase](docs/terms/tn5-transposase.md)
+- [Topological overlap](docs/terms/topological-overlap.md)
 - [Transcript](docs/terms/transcript.md)
 - [Transcription factor](docs/terms/transcription-factor.md)
 - [Transitions and transversions](docs/terms/transitions-and-transversions.md)

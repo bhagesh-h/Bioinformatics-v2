@@ -1,6 +1,6 @@
 # Topic 6: Somatic variants and cancer genomes
 
-**Notebook:** `06a` [Python](../../modules/06_somatic_variants/06a_finding_somatic_mutations.ipynb), `06b` [Python](../../modules/06_somatic_variants/06b_signatures_and_cohorts.ipynb), step 6 of 37 in the [reading order](../guide/reading-order.md).
+**Notebook:** `06a` [Python](../../modules/06_somatic_variants/06a_finding_somatic_mutations.ipynb), `06b` [Python](../../modules/06_somatic_variants/06b_signatures_and_cohorts.ipynb), step 6 of 38 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

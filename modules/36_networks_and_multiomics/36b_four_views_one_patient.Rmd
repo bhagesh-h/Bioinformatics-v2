@@ -1,0 +1,419 @@
+---
+title: "36b · Four kinds of measurement, one set of patients"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** 200 patients with the same leukaemia were measured in four ways. How their cells react to 62 drugs, the methylation of 4,248 places in the genome, the amount of 5,000 messenger RNAs, and 69 mutations. Many patients are missing a whole kind of measurement. What differs between these patients, and does every measurement see the same difference?
+
+**What you need**
+
+* the image `goldstandard/m36-r:1.0`, built from `modules/36_networks_and_multiomics/Dockerfile`;
+* about 7 minutes on four cores and 6 GB of memory;
+* no download. The data come with the Bioconductor package MOFAdata.
+
+```bash
+env/build.sh r                                                                  # the tools, once
+docker build -t goldstandard/m36-r:1.0 modules/36_networks_and_multiomics       # this module
+tools/render.sh m36-r modules/36_networks_and_multiomics/36b_four_views_one_patient.Rmd
+```
+
+**How we check the answers**
+
+* the same data were analysed with this model in the paper that introduced it. Factor 1 there is the IGHV status of the patient and factor 2 is trisomy 12. We have to find the same two, as the strongest factors and with the same views behind them;
+* the model is fitted a second time with another random start, and the factors have to come back;
+* the model is fitted again with the mutation table removed. A factor that stands for IGHV has to survive, because then it was not read off the answer;
+* 10 per cent of the drug measurements are hidden and predicted back, against two simple rules.
+
+Lesson 36a built one network from one kind of measurement. Lesson 36c asks which genes drive the rest.
+
+## The biology
+
+**Chronic lymphocytic leukaemia is a disease of one cell type.** B cells that should fight infections collect in the blood, the marrow and the lymph nodes. The cells live long rather than divide fast. Patients differ enormously: some need no treatment for years, others within months.
+
+**The cell of origin differs between patients.** A B cell that has passed through a germinal centre carries many mutations in the genes of its antibody, called IGHV. A cell that has not passed through one carries almost none. Both kinds can turn into this leukaemia. The two groups behave differently in the clinic, and the IGHV status is the strongest single marker in the disease.
+
+**Chromosomes are gained and lost.** An extra copy of chromosome 12 is found in about one patient in six, and pieces of chromosomes 11, 13 and 17 are often missing. These changes come with their own course of disease.
+
+**Drugs are tested on the cells themselves.** Cells are taken from the patient, put into plates with 62 drugs at five concentrations each, and counted after two or three days. The result is a profile of how this patient's cells react, measured outside the body.
+
+![Drug effects in patients with and without a mutated IGHV and with trisomy 12](figures/Dietrich2018_fig10.jpg)
+
+**Figure 1. The two markers change how the cells react to drugs.** Each point is one drug. The horizontal axis is the difference in cell survival between the two patient groups, and the vertical axis is the negative logarithm of the p value. Panel A compares patients without a mutated IGHV, on the left, with patients with one, on the right. More than twenty drugs act more strongly in the group without the mutation, among them ibrutinib, idelalisib and dasatinib, which all hit the signalling chain of the B cell receptor. Panel B does the same for trisomy 12. The colour shows at how many of the five concentrations the difference was found.
+
+**What to take from it:** the markers in the genome and the reaction to drugs are not separate questions. A model that looks at all measurements at once has a chance to find one factor that explains both.
+
+*Source: Fig. 10 of Dietrich et al. (2018), J Clin Invest 128:427, [10.1172/JCI93801](https://doi.org/10.1172/JCI93801). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what we do | source |
+|---|---|---|
+| 1 the four views | sizes, missing patients, scales | Dietrich *et al.* 2018 |
+| 2 one matrix | principal components of the glued data, for comparison | Argelaguet *et al.* 2018 |
+| 3 the model | ten factors over four views, variance explained | Argelaguet *et al.* 2018 |
+| 4 what a factor is | factors against known mutations, with and without the mutation view | Argelaguet *et al.* 2018 |
+| 5 the weights | which genes and which drugs carry a factor | Argelaguet *et al.* 2018 |
+| 6 missing values | hide 10 per cent of the drug values and predict them back | Argelaguet *et al.* 2018 |
+| 7 settings | another random start, another number of factors, another likelihood | Argelaguet *et al.* 2020 |
+
+## The mathematics
+
+**One shared set of factors.** Each view $m$ is a matrix $Y_m$ with $N$ patients and $D_m$ features. The model writes every view as the same $N \times K$ matrix of factors $Z$ times its own weights,
+
+$$Y_m = Z W_m^{\top} + \varepsilon_m$$
+
+The factors are shared, the weights are not. A factor can therefore load on one view, on two, or on all four.
+
+**Sparsity in two places.** Most factors should use few views, and most features should not care about most factors. The model puts a prior on each view and factor pair that can switch the pair off, and a second prior that pushes single weights to zero. Factors that end up explaining nothing are dropped.
+
+**Variance explained.** For view $m$ and factor $k$ the model reports
+
+$$R^2_{m,k} = 1 - \frac{\sum (Y_m - z_k w_{m,k}^{\top})^2}{\sum Y_m^2}$$
+
+which is the share of the sum of squares of that view taken by that factor. This is the table that tells which measurement carries which factor.
+
+**Missing values need no filling.** The fit is done by maximising a bound on the likelihood, and a value that was never measured simply does not appear in the sum. A patient with no messenger RNA still has a position on every factor, taken from the views that exist.
+
+**Why not principal components.** Principal components of the glued matrix maximise explained variance over all features at once. The view with the most features wins, patients with a missing view have to be dropped, and the result cannot say how much of each view a component explains.
+
+## The data, and where it comes from
+
+| view | size | patients measured | what it is |
+|---|---|---|---|
+| Drugs | 310 by 200 | 184 | 62 drugs at five concentrations, cells surviving after three days |
+| Methylation | 4,248 by 200 | 196 | the most variable CpG sites of a 450k array, as M values |
+| mRNA | 5,000 by 200 | 136 | the most variable transcripts, on a log scale |
+| Mutations | 69 by 200 | 200 | present or absent, among them IGHV and trisomy 12 |
+
+The four matrices come with the Bioconductor package MOFAdata, which holds the data of Dietrich *et al.* 2018 in the form used by the paper that introduced the model.
+
+```{r setup}
+suppressPackageStartupMessages({ library(MOFAdata); library(MOFA2); library(org.Hs.eg.db); library(data.table) })
+data("CLL_data")
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 4.5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+cat("MOFA2", as.character(packageVersion("MOFA2")), "  mofapy2", reticulate::import("mofapy2")$`__version__`, "\n")
+```
+
+## Step 1. Four matrices, one set of patients
+
+```{r views}
+views <- rbindlist(lapply(names(CLL_data), function(v) {
+  M <- CLL_data[[v]]
+  data.table(view = v, features = nrow(M), patients = ncol(M), measured = sum(colSums(!is.na(M)) > 0),
+             "missing values" = sprintf("%.0f %%", 100 * mean(is.na(M))),
+             range = paste(round(range(M, na.rm = TRUE), 1), collapse = " to "))
+}))
+views
+covered <- sapply(CLL_data, function(M) colSums(!is.na(M)) > 0)
+cat("patients with all four views:", sum(rowSums(covered) == 4), " with three:", sum(rowSums(covered) == 3),
+    " with two:", sum(rowSums(covered) == 2), "\n")
+cat("IGHV: ", paste(c("without the mutation", "with the mutation", "unknown"),
+    c(table(CLL_data$Mutations["IGHV", ]), sum(is.na(CLL_data$Mutations["IGHV", ]))), collapse = ", "), "\n")
+cat("trisomy 12: ", paste(c("absent", "present", "unknown"),
+    c(table(CLL_data$Mutations["trisomy12", ]), sum(is.na(CLL_data$Mutations["trisomy12", ]))), collapse = ", "), "\n")
+```
+
+![The four views, the variance each factor explains, and what the first two factors are](figures/Argelaguet2018_fig2.jpg)
+
+**Figure 2. The same data in the paper that introduced the model.** Panel A shows the four views as bars, one row per view, with the number of features on the left and grey for the patients a view does not cover. Panel B is the variance explained by each of ten factors in each view, as a heat map. Panel C is the total variance explained per view. Panel D names the mutations with the largest weight on factors 1 and 2, with IGHV and trisomy 12 in red. Panel E places every patient on factors 1 and 2, coloured by the two markers. Panel F counts enriched gene sets per factor.
+
+**What to take from it:** this is the whole lesson in one figure. Our factor numbers can differ, because the order depends on the fit, but panels B, D and E are what steps 3 and 4 produce.
+
+*Source: Fig. 2 of Argelaguet et al. (2018), Mol Syst Biol 14:e8124, [10.15252/msb.20178124](https://doi.org/10.15252/msb.20178124). CC BY.*
+
+**What you see.** The four views have little in common on the surface. Mutations are zero or one, drug values are shares of surviving cells, methylation runs from $-10$ to $8$ and the messenger RNA from 1.5 to 20. Only 121 of the 200 patients were measured in all four ways, and messenger RNA is missing for 64 of them.
+
+## Step 2. What one matrix of everything would give
+
+The simple approach is to scale every feature, glue the matrices into one, and take principal components. It needs patients with no missing view, so it starts by throwing away 79 of 200.
+
+```{r pca}
+full <- names(which(apply(covered, 1, all)))
+mats <- lapply(CLL_data, function(M) {
+  M <- M[, full]; M <- M[rowMeans(is.na(M)) <= 0.10, ]
+  M <- t(apply(M, 1, function(r) { r[is.na(r)] <- mean(r, na.rm = TRUE); r }))
+  t(scale(t(M)))
+})
+feature_view <- rep(names(mats), sapply(mats, nrow))
+pc <- prcomp(t(do.call(rbind, mats)))
+share <- sapply(1:4, function(k) tapply(pc$rotation[, k]^2, feature_view, sum))
+data.frame(view = rownames(share), features = as.integer(table(feature_view)[rownames(share)]),
+           "share of PC1" = sprintf("%.1f %%", 100 * share[, 1]), "share of PC2" = sprintf("%.1f %%", 100 * share[, 2]),
+           check.names = FALSE)
+cat("patients kept:", length(full), "of 200\n")
+cat("variance explained by the first five components:", paste(sprintf("%.1f %%", 100 * (pc$sdev^2 / sum(pc$sdev^2))[1:5]), collapse = " "), "\n")
+ighv <- CLL_data$Mutations["IGHV", ]; trisomy <- CLL_data$Mutations["trisomy12", ]
+split_p <- function(z, v) { s <- !is.na(z) & !is.na(v); suppressWarnings(wilcox.test(z[s] ~ v[s])$p.value) }
+cat("IGHV against the first ten components: best is PC", which.min(apply(pc$x[, 1:10], 2, split_p, v = ighv[full])),
+    " p =", signif(min(apply(pc$x[, 1:10], 2, split_p, v = ighv[full])), 2), "\n")
+```
+
+**What you see.** The first component is 10.4 per cent of the variance and it does find the IGHV split. Two things are wrong with it. The two views with thousands of features hold 97 per cent of the component, so the drug screen with 310 values contributes 3 per cent and the mutations 0.1 per cent. And 79 patients have no coordinate at all.
+
+## Step 3. One model over the four views
+
+```{r fit}
+fit_mofa <- function(dat, seed = 1, factors = 10, file = tempfile(fileext = ".hdf5"), likelihoods = NULL) {
+  object <- create_mofa(dat, verbose = FALSE)
+  model_opts <- get_default_model_options(object); train_opts <- get_default_training_options(object)
+  if (!is.null(likelihoods)) model_opts$likelihoods[names(likelihoods)] <- likelihoods
+  model_opts$num_factors <- factors
+  train_opts$convergence_mode <- "slow"; train_opts$seed <- seed; train_opts$verbose <- FALSE
+  object <- prepare_mofa(object, model_options = model_opts, training_options = train_opts)
+  invisible(reticulate::py_capture_output(                      # the python side prints every iteration
+    fitted <- suppressWarnings(run_mofa(object, outfile = file, use_basilisk = FALSE, save_data = TRUE))))
+  fitted
+}
+model <- fit_mofa(CLL_data, seed = 1, factors = 10, file = "/work/36_networks/model_main.hdf5")
+r2 <- model@cache$variance_explained
+round(r2$r2_per_factor[[1]], 2)
+cat("variance explained in each view, all ten factors together:",
+    paste(names(unlist(r2$r2_total)), sprintf("%.0f %%", unlist(r2$r2_total)), collapse = ", "), "\n")
+```
+
+```{r r2_plot, fig.width=9, fig.height=3.6}
+par0(mfrow = c(1, 2))
+M <- t(r2$r2_per_factor[[1]])
+image(1:ncol(M), 1:nrow(M), t(M)[, nrow(M):1], axes = FALSE, xlab = "factor", ylab = "",
+      main = "Variance explained per view and factor", col = colorRampPalette(c("white", blue, ink))(31))
+axis(1, 1:ncol(M), colnames(M), tick = FALSE, cex.axis = .8); axis(2, 1:nrow(M), rev(rownames(M)), las = 2, tick = FALSE, cex.axis = .8)
+Z <- get_factors(model)[[1]]
+cols <- ifelse(is.na(ighv), grey, ifelse(ighv == 1, blue, orange))
+plot(Z[, 1], Z[, 3], pch = ifelse(is.na(trisomy) | trisomy == 0, 16, 17), col = adjustcolor(cols, .8), cex = .9,
+     xlab = "factor 1", ylab = "factor 3", main = "Each patient on two factors")
+legend("topright", c("IGHV mutated", "IGHV not mutated", "unknown", "trisomy 12"), pch = c(16, 16, 16, 17),
+       col = c(blue, orange, grey, ink), bty = "n", cex = .8)
+```
+
+**What you see.** The ten factors take 40 per cent of the variance of the drug screen and 38 per cent of the messenger RNA. They take 26 per cent of the methylation and 18 per cent of the mutations. Factor 1 is the only factor that is strong in all four views at once. Factor 2 lives in the drug screen and the messenger RNA and is absent from the methylation.
+
+## Step 4. What are these factors?
+
+A factor is a column of numbers, one per patient. It means nothing until it is held against something known. We test every factor against five known changes in the genome.
+
+```{r meaning}
+markers <- c("IGHV", "trisomy12", "del13q14_any", "del11q22.3", "del17p13")
+best_factor <- rbindlist(lapply(markers, function(g) {
+  p <- apply(Z, 2, split_p, v = CLL_data$Mutations[g, ])
+  data.table(marker = g, patients = sum(!is.na(CLL_data$Mutations[g, ])), "best factor" = which.min(p),
+             "p value" = sprintf("%.0e", min(p)), "second best" = order(p)[2], "its p value" = sprintf("%.0e", sort(p)[2]))
+}))
+best_factor
+```
+
+The mutation table was part of the input, so a factor that lines up with IGHV could be reading the answer off its own input. We remove that view and fit again.
+
+```{r no_mutations}
+without <- fit_mofa(CLL_data[c("Drugs", "Methylation", "mRNA")], seed = 1, factors = 10,
+                    file = "/work/36_networks/model_without_mutations.hdf5")
+Zw <- get_factors(without)[[1]]
+pi <- apply(Zw, 2, split_p, v = ighv); pt <- apply(Zw, 2, split_p, v = trisomy)
+data.frame(model = c("all four views", "without the mutation view"),
+           "IGHV, best factor" = c(which.min(apply(Z, 2, split_p, v = ighv)), which.min(pi)),
+           "its p value" = sprintf("%.0e", c(min(apply(Z, 2, split_p, v = ighv)), min(pi))),
+           "trisomy 12, best factor" = c(which.min(apply(Z, 2, split_p, v = trisomy)), which.min(pt)),
+           "its p value " = sprintf("%.0e", c(min(apply(Z, 2, split_p, v = trisomy)), min(pt))), check.names = FALSE)
+cat("correlation of the two first factors:", round(cor(Z[, 1], Zw[, 1], use = "complete.obs"), 5), "\n")
+```
+
+![Factor 1 against the IGHV status of each patient](figures/Argelaguet2018_fig3.jpg)
+
+**Figure 3. The same factor in the paper.** Panel A places every patient on factor 1. The authors cut the patients into three groups by this value alone: low (LZ), intermediate (IZ) and high (HZ). Panel B lists the genes with the largest weights, in orange the ones already known to go with the IGHV status. Panel C shows the expression of these genes, one column per patient, sorted by group. Panel D lists the drugs with the largest weights, coloured by what they block. Panel E follows the surviving cells of the three groups over rising doses of two drugs.
+
+**What to take from it:** the factor is more than a copy of the marker. It is a continuous number, and it shows a group of patients in the middle that a yes or no marker cannot show.
+
+*Source: Fig. 3 of Argelaguet et al. (2018), Mol Syst Biol 14:e8124, [10.15252/msb.20178124](https://doi.org/10.15252/msb.20178124). CC BY.*
+
+**What you see.** Factor 1 separates the two IGHV groups with a p value of $4 \times 10^{-28}$, and factor 3 separates trisomy 12 with $1 \times 10^{-15}$. Both survive without the mutation table, and factor 1 of the smaller model is the same column of numbers, with a correlation of 0.99997. The model does not need the marker to find the difference the marker stands for.
+
+## Step 5. Which features carry a factor
+
+```{r weights}
+W <- get_weights(model)
+genes <- sort(W$mRNA[, 1]); extreme <- c(head(genes, 5), tail(genes, 5))
+symbol <- suppressMessages(mapIds(org.Hs.eg.db, names(extreme), "SYMBOL", "ENSEMBL"))
+data.frame(gene = ifelse(is.na(symbol), names(extreme), symbol), "weight on factor 1" = round(extreme, 2),
+           check.names = FALSE, row.names = NULL)
+w <- W$Drugs[, 1]; drug <- sub("_\\d$", "", names(w))
+agree <- tapply(w, drug, function(x) max(table(sign(x))) / length(x))
+strength <- tapply(abs(w), drug, mean)
+cat("drugs:", length(agree), "  share of the five concentrations that point the same way:", sprintf("%.1f %%", 100 * mean(agree)), "\n")
+top <- names(sort(strength, decreasing = TRUE))[1:5]
+data.frame(drug = top, weights = sapply(top, function(d) paste(sprintf("%+.2f", w[drug == d]), collapse = "  ")),
+           row.names = NULL)
+```
+
+**What you see.** LPL and two zinc finger genes sit at one end of factor 1, ADAM29 and COBLL1 at the other. ZNF667, SEPTIN10, LPL and ADAM29 are printed in orange in Figure 3, so they were known to go with the IGHV status before this model was fitted. SEPT10 is the older name of SEPTIN10. Among the drugs, the five concentrations of the same drug agree in sign 90 per cent of the time, which they would not do if the factor were noise.
+
+## Step 6. Values that were never measured
+
+The model fills a missing value by multiplying the factors of that patient with the weights of that feature. To test it we hide values we know.
+
+```{r imputation}
+set.seed(7)
+drugs <- CLL_data$Drugs; known <- which(!is.na(drugs)); hidden <- sample(known, round(0.10 * length(known)))
+truth <- drugs[hidden]
+masked <- CLL_data; masked$Drugs[hidden] <- NA
+masked_model <- impute(fit_mofa(masked, seed = 1, factors = 10, file = "/work/36_networks/model_masked.hdf5"))
+predicted <- masked_model@imputed_data$Drugs[[1]][hidden]
+by_drug <- matrix(rowMeans(masked$Drugs, na.rm = TRUE), nrow(drugs), ncol(drugs))[hidden]
+by_patient <- matrix(colMeans(masked$Drugs, na.rm = TRUE), nrow(drugs), ncol(drugs), byrow = TRUE)[hidden]
+data.frame(rule = c("the model", "the mean of that drug", "the mean of that patient"),
+           correlation = round(c(cor(predicted, truth), cor(by_drug, truth), cor(by_patient, truth)), 3),
+           "mean absolute error" = round(c(mean(abs(predicted - truth)), mean(abs(by_drug - truth)), mean(abs(by_patient - truth))), 4),
+           check.names = FALSE)
+cat("values hidden:", length(hidden), "  their standard deviation:", round(sd(truth), 3), "\n")
+```
+
+![How well missing drug values are predicted](figures/Argelaguet2018_figEV4.jpg)
+
+**Figure 4. The same test in the paper, on a larger scale.** The authors hid values in the drug screen and compared the model with three simpler rules: filling in the mean of the feature, nearest neighbours, and a matrix completion method. Panel A hides single values and panel B hides whole patients. With single values hidden, the error of the model is the lowest of the four throughout. With whole patients hidden, the model and the matrix completion are close together, and both stay below the mean.
+
+**What to take from it:** our test uses one setting and finds a small gain over the mean of the drug. The paper repeats the test over many amounts of missing data, and the gain over the mean is there in all of them. A patient without any drug measurement can still be predicted, because the other views give that patient a position.
+
+*Source: Fig. EV4 of Argelaguet et al. (2018), Mol Syst Biol 14:e8124, [10.15252/msb.20178124](https://doi.org/10.15252/msb.20178124). CC BY.*
+
+**What you see.** Most of the structure of the drug screen is the drug. The mean of the drug alone reaches a correlation of 0.93, because some drugs kill almost every sample and others almost none. The model reaches 0.955 and lowers the mean error by a fifth. The mean of the patient says little here, at 0.12.
+
+## Step 7. What the settings change
+
+```{r settings}
+compare_to_main <- function(other) round(apply(abs(cor(Z, get_factors(other)[[1]], use = "pairwise.complete.obs")), 1, max), 3)
+other_seed <- fit_mofa(CLL_data, seed = 42, factors = 10, file = "/work/36_networks/model_seed42.hdf5")
+bernoulli <- fit_mofa(CLL_data, seed = 1, factors = 10, file = "/work/36_networks/model_bernoulli.hdf5",
+                      likelihoods = c(Mutations = "bernoulli"))
+five <- fit_mofa(CLL_data, seed = 1, factors = 5, file = "/work/36_networks/model_five.hdf5")
+fifteen <- fit_mofa(CLL_data, seed = 1, factors = 15, file = "/work/36_networks/model_fifteen.hdf5")
+matches <- t(sapply(list(other_seed, bernoulli, five, fifteen), compare_to_main))[, 1:5]
+found <- data.frame(setting = c("another random start", "mutations as yes or no", "five factors", "fifteen factors"),
+                    matches, check.names = FALSE)
+colnames(found) <- c("setting", paste("factor", 1:5))
+found
+cat("mutations as a yes or no view: variance explained in that view",
+    sprintf("%.1f %%", bernoulli@cache$variance_explained$r2_per_factor[[1]][1, "Mutations"]),
+    "on factor 1, against", sprintf("%.1f %%", r2$r2_per_factor[[1]][1, "Mutations"]), "with the default\n")
+```
+
+**What you see.** A second random start gives the same ten factors, the smallest match being 0.9996. Treating the mutation view as yes or no changes nothing in the factors and raises the variance explained in that view from 9.7 to 11.6 per cent. The number of factors is the setting that matters. With five factors, factor 1 is unchanged and the weaker factors are mixtures. With fifteen, factor 1 is again unchanged, and factor 2 has no close partner any more, with a best match of 0.36.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how complete are the data? | 121 of 200 patients have all four views, 136 have messenger RNA |
+| what does gluing the matrices cost? | 79 patients dropped, and 97 per cent of the first component comes from two views |
+| how much do ten factors explain? | 40 per cent of the drugs, 38 of the mRNA, 26 of the methylation, 18 of the mutations |
+| what is factor 1? | the IGHV status, $p = 4 \times 10^{-28}$, strong in all four views |
+| what is factor 3? | trisomy 12, $p = 1 \times 10^{-15}$ |
+| is the marker needed as input? | no. Without the mutation view the same factor appears, correlation 0.99997 |
+| which genes carry factor 1? | LPL and zinc finger genes at one end, ADAM29 and COBLL1 at the other |
+| can the model fill missing values? | correlation 0.95 against 0.93 for the mean of the drug |
+| how stable is the fit? | the same factors from another random start, smallest match 0.9996 |
+
+## What this lesson does not do
+
+* It does not use the survival of the patients. Time to next treatment is in the paper and not in this package, so the clinical value of the factors is not tested here.
+* It does not test the factors on a second cohort. A factor that is stable inside one data set can still be a property of that data set.
+* It does not fit a single cell version of the model. MOFA+ adds groups of samples and scales to many cells, which needs other data.
+* It does not say that a factor is a mechanism. A factor is a direction in which these patients differ, and the IGHV status is a label for it, not an explanation of it.
+
+## Exercises
+
+**1. How much of the drug screen is the IGHV status?** Compare the drug values of the two groups directly and count how many drugs differ.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+d <- CLL_data$Drugs; v <- ighv[colnames(d)]
+p <- apply(d, 1, function(r) { s <- !is.na(r) & !is.na(v); if (sum(s) < 20) NA else t.test(r[s] ~ v[s])$p.value })
+effect <- apply(d, 1, function(r) { s <- !is.na(r) & !is.na(v); mean(r[s][v[s] == 1]) - mean(r[s][v[s] == 0]) })
+data.table("drug and concentration pairs" = length(p), "different at 5 % after Holm" = sum(p.adjust(p, "holm") < 0.05, na.rm = TRUE),
+           "cells surviving more with a mutated IGHV" = sum(effect > 0 & p.adjust(p, "holm") < 0.05, na.rm = TRUE),
+           "largest difference" = round(max(abs(effect)), 3))
+```
+
+115 of the 310 drug and concentration pairs differ between the two groups after correction. 106 of those point the same way: cells with a mutated IGHV survive the drug better, by up to 0.39 on this scale. That is the same result as panel A of Figure 1, and it is why the drug screen alone carries factor 1.
+
+</details>
+
+**2. Does the model need all four views?** Fit it on the drug screen alone and see what is left of factor 1.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+only_drugs <- fit_mofa(CLL_data["Drugs"], seed = 1, factors = 10, file = "/work/36_networks/model_drugs.hdf5")
+Zd <- get_factors(only_drugs)[[1]]
+data.table("best match with our factor 1" = round(max(abs(cor(Z[, 1], Zd, use = "pairwise.complete.obs"))), 3),
+           "IGHV best factor" = which.min(apply(Zd, 2, split_p, v = ighv)),
+           "its p value" = sprintf("%.0e", min(apply(Zd, 2, split_p, v = ighv))))
+```
+
+The drug screen alone still finds the IGHV split, with a p value of $2 \times 10^{-16}$ against $4 \times 10^{-28}$. Its first factor is only a rough version of ours, matching at 0.59. The other views sharpen the same direction, and they are what lets the model say that this difference is visible in the methylation as well.
+
+</details>
+
+**3. How much data does a factor need?** Keep a random half of the patients and refit.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+set.seed(3)
+half <- sample(colnames(CLL_data$Mutations), 100)
+small <- lapply(CLL_data, function(M) M[, half])
+m_half <- fit_mofa(small, seed = 1, factors = 10, file = "/work/36_networks/model_half.hdf5")
+Zh <- get_factors(m_half)[[1]]
+data.table(factor = 1:3, "match with the full model" = round(sapply(1:3, function(k)
+  max(abs(cor(Z[half, k], Zh, use = "pairwise.complete.obs")))), 3),
+  "IGHV p value" = c(sprintf("%.0e", min(apply(Zh, 2, split_p, v = ighv[half]))), "", ""))
+```
+
+With 100 patients factor 1 comes back unchanged, at a match of 0.998, and the IGHV split is still found with a p value of $2 \times 10^{-15}$. Factor 2 matches at 0.72 and factor 3 at 0.91. Factors that explain little in the full model are the ones that move.
+
+</details>
+
+**4. What happens if a view is nonsense?** Replace the methylation values by random numbers and refit. Compare with a model that simply leaves the methylation out.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+set.seed(5)
+noise <- CLL_data
+noise$Methylation[] <- rnorm(length(noise$Methylation), 0, sd(noise$Methylation, na.rm = TRUE))
+m_noise <- fit_mofa(noise, seed = 1, factors = 10, file = "/work/36_networks/model_noise.hdf5")
+m_three <- fit_mofa(CLL_data[c("Drugs", "mRNA", "Mutations")], seed = 1, factors = 10, file = "/work/36_networks/model_three.hdf5")
+Zn <- get_factors(m_noise)[[1]]; Zt <- get_factors(m_three)[[1]]
+match_to <- function(a, b) round(apply(abs(cor(a, b, use = "pairwise.complete.obs")), 1, max), 3)[1:3]
+data.table(comparison = c("the noise model against the three real views", "the noise model against all four real views"),
+           factor1 = c(match_to(Zt, Zn)[1], match_to(Z, Zn)[1]), factor2 = c(match_to(Zt, Zn)[2], match_to(Z, Zn)[2]),
+           factor3 = c(match_to(Zt, Zn)[3], match_to(Z, Zn)[3]))
+cat("variance explained in the noise view:",
+    sprintf("%.2f %%", max(m_noise@cache$variance_explained$r2_per_factor[[1]][, "Methylation"])), "\n")
+```
+
+A view of pure noise is ignored. No factor takes more than 0.02 per cent of it. The model with the noise view gives the same factors as the model that leaves the methylation out, matching at 0.999, 1.000 and 0.947. Against the full model the match is only 0.8, which is the cost of losing the real methylation, not the cost of the noise. The prior that can switch off a view and factor pair is what makes that possible.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Argelaguet *et al.* 2018, Mol Syst Biol 14:e8124 | the model, the analysis of these data, Figures 2, 3 and 4 | [10.15252/msb.20178124](https://doi.org/10.15252/msb.20178124) |
+| Argelaguet *et al.* 2020, Genome Biol 21:111 | MOFA+, the settings and the groups | [10.1186/s13059-020-02015-1](https://doi.org/10.1186/s13059-020-02015-1) |
+| Dietrich *et al.* 2018, J Clin Invest 128:427 | the patients, the drug screen, Figure 1 | [10.1172/JCI93801](https://doi.org/10.1172/JCI93801) |
+
+Next: [36c · Which gene drives which](36c_which_gene_drives_which.Rmd).

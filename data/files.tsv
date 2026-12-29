@@ -69,6 +69,11 @@ protein/TP53-and-globins_uniprot-pdb-alphafold	AF-P04637.json	https://alphafold.
 protein/TP53-and-globins_uniprot-pdb-alphafold	Globin_PF00042_seed.sto	https://www.ebi.ac.uk/interpro/api/entry/pfam/PF00042/?annotation=alignment:seed
 protein/TP53-and-globins_uniprot-pdb-alphafold	human_proteome.fasta.gz	https://rest.uniprot.org/uniprotkb/stream?compressed=true&format=fasta&query=%28proteome%3AUP000005640%29+AND+%28reviewed%3Atrue%29
 networks/Ghazalpour2006_mouse-liver_GSE2814	GSE2814_series_matrix.txt.gz	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE2nnn/GSE2814/matrix/GSE2814_series_matrix.txt.gz
+networks/Ghazalpour2006_mouse-liver_GSE2814	GPL2510.annot.gz	https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL2nnn/GPL2510/annot/GPL2510.annot.gz
+networks/Ghazalpour2006_published-network_plos	pgen.0020130.sd002.xls	https://journals.plos.org/plosgenetics/article/file?id=10.1371/journal.pgen.0020130.sd002&type=supplementary
+networks/Ghazalpour2006_published-network_plos	pgen.0020130.sd003.xls	https://journals.plos.org/plosgenetics/article/file?id=10.1371/journal.pgen.0020130.sd003&type=supplementary
+networks/STRING-v12_mouse	10090.protein.links.v12.0.txt.gz	https://stringdb-downloads.org/download/protein.links.v12.0/10090.protein.links.v12.0.txt.gz
+networks/STRING-v12_mouse	10090.protein.info.v12.0.txt.gz	https://stringdb-downloads.org/download/protein.info.v12.0/10090.protein.info.v12.0.txt.gz
 viral/Ecoli-prophages-and-RefSeq-phages	phage_lambda_NC_001416.fasta	https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001416.1&rettype=fasta
 viral/Ecoli-prophages-and-RefSeq-phages	phage_T4_NC_000866.fasta	https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_000866.4&rettype=fasta
 viral/Ecoli-prophages-and-RefSeq-phages	phage_T7_NC_001604.fasta	https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001604.1&rettype=fasta

@@ -1,0 +1,520 @@
+---
+title: "36a · Genes that move together"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Measure 23,388 probes in the livers of 134 mice. Some genes rise and fall together from mouse to mouse. Can those groups be found without knowing anything about the genes, and do the groups mean something?
+
+**What you need**
+
+* the image `goldstandard/m36-r:1.0`, built from `modules/36_networks_and_multiomics/Dockerfile`;
+* about 6 minutes on four cores and 8 GB of memory;
+* 49 MB of data. The lesson downloads it if it is not there yet.
+
+```bash
+env/build.sh r                                                                  # the tools, once
+docker build -t goldstandard/m36-r:1.0 modules/36_networks_and_multiomics       # this module
+DATA_RW=1 tools/render.sh m36-r modules/36_networks_and_multiomics/36a_genes_that_move_together.Rmd
+```
+
+**How we check the answers**
+
+* the study that produced these measurements published its own network. Its table holds the 3,421 genes it used, the module of each gene and two connectivity numbers per gene. We rebuild the network from the raw data and compare;
+* every step that a package can also do is done twice: our own code first, the package second, and the two results are compared;
+* the paper prints three numbers for the module that matters: a module significance of 0.395, a correlation of 0.58 between membership and body weight, and a list of hub genes. We have to reach the same numbers.
+
+Lesson 36b asks the same question of four kinds of measurement on the same patients. Lesson 36c asks which genes drive the rest.
+
+## The biology
+
+**A liver cell runs many programmes at once.** It takes up fat, builds and breaks down sugar, makes blood clotting factors and complement proteins, and holds a sheet of connective tissue around its cells. Each programme needs many proteins together. A cell that runs a programme harder makes more of all of them.
+
+**That is why genes correlate across animals.** One mouse is not another. The two parent strains of this cross differ in hundreds of places in the genome, and every F2 animal gets its own mixture. A mouse whose liver runs the fat programme harder has more messenger RNA of every gene in that programme. Measure 134 such mice and the genes of one programme move up and down together.
+
+**A module is a group of genes that move together.** Nothing about the genes themselves goes into the grouping. Only the pattern across mice is used. Afterwards one can ask what the genes in a group have in common, and whether the group follows something the animal does, such as gaining weight.
+
+**Weight is a trait of the whole animal.** These mice lack ApoE and eat a western diet from eight weeks of age. They grow fat at different speeds. Body weight is measured with a balance, the liver is measured with an array, and the question is whether any group of liver genes tracks the balance.
+
+![Module significance of the blue module for 22 physiological traits](figures/Ghazalpour2006_fig2.png)
+
+**Figure 1. One group of genes follows the weight of the mouse.** Each bar is one measured trait of the animal, 22 of them, and the height is the module significance of a single group of genes, the blue module. Module significance is the mean over the genes of the group of the absolute correlation between that gene and the trait. Weight is the highest bar at 0.395, followed by total fat, leptin, insulin, abdominal fat and other fat. Cholesterol, glucose and the aortic lesions stay near 0.2 or below. The thin lines on the bars are standard errors.
+
+**What to take from it:** a group that was built from gene to gene correlations alone can line up with the size of the animal. The correlation of any single gene with weight is small, around 0.4, but it points the same way for hundreds of genes at once.
+
+*Source: Fig. 2 of Ghazalpour et al. (2006), PLoS Genet 2:e130, [10.1371/journal.pgen.0020130](https://doi.org/10.1371/journal.pgen.0020130). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what we do | source |
+|---|---|---|
+| 1 the data | 311 mouse livers, the 134 females of the published analysis | Ghazalpour *et al.* 2006 |
+| 2 which genes | the 8,000 that vary most | Ghazalpour *et al.* 2006 |
+| 3 soft threshold | correlation to the power $\beta$, $\beta$ from the scale free criterion | Zhang and Horvath 2005 |
+| 4 topological overlap | neighbours of neighbours, by hand and with the package | Zhang and Horvath 2005, Langfelder and Horvath 2008 |
+| 5 modules | average linkage, dynamic tree cut, compared with the published modules | Langfelder and Horvath 2008 |
+| 6 module eigengenes | first principal component per module, connectivity | Langfelder and Horvath 2008 |
+| 7 module and trait | gene significance, module significance, hub genes | Ghazalpour *et al.* 2006 |
+
+## The mathematics
+
+**Similarity.** The co-expression similarity of two genes is the absolute Pearson correlation of their profiles over the mice, $s_{ij} = |\mathrm{cor}(x_i, x_j)|$. It is a number between 0 and 1 and says nothing about direction.
+
+**A soft threshold.** A hard threshold would keep every pair above some limit and throw the rest away. A soft threshold keeps everything and bends the scale instead,
+
+$$a_{ij} = s_{ij}^{\,\beta}$$
+
+With $\beta = 6$ a similarity of 0.9 becomes 0.53 and a similarity of 0.3 becomes 0.0007. Weak pairs almost vanish without a cut having been made anywhere.
+
+**Connectivity and the choice of $\beta$.** The connectivity of a gene is $k_i = \sum_{j \ne i} a_{ij}$. In many measured networks the number of genes with connectivity $k$ falls as a power of $k$, which is called scale free. The rule of Zhang and Horvath is to take the smallest $\beta$ for which the fit of $\log p(k)$ on $\log k$ reaches an $R^2$ of 0.8.
+
+**Topological overlap.** Two genes can have a low correlation and still belong together, if they are both strongly connected to the same other genes. The topological overlap measures that,
+
+$$\omega_{ij} = \frac{\sum_u a_{iu} a_{uj} + a_{ij}}{\min(k_i, k_j) + 1 - a_{ij}}$$
+
+It is again a number between 0 and 1. The distance $1 - \omega_{ij}$ is what the clustering works on.
+
+**Eigengene.** The first principal component of the genes of a module is called its eigengene. It is one number per mouse that stands for the whole module. The correlation of a gene with its own eigengene, written kME, says how central the gene is in its module.
+
+**Gene significance and module significance.** For a trait such as weight, the gene significance is $\mathrm{GS}_i = |\mathrm{cor}(x_i, \text{weight})|$. The mean of the gene significance over a module is the module significance.
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `GSE2814_series_matrix.txt.gz` | 23,388 probes in the livers of 311 F2 mice, two colour arrays against a common pool | GEO GSE2814, Ghazalpour *et al.* 2006 |
+| `GPL2510.annot.gz` | the gene symbol behind each probe | GEO platform GPL2510 |
+| `pgen.0020130.sd002.xls` | the published network: 3,421 genes, their module, their connectivity, their values in 135 female mice | Protocol S2 of the paper, CC BY |
+| `pgen.0020130.sd003.xls` | the 535 genes of the blue module with their correlation to body weight | Protocol S3 of the paper, CC BY |
+
+The weight of each mouse was never deposited. The paper publishes the correlation of each blue module gene with weight, and that is what step 7 uses.
+
+```{r setup}
+suppressPackageStartupMessages({ library(data.table); library(readxl); library(WGCNA); library(dynamicTreeCut) })
+enableWGCNAThreads(as.integer(Sys.getenv("THREADS", "4")))
+root <- file.path(Sys.getenv("GOLDSTANDARD_DATA", "/data"), "networks")
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 4.5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+cat("WGCNA", as.character(packageVersion("WGCNA")), "\n")
+```
+
+```{r fetch}
+fetch <- function(path, url, sha) {
+  to <- file.path(root, path)
+  if (!file.exists(to)) {
+    dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+    if (file.access(dirname(to), 2) != 0) stop("cannot write to ", dirname(to), ". Start the container with DATA_RW=1.")
+    download.file(url, paste0(to, ".part"), mode = "wb", quiet = TRUE); file.rename(paste0(to, ".part"), to)
+  }
+  if (substr(tools::sha256sum(to), 1, 16) != sha) stop("wrong checksum: ", to)
+  to
+}
+geo <- "Ghazalpour2006_mouse-liver_GSE2814/data/"; plos <- "Ghazalpour2006_published-network_plos/data/"
+matrix_file <- fetch(paste0(geo, "GSE2814_series_matrix.txt.gz"),
+  "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE2nnn/GSE2814/matrix/GSE2814_series_matrix.txt.gz", "cf2a7f23699454ef")
+annot_file <- fetch(paste0(geo, "GPL2510.annot.gz"),
+  "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL2nnn/GPL2510/annot/GPL2510.annot.gz", "fd42337e4da0a5c2")
+s2_file <- fetch(paste0(plos, "pgen.0020130.sd002.xls"),
+  "https://journals.plos.org/plosgenetics/article/file?id=10.1371/journal.pgen.0020130.sd002&type=supplementary", "0712c10a70f81374")
+s3_file <- fetch(paste0(plos, "pgen.0020130.sd003.xls"),
+  "https://journals.plos.org/plosgenetics/article/file?id=10.1371/journal.pgen.0020130.sd003&type=supplementary", "40f32cf99216318a")
+data.frame(file = basename(c(matrix_file, annot_file, s2_file, s3_file)),
+           megabytes = round(file.size(c(matrix_file, annot_file, s2_file, s3_file)) / 1e6, 1))
+```
+
+The checksum of every file is tested. A file that has changed stops the lesson.
+
+## Step 1. What one array measured
+
+Each array compares one liver against a pool made of equal parts of all livers. The value of a probe is the logarithm of that ratio, so zero means the same as the pool.
+
+```{r read}
+head_lines <- readLines(gzfile(matrix_file), n = 68)
+field <- function(tag) gsub('"', '', strsplit(grep(paste0("^!", tag), head_lines, value = TRUE)[1], "\t")[[1]][-1])
+mouse <- sub(" versus pool Mouse Liver", "", field("Sample_title"))
+sex <- ifelse(grepl("Gender:Female", field("Sample_characteristics_ch1"), ignore.case = TRUE), "female", "male")
+tab <- fread(cmd = paste("zcat", matrix_file, "| tail -n +70 | head -n -1"), sep = "\t")
+E <- as.matrix(tab[, -1]); rownames(E) <- as.character(tab[[1]]); colnames(E) <- sub("f2#", "F2_", mouse)
+cat("probes:", nrow(E), " mice:", ncol(E), " female:", sum(sex == "female"),
+    " values missing:", sprintf("%.2f %%", 100 * mean(is.na(E))), "\n")
+cat("range of the values:", round(range(E, na.rm = TRUE), 2), "  median absolute value:", round(median(abs(E), na.rm = TRUE), 3), "\n\n")
+pub <- as.data.frame(suppressWarnings(read_excel(s2_file, sheet = "Protocol S2")))
+pub$Reporter_id <- as.character(pub$Reporter_id)
+published_mice <- grep("^F2_", colnames(pub), value = TRUE)
+mice <- intersect(published_mice, colnames(E))
+cat("mice in the published analysis:", length(published_mice), " of them in GEO:", length(mice), "\n")
+cat("their sex in GEO:", paste(names(table(sex[match(mice, colnames(E))])), table(sex[match(mice, colnames(E))]), collapse = ", "), "\n")
+```
+
+* The arrays are two colour arrays. A value of $+1$ means ten times as much messenger RNA as the pool, because the ratio is written as a logarithm to base 10. Half of all values lie within 0.04 of zero.
+* 0.75 per cent of the values are missing. A spot can be damaged or too faint on one array.
+* The paper used 135 female mice, those with an array, a genotype and a complete set of traits. GEO holds 134 of them. Four of these mice are listed as male in the sample description of GEO and as female in the paper. We keep the mice of the paper, so that the comparison is fair.
+
+```{r values}
+X <- t(E[, mice])                                   # mice in rows, probes in columns
+keep <- colMeans(is.na(X)) < 0.10
+X <- X[, keep]
+sdev <- apply(X, 2, sd, na.rm = TRUE)
+cat("probes with fewer than 10 % missing values:", sum(keep), "\n")
+cat("standard deviation across mice: median", round(median(sdev), 3), " 90th percentile", round(quantile(sdev, .9), 3),
+    " largest", round(max(sdev), 2), "\n")
+```
+
+**What you see.** Most probes barely move. The median probe changes by 0.06 in the logarithm from mouse to mouse, which is 15 per cent. The top tenth moves twice as much. The most variable probe has a standard deviation of 0.72, which is a factor of five.
+
+## Step 2. Which genes go into the network
+
+A correlation needs variation. A probe that is the same in every mouse carries no information about who goes with whom, and 23,000 probes also make a matrix of 270 million pairs. The paper kept the 8,000 most varying probes for the network and the 3,600 most connected of those for the modules.
+
+```{r filter}
+top8000 <- names(sort(sdev, decreasing = TRUE))[1:8000]
+cat("of the 3,421 published genes,", sum(pub$Reporter_id %in% top8000), "are inside our 8,000 most varying probes\n")
+cat("standard deviation at the cut:", round(sdev[top8000[8000]], 3), "\n")
+lines <- readLines(gzfile(annot_file))
+begin <- grep("^!platform_table_begin", lines); end <- grep("^!platform_table_end", lines)
+annot <- fread(text = lines[(begin + 1):(end - 1)], sep = "\t", quote = "", fill = TRUE)
+symbol <- setNames(annot[["Gene symbol"]], as.character(annot[["ID"]]))
+cat("probes with a gene symbol:", sum(top8000 %in% names(symbol)[symbol != ""]), "of 8,000\n")
+```
+
+**What you see.** The filter is not ours and still keeps 3,399 of the 3,421 genes the paper used. A simple rule reproduces the input of the published analysis almost exactly.
+
+## Step 3. From correlation to adjacency
+
+The correlation is raised to a power $\beta$. The power is chosen by one rule: take the smallest one whose network looks scale free. We walk through the powers ourselves, in blocks, so that no matrix of 8,000 by 8,000 numbers has to be held in memory.
+
+```{r power}
+powers <- 1:12
+Y8 <- X[, top8000]
+k <- matrix(0, ncol(Y8), length(powers), dimnames = list(colnames(Y8), powers))
+for (b in split(seq_len(ncol(Y8)), ceiling(seq_len(ncol(Y8)) / 1000))) {
+  r <- abs(cor(Y8[, b], Y8, use = "pairwise.complete.obs")); r[is.na(r)] <- 0
+  for (p in powers) k[b, as.character(p)] <- rowSums(r^p) - 1
+}
+scale_free <- function(kv, nbin = 10) {
+  bin <- cut(kv, nbin); count <- table(bin); mid <- tapply(kv, bin, mean); ok <- count > 0
+  m <- summary(lm(log10(as.numeric(count[ok]) / sum(count)) ~ log10(mid[ok])))
+  c(R2 = m$r.squared, slope = coef(m)[2, 1])
+}
+ours <- t(sapply(powers, function(p) c(power = p, scale_free(k[, as.character(p)]), mean.k = mean(k[, as.character(p)]))))
+invisible(capture.output(theirs <- pickSoftThreshold(Y8, powerVector = powers, networkType = "unsigned",
+                                                     corOptions = list(use = "p"), blockSize = 2000, verbose = 0)$fitIndices))
+data.frame(power = powers, our.R2 = round(ours[, "R2"], 3), their.R2 = round(theirs$SFT.R.sq, 3),
+           our.slope = round(ours[, "slope"], 2), their.slope = round(theirs$slope, 2),
+           our.mean.k = round(ours[, "mean.k"], 1), their.mean.k = round(theirs$mean.k., 1))
+```
+
+```{r power_plot, fig.width=9, fig.height=3.6}
+beta <- 6
+par0(mfrow = c(1, 2))
+plot(powers, ours[, "R2"], type = "b", pch = 19, col = ink, xlab = expression(beta), ylab = expression(R^2~"of the scale free fit"),
+     main = "How scale free is the network?", ylim = c(0, 1))
+abline(h = 0.8, col = orange, lty = 2); points(beta, ours[beta, "R2"], col = blue, pch = 19, cex = 1.8)
+kv <- k[, as.character(beta)]; bin <- cut(kv, 10); count <- table(bin); mid <- tapply(kv, bin, mean); ok <- count > 0
+plot(log10(mid[ok]), log10(as.numeric(count[ok]) / sum(count)), pch = 19, col = blue,
+     xlab = expression(log[10]~k), ylab = expression(log[10]~p(k)), main = bquote("Connectivity at" ~ beta == .(beta)))
+abline(lm(log10(as.numeric(count[ok]) / sum(count)) ~ log10(mid[ok])), col = ink)
+```
+
+![Scale free check, multidimensional scaling and a network heat map](figures/Langfelder2008_fig2.jpg)
+
+**Figure 2. What the three pictures of a network look like.** Panel A is the same plot as our right hand panel: the logarithm of the number of genes with connectivity $k$ against the logarithm of $k$, with a straight line through it. In this example of the package authors the fit reaches an $R^2$ of 0.97 with a slope of $-2.76$. Panel B places the genes in two dimensions so that connected genes sit close, with one colour per module. Panel C shows the topological overlap of all gene pairs as a heat map, sorted by the clustering tree. The coloured squares along the diagonal are the modules.
+
+**What to take from it:** the straight line in panel A is the only thing the choice of $\beta$ rests on. Panel C is the same information as the modules we compute in step 5, drawn as a picture.
+
+*Source: Fig. 2 of Langfelder and Horvath (2008), BMC Bioinformatics 9:559, [10.1186/1471-2105-9-559](https://doi.org/10.1186/1471-2105-9-559). CC BY.*
+
+**What you see.** Our scan and the one of the package agree to three digits. The fit jumps at $\beta = 6$, from 0.78 to 0.94, and that is the first power above 0.8, so $\beta = 6$ is the choice. It is the power the paper used. At that power a gene is connected to 10.8 other genes on average, against 1,074 at $\beta = 1$.
+
+## Step 4. Neighbours of neighbours
+
+The 3,421 most connected probes become the network. The topological overlap of each pair is computed twice, once from the formula and once with the package.
+
+```{r tom}
+selected <- names(sort(k[, as.character(beta)], decreasing = TRUE))[1:3421]
+cat("of our 3,421 most connected probes,", sum(selected %in% pub$Reporter_id), "are in the published set of 3,421\n")
+Y <- X[, selected]
+r <- abs(cor(Y, use = "pairwise.complete.obs")); r[is.na(r)] <- 0
+A <- r^beta; diag(A) <- 0
+kk <- rowSums(A)
+TOM <- (A %*% A + A) / (outer(kk, kk, pmin) + 1 - A); diag(TOM) <- 1
+package_tom <- TOMsimilarity(A, TOMType = "unsigned", verbose = 0)
+cat("largest difference between our topological overlap and the one of WGCNA:", signif(max(abs(TOM - package_tom)), 2), "\n")
+cat("adjacency: median", signif(median(A[upper.tri(A)]), 2), " largest", round(max(A), 3),
+    "   overlap: median", signif(median(TOM[upper.tri(TOM)]), 2), " largest off diagonal", round(max(TOM - diag(nrow(TOM))), 3), "\n")
+```
+
+**What you see.** The two matrices differ by less than one part in $10^{14}$, so the formula and the package are the same thing. The overlap is kinder than the adjacency: pairs that share many neighbours are pulled up, and the typical pair stays near zero in both.
+
+## Step 5. Cutting the tree
+
+Genes are clustered by average linkage on the distance $1 - \omega$. The clustering gives a tree, and a tree is not a grouping until it is cut. The dynamic tree cut follows the shape of each branch instead of cutting at one height.
+
+```{r tree}
+tree <- hclust(as.dist(1 - TOM), method = "average")
+published_module <- setNames(pub$module, pub$Reporter_id)
+shared <- intersect(selected, names(published_module))
+rand_index <- function(a, b) {
+  t2 <- table(a, b); n <- sum(t2)
+  i <- sum(choose(t2, 2)); ai <- sum(choose(rowSums(t2), 2)); bi <- sum(choose(colSums(t2), 2))
+  (i - ai * bi / choose(n, 2)) / ((ai + bi) / 2 - ai * bi / choose(n, 2))
+}
+settings <- rbindlist(lapply(list(c(0, 30), c(1, 30), c(2, 30), c(3, 30), c(0, 100), c(1, 100), c(2, 100), c(3, 100)), function(s) {
+  lab <- cutreeDynamic(dendro = tree, distM = 1 - TOM, deepSplit = s[1], minClusterSize = s[2], pamRespectsDendro = FALSE, verbose = 0)
+  cl <- labels2colors(lab); names(cl) <- selected
+  data.table(deepSplit = s[1], smallest.module = s[2], modules = length(setdiff(unique(cl), "grey")),
+             unassigned = sum(cl == "grey"), largest = max(table(cl[cl != "grey"])),
+             agreement = round(rand_index(cl[shared], published_module[shared]), 3))
+}))
+settings
+```
+
+```{r modules}
+label <- cutreeDynamic(dendro = tree, distM = 1 - TOM, deepSplit = 2, minClusterSize = 100, pamRespectsDendro = FALSE, verbose = 0)
+module <- labels2colors(label); names(module) <- selected
+pad <- function(x, n) c(x, rep(NA, n - length(x)))
+ours_size <- sort(table(module), decreasing = TRUE); theirs_size <- sort(table(published_module), decreasing = TRUE)
+data.frame(rank = 1:13, our.module = pad(names(ours_size), 13), our.genes = pad(as.integer(ours_size), 13),
+           published.module = pad(names(theirs_size), 13), published.genes = pad(as.integer(theirs_size), 13))
+crosstab <- table(ours = module[shared], published = published_module[shared])
+best <- rbindlist(lapply(colnames(crosstab), function(p) {
+  o <- names(which.max(crosstab[, p]))
+  data.table(published = p, genes = sum(crosstab[, p]), our.module = o, shared = crosstab[o, p],
+             "share of theirs" = sprintf("%.0f %%", 100 * crosstab[o, p] / sum(crosstab[, p])),
+             "share of ours" = sprintf("%.0f %%", 100 * crosstab[o, p] / sum(crosstab[o, ])))
+}))
+best[order(-genes)]
+```
+
+```{r dendrogram, fig.width=9, fig.height=4.2}
+plotDendroAndColors(tree, cbind(ours = module, published = published_module[selected]),
+                    c("our modules", "published"), dendroLabels = FALSE, hang = 0.03,
+                    addGuide = TRUE, guideHang = 0.05, main = "3,421 genes, clustered by topological overlap")
+```
+
+![The published dendrogram of the same 3,421 genes](figures/Ghazalpour2006_fig1.png)
+
+**Figure 3. The same tree in the paper.** Panel A is the clustering tree of the 3,421 genes with the module colours underneath, drawn by the authors from the same measurements. Panel B places the genes in three dimensions by multidimensional scaling and colours them by module. The arms of the star are the large modules.
+
+**What to take from it:** our tree in the figure above has the same shape, with a few deep branches and many shallow ones. The colours are given out by size, so the name of a colour carries no meaning beyond the order.
+
+*Source: Fig. 1 of Ghazalpour et al. (2006), PLoS Genet 2:e130, [10.1371/journal.pgen.0020130](https://doi.org/10.1371/journal.pgen.0020130). CC BY.*
+
+**What you see.** The cut is a choice, and it is the largest choice in the whole lesson. The same tree gives 4 modules or 33, depending on two settings, and the agreement with the published grouping runs from 0.27 to 0.66. We take the best setting, which leaves 10 modules and 136 genes in no module. The published analysis found 12. The five largest published modules are recovered with 98, 89, 87, 81 and 63 per cent of their genes. The agreement is not perfect anywhere. Our largest module swallows two published ones, and the small cyan and lightyellow modules of the paper end up in our unassigned group.
+
+## Step 6. One number per module
+
+A module of 500 genes can be replaced by its first principal component, which is one number per mouse. Everything that follows uses that number instead of the genes.
+
+```{r eigengenes}
+eig <- moduleEigengenes(Y, module, excludeGrey = TRUE)
+me <- eig$eigengenes
+kME <- cor(Y, me, use = "p")
+central <- sapply(colnames(me), function(name) {
+  genes <- names(module)[module == sub("^ME", "", name)]
+  named <- symbol[genes[order(-abs(kME[genes, name]))]]
+  named <- named[!is.na(named) & !named %in% c("", "0")]
+  paste(head(named, 3), collapse = ", ")
+})
+data.frame(module = sub("^ME", "", colnames(me)), genes = as.integer(table(module)[sub("^ME", "", colnames(me))]),
+           "variance explained" = sprintf("%.0f %%", 100 * unlist(eig$varExplained)),
+           "the three most central genes" = central, check.names = FALSE, row.names = NULL)
+```
+
+```{r connectivity}
+own_kME <- sapply(selected, function(g) if (module[g] == "grey") NA else kME[g, paste0("ME", module[g])])
+k_in <- sapply(selected, function(g) sum(A[g, names(module)[module == module[g]]]))
+pub_k_all <- suppressWarnings(setNames(as.numeric(pub$k.all), pub$Reporter_id))
+pub_k_in <- suppressWarnings(setNames(as.numeric(pub$k.in), pub$Reporter_id))
+data.frame(measure = c("connectivity in the whole network", "connectivity inside the module"),
+           ours = round(c(median(kk), median(k_in)), 1),
+           published = round(c(median(pub_k_all, na.rm = TRUE), median(pub_k_in, na.rm = TRUE)), 1),
+           correlation = round(c(cor(kk[shared], pub_k_all[shared]), cor(k_in[shared], pub_k_in[shared])), 3))
+```
+
+```{r eigengene_plot, fig.width=9, fig.height=4}
+par0(mfrow = c(1, 2))
+image(1:ncol(me), 1:ncol(me), cor(me)[, ncol(me):1], axes = FALSE, xlab = "", ylab = "", main = "Correlation between eigengenes",
+      col = colorRampPalette(c(blue, "white", orange))(31), zlim = c(-1, 1))
+axis(1, 1:ncol(me), sub("^ME", "", colnames(me)), las = 2, cex.axis = .7, tick = FALSE)
+axis(2, 1:ncol(me), rev(sub("^ME", "", colnames(me))), las = 2, cex.axis = .7, tick = FALSE)
+plot(kk[shared], pub_k_all[shared], pch = 16, cex = .35, col = adjustcolor(blue, .4),
+     xlab = "our connectivity", ylab = "published connectivity", main = "The same genes, rebuilt")
+abline(0, 1, col = ink)
+```
+
+**What you see.** An eigengene carries 42 to 64 per cent of the variance of its module, so a module is far from a single gene repeated many times. The gene names at the centre of each module are not random. The black module is led by ribosomal proteins and the brown module by immune cell genes such as Ctss. The magenta module is led by cell cycle genes such as Nuf2, and the green module has three probes of Gapdh at its centre. The paper tested this properly and found the blue module enriched for extracellular matrix and complement genes. Our connectivity matches the published one with a correlation of 0.998 in the whole network and 0.976 inside the modules. The eigengenes are not independent of each other. Some pairs reach 0.6, which is why nearby modules can be merged.
+
+## Step 7. Does a module follow the weight of the mouse?
+
+The weights themselves were never published. The paper publishes, for every gene of its blue module, the absolute correlation of that gene with body weight. We use those numbers as the trait and ask what our own network says about the same genes.
+
+```{r weight}
+s3 <- as.data.frame(suppressWarnings(read_excel(s3_file, sheet = "Protocol S3")))
+reporter <- setNames(pub$Reporter_id, as.character(pub$substanceBXH))
+s3$Reporter_id <- reporter[as.character(s3$substanceBXH)]
+in_network <- s3$Reporter_id[s3$Reporter_id %in% selected]
+gs <- setNames(s3$GSweight, s3$Reporter_id)
+cat("blue module genes:", nrow(s3), " of them in our network:", length(in_network), "\n")
+cat("module significance, the mean of their gene significance:", round(mean(s3$GSweight), 3), " (the paper: 0.395)\n")
+cat("their module in our network:", paste(names(sort(table(module[in_network]), decreasing = TRUE))[1:3],
+    sort(table(module[in_network]), decreasing = TRUE)[1:3], collapse = ", "), "\n\n")
+data.frame(comparison = c("published membership against gene significance", "our membership against gene significance",
+                          "published connectivity against gene significance", "our connectivity against gene significance",
+                          "our membership against published membership"),
+           correlation = round(c(cor(s3$kME, s3$GSweight), cor(abs(own_kME[in_network]), gs[in_network]),
+                                 cor(s3$kIN, s3$GSweight, method = "spearman"),
+                                 cor(k_in[in_network], gs[in_network], method = "spearman"),
+                                 cor(abs(own_kME[in_network]), s3$kME[match(in_network, s3$Reporter_id)])), 3))
+```
+
+```{r hubs}
+hub <- data.table(gene = s3$genesymbol, our.kME = round(abs(own_kME[s3$Reporter_id]), 3),
+                  gene.significance = round(s3$GSweight, 3), our.connectivity = round(k_in[s3$Reporter_id], 1))
+hub[order(-our.connectivity)][1:8]
+```
+
+```{r weight_plot, fig.width=5.2, fig.height=4.2}
+par0()
+plot(abs(own_kME[in_network]), gs[in_network], pch = 16, cex = .5, col = adjustcolor(blue, .5),
+     xlab = "our module membership (kME)", ylab = "published correlation with weight",
+     main = "Central genes follow the weight")
+abline(lm(gs[in_network] ~ abs(own_kME[in_network])), col = ink)
+```
+
+![Gene significance for weight against module membership and genetic measures](figures/Ghazalpour2006_fig4.png)
+
+**Figure 4. The same relation in the paper.** Panel A is our plot with the authors' own numbers. The correlation with weight is on the vertical axis and the module membership on the horizontal axis. Over the genes of the blue module the two agree with a correlation of 0.58. Panel B shows the same gene significance against a measure of genetic signal, panel C against the signal on chromosome 19, and panel D the observed against a predicted gene significance. The boxes at the bottom split the genes by whether they are above or below the median in each of three measures.
+
+**What to take from it:** the genes at the centre of the module are the ones that follow the trait. That is why hub genes are picked out, and panel D shows that the three measures together explain the gene significance of a gene fairly well.
+
+*Source: Fig. 4 of Ghazalpour et al. (2006), PLoS Genet 2:e130, [10.1371/journal.pgen.0020130](https://doi.org/10.1371/journal.pgen.0020130). CC BY.*
+
+**What you see.** The published relation between membership and weight, 0.582, is reproduced with our own membership values at 0.533. The hub genes are the same and in almost the same order. Ppic, Anxa2, F7, Anxa5 and Slc22a7 sit at the top of the module in both networks, and each of them correlates with body weight at 0.4 to 0.67.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how much of the published input do we recover? | 3,399 of 3,421 genes with a variance filter, 3,215 after the connectivity filter |
+| which soft threshold? | $\beta = 6$, the first power above an $R^2$ of 0.8, as in the paper |
+| does our own code match the package? | scale free fit to three digits, topological overlap to 15 digits |
+| how many modules? | 10 with our best cut, 12 in the paper, 4 to 33 depending on two settings |
+| how well do the modules agree? | adjusted Rand index 0.661, and 98, 89, 87, 81 and 63 per cent for the five largest modules |
+| how well does the connectivity agree? | correlation 0.998 over the whole network, 0.976 inside the modules |
+| does a module follow body weight? | module significance 0.395, membership against weight 0.582 published and 0.533 ours |
+| which genes are at the centre? | Ppic, Anxa2, F7, Anxa5, Slc22a7, in both networks |
+
+## What this lesson does not do
+
+* It does not use the body weights themselves. They were never deposited, so the trait enters through the published per gene correlations, and no new trait can be tested here.
+* It does not build the male network, and it does not compare tissues. The paper reports both, and the comparison needs the same work again on other data.
+* It does not test whether a module is preserved in another data set. That is a separate statistic and needs a second study of the same tissue.
+* It does not say which genes cause anything. A module is a correlation structure. Lesson 36c asks which genes predict the rest, which is a different question and still not a cause.
+
+## Exercises
+
+**1. How much does the variance filter matter?** Build the network from the 4,000 most varying probes instead of 8,000 and compare the modules with the published ones.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+top4000 <- names(sort(sdev, decreasing = TRUE))[1:4000]
+Y4 <- X[, top4000]
+r4 <- abs(cor(Y4, use = "pairwise.complete.obs")); r4[is.na(r4)] <- 0
+A4 <- r4^beta; diag(A4) <- 0
+sel4 <- names(sort(rowSums(A4), decreasing = TRUE))[1:3421]
+A4 <- A4[sel4, sel4]; k4 <- rowSums(A4)
+T4 <- (A4 %*% A4 + A4) / (outer(k4, k4, pmin) + 1 - A4); diag(T4) <- 1
+tree4 <- hclust(as.dist(1 - T4), method = "average")
+m4 <- labels2colors(cutreeDynamic(dendro = tree4, distM = 1 - T4, deepSplit = 2, minClusterSize = 100, pamRespectsDendro = FALSE, verbose = 0))
+names(m4) <- sel4; sh4 <- intersect(sel4, names(published_module))
+data.table(genes.shared.with.the.paper = sum(sel4 %in% pub$Reporter_id), modules = length(setdiff(unique(m4), "grey")),
+           agreement.with.published = round(rand_index(m4[sh4], published_module[sh4]), 3),
+           agreement.with.our.network = round(rand_index(m4[sh4], module[sh4]), 3))
+```
+
+Half of the gene set changes, and the grouping does not fall apart. Only 1,705 of the 3,421 published genes survive the stricter filter, and the eight modules that come out still agree with the published ones at 0.621. The agreement with our own network of 8,000 probes is 0.726. A module is carried by its strongest genes, and those are the ones that pass any variance filter.
+
+</details>
+
+**2. What happens without the topological overlap?** Cluster the same genes on $1 - a_{ij}$ instead of $1 - \omega_{ij}$.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+tree_a <- hclust(as.dist(1 - A), method = "average")
+m_a <- labels2colors(cutreeDynamic(dendro = tree_a, distM = 1 - A, deepSplit = 2, minClusterSize = 100, pamRespectsDendro = FALSE, verbose = 0))
+names(m_a) <- selected
+data.table(modules = length(setdiff(unique(m_a), "grey")), unassigned = sum(m_a == "grey"),
+           largest = max(table(m_a[m_a != "grey"])),
+           agreement.with.published = round(rand_index(m_a[shared], published_module[shared]), 3),
+           agreement.with.the.overlap.network = round(rand_index(m_a[shared], module[shared]), 3))
+```
+
+Without the topological overlap the tree gives 6 modules, one of them with 1,169 genes, and 544 genes end up in no module at all. The agreement with the published grouping falls from 0.661 to 0.41. Pairs of genes that share neighbours but correlate weakly are lost, and the clustering then runs along the few strong correlations.
+
+</details>
+
+**3. How steady is a module?** Draw 100 of the 134 mice at random, 20 times, and ask how often two genes of our blue module stay together.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+set.seed(1)
+blue_genes <- names(module)[module == "blue"]
+pairs_together <- replicate(20, {
+  take <- sample(nrow(Y), 100)
+  rb <- abs(cor(Y[take, ], use = "pairwise.complete.obs")); rb[is.na(rb)] <- 0
+  ab <- rb^beta; diag(ab) <- 0; kb <- rowSums(ab)
+  tb <- (ab %*% ab + ab) / (outer(kb, kb, pmin) + 1 - ab); diag(tb) <- 1
+  mb <- labels2colors(cutreeDynamic(dendro = hclust(as.dist(1 - tb), method = "average"), distM = 1 - tb,
+                                    deepSplit = 2, minClusterSize = 100, pamRespectsDendro = FALSE, verbose = 0))
+  names(mb) <- selected
+  biggest <- names(which.max(table(mb[blue_genes])))
+  mean(mb[blue_genes] == biggest)
+})
+data.table(mean.share.of.the.blue.genes.in.one.module = round(mean(pairs_together), 3),
+           smallest = round(min(pairs_together), 3), largest = round(max(pairs_together), 3))
+```
+
+With 100 of the 134 mice, 83 per cent of the blue module genes still land in one module, as a mean over 20 draws. The worst draw keeps 45 per cent and the best 98 per cent. The module is a property of the data and not of these exact mice, but a single run can still split it in two.
+
+</details>
+
+**4. Are the hub genes special for weight, or just central?** Compare the gene significance of the 50 most central blue genes with the 50 least central.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+ordered <- s3[order(-s3$kIN), ]
+data.table(group = c("50 most central", "50 least central", "all 535"),
+           mean.gene.significance = round(c(mean(head(ordered$GSweight, 50)), mean(tail(ordered$GSweight, 50)), mean(s3$GSweight)), 3),
+           mean.connectivity = round(c(mean(head(ordered$kIN, 50)), mean(tail(ordered$kIN, 50)), mean(s3$kIN)), 1))
+```
+
+The 50 most central genes have a mean gene significance of 0.490, the 50 least central 0.259, and the module as a whole 0.395. Central genes follow the trait about twice as closely as the ones at the edge. This is the reason for reporting hub genes instead of a list of 535.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Ghazalpour *et al.* 2006, PLoS Genet 2:e130 | the data, the published network, Figures 1, 3 and 4 | [10.1371/journal.pgen.0020130](https://doi.org/10.1371/journal.pgen.0020130) |
+| Langfelder and Horvath 2008, BMC Bioinformatics 9:559 | the WGCNA package, the dynamic tree cut, Figure 2 | [10.1186/1471-2105-9-559](https://doi.org/10.1186/1471-2105-9-559) |
+| Zhang and Horvath 2005, Stat Appl Genet Mol Biol 4:17 | the soft threshold, the scale free criterion, the topological overlap | [10.2202/1544-6115.1128](https://doi.org/10.2202/1544-6115.1128) |
+
+Next: [36b · Four kinds of measurement, one set of patients](36b_four_views_one_patient.Rmd).

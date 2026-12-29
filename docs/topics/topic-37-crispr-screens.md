@@ -1,6 +1,6 @@
 # Topic 37: CRISPR screens
 
-**Notebook:** `37a` [Python](../../modules/37_crispr_screens/37a_counts_to_genes.ipynb), `37b` [Python](../../modules/37_crispr_screens/37b_how_sure_is_essential.ipynb), `37c` [Python](../../modules/37_crispr_screens/37c_beyond_the_gene.ipynb), step 37 of 37 in the [reading order](../guide/reading-order.md).
+**Notebook:** `37a` [Python](../../modules/37_crispr_screens/37a_counts_to_genes.ipynb), `37b` [Python](../../modules/37_crispr_screens/37b_how_sure_is_essential.ipynb), `37c` [Python](../../modules/37_crispr_screens/37c_beyond_the_gene.ipynb), step 37 of 38 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -140,5 +140,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 33: Cytometry](topic-33-cytometry.md) | [All topics](../../README.md#topics)
+Previous: [Topic 33: Cytometry](topic-33-cytometry.md) | Next: [Topic 36: Networks and multi-omics](topic-36-networks-and-multi-omics.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

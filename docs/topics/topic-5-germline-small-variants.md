@@ -1,6 +1,6 @@
 # Topic 5: Germline small variants
 
-**Notebook:** `05a` [Python](../../modules/05_germline_variants/05a_from_reads_to_calls.ipynb), `05b` [Python](../../modules/05_germline_variants/05b_family_and_meaning.ipynb), step 5 of 37 in the [reading order](../guide/reading-order.md).
+**Notebook:** `05a` [Python](../../modules/05_germline_variants/05a_from_reads_to_calls.ipynb), `05b` [Python](../../modules/05_germline_variants/05b_family_and_meaning.ipynb), step 5 of 38 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

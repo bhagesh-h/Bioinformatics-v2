@@ -674,6 +674,22 @@ belongs to, is in [todo.md](../../todo.md).
 - Wu T, et al. (2021). clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. *Innovation (Cambridge (Mass.))* 2:100141. [doi](https://doi.org/10.1016/j.xinn.2021.100141)
 - Young MD, Wakefield MJ, Smyth GK, Oshlack A (2010). Gene ontology analysis for RNA-seq: accounting for selection bias. *Genome biology* 11:R14. [doi](https://doi.org/10.1186/gb-2010-11-2-r14)
 
+## [Topic 36: Networks and multi-omics](../topics/topic-36-networks-and-multi-omics.md)
+
+- Aibar S, et al. (2017). SCENIC: single-cell regulatory network inference and clustering. *Nature methods* 14:1083-1086. [doi](https://doi.org/10.1038/nmeth.4463)
+- Argelaguet R, et al. (2018). Multi-Omics Factor Analysis-a framework for unsupervised integration of multi-omics data sets. *Molecular systems biology* 14:e8124. [doi](https://doi.org/10.15252/msb.20178124)
+- Argelaguet R, et al. (2020). MOFA+: a statistical framework for comprehensive integration of multi-modal single-cell data. *Genome biology* 21:111. [doi](https://doi.org/10.1186/s13059-020-02015-1)
+- Cantini L, et al. (2021). Benchmarking joint multi-omics dimensionality reduction approaches for the study of cancer. *Nature communications* 12:124. [doi](https://doi.org/10.1038/s41467-020-20430-7)
+- Dietrich S, et al. (2018). Drug-perturbation-based stratification of blood cancer. *The Journal of clinical investigation* 128:427-445. [doi](https://doi.org/10.1172/JCI93801)
+- Ghazalpour A, et al. (2006). Integrating genetic and network analysis to characterize genes related to mouse weight. *PLoS genetics* 2:e130. [doi](https://doi.org/10.1371/journal.pgen.0020130)
+- Huynh-Thu VA, Irrthum A, Wehenkel L, Geurts P (2010). Inferring regulatory networks from expression data using tree-based methods. *PloS one* 5:e12776. [doi](https://doi.org/10.1371/journal.pone.0012776)
+- Langfelder P, Horvath S (2008). WGCNA: an R package for weighted correlation network analysis. *BMC bioinformatics* 9:559. [doi](https://doi.org/10.1186/1471-2105-9-559)
+- Michalska A, Blaszczyk K, Wesoly J, Bluyssen HAR (2018). A Positive Feedback Amplifier Circuit That Regulates Interferon (IFN)-Stimulated Gene Expression and Controls Type I and Type II IFN Responses. *Frontiers in immunology* 9:1135. [doi](https://doi.org/10.3389/fimmu.2018.01135)
+- Rohart F, Gautier B, Singh A, Lê Cao KA (2017). mixOmics: An R package for 'omics feature selection and multiple data integration. *PLoS computational biology* 13:e1005752. [doi](https://doi.org/10.1371/journal.pcbi.1005752)
+- Szklarczyk D, et al. (2023). The STRING database in 2023: protein-protein association networks and functional enrichment analyses for any sequenced genome of interest. *Nucleic acids research* 51:D638-D646. [doi](https://doi.org/10.1093/nar/gkac1000)
+- Wang B, et al. (2014). Similarity network fusion for aggregating data types on a genomic scale. *Nature methods* 11:333-337. [doi](https://doi.org/10.1038/nmeth.2810)
+- Zhang B, Horvath S (2005). A general framework for weighted gene co-expression network analysis. *Statistical applications in genetics and molecular biology* 4:Article17. [doi](https://doi.org/10.2202/1544-6115.1128)
+
 ## [Topic 37: CRISPR screens](../topics/topic-37-crispr-screens.md)
 
 - Dibble CC, et al. (2012). TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1. *Molecular cell* 47:535-546. [doi](https://doi.org/10.1016/j.molcel.2012.06.009)
