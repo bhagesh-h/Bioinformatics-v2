@@ -1,11 +1,14 @@
 name: profiling
 channels: [conda-forge, bioconda]
 dependencies:
-  - python=3.12
+  # CellProfiler 4.2 pins h5py to 3.6 and wxpython, which hold the whole environment
+  # at python 3.9. Nothing else here needs a newer one.
+  - python=3.9
+  - cellprofiler=4.2.8.1
   - pycytominer
-  - cellprofiler
   - numpy
   - pandas
   - scikit-learn
+  - scikit-image
   - umap-learn
-  - matplotlib
+  - matplotlib-base

@@ -1,6 +1,6 @@
 # Topic 28: Amplicon microbiome (16S)
 
-**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `28a` [R](../../modules/28_amplicon_microbiome/28a_reads_to_sequence_variants.Rmd), `28b` [R](../../modules/28_amplicon_microbiome/28b_comparing_samples.Rmd), `28c` [R](../../modules/28_amplicon_microbiome/28c_contamination.Rmd), step 14 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -22,7 +22,7 @@
 
 ### 28a: Which bacteria are there? From 16S reads to exact sequences
 
-**1. Expected errors.** A quality value $Q$ means an error probability of $10^{-Q/10}$ (module 02). The expected number of errors in a read is the sum over its letters:
+**1. Expected errors.** A [quality value](../terms/quality-value.md) $Q$ means an error probability of $10^{-Q/10}$ (module 02). The expected number of errors in a read is the sum over its letters:
 
 $$EE = \sum_i 10^{-Q_i/10} \tag{28.1}$$
 
@@ -46,7 +46,7 @@ $P_w$ is the share of all reference sequences with this word. It prevents zeros.
 
 ### 28b: Which bacteria changed? Comparing samples without being fooled by shares
 
-**1. Shannon [index](../terms/index-hopping-and-barcodes.md).** With the shares $p_i$ of all kinds:
+**1. Shannon index.** With the shares $p_i$ of all kinds:
 
 $$H = -\sum_i p_i \ln p_i \tag{28.5}$$
 
@@ -128,7 +128,7 @@ If the falling line fits better, $F$ is small. The p-value comes from the F dist
 
 † We could not open this paper.
 
-**Why these methods?** Nearing *et al.* (2022) compared 14 methods on 38 data sets. The methods found very different numbers of bacteria. ALDEx2 and ANCOM-II agreed best with the consensus of all methods, and the authors advise to use several methods. ANCOM-BC is a later method of the ANCOM family (Lin and Peddada, 2020).
+**Why these methods?** Nearing *et al.* (2022) compared 14 methods on 38 data sets. The methods found very different numbers of bacteria. ALDEx2 and ANCOM-II agreed best with the [consensus](../terms/consensus-genome.md) of all methods, and the authors advise to use several methods. ANCOM-BC is a later method of the ANCOM family (Lin and Peddada, 2020).
 
 ### 28c: Is it in the sample or in the kit? Finding contamination
 

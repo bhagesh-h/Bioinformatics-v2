@@ -1,0 +1,21 @@
+name: cytometry
+channels: [conda-forge, bioconda]
+dependencies:
+  - bioconductor-catalyst
+  - bioconductor-diffcyt
+  - bioconductor-flowsom
+  - bioconductor-flowcore
+  - bioconductor-flowworkspace
+  - bioconductor-cytoml
+  - bioconductor-singlecellexperiment
+  - bioconductor-complexheatmap
+  - bioconductor-scater
+  - r-data.table
+  - r-ggplot2
+  - r-ggrepel
+  - r-uwot
+  - r-xml2
+  - r-mclust
+  - r-rmarkdown
+  - r-knitr
+  - pandoc

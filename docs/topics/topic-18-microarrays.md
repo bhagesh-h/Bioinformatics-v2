@@ -1,6 +1,6 @@
 # Topic 18: Microarrays
 
-**Notebook:** `18` [R](../../modules/18_microarrays/18_microarrays.Rmd), step 18 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `18` [R](../../modules/18_microarrays/18_microarrays.Rmd), step 20 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -27,7 +27,7 @@ Before RNA-seq, gene expression was measured with microarrays, and the public ar
 
 The order inside an array stays, the overall brightness is gone. This assumes that most genes do not change.
 
-**Median polish.** The log2 brightness of probe $i$ on array $j$ is split into parts:
+**Median [polish](../terms/polishing.md).** The log2 brightness of probe $i$ on array $j$ is split into parts:
 
 $$y_{ij} = \mu + \text{probe}_i + \text{array}_j + \varepsilon_{ij} \tag{18.1}$$
 

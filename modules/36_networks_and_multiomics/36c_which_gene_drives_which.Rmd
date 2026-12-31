@@ -1,0 +1,464 @@
+---
+title: "36c · Which gene drives which"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A module says which genes move together. It does not say which of them moves first. Can a model name the regulators from expression alone, and how far can those links be trusted? And when two kinds of measurement have to be joined, does the method matter?
+
+**What you need**
+
+* the image `goldstandard/m36-r:1.0`, built from `modules/36_networks_and_multiomics/Dockerfile`;
+* about 12 minutes on four cores and 8 GB of memory;
+* 126 MB of data. The lesson downloads what lesson 36a does not already have.
+
+```bash
+env/build.sh r                                                                  # the tools, once
+docker build -t goldstandard/m36-r:1.0 modules/36_networks_and_multiomics       # this module
+DATA_RW=1 tools/render.sh m36-r modules/36_networks_and_multiomics/36c_which_gene_drives_which.Rmd
+```
+
+**How we check the answers**
+
+* the same scores are computed on the same data with the mice shuffled inside every gene. A real link has to stand above everything the shuffled data produce;
+* the links are held against a database of known and predicted protein links that was built from other evidence, mostly experiments and the literature;
+* the ranking of the model is compared with the plain correlation of the same pairs, so that the extra work has to earn its place;
+* the patient groups of a second integration method are compared with the factors of lesson 36b and with two markers of the disease.
+
+Lesson 36a built the modules of this network. Lesson 36b joined four kinds of measurement with one model.
+
+## The biology
+
+**A transcription factor is a protein that switches genes on.** It binds a short sequence of DNA near a gene and makes the copying of that gene more or less likely. One factor can have hundreds of targets, and a target can listen to several factors.
+
+**Factors regulate factors.** The target of one factor is often a factor itself, so the effect of a signal spreads in steps. This is what makes a regulatory network a network rather than a list of pairs.
+
+**The liver runs its programmes with such factors.** The genes of fat handling, of the complement system and of the cell cycle each follow their own set of factors. A module of lesson 36a is the visible side of that: many genes that rise and fall together because the same switch is turned.
+
+![Transcription factors binding DNA elements and switching on their target genes](figures/Michalska2018_fig3.jpg)
+
+**Figure 1. What a regulatory link looks like.** The example is the interferon response, drawn by the authors of a review. Signals from outside the cell reach the nucleus as proteins, drawn as coloured shapes. In the nucleus these proteins sit on short pieces of DNA, written here as GAS and ISRE, which lie in front of their target genes. One of the targets is IRF1, which is itself a transcription factor and binds further genes, drawn by the orange arrows.
+
+**What to take from it:** a regulatory link is a protein sitting on a piece of DNA, and a factor can be the target of another factor. Expression data see none of this. They see only that the amounts rise and fall together.
+
+*Source: Fig. 3 of Michalska et al. (2018), Front Immunol 9:1135, [10.3389/fimmu.2018.01135](https://doi.org/10.3389/fimmu.2018.01135). CC BY.*
+
+**Correlation has three explanations.** If two genes move together, the first may drive the second, the second may drive the first, or a third thing may drive both. Expression measured once per animal cannot tell these apart. The best a method can do is to ask which gene is the most useful predictor of another, which is a weaker claim than a cause.
+
+## The workflow, and where each step comes from
+
+| step | what we do | source |
+|---|---|---|
+| 1 the network again | the 3,421 genes and the modules of lesson 36a | Ghazalpour *et al.* 2006 |
+| 2 regulators | transcription factors from the array annotation | GEO platform GPL2510 |
+| 3 random forests | predict each gene from the factors, rank the predictors | Huynh-Thu *et al.* 2010 |
+| 4 a shuffled control | the same with the mice shuffled inside each gene | Huynh-Thu *et al.* 2010 |
+| 5 inside or outside the module | the links against the modules and against the plain correlation | Langfelder and Horvath 2008 |
+| 6 an outside check | the links against known protein links | Szklarczyk *et al.* 2023 |
+| 7 joining layers a second way | similarity network fusion on the patients of lesson 36b | Wang *et al.* 2014, Cantini *et al.* 2021 |
+
+## The mathematics
+
+**A regression per gene.** For each target gene $j$, the model learns to predict its expression from the expression of the candidate regulators,
+
+$$x_j = f_j(x_{R \setminus j}) + \varepsilon$$
+
+The function $f_j$ is a forest of regression trees. Each tree splits the mice by the value of one regulator at a time, chosen to lower the squared error inside the two halves.
+
+**Importance is variance removed.** Every split in a tree removes some of the variance of the target. The importance of a regulator is the sum, over all splits that use it and over all trees, of the variance removed, divided by the number of mice. A link is a pair of a regulator and a target with its importance.
+
+**Why a forest and not a correlation.** A tree can use a regulator that acts only above a threshold, and it can use two regulators that are needed together. A correlation sees neither. The price is that importance has no scale of its own, which is why it needs a control.
+
+**Similarity network fusion.** Each view gives a patient by patient similarity matrix $W_m$. The method keeps for each patient only the $K$ nearest neighbours, then updates every view with the others,
+
+$$W_m^{(t+1)} = S_m \times \left( \frac{1}{M-1} \sum_{l \ne m} W_l^{(t)} \right) \times S_m^{\top}$$
+
+where $S_m$ holds the neighbours of view $m$. After a few rounds the views agree, and the average is one network of patients. Groups are then cut out of that network by spectral clustering.
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `GSE2814_series_matrix.txt.gz` | the mouse livers of lesson 36a | GEO GSE2814 |
+| `GPL2510.annot.gz` | the gene symbol and the function terms of each probe | GEO platform GPL2510 |
+| `10090.protein.links.v12.0.txt.gz` | 12.7 million links between mouse proteins with a score | STRING v12.0, CC BY |
+| `10090.protein.info.v12.0.txt.gz` | the name of each protein | STRING v12.0, CC BY |
+| `CLL_data` | the four views of 200 leukaemia patients of lesson 36b | Bioconductor MOFAdata |
+
+```{r setup}
+suppressPackageStartupMessages({ library(data.table); library(WGCNA); library(dynamicTreeCut); library(GENIE3)
+                                 library(SNFtool); library(MOFAdata); library(MOFA2) })
+enableWGCNAThreads(as.integer(Sys.getenv("THREADS", "4")))
+root <- file.path(Sys.getenv("GOLDSTANDARD_DATA", "/data"), "networks")
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 4.5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+cat("GENIE3", as.character(packageVersion("GENIE3")), " SNFtool", as.character(packageVersion("SNFtool")), "\n")
+```
+
+```{r fetch}
+fetch <- function(path, url, sha) {
+  to <- file.path(root, path)
+  if (!file.exists(to)) {
+    dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+    if (file.access(dirname(to), 2) != 0) stop("cannot write to ", dirname(to), ". Start the container with DATA_RW=1.")
+    download.file(url, paste0(to, ".part"), mode = "wb", quiet = TRUE); file.rename(paste0(to, ".part"), to)
+  }
+  if (substr(tools::sha256sum(to), 1, 16) != sha) stop("wrong checksum: ", to)
+  to
+}
+geo <- "Ghazalpour2006_mouse-liver_GSE2814/data/"; string <- "STRING-v12_mouse/data/"
+matrix_file <- fetch(paste0(geo, "GSE2814_series_matrix.txt.gz"),
+  "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE2nnn/GSE2814/matrix/GSE2814_series_matrix.txt.gz", "cf2a7f23699454ef")
+annot_file <- fetch(paste0(geo, "GPL2510.annot.gz"),
+  "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL2nnn/GPL2510/annot/GPL2510.annot.gz", "fd42337e4da0a5c2")
+s2_file <- fetch("Ghazalpour2006_published-network_plos/data/pgen.0020130.sd002.xls",
+  "https://journals.plos.org/plosgenetics/article/file?id=10.1371/journal.pgen.0020130.sd002&type=supplementary", "0712c10a70f81374")
+links_file <- fetch(paste0(string, "10090.protein.links.v12.0.txt.gz"),
+  "https://stringdb-downloads.org/download/protein.links.v12.0/10090.protein.links.v12.0.txt.gz", "803775e1d1a47864")
+info_file <- fetch(paste0(string, "10090.protein.info.v12.0.txt.gz"),
+  "https://stringdb-downloads.org/download/protein.info.v12.0/10090.protein.info.v12.0.txt.gz", "ededc5cefddea160")
+data.frame(file = basename(c(matrix_file, annot_file, links_file, info_file)),
+           megabytes = round(file.size(c(matrix_file, annot_file, links_file, info_file)) / 1e6, 1))
+```
+
+## Step 1. The network of lesson 36a, rebuilt
+
+The same four lines as in lesson 36a: the 134 female mice, the 8,000 most varying probes, the adjacency at $\beta = 6$, the 3,421 most connected probes, their topological overlap and the modules.
+
+```{r network}
+head_lines <- readLines(gzfile(matrix_file), n = 68)
+field <- function(tag) gsub('"', '', strsplit(grep(paste0("^!", tag), head_lines, value = TRUE)[1], "\t")[[1]][-1])
+tab <- fread(cmd = paste("zcat", matrix_file, "| tail -n +70 | head -n -1"), sep = "\t")
+E <- as.matrix(tab[, -1]); rownames(E) <- as.character(tab[[1]])
+colnames(E) <- sub("f2#", "F2_", sub(" versus pool Mouse Liver", "", field("Sample_title")))
+pub <- as.data.frame(suppressWarnings(readxl::read_excel(s2_file, sheet = "Protocol S2")))
+mice <- intersect(grep("^F2_", colnames(pub), value = TRUE), colnames(E))
+X <- t(E[, mice]); X <- X[, colMeans(is.na(X)) < 0.10]
+top8000 <- names(sort(apply(X, 2, sd, na.rm = TRUE), decreasing = TRUE))[1:8000]
+k8 <- numeric(0)
+for (b in split(seq_along(top8000), ceiling(seq_along(top8000) / 1000))) {
+  r8 <- abs(cor(X[, top8000[b]], X[, top8000], use = "pairwise.complete.obs")); r8[is.na(r8)] <- 0
+  k8 <- c(k8, rowSums(r8^6) - 1)
+}
+selected <- names(sort(k8, decreasing = TRUE))[1:3421]
+Y <- X[, selected]
+r <- abs(cor(Y, use = "pairwise.complete.obs")); r[is.na(r)] <- 0
+A <- r^6; diag(A) <- 0; kk <- rowSums(A)
+TOM <- (A %*% A + A) / (outer(kk, kk, pmin) + 1 - A); diag(TOM) <- 1
+tree <- hclust(as.dist(1 - TOM), method = "average")
+module <- labels2colors(cutreeDynamic(dendro = tree, distM = 1 - TOM, deepSplit = 2, minClusterSize = 100,
+                                      pamRespectsDendro = FALSE, verbose = 0))
+names(module) <- selected
+cat("genes:", length(selected), " modules:", length(setdiff(unique(module), "grey")), " mice:", nrow(Y), "\n")
+```
+
+## Step 2. Who may be a regulator
+
+The array annotation of GEO carries the Gene Ontology terms of every probe. Probes whose function terms mention transcription factor activity or DNA binding are our candidate regulators. Everything else can only be a target.
+
+```{r regulators}
+lines <- readLines(gzfile(annot_file))
+begin <- grep("^!platform_table_begin", lines); end <- grep("^!platform_table_end", lines)
+annot <- fread(text = lines[(begin + 1):(end - 1)], sep = "\t", quote = "", fill = TRUE)
+probe_id <- as.character(annot[["ID"]])
+symbol <- setNames(annot[["Gene symbol"]], probe_id)
+is_factor <- grepl("transcription factor activity|DNA binding", annot[["GO:Function"]], ignore.case = TRUE)
+regulators <- intersect(selected, probe_id[is_factor])
+cat("probes on the array with a function term:", sum(annot[["GO:Function"]] != ""), "\n")
+cat("of them transcription factors:", sum(is_factor), "   in our network:", length(regulators), "\n")
+cat("examples:", paste(head(unique(symbol[regulators]), 10), collapse = ", "), "\n")
+cat("regulators per module:", paste(names(table(module[regulators])), table(module[regulators]), collapse = ", "), "\n")
+```
+
+**What you see.** 243 of the 3,421 genes can act as regulators here, which is 7 per cent. They are spread over all modules. The list is as good as the annotation of a 2005 array, and a factor that was unknown then is a target in this lesson.
+
+## Step 3. Predict every gene from the factors
+
+```{r genie, cache=FALSE}
+expression <- t(Y); expression[is.na(expression)] <- 0
+set.seed(1)
+started <- Sys.time()
+importance <- GENIE3(expression, regulators = regulators, nTrees = 500,
+                     nCores = as.integer(Sys.getenv("THREADS", "4")), verbose = FALSE)
+cat("minutes:", round(as.numeric(difftime(Sys.time(), started, units = "mins")), 1),
+    "  matrix:", paste(dim(importance), collapse = " by "), "\n")
+link <- as.data.table(getLinkList(importance))
+link[, c("reg", "tar") := .(as.character(regulatoryGene), as.character(targetGene))]
+link <- link[reg != tar]
+link[, correlation := r[cbind(reg, tar)]]
+cat("links:", nrow(link), "  largest importance:", round(max(link$weight), 3),
+    "  median:", signif(median(link$weight), 2), "\n")
+head(data.table(regulator = symbol[link$reg], target = symbol[link$tar],
+                importance = round(link$weight, 3), correlation = round(link$correlation, 2)), 10)
+```
+
+![How the importance of a regulator is computed](figures/HuynhThu2010_fig1.jpg)
+
+**Figure 2. One regression per gene.** For each gene $j$ in turn, its expression over the samples becomes the output and the expression of all other genes becomes the input. A forest of trees is grown for that output, and each input gets an importance from the splits that used it. The result is one ranked list of regulators per gene, and the lists of all genes are put together into one ranking of links.
+
+**What to take from it:** there is no single model of the network. There are as many small models as there are genes, and the network is what their rankings have in common.
+
+*Source: Fig. 1 of Huynh-Thu et al. (2010), PLoS ONE 5:e12776, [10.1371/journal.pone.0012776](https://doi.org/10.1371/journal.pone.0012776). CC BY.*
+
+**What you see.** 831,060 links, and nothing in the numbers says which of them are real. The largest importance is 0.145 and the median is 0.002, but we do not know yet what noise would give. The ranking needs a scale, and that is the next step.
+
+## Step 4. The same run on shuffled data
+
+Shuffling the mice inside every gene destroys every relation between genes and keeps everything else: the same values, the same spread, the same number of trees. Whatever importance survives that is what the method invents.
+
+```{r null}
+set.seed(2)
+shuffled <- t(apply(expression, 1, sample)); dimnames(shuffled) <- dimnames(expression)
+targets <- selected[1:600]
+null_importance <- GENIE3(shuffled[unique(c(regulators, targets)), ], regulators = regulators, targets = targets,
+                          nTrees = 500, nCores = as.integer(Sys.getenv("THREADS", "4")), verbose = FALSE)
+real_part <- importance[, targets]
+data.frame(data = c("measured", "shuffled"),
+           largest = round(c(max(real_part), max(null_importance)), 3),
+           "upper 0.01 per cent" = round(c(quantile(real_part, .9999), quantile(null_importance, .9999)), 4),
+           median = signif(c(median(real_part), median(null_importance)), 2), check.names = FALSE)
+cat("links above the largest shuffled importance:", sum(real_part > max(null_importance)), "of", length(real_part),
+    sprintf(" (%.1f %%)", 100 * mean(real_part > max(null_importance))), "\n")
+```
+
+```{r null_plot, fig.width=5.4, fig.height=4}
+par0()
+plot(density(log10(real_part + 1e-6)), col = blue, lwd = 2, main = "Importance, measured and shuffled",
+     xlab = expression(log[10]~importance), ylab = "density")
+lines(density(log10(null_importance + 1e-6)), col = orange, lwd = 2)
+abline(v = log10(max(null_importance)), lty = 2, col = ink)
+legend("topleft", c("measured", "shuffled", "largest shuffled value"), col = c(blue, orange, ink),
+       lwd = c(2, 2, 1), lty = c(1, 1, 2), bty = "n", cex = .8)
+```
+
+**What you see.** The shuffled values form one narrow peak, and the measured values spread out to both sides of it. The typical measured link is weaker than the typical shuffled one, 0.0015 against 0.0036, and the strongest are more than twice as strong. The shuffled data reach 0.049 by chance alone, and only 0.6 per cent of the measured links are above that. The method ranks every link, so only the head of the list is worth reading.
+
+## Step 5. Are the links inside the modules?
+
+```{r modules_check}
+top <- head(link, 1000)
+set.seed(3)
+random_links <- link[sample(.N, 20000)]
+same_gene <- symbol[top$reg] == symbol[top$tar] & symbol[top$reg] != "" & !is.na(symbol[top$reg])
+data.frame(links = c("top 1,000 by importance", "20,000 random links"),
+           "both genes in one module" = sprintf("%.1f %%", 100 * c(mean(module[top$reg] == module[top$tar]),
+                                                                   mean(module[random_links$reg] == module[random_links$tar]))),
+           check.names = FALSE)
+cat("top 1,000 links that are two probes of the same gene:", sum(same_gene), " among the top 100:", sum(head(same_gene, 100)), "\n")
+by_correlation <- data.table(reg = rep(regulators, each = length(selected)), tar = rep(selected, length(regulators)))
+by_correlation[, correlation := r[cbind(reg, tar)]]
+by_correlation <- head(by_correlation[reg != tar][order(-correlation)], 1000)
+cat("rank correlation of importance and correlation over 200,000 pairs:",
+    round(cor(head(link$weight, 2e5), head(link$correlation, 2e5), method = "spearman"), 2), "\n")
+cat("shared links between the top 1,000 of the two rankings:",
+    length(intersect(paste(top$reg, top$tar), paste(by_correlation$reg, by_correlation$tar))), "\n")
+```
+
+**What you see.** 92 per cent of the thousand strongest links join two genes of the same module, against 13 per cent for random links. The forest and the clustering see the same structure. They do not see it in the same order: the two rankings agree at 0.64 over 200,000 pairs and share 270 of their best 1,000 links. Twenty-eight of our top thousand links are two probes of the same gene, which is a sanity check and not a discovery.
+
+## Step 6. A check from outside the data
+
+STRING collects links between proteins from experiments, from databases, from text mining and from genomes. It is not a truth, and its predicted links can come from co-expression as well. Still, a ranking that is right should hit it more often than chance.
+
+```{r string}
+info <- fread(cmd = paste("zcat", info_file), sep = "\t", quote = "")
+setnames(info, 1:2, c("protein", "name"))
+protein_of <- info[!duplicated(name), setNames(protein, name)]
+our_symbol <- symbol[selected]; our_symbol[our_symbol == ""] <- NA
+has_protein <- !is.na(our_symbol) & our_symbol %in% names(protein_of)
+protein_id <- setNames(protein_of[our_symbol[has_protein]], selected[has_protein])
+cat("our genes with a protein in STRING:", sum(has_protein), "of", length(selected), "\n")
+known <- fread(cmd = paste("zcat", links_file), sep = " ")
+known <- known[protein1 %in% protein_id & protein2 %in% protein_id]
+cat("STRING links among our genes:", nrow(known), " of them above 400:", sum(known$combined_score >= 400),
+    " above 700:", sum(known$combined_score >= 700), "\n")
+medium <- known[combined_score >= 400, paste(protein1, protein2)]
+high <- known[combined_score >= 700, paste(protein1, protein2)]
+hit_rate <- function(pairs) {
+  ok <- pairs$reg %in% names(protein_id) & pairs$tar %in% names(protein_id)
+  key <- paste(protein_id[pairs$reg[ok]], protein_id[pairs$tar[ok]])
+  data.table(pairs = nrow(pairs), "both proteins known" = sum(ok),
+             "link in STRING, score 400" = sprintf("%.1f %%", 100 * mean(key %in% medium)),
+             "link in STRING, score 700" = sprintf("%.1f %%", 100 * mean(key %in% high)))
+}
+rbind(cbind(ranking = "top 1,000 by importance", hit_rate(top)),
+      cbind(ranking = "top 10,000 by importance", hit_rate(head(link, 10000))),
+      cbind(ranking = "top 1,000 by correlation", hit_rate(by_correlation)),
+      cbind(ranking = "random links", hit_rate(random_links)))
+```
+
+**What you see.** Of the thousand strongest links, 534 join two genes that both have a protein in STRING. Of those, 16 per cent are known links at a medium score, against 2.5 per cent for random pairs. That is six times as many. The ranking by importance beats the ranking by correlation, 16 against 10 per cent. The hit rate falls further down the list, to 9 per cent over the best ten thousand links.
+
+## Step 7. Joining layers without a factor model
+
+Lesson 36b joined four views with one factor model. A second method joins them as networks of patients instead: one similarity matrix per view, then a few rounds in which the views pull each other into agreement.
+
+```{r snf}
+data("CLL_data")
+covered <- sapply(CLL_data, function(M) colSums(!is.na(M)) > 0)
+complete <- names(which(apply(covered, 1, all)))
+prepare <- function(M) {
+  M <- M[, complete]; M <- M[rowMeans(is.na(M)) <= 0.10, ]
+  M <- t(apply(M, 1, function(row) { row[is.na(row)] <- mean(row, na.rm = TRUE); row }))
+  t(standardNormalization(t(M)))
+}
+views <- lapply(CLL_data, prepare)
+similarity <- lapply(views, function(M) affinityMatrix(dist2(as.matrix(t(M)), as.matrix(t(M))), K = 20, sigma = 0.5))
+fused <- SNF(similarity, K = 20, t = 20)
+ighv <- CLL_data$Mutations["IGHV", complete]; trisomy <- CLL_data$Mutations["trisomy12", complete]
+purity <- function(groups, marker) { ok <- !is.na(marker); tb <- table(groups[ok], marker[ok]); sum(apply(tb, 1, max)) / sum(tb) }
+cat("patients with all four views:", length(complete), "   number of groups suggested:",
+    paste(estimateNumberOfClustersGivenGraph(fused, 2:6)[1:2], collapse = " and "), "\n")
+rbindlist(lapply(2:4, function(k) {
+  g <- spectralClustering(fused, k)
+  data.table(groups = k, sizes = paste(table(g), collapse = " / "),
+             "agrees with IGHV" = sprintf("%.1f %%", 100 * purity(g, ighv)),
+             "agrees with trisomy 12" = sprintf("%.1f %%", 100 * purity(g, trisomy)))
+}))
+two <- spectralClustering(fused, 2)
+single <- rbindlist(lapply(names(similarity), function(v)
+  data.table(network = v, "agrees with IGHV" = sprintf("%.1f %%", 100 * purity(spectralClustering(similarity[[v]], 2), ighv)))))
+rbind(single, data.table(network = "all four, fused", "agrees with IGHV" = sprintf("%.1f %%", 100 * purity(two, ighv))))
+```
+
+```{r snf_vs_mofa}
+object <- create_mofa(CLL_data, verbose = FALSE)
+model_opts <- get_default_model_options(object); train_opts <- get_default_training_options(object)
+model_opts$num_factors <- 10; train_opts$convergence_mode <- "slow"; train_opts$seed <- 1; train_opts$verbose <- FALSE
+object <- prepare_mofa(object, model_options = model_opts, training_options = train_opts)
+invisible(reticulate::py_capture_output(                        # the python side prints every iteration
+  model <- suppressWarnings(run_mofa(object, outfile = tempfile(fileext = ".hdf5"), use_basilisk = FALSE))))
+factor1 <- get_factors(model)[[1]][complete, 1]
+agreement <- max(mean((factor1 > 0) == (two == 1)), mean((factor1 > 0) != (two == 1)))
+cat("mean of factor 1 in the two groups:", paste(round(tapply(factor1, two, mean), 2), collapse = " and "), "\n")
+cat("the two groups against the sign of factor 1: same answer for", sprintf("%.1f %%", 100 * agreement), "of patients\n")
+```
+
+![The benchmark of joint dimension reduction methods](figures/Cantini2021_fig1.jpg)
+
+**Figure 3. How such methods are compared.** Panel a shows several measurements of the same samples, each a matrix, which the methods reduce to a small set of shared factors. Panel b lists what the benchmark tests. Whether the factors recover known groups in simulated data, how they relate to survival and to clinical annotations in cancer cohorts, and whether they are enriched for known gene sets. Nine methods were put through the same tests.
+
+**What to take from it:** the best method depends on the task. The authors report that intNMF, a method built for clustering, was best at finding groups, and that MCIA did well across most of the tests. MOFA, the model of lesson 36b, was among the best three of the other seven methods on the simulated data.
+
+*Source: Fig. 1 of Cantini et al. (2021), Nat Commun 12:124, [10.1038/s41467-020-20430-7](https://doi.org/10.1038/s41467-020-20430-7). CC BY.*
+
+**What you see.** The fused network splits the 121 patients into two groups that agree with the IGHV status for 95.5 per cent of them. Methylation alone reaches 94 per cent, the drug screen 80 per cent, the messenger RNA 52 per cent, which is close to a coin flip. Three groups add trisomy 12. The split is the same one that lesson 36b found as factor 1: the two methods give the same answer for 96 per cent of the patients.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how many regulators are there? | 243 of 3,421 genes, from the function terms of the array |
+| how large is the output? | 831,060 links, largest importance 0.145, median 0.002 |
+| what does shuffled data give? | up to 0.049, and only 0.6 per cent of links stand above that |
+| do the links follow the modules? | 92 per cent inside one module, against 13 per cent for random links |
+| is this the same as correlation? | rank agreement 0.64, and 270 shared links in the best 1,000 |
+| do known links agree? | 16 per cent of the best 1,000 are in STRING, against 2.5 per cent for random pairs |
+| does a second integration method agree? | the fused patient network splits on IGHV for 95.5 per cent, and matches factor 1 for 96 per cent |
+| is any single view enough? | methylation alone reaches 94 per cent, the messenger RNA 52 per cent |
+
+## What this lesson does not do
+
+* It does not find causes. A high importance says that one gene predicts another in 134 animals. It does not say which one acts on which, and a third gene can drive both.
+* It does not use the sequence. SCENIC keeps only the targets that carry the binding motif of the factor, which removes many links that expression alone cannot separate. That needs motif data and single cell measurements.
+* It does not run every integration method. mixOmics and iCluster are named and not run, and the benchmark of Cantini and colleagues is quoted rather than repeated.
+* It does not treat STRING as the truth. Part of STRING is itself built from expression, so the agreement is a sign of sense and not a measure of accuracy.
+
+## Exercises
+
+**1. How much does the number of trees matter?** Rank the links again with 100 trees instead of 500 and compare the two lists.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+set.seed(1)
+small_forest <- GENIE3(expression, regulators = regulators, targets = selected[1:600], nTrees = 100,
+                       nCores = as.integer(Sys.getenv("THREADS", "4")), verbose = FALSE)
+big <- importance[, selected[1:600]]
+a <- as.data.table(getLinkList(small_forest))[, paste(regulatoryGene, targetGene)]
+b <- as.data.table(getLinkList(big))[, paste(regulatoryGene, targetGene)]
+data.table("rank correlation" = round(as.numeric(cor(as.vector(small_forest), as.vector(big), method = "spearman")), 3),
+           "shared in the best 100" = length(intersect(head(a, 100), head(b, 100))),
+           "shared in the best 1,000" = length(intersect(head(a, 1000), head(b, 1000))))
+```
+
+The two rankings agree at 0.87 over all pairs, and about two thirds of the best 100 and of the best 1,000 links are the same in both. Fewer trees means a noisier estimate of each importance, so the exact order moves while the set of strong links stays. One hundred trees is enough to read the head of the list, not to trust its order.
+
+</details>
+
+**2. Are the hub genes of a module its regulators?** Compare the connectivity of the transcription factors with the connectivity of everything else.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+in_module <- sapply(selected, function(g) sum(A[g, names(module)[module == module[g]]]))
+out_strength <- rowSums(importance)
+data.table(group = c("transcription factors", "other genes"),
+           "median connectivity in the module" = round(c(median(in_module[regulators]), median(in_module[setdiff(selected, regulators)])), 1),
+           "median importance given out" = c(sprintf("%.2f", median(out_strength)), ""))
+cat("correlation between a factor's connectivity and the importance it gives out:",
+    round(cor(in_module[regulators], out_strength[regulators], method = "spearman"), 2), "\n")
+```
+
+Transcription factors sit a little higher than the other genes, 11.6 against 10.4, so they are not a separate class of hubs. The importance a factor gives out follows its own connectivity only loosely, at a rank correlation of 0.39. Being central in a module is therefore not the same as being named as a regulator of it.
+
+</details>
+
+**3. Does the shuffled control depend on how we shuffle?** Shuffle whole mice instead of shuffling inside each gene.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+set.seed(4)
+by_mouse <- expression[, sample(ncol(expression))]; colnames(by_mouse) <- colnames(expression)
+null_mouse <- GENIE3(by_mouse[unique(c(regulators, selected[1:600])), ], regulators = regulators,
+                     targets = selected[1:600], nTrees = 500, nCores = as.integer(Sys.getenv("THREADS", "4")), verbose = FALSE)
+data.table(shuffle = c("inside each gene", "whole mice", "none"),
+           largest = round(c(max(null_importance), max(null_mouse), max(real_part)), 3))
+```
+
+Shuffling whole mice changes nothing, because every gene keeps its partners. The largest value is 0.120 against 0.113, and that difference comes from the random choices inside the forest. The columns are relabelled and the relations between genes are untouched, so the importances are the ones of the real data. A control has to destroy the thing being measured, and here that means shuffling inside each gene.
+
+</details>
+
+**4. How much of the patient grouping is one view?** Fuse only two views at a time and see which pair carries the split.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+pairs <- combn(names(similarity), 2, simplify = FALSE)
+rbindlist(lapply(pairs, function(p) {
+  g <- spectralClustering(SNF(similarity[p], K = 20, t = 20), 2)
+  data.table(views = paste(p, collapse = " and "), "agrees with IGHV" = sprintf("%.1f %%", 100 * purity(g, ighv)))
+}))[order(-`agrees with IGHV`)]
+```
+
+The three pairs that contain the methylation reach 89 to 91 per cent, and the three without it reach 78 to 87 per cent. All of them stay below the 95.5 per cent of the fused network of all four. The methylation, the strongest single view, is in every one of the better pairs, and adding a weaker view to it does not help: alone it reached 93.8 per cent.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Aibar *et al.* 2017, Nat Methods 14:1083 | SCENIC, named as the step that adds the binding motif | [10.1038/nmeth.4463](https://doi.org/10.1038/nmeth.4463) |
+| Cantini *et al.* 2021, Nat Commun 12:124 | the benchmark of integration methods, Figure 3 | [10.1038/s41467-020-20430-7](https://doi.org/10.1038/s41467-020-20430-7) |
+| Huynh-Thu *et al.* 2010, PLoS ONE 5:e12776 | GENIE3, the importance of a regulator, Figure 2 | [10.1371/journal.pone.0012776](https://doi.org/10.1371/journal.pone.0012776) |
+| Michalska *et al.* 2018, Front Immunol 9:1135 | what a regulatory link is, Figure 1 | [10.3389/fimmu.2018.01135](https://doi.org/10.3389/fimmu.2018.01135) |
+| Rohart *et al.* 2017, PLoS Comput Biol 13:e1005752 | mixOmics, named and not run | [10.1371/journal.pcbi.1005752](https://doi.org/10.1371/journal.pcbi.1005752) |
+| Szklarczyk *et al.* 2023, Nucleic Acids Res 51:D638 | STRING, the outside check | [10.1093/nar/gkac1000](https://doi.org/10.1093/nar/gkac1000) |
+| Wang *et al.* 2014, Nat Methods 11:333 | similarity network fusion | [10.1038/nmeth.2810](https://doi.org/10.1038/nmeth.2810) |
+
+Next: [37a · From guide counts to genes](../37_crispr_screens/37a_counts_to_genes.ipynb).

@@ -1,0 +1,502 @@
+---
+title: "33a · From coloured light to counted cells"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** A flow cytometer sends cells past a laser one by one and records coloured light. How do we get from that light to a sentence such as "261 of 10,000 CD8 T cells make interferon gamma"? And how wrong does that number become if one step is left out?
+
+**What you need**
+
+* the image `goldstandard/m33-cytometry:1.0`, built from `modules/33_cytometry/Dockerfile`;
+* about 1 minute on four cores and 3 GB of memory;
+* 69 MB of data. The lesson downloads it if it is not there yet.
+
+```bash
+env/build.sh cytometry                                                    # the tools, once
+docker build -t goldstandard/m33-cytometry:1.0 modules/33_cytometry       # this module
+DATA_RW=1 tools/render.sh m33-cytometry modules/33_cytometry/33a_from_light_to_cells.Rmd
+```
+
+**How we check the answers**
+
+* the files of the first data set carry a spillover matrix that was stored on the instrument. We compute our own from the control tubes and compare the two;
+* the second data set comes with gates that were drawn by hand in the program FlowJo, together with FlowJo's own cell counts. We apply the same gates with our own code and compare 42 counts;
+* the paper that published these files prints four of the counts. Ours must be the same;
+* counting noise is something we can simulate, so we know what perfect compensation can and cannot repair.
+
+Lesson 33b groups the cells without any gates. Lesson 33c asks which groups change when the cells are stimulated.
+
+## The biology
+
+**A blood sample is a mixture.** T cells, B cells, natural killer cells and monocytes float in the same tube, and under the microscope many of them look alike. They differ in the proteins on their surface. All T cells carry CD3. Most T cells also carry one of two further proteins. **CD4** marks the helper cells, which direct other cells by releasing signals. **CD8** marks the killer cells, which destroy infected cells.
+
+**Antibodies make the proteins visible.** Each antibody is made to bind one protein. Each antibody carries a dye. The cells are mixed with a set of such antibodies, washed, and sent through the instrument in single file. A laser hits each cell. The dyes light up, and detectors behind coloured filters measure how much light arrives. One cell gives one row of numbers.
+
+**Two more numbers come for free.** Light that passes the cell in the forward direction, called FSC, grows with the size of the cell. Light thrown to the side, called SSC, grows with how grainy it is inside. These two are enough to tell lymphocytes from monocytes and debris.
+
+**What a stimulated T cell shows.** When a T cell meets its target it makes messenger proteins: interferon gamma (IFNg), tumour necrosis factor (TNFa) and interleukin 2 (IL2). Normally they leave the cell at once. In intracellular cytokine staining the exit is blocked, so the proteins pile up inside, where an antibody can find them. CD107a is different. It sits inside the granules of a killer cell and shows on the surface for a short time after the cell has released them.
+
+![Emission spectra of dyes, and ion signals of a mass cytometer](figures/Maecker2015_fig1.jpg)
+
+**Figure 1. Why colours get mixed up.** Panel A shows the light of eight dyes. The horizontal axis is the wavelength in nanometres and the vertical axis is the brightness. Each dye has one peak and a long tail to the right, and the tails run under the peaks of the next dyes. Panel B shows the signal of a mass cytometer, where the labels are metals and not dyes. Each metal gives a thin line of its own. The vertical axis is on a log scale.
+
+**What to take from it:** a detector for one dye always catches some light from its neighbours. That is called **spillover**. It is a property of the dyes, so it cannot be avoided. It can be measured and subtracted.
+
+*Source: Fig. 1 of Maecker and Harari (2015), J Immunother Cancer 3:44, [10.1186/s40425-015-0085-x](https://doi.org/10.1186/s40425-015-0085-x). CC BY.*
+
+**Cells are chosen by drawing around them.** Plot two measurements against each other and the cell types form separate clouds. Draw a line around one cloud, keep the cells inside, and plot those with the next two measurements. Each drawn region is a **gate**, and the order of the gates is the gating strategy.
+
+![Gating strategy for human T cells](figures/Cossarizza2021_fig7.jpg)
+
+**Figure 2. Six gates from blood to CD4 and CD8 T cells.** Read it from left to right. The first plot picks lymphocytes by size and grain. The second keeps single cells, for which the area and the height of the light pulse agree. The third removes B cells (CD19) and monocytes (CD14). The fourth removes natural killer cells (CD56). The fifth separates the two kinds of T cell receptor. In the last plot two clouds are left: CD8 at the top left with 17.0 per cent, and CD4 at the bottom right with 81.2 per cent.
+
+**What to take from it:** every percentage refers to the gate before it, not to all cells. A percentage without its parent gate means nothing.
+
+*Source: Fig. 7 of Cossarizza et al. (2021), Eur J Immunol 51:2708, [10.1002/eji.202170126](https://doi.org/10.1002/eji.202170126). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 control tubes | one dye per tube, plus one tube without dye | Cossarizza *et al.* 2021 |
+| 2 the spillover matrix | by medians, and by robust regression | Roca *et al.* 2021 |
+| 3 compensation | solve a linear system for every cell | Roca *et al.* 2021 |
+| 4 what is left | the spreading error, simulated and measured | Cossarizza *et al.* 2021 |
+| 5 the scale | arcsinh, and how to pick the cofactor | den Braanker *et al.* 2021 |
+| 6 the gates | read from the FlowJo file, applied with our own code | White *et al.* 2021 |
+| 7 without compensation | the same gates on the raw values | this lesson |
+| 8 the answer | cells per 10,000, with an interval | this lesson |
+
+## The mathematics
+
+**Spillover is a set of linear equations.** Let $x_j$ be the true amount of dye $j$ on a cell. Detector $k$ sees its own dye and a share of every other dye:
+
+$$y_k = \sum_j x_j\, S_{jk}, \qquad S_{jj} = 1$$
+
+$S_{jk}$ is the share of dye $j$ that lands in detector $k$. Written for all detectors at once this is $y = xS$. To get the true amounts back, multiply by the inverse matrix:
+
+$$x = y\,S^{-1}$$
+
+This step is called **compensation**.
+
+**Finding S.** Take a tube that holds only dye $j$. In that tube every bit of light in detector $k$ is either spillover or background. So $S_{jk}$ is the slope of the line that relates detector $k$ to detector $j$. There are two ways to get the slope.
+
+* Difference of medians. Take the bright cells and the dark cells, and divide the difference in detector $k$ by the difference in detector $j$.
+* Robust regression. Fit a line through all cells, and give less weight to cells that lie far away from it.
+
+**Noise cannot be subtracted.** Light arrives as photons, and photons are counted. A count with mean $\lambda$ has a standard deviation of $\sqrt{\lambda}$. Suppose a share $s$ of a bright dye lands in the neighbour. Compensation removes the mean $s\lambda$, but the noise that came with it stays. The neighbour is left with a spread that grows with $\sqrt{\lambda}$. This is the **spreading error**.
+
+**The scale.** Compensated values run from below zero to above one hundred thousand. A logarithm cannot take values below zero. The inverse hyperbolic sine can:
+
+$$\mathrm{arcsinh}\!\left(\frac{x}{c}\right) = \ln\!\left(\frac{x}{c} + \sqrt{\frac{x^2}{c^2} + 1}\right)$$
+
+For $x$ much smaller than the **cofactor** $c$ it is close to $x/c$, a straight line. For $x$ much larger than $c$ it is close to $\ln(2x/c)$, a logarithm. The cofactor decides where one turns into the other.
+
+![Robust regression for spillover](figures/Roca2021_fig2.jpg)
+
+**Figure 3. Spillover is a slope.** Each row is one pair of detectors. The dye's own detector is on the vertical axis and the neighbour on the horizontal axis. Blue points are the cells as measured and black points the same cells after compensation. The left half uses medians, the right half robust regression. Within each half, the first column has the display scale of a cytometer and the second a plain linear scale. The small number in each panel is the slope that is left after compensation, which should be zero.
+
+**What to take from it:** on the display scale the blue cloud looks bent. On the linear scale it is a straight line, as the equations say. In all four rows the leftover slope is smaller with regression, for example 0.000098 against 0.0051 in the last row.
+
+*Source: Fig. 2 of Roca et al. (2021), Nature Communications 12:2890, [10.1038/s41467-021-23126-8](https://doi.org/10.1038/s41467-021-23126-8). CC BY.*
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `Compensation.rda` | six tubes with one dye each and one without dye, 50,000 events per tube, LSRII | CytoExploreRData 1.0.3, GPL-2 |
+| three `.fcs` files | human blood cells with eight colours, 283,969 to 290,172 events, LSRII | FlowKit test data, White *et al.* 2021, BSD-3-Clause |
+| `8_color_ICS.wsp` | the FlowJo file with the gates drawn by hand and FlowJo's counts | the same |
+
+The three files come from a program that tests how well laboratories perform cytokine staining. Each is one well of the same plate, E01, E03 and E05. The files do not say what was added to each well, so we do not guess.
+
+```{r setup}
+suppressPackageStartupMessages({ library(flowCore); library(MASS); library(xml2); library(data.table) })
+root <- file.path(Sys.getenv("GOLDSTANDARD_DATA", "/data"), "cytometry/conventional_flow")
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 4.5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+cat("flowCore", as.character(packageVersion("flowCore")), "\n")
+```
+
+```{r fetch}
+fetch <- function(path, url, sha) {
+  to <- file.path(root, path)
+  if (!file.exists(to)) {
+    dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+    if (file.access(dirname(to), 2) != 0) stop("cannot write to ", dirname(to), ". Start the container with DATA_RW=1.")
+    download.file(url, paste0(to, ".part"), mode = "wb", quiet = TRUE); file.rename(paste0(to, ".part"), to)
+  }
+  if (substr(tools::sha256sum(to), 1, 16) != sha) stop("wrong checksum: ", to)
+  to
+}
+hammill <- "Hammill2020_CytoExploreRData-compensation_github/data/"
+white   <- "White2021_FlowKit-8-colour-ICS_github/data/"
+flowkit <- "https://raw.githubusercontent.com/whitews/FlowKit/f2159043b6a56e527d4baacf97490caf8354618e/data/8_color_data_set/"
+stains <- fetch(paste0(hammill, "Compensation.rda"),
+  "https://raw.githubusercontent.com/DillonHammill/CytoExploreRData/488edf083092247ad547172906efe6f8c2aa8700/data/Compensation.rda", "677657241cacb616")
+wsp    <- fetch(paste0(white, "8_color_ICS.wsp"), paste0(flowkit, "8_color_ICS.wsp"), "b2715caff97e3a2d")
+wells  <- c(E01 = "101_DEN084Y5_15_E01_008_clean.fcs", E03 = "101_DEN084Y5_15_E03_009_clean.fcs", E05 = "101_DEN084Y5_15_E05_010_clean.fcs")
+sums   <- c("55e2e1231e6a2b31", "d089c36358716d8c", "3eec1cb3f72477aa")
+fcs    <- mapply(function(w, s) fetch(paste0(white, w), paste0(flowkit, "fcs_files/", w), s), wells, sums)
+data.frame(file = basename(c(stains, wsp, fcs)), megabytes = round(file.size(c(stains, wsp, fcs)) / 1e6, 1))
+```
+
+The addresses carry a commit number, and the checksum of every file is tested. A file that has changed stops the lesson.
+
+## Step 1. Control tubes with one dye each
+
+A control tube holds cells with a single dye. The gate on FSC and SSC keeps lymphocytes, so that all tubes are compared on the same kind of cell.
+
+```{r controls}
+load(stains); controls <- Compensation
+dye <- c("7AAD" = "7-AAD-A", "AF700" = "Alexa Fluor 700-A", "APC-Cy7" = "APC-Cy7-A", "APC" = "Alexa Fluor 647-A",
+         "FITC" = "Alexa Fluor 488-A", "PE" = "PE-A")
+tube <- function(name) exprs(controls[[paste0("Compensation-", name, ".fcs")]])
+lymphocytes <- function(m) m[m[, "FSC-A"] > 25000 & m[, "FSC-A"] < 100000 & m[, "SSC-A"] < 40000 & m[, "FSC-W"] < 90000, ]
+stored <- keyword(controls[[1]])[["SPILL"]]; rownames(stored) <- colnames(stored); detectors <- colnames(stored)
+unstained <- lymphocytes(tube("Unstained"))
+stained <- lapply(setNames(names(dye), names(dye)), function(n) lymphocytes(tube(n)))
+cat(nrow(tube("PE")), "events in the PE tube,", nrow(stained$PE), "of them lymphocytes\n\n")
+short <- c("488", "PE", "PE-TexasRed", "7-AAD", "PE-Cy7", "405", "430", "Qdot605", "647", "700", "APC-Cy7"); names(short) <- detectors
+bright <- function(m, d) m[m[, d] > quantile(unstained[, d], .995) & m[, d] < 250000, ]
+seen <- rbind(unstained = apply(unstained[, detectors], 2, median), "PE, bright cells" = apply(bright(stained$PE, "PE-A")[, detectors], 2, median))
+colnames(seen) <- short; print(round(seen))
+```
+
+The PE dye should appear in one detector only. It does not. Bright PE cells reach 13,382 in the PE detector and 7,095 in the PE-Texas Red detector next to it, where the cells without dye sit at 36. No Texas Red was in the tube. More than half of the PE light also lands next door.
+
+## Step 2. The spillover matrix, computed twice
+
+First the classic way. Take the median of the bright cells, subtract the median of the cells without dye, and divide by the same difference in the dye's own detector.
+
+```{r medians}
+by_medians <- t(sapply(names(dye), function(n) { d <- dye[n]; p <- bright(stained[[n]], d)
+  (apply(p[, detectors], 2, median) - apply(unstained[, detectors], 2, median)) / (median(p[, d]) - median(unstained[, d])) }))
+colnames(by_medians) <- short; round(by_medians, 3)
+```
+
+Each row is one tube and each column a detector. The row says where the light of that dye goes.
+
+Now the same with a robust line through all cells of the tube.
+
+```{r slope}
+by_slope <- t(sapply(names(dye), function(n) { d <- dye[n]; m <- stained[[n]]; m <- m[m[, d] < 250000, ]
+  sapply(detectors, function(k) if (k == d) 1 else coef(rlm(m[, k] ~ m[, d], maxit = 50))[2]) }))
+colnames(by_slope) <- short; round(by_slope, 3)
+```
+
+The file carries a matrix of its own, stored by the software of the instrument. That gives us something to compare with.
+
+```{r compare, fig.width=8.6, fig.height=4.2}
+truth <- stored[dye, ]; off <- truth != 1
+par0(mfrow = c(1, 2))
+for (w in 1:2) { est <- list(by_medians, by_slope)[[w]]
+  plot(truth[off], est[off], pch = 19, col = c(grey, blue)[w], xlab = "spillover stored in the file", ylab = "our estimate", xlim = c(0, .56), ylim = c(-.02, .56),
+       main = c("Difference of medians", "Robust regression")[w]); abline(0, 1, col = ink, lty = 2) }
+sapply(list(medians = by_medians, regression = by_slope), function(e)
+  c(correlation = round(cor(e[off], truth[off]), 3), "median error" = round(median(abs(e[off] - truth[off])), 4), "largest error" = round(max(abs(e[off] - truth[off])), 3)))
+```
+
+**Regression wins clearly.** Its largest error is 0.025, against 0.109 for the medians, and its median error is five times smaller. The medians go wrong for the weak dyes. In the APC-Cy7 tube the bright cells reach a median of only 353. Any small difference in background between two tubes is then a large share of the signal. A line does not have that problem, because the background goes into the intercept and not into the slope.
+
+This agrees with Roca *et al.* 2021, who found that regression also works when a tube has few bright cells or no clear bright group.
+
+## Step 3. Compensation
+
+One line of code does it for every cell: multiply by the inverse of the matrix.
+
+```{r solve, fig.width=8.6, fig.height=4.2}
+undo <- function(m, S) { m[, colnames(S)] <- m[, colnames(S)] %*% solve(S); m }
+before <- stained$PE; after <- undo(before, stored)
+view <- function(m, main) { plot(asinh(m[, "PE-A"] / 150), asinh(m[, "PE-Texas Red-A"] / 150), pch = ".", col = blue, ylim = c(-3, 6), xlim = c(-1, 7),
+  xlab = "PE detector, arcsinh(x/150)", ylab = "PE-Texas Red detector, arcsinh(x/150)", main = main); abline(h = 0, col = grey) }
+par0(mfrow = c(1, 2)); view(before, "PE tube, as measured"); view(after, "PE tube, after compensation")
+lit <- before[, "PE-A"] > quantile(unstained[, "PE-A"], .995) & before[, "PE-A"] < 250000
+base <- undo(unstained, stored)
+rbind("PE-Texas Red, before" = c(dark = median(unstained[, "PE-Texas Red-A"]), bright = median(before[lit, "PE-Texas Red-A"])),
+      "PE-Texas Red, after"  = c(median(base[, "PE-Texas Red-A"]), median(after[lit, "PE-Texas Red-A"])),
+      "7-AAD, before" = c(median(unstained[, "7-AAD-A"]), median(before[lit, "7-AAD-A"])),
+      "7-AAD, after"  = c(median(base[, "7-AAD-A"]), median(after[lit, "7-AAD-A"]))) |> round()
+```
+
+On the left, the bright PE cells climb along a line in a detector that should be dark. On the right that line is gone. The bright cells now have a median of 94 in the PE-Texas Red detector, down from 7,095. The cells without dye sit at 23. The empty band at zero is made by the scale and not by the cells, and step 5 explains it.
+
+**But look at the width.** On the right the bright cells are spread more widely than the dark ones. The middle is repaired. The spread is not.
+
+## Step 4. What compensation cannot repair
+
+Is that spread a sign of a bad matrix? We can test it. Simulate a dye with a known number of photons, let exactly 52.3 per cent of the light go to the neighbour, and compensate with exactly the right matrix.
+
+```{r spread, fig.width=8.6, fig.height=4.2}
+set.seed(1); photons <- c(0, 30, 100, 300, 1000, 3000, 10000); share <- 0.523
+sim <- sapply(photons, function(p) { a <- rpois(20000, p + 20); b <- rpois(20000, share * p + 20)
+  k <- solve(matrix(c(1, 0, share, 1), 2)); m <- cbind(a, b) %*% k; c(middle = median(m[, 2]), spread = mad(m[, 2])) })
+q <- cut(after[lit, "PE-A"], quantile(after[lit, "PE-A"], 0:8 / 8), include.lowest = TRUE, labels = paste("group", 1:8))
+x <- tapply(after[lit, "PE-A"], q, median); y <- tapply(after[lit, "PE-Texas Red-A"], q, mad); m0 <- tapply(after[lit, "PE-Texas Red-A"], q, median)
+par0(mfrow = c(1, 2))
+plot(sqrt(photons), sim["spread", ], pch = 19, col = orange, type = "b", xlab = "square root of the photons from the dye", ylab = "spread in the neighbour", main = "Simulated: counting noise only")
+plot(sqrt(x), y, pch = 19, col = blue, type = "b", xlab = "square root of the PE signal", ylab = "spread in PE-Texas Red", main = "Measured: PE tube", ylim = c(0, max(y)))
+print(round(rbind(photons, sim), 1))
+print(round(rbind("PE signal" = c(unstained = median(base[, "PE-A"]), x), "neighbour, middle" = c(median(base[, "PE-Texas Red-A"]), m0), "neighbour, spread" = c(mad(base[, "PE-Texas Red-A"]), y))))
+```
+
+**The spread appears even when the matrix is perfect.** In the simulation the middle of the neighbour stays between 8.0 and 9.5 whatever the brightness, so the mean is repaired. The spread grows from 5 to 90, along the square root of the signal. The real tube behaves in the same way. Its spread is 56 in cells without dye and climbs from 263 to 663 across eight groups of rising brightness.
+
+The practical result is that a weak marker must not share a neighbourhood with a bright one. No software repairs that afterwards. It is decided when the dyes are chosen.
+
+![Spreading error and compensation mistakes](figures/Cossarizza2021_fig4.jpg)
+
+**Figure 4. How to recognise the spreading error and a wrong matrix.** Panel A shows a dye whose bright cells are spread in a neighbouring detector. Less antibody gives less signal and less spread. Panel B compares three detectors for the same dye. A compensation of 55.9 per cent comes with a spreading error of 6.4, and one of 61.7 per cent with only 1.6. Panel C ranks four dyes by brightness and panel D gives rules for pairing dyes and markers. Panel E shows the same cells with a correct matrix, with too much subtracted and with too little. Panel F shows a group pushed below zero, which means that too much was subtracted somewhere.
+
+**What to take from it:** a cloud that is wide but level is normal. A cloud that leans is a wrong matrix. Too much subtraction makes it lean down, too little makes it lean up.
+
+*Source: Fig. 4 of Cossarizza et al. (2021), Eur J Immunol 51:2708, [10.1002/eji.202170126](https://doi.org/10.1002/eji.202170126). CC BY.*
+
+## Step 5. A scale that shows both ends
+
+Now the second data set: three wells of blood cells, eight colours. Two things must be read from the file itself. The matrix is stored in a keyword. The time is stored in ticks of the clock, and another keyword says how long a tick is, here 0.01 seconds.
+
+```{r read}
+read_well <- function(f, compensate = TRUE, S = NULL) {
+  a <- read.FCS(f, transformation = FALSE, truncate_max_range = FALSE); m <- exprs(a)
+  if (is.null(S)) S <- keyword(a)[["$SPILLOVER"]]
+  if (is.null(S)) S <- keyword(a)[["SPILL"]]
+  m[, "Time"] <- m[, "Time"] * as.numeric(keyword(a)[["$TIMESTEP"]])                    # ticks to seconds
+  list(cells = if (compensate) undo(m, S) else m, S = S)
+}
+well <- lapply(fcs, read_well)
+data.frame(events = sapply(well, function(w) nrow(w$cells)), seconds = sapply(well, function(w) round(max(w$cells[, "Time"]))))
+S <- well$E03$S; rownames(S) <- colnames(S); marker <- sub(" .*", "", colnames(S)); dimnames(S) <- list(marker, marker); round(S, 3)
+```
+
+The matrix has one entry to remember. The dye on CD8 sends 0.021 of its light into the IFNg detector. Two per cent sounds harmless.
+
+The scale comes next. Here is CD4 on the raw scale and with three cofactors.
+
+```{r cofactor, fig.width=8.6, fig.height=3.2}
+cd4 <- well$E03$cells[, "CD4 PE-Cy7 FLR-A"]; par0(mfrow = c(1, 4))
+hist(cd4[cd4 < 15000], breaks = 200, col = grey, border = NA, main = "raw", xlab = "CD4", ylab = "", yaxt = "n")
+for (cf in c(5, 150, 3000)) hist(asinh(cd4 / cf), breaks = 200, col = blue, border = NA, main = paste("cofactor", cf), xlab = "arcsinh(CD4 / cofactor)", ylab = "", yaxt = "n")
+sapply(c(5, 150, 3000), function(cf) c(cofactor = cf, "value at 100" = round(asinh(100 / cf), 2), "value at 10000" = round(asinh(10000 / cf), 2)))
+```
+
+The raw picture squeezes the CD4 negative cells into one spike. A cofactor of 5 cuts the cells near zero into two groups, and the small bump below zero is not a cell type. It appears because the scale stretches the noise around zero. With 150 the two real groups are clear, and with 3,000 the lower group is a narrow peak at zero.
+
+There is no single right value. In mass cytometry a fixed cofactor of 5 to 15 often fits, because the counts are small. For fluorescence den Braanker *et al.* 2021 advise one cofactor per dye, usually between 10 and 10,000, and a look at the result.
+
+![Choosing the cofactor](figures/denBraanker2021_fig3.jpg)
+
+**Figure 5. The same choice in a spectral cytometer.** Panel A shows CD4 against side scatter, with two clear groups. Panel B shows the raw values. Panel C shows four cofactors. With the smallest values a false third group appears below zero. With 150 there is still a low shoulder on the left. With 3,000 two clean peaks are left.
+
+**What to take from it:** two groups went in, so two peaks should come out. If a scale shows three, the third was made by the scale.
+
+*Source: Fig. 3 of den Braanker et al. (2021), Frontiers in Immunology 12:768113, [10.3389/fimmu.2021.768113](https://doi.org/10.3389/fimmu.2021.768113). CC BY.*
+
+## Step 6. The gates of an expert, applied by our own code
+
+The FlowJo file is plain text in the XML format. It holds the corners of every gate and the number of cells FlowJo found inside. The code below reads the corners and asks for each cell whether it lies inside.
+
+There is one trap. The corners are stored as raw values, but the gate was drawn on the screen, where the axis is stretched. A straight edge on the screen is a curve on the raw scale. So the corners and the cells both go onto the screen axis first.
+
+```{r workspace}
+text <- paste(readLines(wsp, warn = FALSE), collapse = "\n")
+text <- gsub("(gating|data-type|transforms|xsi):", "", gsub("xmlns:?[a-z-]*=\"[^\"]*\"", "", text))
+tree <- xml_find_all(read_xml(text), ".//SampleNode")
+inside <- function(x, y, px, py) {                       # is each point inside the polygon? count the edges crossed to its right
+  r <- logical(length(x)); j <- length(px)
+  for (i in seq_along(px)) { if (py[i] != py[j]) r <- xor(r, ((py[i] > y) != (py[j] > y)) & x < (px[j] - px[i]) * (y - py[i]) / (py[j] - py[i]) + px[i]); j <- i }
+  r
+}
+screen <- logicleTransform(w = 1, t = 262144, m = 4.418539922, a = 0)          # the axis FlowJo drew the gates on
+apply_gates <- function(cells, file) {
+  colnames(cells) <- ifelse(grepl("FLR-A", colnames(cells)), paste0("Comp-", colnames(cells)), colnames(cells)); out <- list(); keep_cells <- list()
+  axis <- function(v, n) if (grepl("^Comp-", n)) screen(v) else v
+  walk <- function(node, keep, path) {
+    g <- xml_child(xml_find_first(node, "./Gate"), 1); d <- xml_attr(xml_find_all(g, "./dimension/fcs-dimension"), "name"); w <- which(keep)
+    if (xml_name(g) == "RectangleGate") { b <- xml_find_all(g, "./dimension")
+      for (i in seq_along(d)) keep <- keep & cells[, d[i]] >= as.numeric(xml_attr(b[i], "min")) & cells[, d[i]] < as.numeric(xml_attr(b[i], "max"))
+    } else { co <- as.numeric(xml_attr(xml_find_all(g, "./vertex/coordinate"), "value")); px <- co[c(TRUE, FALSE)]; py <- co[c(FALSE, TRUE)]
+      keep[w] <- inside(axis(cells[w, d[1]], d[1]), axis(cells[w, d[2]], d[2]), axis(px, d[1]), axis(py, d[2])) }
+    name <- xml_attr(node, "name"); p <- if (path == "") name else paste(path, name, sep = " > ")
+    out[[p]] <<- data.table(gate = p, flowjo = as.integer(xml_attr(node, "count")), ours = sum(keep)); keep_cells[[p]] <<- keep
+    for (n in xml_find_all(node, "./Subpopulations/Population")) walk(n, keep, p)
+  }
+  for (n in xml_find_all(tree[xml_attr(tree, "name") == file], "./Subpopulations/Population")) walk(n, rep(TRUE, nrow(cells)), "")
+  list(counts = rbindlist(out), cells = keep_cells)
+}
+gated <- mapply(function(w, f) apply_gates(w$cells, f), well, wells, SIMPLIFY = FALSE)
+cut_name <- function(x) sub("Time > Singlets > aAmine- > ", "", x, fixed = TRUE)
+e03 <- copy(gated$E03$counts)[, `:=`(gate = cut_name(gate), difference = ours - flowjo, percent = round(100 * (ours - flowjo) / flowjo, 1))]
+print(e03)
+```
+
+```{r agree}
+all <- rbindlist(lapply(gated, `[[`, "counts"), idcol = "well")
+all[, big := flowjo > 1000][, .(gates = .N, "median difference, %" = round(median(abs(ours - flowjo) / flowjo) * 100, 2),
+    "largest difference, %" = round(max(abs(ours - flowjo) / flowjo) * 100, 2), "largest difference, cells" = max(abs(ours - flowjo))), by = .("more than 1000 cells" = big)]
+```
+
+**The two programs agree.** In the 19 gates with more than 1,000 cells the typical difference is 0.17 per cent and the largest 0.41 per cent. The rare gates differ by 10 cells at most. FlowJo stores its gates on a grid of 256 steps, so cells on the edge can fall on either side.
+
+There is a second check. The FlowKit paper prints four of these counts for well E03, computed with other code in another language: 59, 598, 64 and 288. Ours are 59, 598, 64 and 288.
+
+![FlowKit output for the same file](figures/White2021_fig1.jpg)
+
+**Figure 6. The same well in the paper.** At the top left are the keywords stored in a file. In the middle is the tree of gates, from all events down to the four cytokines. At the top right is the gate around the CD8 cells. The table at the bottom gives the counts inside the CD4 gate.
+
+**What to take from it:** the column `count` holds the four numbers our code has to reproduce. Three programs, FlowJo, FlowKit and ours, come within 10 cells of each other in every one of these gates.
+
+*Source: Fig. 1 of White et al. (2021), Frontiers in Immunology 12:768541, [10.3389/fimmu.2021.768541](https://doi.org/10.3389/fimmu.2021.768541). CC BY.*
+
+```{r tree, fig.width=8.6, fig.height=5.8}
+cells <- well$E03$cells; k <- gated$E03$cells; P <- "Time > Singlets > aAmine- > CD3+"
+ax <- function(n) if (grepl("FLR-A", n)) screen(cells[, n]) else cells[, n]
+draw <- function(pre, x, y, post, main) { set.seed(1); w <- which(pre); w <- sample(w, min(length(w), 30000)); par(mar = c(4, 4, 2.5, 1))
+  plot(ax(x)[w], ax(y)[w], pch = ".", col = ifelse(post[w], blue, grey), xlab = sub(" .*", "", x), ylab = sub(" .*", "", y), main = main, xaxt = "n", yaxt = "n") }
+par0(mfrow = c(2, 3))
+draw(rep(TRUE, nrow(cells)), "FSC-W", "FSC-H", k[["Time > Singlets"]], "1. single cells")
+draw(k[["Time > Singlets"]], "Aqua Amine FLR-A", "SSC-A", k[["Time > Singlets > aAmine-"]], "2. alive")
+draw(k[["Time > Singlets > aAmine-"]], "CD3 APC-H7 FLR-A", "SSC-A", k[[P]], "3. T cells")
+draw(k[[P]], "CD4 PE-Cy7 FLR-A", "CD8 PerCP-Cy55 FLR-A", k[[paste(P, "> CD4+")]], "4a. CD4")
+draw(k[[P]], "CD4 PE-Cy7 FLR-A", "CD8 PerCP-Cy55 FLR-A", k[[paste(P, "> CD8+")]], "4b. CD8")
+draw(k[[paste(P, "> CD8+")]], "CD3 APC-H7 FLR-A", "IFNg APC FLR-A", k[[paste(P, "> CD8+ > IFNg+")]], "5. CD8 cells making IFNg")
+```
+
+Read the six plots in order. Blue cells are inside the gate and go on to the next plot. The first gate removes pairs of cells that passed the laser together, because their pulse is wider. The second removes dead cells, whose broken membrane lets the Aqua dye in. The third keeps cells with CD3. Then the T cells split into CD4 and CD8, and the last plot finds the few CD8 cells that hold interferon gamma.
+
+## Step 7. The same gates without compensation
+
+What if we forget step 3? The gates stay the same and only the matrix is left out.
+
+```{r uncompensated}
+raw <- read_well(fcs["E03"], compensate = FALSE)$cells
+no_comp <- apply_gates(raw, wells["E03"])$counts
+data.table(gate = cut_name(no_comp$gate), flowjo = no_comp$flowjo, compensated = gated$E03$counts$ours, uncompensated = no_comp$ours,
+           "times too many" = round(no_comp$ours / gated$E03$counts$ours, 2))
+```
+
+**The large groups hardly notice. One rare group doubles.** The T cells change by 1 per cent and the CD8 cells not at all. The CD8 cells with interferon gamma go from 1,224 to 2,454. That is the entry of 0.021 from step 5. CD8 cells are very bright in their own colour, so two per cent of it is enough to push many of them over the interferon limit.
+
+Nothing in the output warns you. Every plot of the main groups still looks fine, and the wrong result is an attractive one: twice as many responding cells.
+
+## Step 8. The answer
+
+```{r answer}
+rate <- rbindlist(lapply(names(gated), function(w) { n <- gated[[w]]$counts; g <- function(x) n[endsWith(gate, x), ours]
+  hit <- c(CD4 = g("CD4+ > IFNg+"), CD8 = g("CD8+ > IFNg+")); of <- c(g("CD3+ > CD4+"), g("CD3+ > CD8+"))
+  data.table(well = w, cells = names(hit), "IFNg+" = hit, of = of, "per 10,000" = round(1e4 * hit / of, 1),
+             low = round(1e4 * mapply(function(h, o) binom.test(h, o)$conf.int[1], hit, of), 1), high = round(1e4 * mapply(function(h, o) binom.test(h, o)$conf.int[2], hit, of), 1)) }))
+rate
+```
+
+In well E03, 261 of 10,000 CD8 cells make interferon gamma. In E05 it is 75, and in E01 less than 1. The interval comes from the binomial distribution and covers counting noise only. It does not cover differences between people, between days or between experts who draw gates. Three wells of one plate cannot say anything about those.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how much PE light reaches PE-Texas Red? | 52.9 per cent by our regression, 52.3 per cent stored in the file |
+| medians or regression? | regression, largest error 0.025 against 0.109 |
+| what does compensation repair? | the middle: 7,095 falls to 94 |
+| what does it not repair? | the spread, which grows with the square root of the signal |
+| does our gating match FlowJo? | within 0.41 per cent in all gates above 1,000 cells |
+| does it match the published counts? | yes, all four are identical |
+| what happens without compensation? | CD8 cells with interferon gamma double, from 1,224 to 2,454 |
+| how many CD8 cells respond in well E03? | 261 per 10,000, interval 246 to 275 |
+
+## What this lesson does not do
+
+* **no autofluorescence.** Cells glow a little without any dye. Roca *et al.* 2021 treat that glow as one more dye. We only subtract it as a background;
+* **no refinement of the matrix.** AutoSpill repeats the fit until the leftover slope is close to zero. We stop after the first fit;
+* **no spectral unmixing.** A spectral cytometer has more detectors than dyes, so the matrix has no plain inverse and least squares is used;
+* **no controls with one dye missing.** They are the proper way to place the limit for a dim marker. This data set has none;
+* **no check of the flow over time.** Bubbles and clogs show up as jumps along the time axis. The time gate here was drawn by hand.
+
+## Exercises
+
+**1. Skip the gate on lymphocytes, or use an ordinary line.** Repeat step 2 on all events of each tube. Then go back to the lymphocytes and use an ordinary regression.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+every <- lapply(setNames(names(dye), names(dye)), tube)
+raw_slope <- t(sapply(names(dye), function(n) { d <- dye[n]; m <- every[[n]]; m <- m[m[, d] < 250000, ]
+  sapply(detectors, function(k) if (k == d) 1 else coef(rlm(m[, k] ~ m[, d], maxit = 50))[2]) }))
+ols_slope <- t(sapply(names(dye), function(n) { d <- dye[n]; m <- stained[[n]]; m <- m[m[, d] < 250000, ]
+  sapply(detectors, function(k) if (k == d) 1 else coef(lm(m[, k] ~ m[, d]))[2]) }))
+sapply(list("robust, lymphocytes" = by_slope, "robust, all events" = raw_slope, "ordinary, lymphocytes" = ols_slope), function(e)
+  c("median error" = median(abs(e[off] - truth[off])), "largest error" = max(abs(e[off] - truth[off])))) |> round(3)
+```
+
+The gate matters more than the kind of line. On all events the largest error rises from 0.025 to 0.151. Large and grainy cells glow in every detector at once, and a line through them mistakes the glow for spillover. The ordinary line on clean lymphocytes is almost as good as the robust one, with 0.027.
+
+</details>
+
+**2. How exact must one entry be?** Change only the share of CD8 light in the interferon detector, from nothing to twice the stored value.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+S1 <- well$E03$S; i <- "CD8 PerCP-Cy55 FLR-A"; j <- "IFNg APC FLR-A"; rownames(S1) <- colnames(S1)
+try_share <- function(f) { full <- S1; full[i, j] <- S1[i, j] * f; r <- apply_gates(read_well(fcs["E03"], S = full)$cells, wells["E03"])$counts
+  data.table(share = round(full[i, j], 4), "CD8+" = r[endsWith(gate, "CD3+ > CD8+"), ours], "CD8+ IFNg+" = r[endsWith(gate, "CD8+ > IFNg+"), ours]) }
+rbindlist(lapply(c(0, .5, 1, 1.5, 2), try_share))
+```
+
+Without that single entry 1,978 cells pass, against 1,224. This one number explains about 60 per cent of the error in step 7. Once the entry is roughly right the result is steady: half as large or twice as large moves the count by 7 per cent at most.
+
+</details>
+
+**3. Place the interferon limit yourself.** Well E01 has almost no responding cells. Put the limit where 99, 99.9 or 99.99 per cent of its CD8 cells are below it, and count again in all three wells.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+cd8 <- lapply(names(gated), function(w) well[[w]]$cells[gated[[w]]$cells[[paste(P, "> CD8+")]], "IFNg APC FLR-A"]); names(cd8) <- names(gated)
+cat("limit drawn by hand: 471.9
+")
+rbindlist(lapply(c(.99, .999, .9999), function(q) { limit <- quantile(cd8$E01, q); data.table("quantile of E01" = q, limit = round(limit), E01 = sum(cd8$E01 > limit), E03 = sum(cd8$E03 > limit), E05 = sum(cd8$E05 > limit)) }))
+```
+
+A strict rule gives nearly the same answer as the expert: a limit of 417, and 1,265 cells in E03 against 1,224. The loose rule at 99 per cent lets 472 cells of E01 through, and with it false cells in every well. For a rare group the limit has to be strict, because one per cent of a large group is more than the whole signal.
+
+</details>
+
+**4. How many cells do you need?** Use the rates of E03 and E01. How exact is the count if you measure 100, 1,000 or 47,000 CD8 cells?
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+n <- gated$E03$counts; background <- gated$E01$counts
+a <- n[endsWith(gate, "CD8+ > IFNg+"), ours] / n[endsWith(gate, "CD3+ > CD8+"), ours]; b <- background[endsWith(gate, "CD8+ > IFNg+"), ours] / background[endsWith(gate, "CD3+ > CD8+"), ours]
+size <- c(100, 300, 1000, 3000, 10000, 47000)
+data.table("CD8 cells measured" = size, "expected IFNg+ cells" = round(size * a, 1), "relative error, %" = round(100 / sqrt(size * a)), "background cells" = round(size * b, 1))
+```
+
+The relative error of a count $n$ is about $1/\sqrt{n}$. With 1,000 CD8 cells you expect 26 responding cells and an error of 20 per cent. To get below 5 per cent you need more than 400 responding cells, which here means about 15,000 CD8 cells.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Cossarizza *et al.* 2021, Eur J Immunol 51:2708 | controls, spreading error, gating, Figures 2 and 4 | [10.1002/eji.202170126](https://doi.org/10.1002/eji.202170126) |
+| den Braanker *et al.* 2021, Front Immunol 12:768113 | the cofactor, Figure 5 | [10.3389/fimmu.2021.768113](https://doi.org/10.3389/fimmu.2021.768113) |
+| Lee *et al.* 2008, Cytometry A 73A:926 | what a cytometry report must contain | [10.1002/cyto.a.20623](https://doi.org/10.1002/cyto.a.20623) |
+| Maecker and Harari 2015, J Immunother Cancer 3:44 | flow and mass cytometry, Figure 1 | [10.1186/s40425-015-0085-x](https://doi.org/10.1186/s40425-015-0085-x) |
+| Roca *et al.* 2021, Nat Commun 12:2890 | spillover by robust regression, Figure 3 | [10.1038/s41467-021-23126-8](https://doi.org/10.1038/s41467-021-23126-8) |
+| White *et al.* 2021, Front Immunol 12:768541 | the files, the gates and the counts, Figure 6 | [10.3389/fimmu.2021.768541](https://doi.org/10.3389/fimmu.2021.768541) |

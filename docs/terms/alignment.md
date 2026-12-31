@@ -9,5 +9,5 @@
 **Example.** With $a = 1$, $b = 1$, $c = 2$: 10 matches, 1 mismatch and 1 gap give $10 - 1 - 2 = 7$.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 4: Sequence alignment](../topics/topic-4-sequence-alignment.md), lesson `04`; [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 10: Phylogenetics](../topics/topic-10-phylogenetics.md), lesson `10a`; [Topic 14: Bulk RNA-seq](../topics/topic-14-bulk-rna-seq.md), lesson `14a`; [Topic 15: Isoforms, splicing and long-read RNA](../topics/topic-15-isoforms-splicing-and-long-read-rna.md), lesson `15a`; [Topic 29: Shotgun metagenomics](../topics/topic-29-shotgun-metagenomics.md), lesson `29a`.
+**Where it appears.** [Topic 4: Sequence alignment](../topics/topic-4-sequence-alignment.md), lesson `04`; [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 10: Phylogenetics](../topics/topic-10-phylogenetics.md), lesson `10a`; [Topic 34: Protein sequence and structure](../topics/topic-34-protein-sequence-and-structure.md), lesson `34a`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lessons `39b`, `39c`.
 <!-- END crossref:where -->

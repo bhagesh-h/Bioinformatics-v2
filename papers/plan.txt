@@ -311,17 +311,22 @@ S Example data and biology|Maynard2021 Lake2018 Wagstyl2020
 F Wagstyl2020:1 Palla2022:2 Li2023spatial:1 Li2023spatial:4
 X Two lessons. 22a: DLPFC section 151673, Moran's I, regions with and without position, adjusted Rand index against hand-drawn layers. 22b: deconvolution with nuclei of Lake 2018, artificial spots, missing types, effect of the technology.
 @23 Immune repertoires|scpy
-Q Which T and B cell clones are present, and which have expanded?
-B V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
-M Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+Q Which T cell clones are present, and which have expanded?
+B V(D)J recombination, CDR3, clonal selection, public and private receptors.
+M Hill numbers and rarefaction; single linkage on a distance; TCRdist from BLOSUM62; controls by shuffling.
 S Assign V, D and J|Ye2013 Bolotin2015
 S Bulk workflow|VanderHeiden2014 Gupta2015 Yaari2015
 S Standard format|VanderHeiden2018
 S Single cell|Sturm2020
-S Specificity groups|Glanville2017 Dash2017
+S Receptor biology|Rosati2017
+S Specificity groups|Glanville2017 Dash2017 ZhangH2021
+S Substitution matrices|Henikoff1992
 S Example data|Wu2020
-F Yaari2015:1 Yaari2015:2 Sturm2020:1
-X Wu 3k: receptor quality, clonotypes, expansion by tissue, diversity with rarefaction to equal cell numbers.
+F Rosati2017:1 Yaari2015:2 ZhangH2021:1
+N The file holds 3,000 cells that the scirpy authors prepared from the data of Wu et al., so clone sizes and diversity describe this sample and not the whole study.
+N Our TCRdist agrees exactly with the one of scirpy for pairs of equal length; for different lengths we put the gaps in the middle and the tool tries several places.
+N The J piece writes the end of the CDR3, which our distance compares, so agreement in J is no evidence. The V piece is kept out and is used as the check.
+X Two lessons. (a) chains per cell, three clone rules against the published grouping, clone sizes by tissue and cell state, clones shared by blood and tumour, diversity by Hill numbers with rarefaction. (b) V usage and CDR3 length, our own TCRdist against scirpy, a limit chosen with shuffled letters, groups by single linkage and how they collapse, public sequences.
 @24 ChIP-seq, CUT&RUN and CUT&Tag|epigenome
 Q Where does a protein bind, or a histone mark sit?
 B Crosslinking, antibody specificity, input control, narrow against broad signal, tethered enzymes.
@@ -370,9 +375,26 @@ S Sorted T cells (data)|Zhang2013
 S Cell mixture|Houseman2012 Koestler2016 Jaffe2014 Teschendorff2017 Salas2018 Salas2022
 S Large cohorts|Min2018
 S Clocks|Horvath2013 Heyn2012
+S Aging clocks, first kind: trained on age|Hannum2013 Horvath2018skin
+S Aging clocks, second kind: trained on health and death|Levine2018 Lu2019grimage
+S Aging clocks, third kind: the speed of aging|Belsky2022
+S Aging clocks: noise between repeats, and what to be careful with|HigginsChen2022 Bell2019 Sugden2020
+S Aging clocks from open chromatin and histone marks|Morandini2024 deLimaCamillo2025
+S Which probes to drop, and why: SNPs, cross-reactive probes, sex chromosomes|Chen2013probes Zhou2017probes Pidsley2016
+S Quality control before a clock: sex check, identity, contamination|Heiss2018 Wang2021sex
+S How a clock is fitted: penalised regression, training size, data leakage|Friedman2010 Zhang2019clock Kapoor2023
+S Array generations and missing clock CpGs|McEwen2018 Lussier2024
+S Blood of a whole population, 14 to 94 years (data)|Johansson2013
+N 26e explains GrimAge (Lu2019grimage) and DunedinPACE (Belsky2022) but calculates neither. The GrimAge weights are not published, and DunedinPACE needs the mean and the spread of 20,000 probes in its own reference cohort, which are part of its R package and not of the paper.
+N Clocks from open chromatin and histone marks (Morandini2024, deLimaCamillo2025) are not built. They need ATAC or ChIP data and would belong to module 25 or 47.
+R! Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample|HigginsChen2022
+R! Mask probes whose measured C or whose extension base carries a SNP, and probes that are not unique in the bisulfite genome|Zhou2017probes
+R! Autosomal probes that also stick to a sex chromosome show an apparent difference in methylation between men and women|Chen2013probes
+R! 19 of the 353 CpGs of the Horvath clock are not on the EPIC array, so say which array and which filling method was used|McEwen2018
+R! Check the sex predicted from methylation against the reported sex before any clock|Heiss2018
 R! Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants|Pidsley2016
-F Krueger2011:1 Vaisvila2021:2 Court2014:3 Hansen2012:1 Hansen2012:2 Hansen2012:3 Maksimovic2016:1 Du2010:1 Jaffe2014:1 Houseman2012:3 Horvath2013:2
-X Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
+F Krueger2011:1 Vaisvila2021:2 Court2014:3 Hansen2012:1 Hansen2012:2 Hansen2012:3 Maksimovic2016:1 Du2010:1 Jaffe2014:1 Houseman2012:3 Horvath2013:2 Wang2021sex:1 Heiss2018:3 McEwen2018:1 Sugden2020:4 Zhang2019clock:1
+X Five parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand; (e) three clocks on 122 people of known age, the probe filters they survive, the same DNA on two arrays and twice on one, and a clock fitted here with glmnet.
 @27 Hi-C and the 3D genome|hic
 Q Which parts of the genome touch each other?
 B Territories, compartments A and B, domains, loops, CTCF and cohesin.
@@ -426,12 +448,19 @@ M Binomial calling of minor variants; MinHash $\hat j$ and Mash distance $-\frac
 S Tiled amplicons and iVar|Quick2017 Grubaugh2019
 S Lineages and clades|Rambaut2020 OToole2021 Aksamentov2021
 S Reference and tracking|Wu2020sars Hadfield2018
+S Data with a known answer: synthetic mixtures and patient swabs|Valesano2021
 N Module 39 covers viruses that nobody has named yet, found in metagenomes.
-S Bacteria: typing, resistance, recombination|Jolley2018 Feldgarden2021 Croucher2015
+S Bacteria: typing and resistance genes|Jolley2018 Feldgarden2021 Lam2021
+S How well resistance genes predict the laboratory result|Feldgarden2019
 S Fast distance|Ondov2016
+S Recombination inside one lineage|Croucher2015
+N Lesson 30c uses the MRSN diversity panel, in which almost every isolate has its own sequence type. Recombination needs a set of close relatives, so lesson 30d needs other data, for example the PMEN1 pneumococci of Croucher 2015.
 R! Minor variants above 3% need at least 1,000 virus copies and 400x depth|Grubaugh2019
-F Grubaugh2019:1 OToole2021:2 Feldgarden2021:1 Ondov2016:1
-X One public SARS-CoV-2 amplicon run (still to be chosen, primer scheme must be documented): reads to consensus to lineage.
+R! Gene calls and laboratory results agreed in 98.4% of 87,679 tests, PPV 0.955, NPV 0.992; an intermediate result counts as susceptible|Feldgarden2019
+R! qnr genes predict resistance badly: PPV 0.3, and 71.4% of the isolates that carry one stayed susceptible to nalidixic acid|Feldgarden2019
+R! The intrinsic oqxAB, fosA and ampH of this species are not reported, because they are not linked to resistance in the patient; the intrinsic SHV is reported, because it makes the species resistant to the penicillins|Lam2021
+F Grubaugh2019:6 OToole2021:2 Valesano2021:2 Jolley2018:4 Feldgarden2021:1 Lam2021:3 Ondov2016:1
+X Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants. Then 99 complete Klebsiella genomes with published antibiograms (PRJNA717739): sequence types, resistance genes, three prediction rules against 2,967 MIC results, and Mash distances.
 @31 Proteomics|r
 Q Which proteins are present, and which change?
 B Digestion, peptides, fragment ions, isotopes, DDA and DIA, shared peptides, ubiquitin and other modifications.
@@ -457,9 +486,16 @@ S Normalise|Dieterle2006
 S Identify|Schymanski2014 Sumner2007 Duhrkop2019
 S Networks and libraries|Wang2016gnps Nothias2020
 S Example data|Saghatelian2004
-F Tautenhahn2008:1 Tautenhahn2008:2 Broadhurst2018:2 Broadhurst2018:3
-X faahKO with xcms: peaks, alignment, grouping, gap filling; known FAAH substrates as positive control.
-@33 Cytometry|r
+S Biology|Ramer2019 Rankin2020
+S Identification in practice|Blazenovic2018
+R! A fixed model peak width misses peaks of other widths, which is why the wavelet runs many widths at once|Tautenhahn2008
+R! Keep a feature only if it is detected in over 70 per cent of samples, its spread in the pooled quality controls is under 20 to 30 per cent, and its dispersion ratio is under 50 per cent|Broadhurst2018
+N The faahKO package ships the study description in ISA-Tab form, with the column, the gradient, the mass range and the manual analysis of 2004.
+N The files are MS1 only and the m/z sits on a grid of 0.1, so nothing in this module can be identified above a mass match.
+N No download: the 44.5 MB of CDF files come with the Bioconductor data package, so there is nothing to clear afterwards.
+F Tautenhahn2008:2 Tautenhahn2008:5 Tautenhahn2008:6 Broadhurst2018:2 Broadhurst2018:3 Broadhurst2018:4 Broadhurst2018:6 Ramer2019:1 Rankin2020:5 Blazenovic2018:2
+X Three lessons on faahKO with xcms. (a) raw files to a table of features: centWave, a parameter sweep, the peak list that ships with the package, alignment, correspondence, gap filling. (b) quality control and normalisation: holes, drift along the run, spread inside a group, total area against median against probabilistic quotient, a dilution we apply ourselves and a change we apply ourselves. (c) which features differ and what they could be: 25 at a 5 per cent false discovery rate, carbon 13 partners, mass matching, how many formulas fit, shuffled labels.
+@33 Cytometry|cytometry
 Q Which cell populations change, measured cell by cell?
 B Fluorescence and metal tags, spillover, autofluorescence, gating.
 M $\mathrm{arcsinh}(x/c)$; compensation as a linear system; self-organising maps; GLMM for abundance; limma on medians.
@@ -467,26 +503,37 @@ S Reporting standard|Lee2008
 S Guidelines|Cossarizza2021 denBraanker2021
 S Spectral cytometry and panels|Nolan2022 Robinson2019 FerrerFont2020 Park2020 Kare2023
 S Spillover and unmixing|Roca2021
-S Mass cytometry|Bendall2011
-S Clustering|VanGassen2015 Quintelier2021 Weber2016 Levine2015
+S Mass cytometry|Bendall2011 Maecker2015 ZhangT2020 Crowell2020catalyst
+S Clustering|VanGassen2015 Quintelier2021 Weber2016 Liu2019cytof Couckuyt2024
 S Differential analysis|Nowicka2017 Weber2019
 S Batches|VanGassen2020
+S Biology|Bao2019 ProfitosPeleja2022
+S Example data|White2021 Levine2015 Bodenmiller2012
 R! FlowSOM is among the best methods and by far the fastest|Weber2016
 R! Cluster with FlowSOM; merging clusters by hand is optional but must be reproducible|Nowicka2017
-F Nowicka2017:3 Weber2019:1 denBraanker2021:1 denBraanker2021:3 VanGassen2020:1
-N CATALYST, diffcyt, FlowSOM, flowCore and HDCytoData are missing from the image r: cytolib does not compile with this compiler. This module needs its own image, for example from Bioconda.
-X Bodenmiller BCR-XL with CATALYST and diffcyt, paired by person. Levine 2015 is already in OpenAccess/cytometry and gives manual gates as truth.
+F Maecker2015:1 Cossarizza2021:7 Roca2021:2 Cossarizza2021:4 denBraanker2021:3 White2021:1 Bao2019:1 ZhangT2020:1 Couckuyt2024:1 ProfitosPeleja2022:1 Weber2019:1 Nowicka2017:3 Nowicka2017:24
+N This module has its own environment, env/cytometry.yml, with CATALYST, diffcyt, FlowSOM and flowCore from Bioconda.
+N CytoNorm for R is on no channel, so batch correction is explained and not run.
+N Figure 1 of Weber and Robinson 2016 comes from the CC BY preprint, 10.1101/047613, page 17.
+N The panel of the BCR-XL data has no CD8 antibody and its CD4 signal changes with the stimulation, so changes in the number of T cells cannot be read as biology.
+X Three lessons. (a) control tubes to a spillover matrix by medians and by robust regression, the spreading error in a simulation, the cofactor, FlowJo gates applied by our own code and compared with 42 counts. (b) FlowSOM on the Levine 2015 bone marrow against 14 manual gates: number of clusters, ten random starts, names carried over to a second person, cells stuck together. (c) BCR-XL, paired by person: cells against people as the unit, limma, 15 known signals, swapped labels, abundance, our own clusters with diffcyt.
 @34 Protein sequence and structure|proteins
 Q What does a protein look like and do, starting from its sequence?
 B Domains, families, folds, active sites, disorder.
-M Profile hidden Markov models; log-odds and E-values; RMSD by singular value decomposition (Kabsch); TM-score, pLDDT and PAE; attention.
+M Profiles as tables of log-odds, weights and pseudocounts; E-values; best rotation by singular value decomposition; RMSD, lDDT, TM-score, pLDDT and PAE; attention.
 S Databases|UniProt2023 Mistry2021 Varadi2022
-S Substitution matrices|Henikoff1992
+S Substitution matrices and pseudocounts|Henikoff1992 Altschul2009
 S Family search|Eddy2011 Jones2014 Steinegger2017
 S Structure prediction|Jumper2021 Mirdita2022 Lin2023 Abramson2024
+S Comparing structures|Kabsch1976 ZhangY2004 ZhangY2005 XuJ2010 Mariani2013
 S Structure search and docking|vanKempen2024 Eberhardt2021
-F Eddy2011:1 Jumper2021:1 Jumper2021:3 Varadi2022:3 vanKempen2024:1
-X Globin HMM against the human proteome compared with BLAST; AlphaFold model of TP53 against crystal 1TUP, with RMSD by hand and pLDDT.
+S Crystals of p53|Cho1994 Jeffrey1995
+S Biology|DeSimone2021 Reeder2024 Uversky2016
+F DeSimone2021:1 Eddy2011:1 Eddy2011:6 Reeder2024:2 Uversky2016:2 Uversky2016:5 Varadi2022:3 Jumper2021:1 Jumper2021:3 Reeder2024:3 vanKempen2024:1
+N AlphaFold learned from the Protein Data Bank up to 30 April 2018, so the comparison with crystal 1TUP is no test of AlphaFold.
+N The AlphaFold server answers "too many requests" to fast downloads. The notebook waits 1.5 seconds after each file.
+N Docking and own predictions are explained and not run.
+X Three lessons. (a) a globin profile by hand against 20,414 human proteins, compared with HMMER and BLAST: 12 of 13 globins with certainty, E-values tested on shuffled proteins, androglobin left open. (b) the AlphaFold model of p53 against three crystal copies: RMSD, lDDT against pLDDT, PAE, what the model leaves out. (c) search with one shape in 213 models, with our own aligner, TM-align and Foldseek; androglobin with its pieces swapped, 126 controls.
 @35 Functional enrichment|r
 Q What do the changed genes have in common?
 B Pathways, ontologies, annotation bias.
@@ -502,34 +549,45 @@ R! Tests that permute genes are very sensitive to correlation between genes|Wu20
 F Wijesooriya2022:2 Wu2012camera:1 Young2010:2 Badia2022:1
 X airway result of module 14 with known answers: random genes against three backgrounds, swapped labels for ORA, fgsea, camera and fry, activity of the receptor of the drug (NR3C1) by regression, length correction, overlap of sets.
 @36 Networks and multi-omics|r
-Q Which genes work together, and how do layers of data join?
-B Co-expression modules, regulators, driver mutations, layers from DNA to phenotype.
-M Soft threshold $a_{ij}=|r_{ij}|^\beta$, topological overlap; sparse factor analysis; similarity network fusion; tree-based regulator ranking.
+Q Which genes move together, which of them drives the rest, and how do several kinds of measurement join?
+B Co-expression modules in mouse liver, transcription factors and their targets, four kinds of measurement on one set of leukaemia patients.
+M Soft threshold $a_{ij}=|r_{ij}|^\beta$ with the scale free criterion; topological overlap and the dynamic tree cut; module eigengenes and module membership; sparse factor analysis with the variance explained per view and factor; forests of regression trees for the importance of a regulator; similarity network fusion.
 S Co-expression|Zhang2005 Langfelder2008
 S Regulators|HuynhThu2010 Aibar2017
 S Factors|Argelaguet2018 Argelaguet2020
 S Other integration|Rohart2017 Wang2014snf Cantini2021
 S Known interactions|Szklarczyk2023
+S Biology|Michalska2018
 S Example data|Ghazalpour2006 Dietrich2018
-F Langfelder2008:1 Argelaguet2018:1 Argelaguet2018:2 HuynhThu2010:1 Cantini2021:1
-X WGCNA of mouse liver and body weight; MOFA on 200 CLL patients, recovering IGHV status and trisomy 12.
+F Langfelder2008:2 Dietrich2018:10 Argelaguet2018:2 Argelaguet2018:3 Argelaguet2018:EV4 Michalska2018:3 HuynhThu2010:1 Cantini2021:1
+N The three figures of Ghazalpour et al. 2006 are not in the open access package of PMC, so they are listed in papers/figures.tsv by hand with the PLOS figure address. Their licence is CC BY.
+N GEO holds 134 of the 135 female mice of the paper, and lists 4 of them as male. The body weights were never deposited, so the gene significance for weight is read from the published supplement.
+N MOFA fits its model in Python through reticulate. The Python side prints every iteration, which R cannot catch with capture.output, so the call is wrapped in reticulate::py_capture_output.
+N Lesson 36c reuses the network of 36a and the patients of 36b, so the three lessons run in order.
+X Three lessons. (a) genes that move together: 23,388 probes on 311 mice from GSE2814, the soft threshold scan rebuilt by hand and checked against pickSoftThreshold, topological overlap, the dynamic tree cut over eight settings, 10 modules against the 12 published ones at an adjusted Rand index of 0.661, eigengenes, hub genes and the gene significance for body weight from the published supplement. (b) four views one patient: 310 drug measurements, 4,248 methylation sites, 5,000 transcripts and 69 mutations on 200 CLL patients, principal components of the glued matrix against MOFA, ten factors, factor 1 as the IGHV status at p 4e-28 and factor 3 as trisomy 12, the weights that carry a factor, hidden drug values predicted back at a correlation of 0.955, and what the seed, the likelihood and the number of factors change. (c) which gene drives which: 243 regulators from the array annotation, GENIE3 over 3,421 targets with 500 trees, a control with the mice shuffled inside every gene, the links against the modules and against the plain correlation, 15.9 per cent of the best 1,000 links found again in STRING against 2.5 per cent for random pairs, and similarity network fusion on the patients of 36b agreeing with MOFA for 95.9 per cent of them.
 @37 CRISPR screens|crispr
-Q Which genes does a cell need?
-B Cas9 cuts, guides, dropout and enrichment, copy-number toxicity, Perturb-seq.
-M Negative binomial guide test; robust rank aggregation; Bayes factors; precision and recall with reference gene sets.
+Q Which genes does a cell need, and how sure can a screen be?
+B Cas9 cuts, guides as labels, dropping out and enrichment, controls with and without a target, guides that cut in several places, Perturb-seq.
+M Median normalisation and size factors; a mean variance fit and a negative binomial guide test; rank aggregation with the beta distribution; Bayes factors from the ratio of two trained densities; precision, recall and AUROC against reference gene sets.
 S Origin and protocol|Shalem2014 Wang2014 Joung2017
 S Guide design|Doench2016
-S Statistics|Li2014 Hart2016 Wang2019mageck
-S Reference genes|Hart2015
-S Copy-number correction|Meyers2017
+S Counting and testing|Li2014 Wang2019mageck
+S Evidence instead of a p value|Hart2016 Kim2021
+S Rank aggregation|Kolde2012
+S Reference genes and screen design|Hart2015 Hart2017
+S Cuts, copy number and the cell line|Meyers2017 Essletzbichler2014
 S Single-cell readout|Dixit2016 Replogle2022
+S Biology|Dibble2012
+F Hart2016:1 Li2014:1 Hart2017:4 Kim2021:3 Hart2016:4 Hart2017:2 Hart2017:3 Kim2021:2 Replogle2022:1
+N The MAGeCK demo counts hold only the first 1,000 genes in alphabetical order and no ribosomal genes, so they are used for `mageck count` alone. Every measurement comes from the HAP1 screen of Kim and Hart.
+N HAP1 carries one copy of every chromosome and a second copy of a 30 megabase piece of chromosome 15. The region was found from the fold changes alone and matches Essletzbichler et al. 2014.
+N Nothing is corrected here. The price of a cut, the effect of guides that cut in several places and the extra copy of chromosome 15 are measured and left in, and the tools that correct them are named.
 N Module 46 measures the edit itself; this module measures what the cell does afterwards.
-F Li2014:1 Hart2016:1 Hart2016:2 Replogle2022:1
-X MAGeCK demo counts of leukaemia lines: guide and gene tests, ribosomal genes as positive control.
+X Three lessons on a genome-wide knockout screen in HAP1 cells, 70,877 guides read at day 0, 3 and 18. (a) counts to genes: `mageck count` on the demo reads, library evenness, median normalisation against read totals, guide fold changes by reference set, gene ranking with precision, recall and AUROC, and `mageck test`. (b) how sure a gene is: a binned mean variance fit, our own negative binomial guide test, the rank aggregation rule rebuilt and fed with MAGeCK's p values, a Bayes factor from two trained densities with held out scoring, four rankings compared, and what guides, flasks and depth are worth. (c) what a screen measures besides the gene: the price of one cut from controls without a target, guides that cut in several places, the extra piece of chromosome 15 found from the data, starved against fed cells with `mageck test`, and Perturb-seq as the readout that answers more than one question.
 @38 Machine learning and foundation models|scpy
 Q When does a trained model really predict biology?
-B Regulatory code, homology between chromosomes, variant effects.
-M Convolution as motif scan; attention; cross-entropy; data leakage; AUROC against AUPRC.
+B CTCF reads nineteen letters with eleven zinc fingers, about half of its places are bound at any moment, and nearly all matches of its pattern in the genome are never bound.
+M Counts of six-letter words and logistic regression with a ridge penalty; cross-entropy; AUROC against AUPRC when the classes are unbalanced; convolution and max pooling as a motif scan; the exact distribution of a profile score on random DNA; the paired bootstrap; learning curves.
 S Pitfalls and reporting|Whalen2022 Kapoor2023 Walsh2021
 S Overview|Eraslan2019
 S Sequence to function|Zhou2015 Kelley2016 Avsec2021 Ji2021
@@ -537,80 +595,146 @@ S Variant effect|Cheng2023 Poplin2018dv
 S Protein models|Lin2023
 S Cell models|Lopez2018 Theodoris2023 Cui2024
 S Independent tests|Kedzierska2025 AhlmannEltze2025
+S Features and scanning|Ghandi2014 Grant2011 Rauluseviciute2024
+S Measures|Saito2015
+S The example data|ENCODE2020 Landt2012 Amemiya2019 Hansen2020
 R! In zero-shot use, Geneformer and scGPT were in some cases outperformed by simpler methods|Kedzierska2025
 R! No tested deep model beat simple baselines for perturbation effects|AhlmannEltze2025
-F Kelley2016:1 Avsec2021:1 AhlmannEltze2025:1 Kedzierska2025:1 Kapoor2023:1
-X k-mer model for CTCF peaks of module 24: random split against split by chromosome, with a shuffled-label control.
+F Kelley2016:1 Kelley2016:3 Avsec2021:1 AhlmannEltze2025:2 Kedzierska2025:1 Kapoor2023:1 Grant2011:1 Hansen2020:2
+N The three lessons use the CTCF peaks of module 24 and the three chromosomes of the reference folder, so they need no data of their own.
+N The peak file of ENCODE holds 44,217 peaks of the whole genome, of which 2,536 lie on chromosomes 20 to 22. That is a small training set, and the lessons say so rather than hiding it.
+N Figure 1 of Kelley et al. 2016 was fetched for the module and is not used in a lesson. It is kept in the folder with the others.
+N No deep network is trained anywhere in the module. The scpy image has no framework for it, and the point of the module is the comparison, not the fitting.
+X Three lessons. (a) a model that looks right: 2,536 CTCF peak windows of 150 bp against plain and GC matched negatives, 2,080 counts of six-letter words, AUROC 0.875 on a random split and 0.798 once the negatives are matched for GC content, GC alone 0.759 against the plain negatives, shuffled labels 0.522, five overlapping windows per peak giving 0.924 split at random against 0.890 kept together, and AUPRC falling from 0.795 to 0.214 as the test goes from one negative per positive to twenty. (b) what the model learned: the JASPAR profile MA0139.1 with 17.00 bits and the exact null distribution of its score, one motif score reaching AUROC 0.937 against 0.785 for all 2,080 words, 80.7 per cent of peak windows holding a match that sits 5 bp from the summit in the median, 12,360 matches on chromosome 22 of which 6.3 per cent are bound, and word weights that find the motif only as a group and are unstable one by one. (c) when someone else tests the model: seven models on one split with bootstrap intervals, boosted trees on words and motif at 0.952 beating the motif score by 0.015 with an interval of 0.009 to 0.021, learning curves still rising at 3,045 windows, and the published independent tests of Geneformer, scGPT and perturbation prediction.
 @39 Viral genomics and viromes|viral
 Q Which viruses are in this sample, including the ones nobody has named?
-B Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").
-M Marker genes and a classifier score; completeness from a reference set of viral genomes; gene-sharing networks and clustering; host prediction from CRISPR spacers and k-mer similarity; sensitivity and precision against a mock virome.
+B Viruses share no single gene, so there is no 16S for them. A phage can burst its host or paste itself into the chromosome as a prophage, and a prophage that has decayed is cryptic. Most viral sequence in a metagenome matches nothing known.
+M Marker profiles sorted by which class they are specific to; a neural branch and a tree branch combined by attention; a conditional random field over the genes of a contig; completeness as a length ratio to the closest complete genome, with an error table for confidence; precision, sensitivity and the Matthews correlation on an unbalanced problem; protein clusters and the Jaccard index; the L1 distance between tetranucleotide profiles.
 S How a virus is recognised in a contig|Camargo2024 Guo2021
-S Is the piece a whole virus?|Nayfach2021
-S Name it and group it|BinJang2019 Simmonds2017 Camargo2023
+S Is the piece a whole virus?|Nayfach2021 Roux2019
+S Name it and group it|BinJang2019 Simmonds2017 Camargo2023 Turner2023
 S Which host?|Roux2023
 S Annotate a phage genome|Bouras2023
 S Reference collections|Nayfach2021gvd
 S Sample preparation decides the result|ConceicaoNeto2015
 S Benchmarks|Ho2023 Wu2024 deVries2021 Cook2024
 S Remove the human reads first|Forbes2025
-R? Combining several identification tools raises the false-positive rate, it does not lower it|Wu2024
+S What the cryptic prophages of E. coli still do|Wang2010
+S The genome the module runs on|Blattner1997
+S The tools underneath|Hyatt2010 Steinegger2017 Buchfink2015 Laslett2004 Eddy2011
+R! Combining several identification tools raises the false-positive rate, it does not lower it|Wu2024
 R? Report completeness and contamination for every viral genome, as for bacterial MAGs|Nayfach2021
-F Camargo2024:1 Guo2021:1 Nayfach2021:1 Ho2023:2 Wu2024:3 Cook2024:3
-X Run geNomad on the E. coli K-12 genome of module 04: it should find the known prophages, and the five RefSeq phages added as positive controls. CheckV on the results.
+R! A tool that recognises viruses by their genes cannot find a prophage that has lost its genes: four of the nine large prophages of E. coli K-12 were missed by geNomad and are also missed when given to it on their own|Camargo2024
+R? Score host prediction at the genus or family level: on five known phages neither homology nor composition named E. coli itself|Roux2023
+F Guo2021:2 Camargo2024:1 Camargo2024:4 Nayfach2021:1 Nayfach2021:3 Nayfach2021gvd:1 Nayfach2021gvd:2 Roux2023:1 Ho2023:2 Wu2024:3
+N The module uses the E. coli K-12 genome of module 04, five RefSeq phage genomes as positive controls, and five more finished bacterial genomes as candidate hosts. The two databases, geNomad 842 MB and CheckV 1.7 GB, are the only large downloads.
+N Figures Guo2021:1 and Nayfach2021gvd fig 1 panel b were fetched and are not used in a lesson. They are kept in the folder with the others.
+N The nine prophages of E. coli K-12 longer than 6 kb add up to 166,108 bp, the same 166 kb that Wang et al. 2010 deleted one by one.
+N geNomad and CheckV are not in the Ho2023 or Wu2024 benchmarks: both benchmarks predate or exclude them, and the module says so instead of borrowing their numbers.
+X Three lessons. (a) which pieces are virus: geNomad on one FASTA holding the whole E. coli K-12 chromosome and five RefSeq phages, all five phages called virus at 0.9631 to 0.9837, five proviruses found, precision 0.8604 and sensitivity 0.5177 and MCC 0.6584 against the twelve annotated prophage regions, five of the nine large prophages found and the four missed carrying at most two virus-marker genes and no hallmark gene, and the conservative and relaxed presets giving exactly the same ten calls. (b) is the piece a whole virus: CheckV on those ten plus twenty pieces cut to known length, correlation 0.9977 and median unsigned error 0.52 points over 25 sequences with a known answer, 27 answers from the reference method and 2 marker-based lower bounds and 1 terminal repeat, T7 closed by a 160 bp direct repeat, and two proviruses still 52 and 38 per cent host. (c) naming, grouping and the host: taxonomy reaching the family only for T4 and T7 because the morphology-based families were abolished in 2022, 676 proteins in 616 clusters with lambda sharing 8 with DLP12 and T7 sharing nothing with anything, nine CRISPR spacers of E. coli K-12 matching none of the five phages, and homology and composition both right at the family level four times in five and never naming E. coli itself.
 @40 Nanopore sequencing|nanopore
 Q What can a nanopore read that short reads cannot, and how far can we trust it?
-B DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.
-M The signal as a hidden Markov or neural model; CTC loss for basecalling; read identity against reference identity; consensus accuracy against depth; log-likelihood ratio for a modified base.
+B DNA pulled through a protein pore by a motor that ratchets it one base at a time; the current depends on several bases at once, so the letter is never read alone. One read is one molecule, so an error in a read is not an error in the sample. The errors are not spread evenly: they gather in runs of the same letter and at the motifs a bacterium methylates. A read long enough to cross a repeat tells an assembler which copy is which, and sequence that is in the sample but not in the reference has nowhere to map at all.
+M Phred quality, and why the mean of the Q values of a read is not the quality of that read; read identity from the CIGAR, and the gap between claimed and achieved quality; error rates per aligned base split into mismatch, insertion and deletion; the consensus as a majority vote, and the quality value of what it produces; a repeat graph, and the number of reads expected to span a repeat of length R; recurrent models over a pile of reads, for polishing and for variant calling.
+S What a nanopore run looks like, and how long the reads are|Jain2016 Rang2018
 S Basecalling, and how good it is|Wick2019 PagesGallego2023
+S Where the errors sit: runs of one letter, and methylated motifs|Rang2018 Wick2019
+S Variants from long reads|Zheng2022 Hall2024
+S Quinolone resistance, and what one letter does|Hooper2015 Sokurenko2026
+S Assembly from nanopore reads alone|Kolmogorov2019 Koren2024
+S Polishing a consensus|Wick2019 Amarasinghe2020
+S Judging an assembly|Rhie2020
 S Modified bases from the signal|Simpson2017 Flusberg2010
 S Which methylation caller|Liu2021 Yuen2021 Kulkarni2026
 S Direct RNA|Garalde2018 Workman2019 Chen2025
-S Variants from long reads|Zheng2022 Hall2024
-S Assembly from nanopore alone|Koren2024
 S The human genome by long reads|Jain2018 Logsdon2020
-R? Basecalling model and version change the result; state both|Wick2019
-F Wick2019:1 Wick2019:3 PagesGallego2023:2 Liu2021:1 Yuen2021:1 Chen2025:2 Hall2024:2
-X E. coli K-12 on a MinION: read-length and quality distributions, minimap2 against the reference, read identity against consensus identity by depth, and a Flye assembly compared with module 08.
+S The tools underneath|Li2018 Danecek2021 Blattner1997
+R? State the basecalling model and its version, because the same reads give a different answer under a different one|Wick2019
+R? Say which Clair3 model was used: on one alignment the general model passed 106 variants and the bacteria-finetuned model 187|Hall2024
+R! The errors are not spread evenly: 4.95 per cent of positions hold 20.7 per cent of them, and the indel rate climbs from 2.7 per cent in a lone base to 23.2 per cent in a run of nine|Wick2019
+R! Most indel calls from a long-read caller sit in a run of the same letter: 85.9 per cent for the general model and 95.3 per cent for the finetuned one, and dropping them leaves 33 and 25 calls|Hall2024
+R! Depth helps the consensus far more than it helps a read: at 44x a read of median quality 14 becomes a consensus of QV 34.9, which is 123 times fewer errors|Wick2019
+R! An assembly finds what mapping cannot: a copy of IS1 777 bases long inside dgcJ, which the caller never reported, and a plasmid of 85,315 bases holding 1,118 of the 5,193 reads the reference could not place|Koren2024
+F Jain2016:1 Rang2018:2 Rang2018:3 Wick2019:1 Wick2019:3 Wick2019:4 Amarasinghe2020:2 Hall2024:1 Hall2024:2 Hall2024:5 Koren2024:2 Koren2024:3
+N The module uses one MinION run of E. coli K-12, ENA ERR14686181, 57,437 reads and 206,232,451 bases, which is 44.4x of the 4,641,652 base genome. The sample is labelled a ciprofloxacin-resistant mutant, and the lessons find the change that makes it one without being told where to look. The reference and its annotation are the same files module 04 uses.
+N Methylation from the nanopore signal is listed here as part of the field, but no lesson in this module does it. Module 49 does, with data of its own, because these reads were basecalled without modified-base tags.
+N Figure PagesGallego2023:1 was fetched and is not used in a lesson. It is kept in the folder with the others.
+N No open-access figure was found for the mechanism of quinolone resistance, so lesson 40b tells it in prose and cites Hooper and Jacoby 2015.
+X Three lessons. (a) one long read: 57,437 reads, N50 7,938 and longest 72,300, median read quality 13.72 against a median identity of 0.9602, the mean of the Q values of one read overstating its quality by four times, 4.829 per cent of aligned bases wrong split into 1.733 mismatch and 1.072 insertion and 2.024 deletion, the indel rate rising from 0.0273 in a lone base to 0.2324 in a run of nine, the Dcm motif CCWGG carrying 1.6 to 1.7 times the error of its control at two positions, 4.95 per cent of positions holding 20.7 per cent of the errors, and all seven ribosomal operons and all fifty mobile elements crossed end to end by 13 to 24 reads. (b) from many wrong reads to one right answer: samtools consensus at 5x, 10x, 20x and 44x giving QV 20.06, 29.11, 34.00 and 34.90, 68.4 per cent of the remaining wrong positions in a run of four or more, Clair3 with two models giving 106 and 187 passing calls of which 85.9 and 95.3 per cent of the indels sit in a run of five or more, gyrA D87Y found at quality 36 and 17 with all 44 reads carrying it and found again at 10x and 20x, sixteen single-letter calls in fimA at allele fractions 0.11 to 0.94 explained by eighteen reads carrying a deletion of about 427 bases, and sixteen reads carrying an insertion of about 772 bases at 1,873,031 that the caller never reported. (c) a genome from nanopore reads alone: Flye in 133 seconds giving two closed circles of 4,642,018 and 85,315 bases, QV 37.08 against the parent genome and 38.26 after medaka with 214 of the 216 repairs being missing bases put back, every ribosomal operon found as often in the assembly as in the real genome, 777 bases inserted in dgcJ matching seven annotated IS1 elements, 534 bases of fimA reduced to 88, two prophage stretches different rather than missing, a plasmid of 85,315 bases at 47.58 per cent GC holding 1,118 of the unmapped reads, and 10x giving 21 pieces at QV 28.26 against 20x giving 7 at 34.99.
 @41 PacBio HiFi sequencing|assembly
-Q How does reading the same molecule many times make a long read accurate?
-B A circular library, the polymerase going round and round, subreads of one molecule; the kinetics of the polymerase reveal modified bases; full-length transcripts without assembly.
-M Consensus of subreads, accuracy against the number of passes; quality as $Q=-10\log_{10}P(\text{error})$; interpulse duration for methylation; the transformer that replaces the old consensus.
-S Circular consensus|Wenger2019
+Q How does reading the same molecule many times make a long read accurate, and what does that buy downstream?
+B The library is a closed circle, because the two adapters are hairpins. One polymerase in one well holds that circle and copies round it, so the same insert is read again and again, and each time round is a pass. One pass is worse than a nanopore read; the consensus of many passes is far better than one. The insert has to be short enough for the polymerase to go round it many times, which is why HiFi reads stop near 20 kilobases while nanopore reads do not. The kinetics of the polymerase also carry the modified bases, in the timing rather than in the letters.
+M The consensus of n independent passes as a binomial tail, and the quality it reaches; the number of passes as polymerase read length divided by insert length; Phred quality taken over error probabilities and not over Q values; read identity from the CIGAR; the quality value of an assembly from a reference, and from the k-mers of short reads with no reference at all; k-mer completeness; the depth at which a read is expected to span a repeat.
+S Circular consensus, and what it gives|Wenger2019 Hon2020
+S CLR and CCS, and where HiFi is used|Wang2025hifi
 S Better consensus by deep learning|Baid2023
-S Methylation from the polymerase|Flusberg2010 Ni2023
-S Full-length transcripts|Shi2023 Guizard2023
 S Assembly with HiFi|Cheng2021 Nurk2022
+S Judging an assembly without a reference|Rhie2020
+S Methylation from the polymerase|Flusberg2010 Ni2023 Amarasinghe2020
+S Full-length transcripts|Shi2023 Guizard2023
+S Gene prediction on a finished genome|Hyatt2010
+S The tools underneath|Li2018 Blattner1997
 R? HiFi quality rises with the number of passes: report the pass distribution, not only the mean quality|Wenger2019
-F Ni2023:1 Shi2023:1 Shi2023:2
-X The E. coli HiFi reads of module 02: quality against pass number, then an hifiasm assembly compared with the Illumina assembly of module 08.
+R? Judge an assembly twice, once against a reference and once from the k-mers of independent reads, and say which k-mers were counted as solid|Rhie2020
+R! A read quality must be taken over the error probabilities: on these reads the mean of the Q values gives a median of 76.35 where the right calculation gives 30.00|Wenger2019
+R! The errors that survive the consensus are the ones the passes share: 96 per cent of what is left is an indel, and the indel rate climbs from 0.0010 at a lone base to 0.0267 in a run of nine|Wick2019
+R! A longer insert is a worse read, because it gets fewer passes: reads under 12 kb claim Q33.3 and reads over 16 kb claim Q28.6 in the same run|Wenger2019
+R! At 20x these reads give the finished chromosome, and every one of the four differences from the published genome is a real difference of the strain, not an error|Cheng2021
+F Wang2025hifi:1 Amarasinghe2020:3 Nurk2022:2 Rhie2020:1
+N The module uses the first 24,000 reads of SRR10971019, from Wenger et al. 2019: E. coli K-12 MG1655 on a Sequel II, 349,523,318 bases and 75.3x. Module 08 assembled the same file. The Illumina reads of DRR171217, also from module 08, are used only to judge the assembly without a reference.
+N The file at the archive is named SRR10971019_subreads.fastq.gz, but it holds finished circular consensus reads. Lesson 41a checks this from the data: the lowest read quality in the file is exactly Q20, which is the HiFi cut-off, and the median read achieves 99.88 per cent identity. Raw passes reach neither.
+N The archive copy carries no pass count, so the pass effect is measured through read length instead. With the instrument BAM the np tag gives it directly.
+N Figures Hon2020:1, Hon2020:2, Hon2020:3 and Wang2025hifi:4 were fetched and are not used in a lesson. They are kept in the folder with the others.
+N Three of the four differences from the reference found in module 40, in a ciprofloxacin-resistant mutant sequenced on a nanopore in another laboratory, are found again here in an unrelated culture: the IS1 in dgcJ, the insertion near 1,097,159 and the deletion near 4,296,270. The fimA deletion of module 40 is absent here.
+X Two lessons. (a) one molecule read many times: 24,000 reads of median length 14,305 at 75.3x, all of them mapping, median read identity 0.9988 against a claimed median of exactly Q30.00, the mean of the Q values giving a median of 76.35 instead, mismatch 0.0105 and insertion 0.1354 and deletion 0.1041 per cent of aligned bases against the nanopore figures of 1.733 and 1.072 and 2.024, Spearman 0.944 between claimed quality and achieved identity, claimed quality falling from 33.28 to 28.57 as read length rises from under 12 kb to over 16 kb, 88.76 per cent of positions with no error in any read, 2.93 per cent of positions holding half the errors with 63.5 per cent of those in a run of three or more, the indel rate rising from 0.0010 to 0.0267 between a lone base and a run of nine, the Dam motif GATC carrying 3.25 and 3.46 times the error of positions with the same run length while the Dcm motif cannot be separated from its context, and three places where every spanning read disagrees with the reference. (b) the genome that falls out: hifiasm in about three minutes giving one circular piece of 4,642,499 bases, 4 wrong letters and no short indel against the reference for QV 60.65, all four of those letters being real differences of the strain, three long differences matching the ones module 40 found, QV 56.57 and completeness 99.53 per cent from the k-mers of independent short reads with no reference, every ribosomal operon found as often as in the real genome, 4,319 predicted proteins against the reference's 4,319 with 4,309 of identical length, and 20x giving the same final answer as 76x while 10x gives three pieces and 5x gives 43.
 @42 Multiplexing and demultiplexing|reads
-Q Many samples share one run. How do reads find their sample, and when do they go wrong?
-B Index (barcode) sequences, single and dual indexing, free adapters on patterned flow cells, pooled libraries of very different size.
-M Hamming distance between barcodes and error correction; the hopping rate as a probability; a mixture model that assigns a read to its sample; how a rare sample is harmed most.
-S Why two indexes|Kircher2012
+Q Many samples share one run. How do reads find their sample, when do they go wrong, and what does that do to the answer?
+B A sequencing library is the sample's DNA with an adapter at each end, and the index is a short sequence inside the adapter. It is read as a separate short read, which keeps phasing out of it and lets it be skipped. Two things move a read to the wrong sample, and they have nothing in common. A sequencing error in the index read is a damaged index, and a well separated barcode set survives it. Index hopping is a correct reading of the wrong index, put there by a free adapter extended during exclusion amplification on a patterned flow cell, and no barcode design and no quality filter can see it.
+M Hamming distance between barcodes, the number of errors a minimum distance corrects, and the binomial probability of that many errors; the hopping rate as a probability and the foreign share h(1-f) it leaves in each file; the expected number of reads that survive unique dual indexing in the wrong sample; estimating the hopping rate from the off-diagonal cells of the index table, and the bias of the quick estimator; the count matrix as C times a mixing matrix, and the closed-form inverse of that matrix.
+S Why an index is read on its own, and why two are better than one|Kircher2012
+S Designing a barcode set, and what its minimum distance buys|Kircher2012
 S Index hopping and how to stop it|Sinha2017 Costello2018
+S Measuring the hopping rate from the run itself|Kircher2012 Costello2018
+S What it does to a count matrix and a fold change|vanderValk2020 Sinha2017
 S Correcting it afterwards|Larsson2018 Farouni2020
-S What it does to results|vanderValk2020
 S Other platforms, other error patterns|Simmons2023 Carroll2025
-R? Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not|Costello2018
-F Kircher2012:1 Kircher2012:3 Costello2018:2 Farouni2020:1 Carroll2025:1
-X Simulate a pool from the HBR/UHR reads of module 14, demultiplex with exact and with one-mismatch barcodes, then add hopping at 0.1%, 1% and 2% and watch what it does to a small sample next to a large one.
+R! Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not: at a 2 per cent rate the same reads and the same hops leave 0.006 per cent in the wrong file with unique indexes and 2.27 per cent with combinatorial ones|Costello2018
+R! A sequencing error in the index read costs reads and never costs correctness, as long as the set is well separated: 5,773 reads undetermined, 0 in the wrong sample, and a set at distance 1 puts 274 in the wrong sample from the same errors|Kircher2012
+R! A quality filter on the index read cannot see a hopped read: the mean lowest index quality is 31.78 for hopped reads and 31.75 for the rest, and a cutoff of 30 removes them at the same rate as everything else|Costello2018
+R! The hopping rate can be read off the run with no special experiment: the 30 off-diagonal cells of the index table give 0.00993 against a true 0.01, and the quick estimate of half the off-diagonal share is low by exactly the factor 1 minus the sum of squared library shares|Costello2018
+R! At realistic rates an ordinary fold change between two very different tissues barely moves, and the genes that are silent in one group are the ones that are damaged|Costello2018
+F Kircher2012:1 Kircher2012:2 Farouni2020:1 Costello2018:2 Costello2018:5 Costello2018:3
+N The module builds its own pooled run from the six HBR and UHR libraries of module 14, because every file in an archive has already been demultiplexed. The reads are real, the index reads and the hopping are simulated, and the true sample of every read is written to a file the demultiplexer never sees.
+N The index read of these files does not exist, so it is given the quality of the first eight cycles of read 1 and each base is then changed with the probability that quality states. That gives 0.075 per cent of index bases wrong, a little under the 0.5 per cent Kircher et al. assumed for their arithmetic.
+N The hopping model replaces a read's index with one drawn from the pool in proportion to library size, which is what free adapter abundance follows. It gives a foreign share of h(1-f) in each file, so a small library in a large pool is hurt most, and that is the formula the lessons check.
+N Figure Kircher2012:3, the heat map of all index combinations, was fetched and is not used. Lesson 42b draws the same table from its own run and uses Costello2018:5 instead.
+N Lesson 42c aligns with HISAT2 rather than STAR, which module 14 used, because featureCounts -R CORE is wanted for the per-read gene assignment and HISAT2 is lighter on memory. The alignment is of the original per-sample files, which are what the demultiplexer returns unchanged.
+X Three lessons. (a) how a read finds its sample: 968,390 read pairs from six libraries pooled into one run, 12 barcodes designed at a minimum distance of 3 with the six used here at 5, the whole 8-base space holding 736 barcodes at distance 3, Kircher's 4.31 per million and 172 reads per lane reproduced exactly, 99.404 per cent of index reads perfect against 99.402 predicted by the quality scores, 5,705 with one error and 68 with two, exact matching leaving 5,773 undetermined and 0 misplaced, one mismatch leaving 68 and still 0, a set at distance 1 putting 274 in the wrong sample from the same errors with 182 of them in one file, and a minimum index quality of 15 removing 1.04 per cent of reads to catch 42 per cent of the misread indexes. (b) when a read finds the wrong sample: at a 1 per cent hopping rate every file holds 0.74 to 0.91 per cent foreign reads against h(1-f) of 0.77 to 0.88, nothing at all in the undetermined pile and file sizes unchanged, a library cut to 1 per cent of the pool reaching 1.15 per cent foreign against 0.75 for the largest, unique dual indexes at 2 per cent throwing away 3.27 per cent of reads and leaving 55 in the wrong file against the formula's 55, combinatorial indexes throwing away nothing and leaving 22,006, the 30 off-diagonal cells of the index table estimating the rate at 0.00993, and the index read quality of hopped reads being 31.78 against 31.75 for the rest. (c) what it does to the answer: 781,825 of 981,494 fragments assigned to one of 923 genes, the ERCC spike-ins measuring their known ratios with a slope of 0.960, hopping at 2 per cent moving the median gene by 0.022 in log2 and the spike-in slope only to 0.942, the 159 strongest fold changes shrinking by 0.43, 292 genes above a log2 fold change of 1 becoming 290, six genes with no HBR fragment at all picking up 51, three of them immunoglobulin lambda genes and one PRAME, the foreign part of each file matching h f (N - C) with a correlation of 0.995, and unmixing with the closed-form inverse cutting the mean error per cell from 1.26 to 0.76 and the silent genes from 51 fragments to 13.
 @43 Microscopy and bioimage analysis|imaging
 Q How does a picture of cells become a number you can count on?
-B Light, objectives and resolution; fluorescence, channels, bleed-through, bleaching and background; pixel size and what it can resolve; a cell in an image is a decision, not a fact.
-M An image as a matrix; convolution, filtering and thresholding (Otsu); watershed; a U-net; intersection over union, and the F1 score of segmentation against a hand-drawn truth.
-S Classical tools|Schneider2012 Schindelin2012 Rueden2017 Carpenter2006 Stirling2021
-S Machine learning by hand-drawn examples|Berg2019
-S Deep segmentation|Schmidt2018 Pachitariu2022 Stringer2025 Greenwald2022 Archit2025
-S How well does it really work?|Ma2024
-S Tissue slides|Bankhead2017
-S Following cells over time|Tinevez2017 Ershov2022
-S Quality of the microscope itself|Boehm2021 Nelson2021 Montero2021
-S Formats, metadata and archives|Moore2021 Moore2023 Allan2012 Sarkans2021 Rigano2021 Williams2017 Hartley2022
-R? Report objective, pixel size, channels, exposure and every processing step: most papers do not|Montero2021
-F Carpenter2006:1 Stirling2021:2 Pachitariu2022:1 Stringer2025:2 Archit2025:1 Bankhead2017:1 Moore2023:1 Rigano2021:1
-X BBBC039 nuclei with hand-drawn masks: Otsu plus watershed against Cellpose and StarDist, scored by intersection over union and by F1; then count how the cell count changes with the threshold.
+B A fluorescence image is a count of photons that a stain gave back, and a brightfield image is a count of the light a stain removed. What the microscope could resolve was fixed by the objective and the pixel before any software ran. A cell in an image is a decision about which pixels belong together, and the decision is made by a threshold, by a trained model or by a person. Nuclei are the usual handle on a cell because they are compact, separate and brightly stained, and that handle breaks as soon as the nucleus stops being in the middle of its cell, as it does in fat and in muscle.
+M An image as a matrix; Gaussian filtering, Otsu's threshold, the distance transform and watershed; a star-convex polygon and a flow field as two ways to predict an object; intersection over union and greedy matching; F1, precision and recall as functions of the matching threshold; integrated intensity as a sum over a mask, and why it tracks DNA content; the Abbe limit and the Nyquist condition; optical density as minus the logarithm of transmitted light; holes in a mask as the complement of a filled set.
+S From a picture to a count|Carpenter2006 Caicedo2019 Ljosa2012 Stirling2021
+S Trained segmentation, and what it buys|Schmidt2018 Stringer2021 Pachitariu2022 Stringer2025 Pachitariu2026 Archit2025 Greenwald2022 Berg2019 Ma2024
+S The number you report, and what else is in it|Nelson2021 Rigano2021 Sarkans2021 Moore2023 Boehm2021 Montero2021
+S When the nucleus is not in the middle|Tratwal2020 Sarkis2023 Waisman2021 Bankhead2017
+S Classical tools and time lapse|Schneider2012 Schindelin2012 Rueden2017 Tinevez2017 Ershov2022
+S Formats, metadata and archives|Moore2021 Allan2012 Williams2017 Hartley2022
+R! A threshold and a watershed, with no training at all, reach F1 0.893 against hand-drawn nuclei, inside the 0.790 to 0.898 range the benchmark paper reports for five deep learning strategies|Caicedo2019
+R! Training buys fewer merges, not a different kind of answer: hand-built, StarDist and Cellpose-SAM score 0.893, 0.951 and 0.960, and the merges fall from 156 to 66 to 46 while the time per field rises from 0.03 to 0.21 to 10.9 seconds|Pachitariu2026
+R! A trained model degrades far more slowly than a threshold: at three parts in a thousand of the light, the hand-built pipeline falls from 0.893 to 0.603 and StarDist from 0.951 to 0.882|Stringer2025
+R! The pixel size is in the file, in a place most software never looks: the vendor tag says 0.645 micrometres, the paper says 0.656, and the standard resolution field says 72 dots per inch, which would be 353 micrometres per pixel|Rigano2021
+R! Which background you subtract is part of the measurement: subtracting none inflates the median integrated intensity by 41 per cent, and the three sensible estimates differ from each other by four|Carpenter2006
+R! Per field counts from three very different segmentations correlate above 0.997, so a screen that ranks wells survives an imperfect segmentation, while a statement about individual cells does not|Caicedo2019
+R! When the nucleus is not in the middle of the cell, nucleus detection does not approximately work, it scores exactly zero: 1,095 nuclei found in bone marrow fat match none of the 592 adipocytes, and growing them by 10, 20 or 40 micrometres changes nothing|Tratwal2020
+R! Defining the object correctly matters more than the model: Cellpose on the inverted image scores 0.338, and keeping only the objects whose inside is empty raises the same objects to 0.828|Tratwal2020
+F Carpenter2006:1 Stirling2021:2 Caicedo2019:1 Caicedo2019:2 Pachitariu2022:1 Stringer2025:3 Archit2025:1 Bankhead2017:1 Nelson2021:1 Moore2023:2 Tratwal2020:2 Tratwal2020:3 Waisman2021:2
+N The module uses BBBC039, 200 fields of Hoechst stained U2OS nuclei with hand-drawn masks, for lessons a to c, and the MarrowQuant 2.0 training patches of haematoxylin and eosin stained mouse bone marrow for lesson d.
+N The BBBC039 masks are graph coloured, not labelled: each file holds only a handful of distinct values and touching nuclei are given different colours. Separating each colour and then taking connected components recovers 5,720 nuclei in the 50 test fields, which is the number the benchmark paper reports.
+N Figure Rigano2021:1 was fetched and is not used. Lesson 43c reads the acquisition settings out of the files themselves instead.
+N The MarrowQuant test folder holds 29 files but only 15 different images. Several patches are repeated under new names, and the lesson removes them before scoring.
+N The pixel size of the MarrowQuant patches, 1.819 micrometres, is read from the ImageJ resolution tag. It is confirmed independently by the adipocyte sizes, 89.7 per cent of which fall in the 120 to 5,000 square micrometre window the paper recommends for bone marrow.
+X Four lessons. (a) from a picture to a count: 200 fields holding 23,615 hand-drawn nuclei with 29.3 per cent of them touching another, a median nucleus of 626 pixels or 18.5 micrometres, Otsu at 352 giving 28.1 per cent foreground against 31.0 drawn, 145 regions becoming 132 after a 40 pixel cut and 175 after watershed against 191 drawn, pooled F1 0.893 with precision 0.946 and recall 0.847, 4,842 matched against 277 extra and 878 missed, F1 falling from 0.886 to 0.252 as the required overlap rises from 0.5 to 0.95 for an average of 0.742 against the paper's 0.790 to 0.898, a best field of 1.000 and a worst of 0.230 whose nuclei have a median area of 131 pixels against 628 over the test set, and sweeps showing the threshold is the dangerous parameter at 0.900 to 0.120 while min_distance, min_area and sigma each move F1 by less than 0.02. (b) teaching a computer what a nucleus looks like: StarDist with 1.43 million weights and Cellpose-SAM with 304.6 million on the same 50 fields, 5,129 against 5,289 against 5,491 objects, F1 0.893, 0.951 and 0.960, averaged over the overlap curve 0.742, 0.824 and 0.865, mean intersection over union 0.893, 0.910 and 0.926, 0.034, 0.205 and 10.9 seconds a field, missed 541, 392 and 260, invented 14, 12 and 57, merged 156, 66 and 46, split 113, 18 and 22, the hardest field scoring 0.230, 0.580 and 0.720, Cellpose unchanged within 0.03 over diameters of 20 to 45 and StarDist within 0.02 over probabilities of 0.30 to 0.70, and a light sweep down to three parts in a thousand taking the hand-built pipeline from 0.893 to 0.603 and StarDist from 0.951 to 0.882. (c) the number you report: the pixel size read out of the vendor tag at 0.645 micrometres against 0.656 in the paper and 72 dots per inch in the standard field, an objective of 20x NA 0.45 resolving 512 nanometres and needing 256 nanometre pixels against the 645 it had, 5,256 nuclei from 48 fields giving a DNA content histogram with a G1 peak and a second peak one log2 unit above it holding 20.2 per cent of the nuclei, the same measurement from three segmentations differing by 4 per cent in median area and 7 per cent in the G2 window, five background estimates differing by 41 per cent between subtracting none and subtracting any, per field counts correlating above 0.997 between methods and three of four unusual fields agreed on by all three, and the field written back as OME-TIFF and OME-Zarr with the pixel size, the axes and the processing steps travelling with the pixels. (d) when the nucleus is not in the middle: 15 different patches out of 29 files, 592 hand-drawn adipocytes with a median of 1,989 square micrometres or 50 micrometres across and 89.7 per cent inside the paper's size window, a model trained on this very stain finding 1,095 nuclei and scoring F1 0.000 against the adipocytes, none of the 472 nuclei in the patches with fat lying in the inner half of an adipocyte and 94.9 per cent lying beyond its rim at a median of 1.44 radii from its centre, only 5 of 592 adipocytes carrying a nucleus within 5 micrometres, growing the nuclei by 10, 20 or 40 micrometres still scoring 0.000, segmenting the hole in the tissue instead reaching 0.485, Cellpose on the inverted image finding 2,103 objects for 0.338, and keeping only objects whose inside is empty leaving 486 of them for 0.828 with 446 of the 592 matched and 40 extra.
 @44 Image-based profiling (Cell Painting)|profiling
 Q Can the look of a cell say what was done to it?
 B Six dyes, eight organelles, one assay; a morphological fingerprint; batch and plate effects; the edge of the plate is different.
@@ -671,13 +795,19 @@ S Read-out by sequencing, NPX and normalisation|Wik2021
 S Large studies: quality control, doubles, protein QTL|Sun2023
 S Compare platforms|Eldjarn2023 Gold2010
 S Example data|Filbin2021
+S Aging clocks from plasma proteins|Argentieri2024 Kuo2024 Lehallier2019
+S Aging clocks for single organs|Oh2023organ Goeminne2025
+S Data with a young and an old group|Kirsher2025
+N Lesson 48c runs the published Olink aging models of Goeminne 2025 on the plasma of Kirsher 2025. The weights are free for academic and non-commercial use, so the lesson downloads them at a fixed commit and keeps no copy. The sample sheets give no age, so the clock defines the two groups itself and the counts are checked against the 40 aged and 38 young people of the paper.
 R! NPX is a relative value on a log2 scale: compare one protein between samples, never two proteins with each other|Wik2021
 R! Olink and SomaScan agree only partly (median Spearman correlation 0.33 for 1,848 matched assays), so confirm a finding with a second method|Eldjarn2023
 R? Spread cases and controls over all plates, and measure the same bridge samples again in each new run|Wik2021
 R? Report how many samples lie under the limit of detection for each protein; do not delete these values without a word|Sun2023
-F Assarsson2014:1 Lundberg2011:1 Sun2023:1 Eldjarn2023:1
+R! A clock predicts only inside the ages it was trained on: the UK Biobank models saw people of 40 to 69 years and read 41.4 years for people of 18 to 22|Goeminne2025
+R! The proteins one clock picks hardly overlap with those another picks, so a protein list is not by itself the finding|Argentieri2024
+F Assarsson2014:1 Lundberg2011:1 Sun2023:1 Eldjarn2023:1 Oh2023organ:1 Kuo2024:2 Argentieri2024:2 Argentieri2024:9
 N Module 31 measures proteins with a mass spectrometer, module 13 explains QTL and colocalisation, module 33 measures single cells with antibodies.
-X Done in two lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
+X Done in three lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. (c) Aging clocks from plasma proteins (Olink Explore 3072, PRIDE PAD000022): quality control, the limit of detection, six proteins measured four times, coverage of the 2,916 proteins the model asks for, the conventional clock, the five folds, three samples of one person, what losing proteins costs, 20 organ models, the mortality model turned into years, and the model fitted on 1,451 proteins. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
 @49 Epigenome with nanopore reads|nanopore
 Q One long DNA molecule carries its sequence, its methylation and, after a trick in the lab, its open chromatin and its bound proteins. How do we read all of this from the same molecule?
 B 5mC and 5hmC stay on the DNA because nothing is copied and no bisulfite is used; the two parental copies told apart on one read; imprinted genes; enzymes that write a mark on open DNA (GpC or adenine) or next to one protein; repeats and centromeres that short reads cannot reach.
@@ -689,6 +819,8 @@ S Look at single molecules|Cheetham2022
 S Open chromatin and methylation on one molecule|Lee2020nano Shipony2020 Stergachis2020
 S Where a protein sits, on long molecules|Altemose2022
 S Regions that short reads cannot reach|Gershman2022
+S An aging clock from nanopore methylation|Gaitanaru2025
+N One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered at which depth, how a methylation share from a few reads differs from an array beta value, and how far a low depth moves the age.
 R! The pore chemistry and the version of the basecalling model change the methylation calls; state both|Sigurpalsdottir2024
 R! When an enzyme writes the mark, sequence a control with a general antibody and one without treatment|Altemose2022
 R? About 12 reads per site and sample are advised, 20 or more are better|Sigurpalsdottir2024

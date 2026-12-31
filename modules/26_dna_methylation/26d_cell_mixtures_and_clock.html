@@ -1772,19 +1772,27 @@ code of the program methylclock</a>.</p>
 <span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>              <span class="st">&quot;. Start the container with DATA_RW=1.&quot;</span>)</span>
 <span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>    <span class="fu">options</span>(<span class="at">timeout =</span> <span class="dv">3600</span>)</span>
 <span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>    part <span class="ot">&lt;-</span> <span class="fu">paste0</span>(file, <span class="st">&quot;.part&quot;</span>)</span>
-<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>    <span class="fu">download.file</span>(url, part, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>    <span class="fu">file.rename</span>(part, file)</span>
-<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>    have <span class="ot">&lt;-</span> <span class="fu">unname</span>(tools<span class="sc">::</span><span class="fu">sha256sum</span>(file))</span>
-<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>    <span class="fu">cat</span>(name, <span class="fu">file.size</span>(file), have, url, <span class="fu">format</span>(<span class="fu">Sys.Date</span>()), <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\t</span><span class="st">&quot;</span>,</span>
-<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>        <span class="at">file =</span> <span class="fu">file.path</span>(data_dir, folder, <span class="st">&quot;provenance.tsv&quot;</span>), <span class="at">append =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">file =</span> <span class="fu">file.path</span>(data_dir, folder, <span class="st">&quot;provenance.tsv&quot;</span>), <span class="at">append =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>  }</span>
-<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a>  have <span class="ot">&lt;-</span> <span class="fu">unname</span>(tools<span class="sc">::</span><span class="fu">sha256sum</span>(file))</span>
-<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a>  <span class="cf">if</span> (have <span class="sc">!=</span> want) <span class="fu">stop</span>(<span class="st">&quot;checksum of &quot;</span>, name, <span class="st">&quot; is &quot;</span>, have)</span>
-<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;ready:&quot;</span>, name, <span class="fu">sprintf</span>(<span class="st">&quot;(%.1f MB)</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">file.size</span>(file) <span class="sc">/</span> <span class="dv">1</span>e6))</span>
-<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a>  file</span>
-<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a>}</span>
-<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;minfi&quot;</span>, <span class="st">&quot;limma&quot;</span>, <span class="st">&quot;quadprog&quot;</span>), <span class="cf">function</span>(p) <span class="fu">as.character</span>(<span class="fu">packageVersion</span>(p)))</span></code></pre></div>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>    ok <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>    <span class="cf">for</span> (try <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">length</span>(url))) {       <span class="co"># a second address, if the first one is down</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>      here <span class="ot">&lt;-</span> url[(try <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">%%</span> <span class="fu">length</span>(url) <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>      <span class="cf">if</span> (try <span class="sc">&gt;</span> <span class="fu">length</span>(url)) <span class="fu">Sys.sleep</span>(<span class="dv">20</span>)</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>      ok <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>({<span class="fu">download.file</span>(here, part, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>); <span class="cn">TRUE</span>},</span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a>          <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">FALSE</span>)</span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>      <span class="cf">if</span> (ok <span class="sc">&amp;&amp;</span> <span class="fu">file.size</span>(part) <span class="sc">&gt;</span> <span class="dv">0</span>) {url <span class="ot">&lt;-</span> here; <span class="cf">break</span>} <span class="cf">else</span> ok <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a>    }</span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span>ok) <span class="fu">stop</span>(<span class="st">&quot;could not download &quot;</span>, <span class="fu">paste</span>(url, <span class="at">collapse =</span> <span class="st">&quot; or &quot;</span>))</span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a>    <span class="fu">file.rename</span>(part, file)</span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a>    have <span class="ot">&lt;-</span> <span class="fu">unname</span>(tools<span class="sc">::</span><span class="fu">sha256sum</span>(file))</span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a>    <span class="fu">cat</span>(name, <span class="fu">file.size</span>(file), have, url, <span class="fu">format</span>(<span class="fu">Sys.Date</span>()), <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\t</span><span class="st">&quot;</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a>        <span class="at">file =</span> <span class="fu">file.path</span>(data_dir, folder, <span class="st">&quot;provenance.tsv&quot;</span>), <span class="at">append =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">file =</span> <span class="fu">file.path</span>(data_dir, folder, <span class="st">&quot;provenance.tsv&quot;</span>), <span class="at">append =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a>  }</span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a>  have <span class="ot">&lt;-</span> <span class="fu">unname</span>(tools<span class="sc">::</span><span class="fu">sha256sum</span>(file))</span>
+<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a>  <span class="cf">if</span> (have <span class="sc">!=</span> want) <span class="fu">stop</span>(<span class="st">&quot;checksum of &quot;</span>, name, <span class="st">&quot; is &quot;</span>, have)</span>
+<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;ready:&quot;</span>, name, <span class="fu">sprintf</span>(<span class="st">&quot;(%.1f MB)</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">file.size</span>(file) <span class="sc">/</span> <span class="dv">1</span>e6))</span>
+<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a>  file</span>
+<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a>}</span>
+<span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;minfi&quot;</span>, <span class="st">&quot;limma&quot;</span>, <span class="st">&quot;quadprog&quot;</span>), <span class="cf">function</span>(p) <span class="fu">as.character</span>(<span class="fu">packageVersion</span>(p)))</span></code></pre></div>
 <pre><code>   minfi    limma quadprog 
 &quot;1.60.0&quot;  &quot;4.0.1&quot;  &quot;1.5.8&quot; </code></pre>
 </div>
@@ -1828,6 +1836,9 @@ code of the program methylclock</a>.</p>
 </tbody>
 </table>
 <p>‡ We could only read the abstract of this paper.</p>
+<p>The publisher’s server sometimes refuses a plain download. For that
+file we give a second address, the copy in the Internet Archive, and we
+check that what arrives has the expected checksum.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>geo <span class="ot">&lt;-</span> <span class="cf">function</span>(g) <span class="fu">sprintf</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="st">&quot;https://ftp.ncbi.nlm.nih.gov/geo/series/%snnn/%s/matrix/%s_series_matrix.txt.gz&quot;</span>,</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="fu">substr</span>(g, <span class="dv">1</span>, <span class="fu">nchar</span>(g) <span class="sc">-</span> <span class="dv">3</span>), g, g)</span>
@@ -1837,31 +1848,33 @@ code of the program methylclock</a>.</p>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>f_mix <span class="ot">&lt;-</span> <span class="fu">fetch</span>(<span class="st">&quot;dna_methylation/Koestler2016_blood-mixtures_GSE77797&quot;</span>,</span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="st">&quot;GSE77797_series_matrix.txt.gz&quot;</span>, <span class="fu">geo</span>(<span class="st">&quot;GSE77797&quot;</span>),</span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>    <span class="st">&quot;6fdb9f887a73024b12dd41c9bc812e7279be085f55646841d078a3eedabca309&quot;</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>f_clock <span class="ot">&lt;-</span> <span class="fu">fetch</span>(<span class="st">&quot;dna_methylation/Horvath2013_clock&quot;</span>, <span class="st">&quot;353_CpGs.csv&quot;</span>,</span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="st">&quot;https://static-content.springer.com/esm/art%3A10.1186%2Fgb-2013-14-10-r115/MediaObjects/13059_2013_3156_MOESM23_ESM.csv&quot;</span>,</span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="st">&quot;14caeca93a4e44fcc5ccc53b888e08f684cf862c34e3ffae1ab4c96487e98c2f&quot;</span>)</span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>matrix_of <span class="ot">&lt;-</span> <span class="cf">function</span>(file) {</span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  head <span class="ot">&lt;-</span> <span class="fu">character</span>()</span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  con <span class="ot">&lt;-</span> <span class="fu">gzfile</span>(file, <span class="st">&quot;r&quot;</span>)</span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="cf">while</span> (<span class="sc">!</span><span class="fu">startsWith</span>(l <span class="ot">&lt;-</span> <span class="fu">readLines</span>(con, <span class="dv">1</span>), <span class="st">&quot;!series_matrix_table_begin&quot;</span>)) head <span class="ot">&lt;-</span> <span class="fu">c</span>(head, l)</span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  <span class="fu">close</span>(con)</span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="at">cmd =</span> <span class="fu">paste</span>(<span class="st">&quot;gzip -dc&quot;</span>, file, <span class="st">&quot;| grep -v &#39;^!&#39;&quot;</span>), <span class="at">header =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(b[, <span class="sc">-</span><span class="dv">1</span>])</span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  <span class="fu">rownames</span>(m) <span class="ot">&lt;-</span> b[[<span class="dv">1</span>]]</span>
-<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  field <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">gsub</span>(<span class="st">&#39;&quot;&#39;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">strsplit</span>(x, <span class="st">&quot;</span><span class="sc">\t</span><span class="st">&quot;</span>)[[<span class="dv">1</span>]][<span class="sc">-</span><span class="dv">1</span>])</span>
-<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>  ch <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(head[<span class="fu">startsWith</span>(head, <span class="st">&quot;!Sample_characteristics&quot;</span>)], field))</span>
-<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>  info <span class="ot">&lt;-</span> <span class="fu">rbindlist</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">ncol</span>(ch)),</span>
-<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>          <span class="cf">function</span>(j) {</span>
-<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>            v <span class="ot">&lt;-</span> ch[ch[, j] <span class="sc">!=</span> <span class="st">&quot;&quot;</span>, j]</span>
-<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>            <span class="fu">as.data.table</span>(<span class="fu">as.list</span>(<span class="fu">setNames</span>(<span class="fu">sub</span>(<span class="st">&quot;^[^:]*: &quot;</span>, <span class="st">&quot;&quot;</span>, v), <span class="fu">sub</span>(<span class="st">&quot;: .*&quot;</span>, <span class="st">&quot;&quot;</span>, v))))</span>
-<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>          }), <span class="at">fill =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">beta =</span> m, <span class="at">info =</span> info, <span class="at">title =</span> <span class="fu">field</span>(head[<span class="fu">startsWith</span>(head, <span class="st">&quot;!Sample_title&quot;</span>)]))</span>
-<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>}</span>
-<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix_of</span>(f_epic)</span>
-<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix_of</span>(f_mix)</span>
-<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="fu">dim</span>(A<span class="sc">$</span>beta)</span>
-<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="fu">dim</span>(B<span class="sc">$</span>beta)</span>
-<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="fu">table</span>(A<span class="sc">$</span>info[[<span class="st">&quot;cell type&quot;</span>]])</span></code></pre></div>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>springer <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;https://static-content.springer.com/esm/art%3A10.1186%2F&quot;</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="st">&quot;gb-2013-14-10-r115/MediaObjects/13059_2013_3156_MOESM23_ESM.csv&quot;</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>f_clock <span class="ot">&lt;-</span> <span class="fu">fetch</span>(<span class="st">&quot;dna_methylation/Horvath2013_clock&quot;</span>, <span class="st">&quot;353_CpGs.csv&quot;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="fu">c</span>(springer, <span class="fu">paste0</span>(<span class="st">&quot;https://web.archive.org/web/2025id_/&quot;</span>, springer)),</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    <span class="st">&quot;14caeca93a4e44fcc5ccc53b888e08f684cf862c34e3ffae1ab4c96487e98c2f&quot;</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>matrix_of <span class="ot">&lt;-</span> <span class="cf">function</span>(file) {</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  head <span class="ot">&lt;-</span> <span class="fu">character</span>()</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  con <span class="ot">&lt;-</span> <span class="fu">gzfile</span>(file, <span class="st">&quot;r&quot;</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>  <span class="cf">while</span> (<span class="sc">!</span><span class="fu">startsWith</span>(l <span class="ot">&lt;-</span> <span class="fu">readLines</span>(con, <span class="dv">1</span>), <span class="st">&quot;!series_matrix_table_begin&quot;</span>)) head <span class="ot">&lt;-</span> <span class="fu">c</span>(head, l)</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>  <span class="fu">close</span>(con)</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="at">cmd =</span> <span class="fu">paste</span>(<span class="st">&quot;gzip -dc&quot;</span>, file, <span class="st">&quot;| grep -v &#39;^!&#39;&quot;</span>), <span class="at">header =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(b[, <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>  <span class="fu">rownames</span>(m) <span class="ot">&lt;-</span> b[[<span class="dv">1</span>]]</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>  field <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">gsub</span>(<span class="st">&#39;&quot;&#39;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">strsplit</span>(x, <span class="st">&quot;</span><span class="sc">\t</span><span class="st">&quot;</span>)[[<span class="dv">1</span>]][<span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>  ch <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(head[<span class="fu">startsWith</span>(head, <span class="st">&quot;!Sample_characteristics&quot;</span>)], field))</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>  info <span class="ot">&lt;-</span> <span class="fu">rbindlist</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">ncol</span>(ch)),</span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>          <span class="cf">function</span>(j) {</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>            v <span class="ot">&lt;-</span> ch[ch[, j] <span class="sc">!=</span> <span class="st">&quot;&quot;</span>, j]</span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>            <span class="fu">as.data.table</span>(<span class="fu">as.list</span>(<span class="fu">setNames</span>(<span class="fu">sub</span>(<span class="st">&quot;^[^:]*: &quot;</span>, <span class="st">&quot;&quot;</span>, v), <span class="fu">sub</span>(<span class="st">&quot;: .*&quot;</span>, <span class="st">&quot;&quot;</span>, v))))</span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>          }), <span class="at">fill =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">beta =</span> m, <span class="at">info =</span> info, <span class="at">title =</span> <span class="fu">field</span>(head[<span class="fu">startsWith</span>(head, <span class="st">&quot;!Sample_title&quot;</span>)]))</span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a>}</span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix_of</span>(f_epic)</span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix_of</span>(f_mix)</span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="fu">dim</span>(A<span class="sc">$</span>beta)</span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="fu">dim</span>(B<span class="sc">$</span>beta)</span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="fu">table</span>(A<span class="sc">$</span>info[[<span class="st">&quot;cell type&quot;</span>]])</span></code></pre></div>
 <pre><code>ready: GSE110554_series_matrix.txt.gz (218.3 MB)
 ready: GSE77797_series_matrix.txt.gz (46.7 MB)
 ready: 353_CpGs.csv (0.1 MB)

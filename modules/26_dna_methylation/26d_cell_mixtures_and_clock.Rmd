@@ -128,7 +128,15 @@ fetch <- function(folder, name, url, want) {
               ". Start the container with DATA_RW=1.")
     options(timeout = 3600)
     part <- paste0(file, ".part")
-    download.file(url, part, mode = "wb", quiet = TRUE)
+    ok <- FALSE
+    for (try in seq_len(2 * length(url))) {       # a second address, if the first one is down
+      here <- url[(try - 1) %% length(url) + 1]
+      if (try > length(url)) Sys.sleep(20)
+      ok <- tryCatch({download.file(here, part, mode = "wb", quiet = TRUE); TRUE},
+          error = function(e) FALSE)
+      if (ok && file.size(part) > 0) {url <- here; break} else ok <- FALSE
+    }
+    if (!ok) stop("could not download ", paste(url, collapse = " or "))
     file.rename(part, file)
     have <- unname(tools::sha256sum(file))
     cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
@@ -154,6 +162,8 @@ sapply(c("minfi", "limma", "quadprog"), function(p) as.character(packageVersion(
 
 ‡ We could only read the abstract of this paper.
 
+The publisher's server sometimes refuses a plain download. For that file we give a second address, the copy in the Internet Archive, and we check that what arrives has the expected checksum.
+
 ```{r data}
 geo <- function(g) sprintf(
     "https://ftp.ncbi.nlm.nih.gov/geo/series/%snnn/%s/matrix/%s_series_matrix.txt.gz",
@@ -164,8 +174,10 @@ f_epic <- fetch("dna_methylation/Salas2018_blood-cells-mixtures_GSE110554",
 f_mix <- fetch("dna_methylation/Koestler2016_blood-mixtures_GSE77797",
     "GSE77797_series_matrix.txt.gz", geo("GSE77797"),
     "6fdb9f887a73024b12dd41c9bc812e7279be085f55646841d078a3eedabca309")
+springer <- paste0("https://static-content.springer.com/esm/art%3A10.1186%2F",
+    "gb-2013-14-10-r115/MediaObjects/13059_2013_3156_MOESM23_ESM.csv")
 f_clock <- fetch("dna_methylation/Horvath2013_clock", "353_CpGs.csv",
-    "https://static-content.springer.com/esm/art%3A10.1186%2Fgb-2013-14-10-r115/MediaObjects/13059_2013_3156_MOESM23_ESM.csv",
+    c(springer, paste0("https://web.archive.org/web/2025id_/", springer)),
     "14caeca93a4e44fcc5ccc53b888e08f684cf862c34e3ffae1ab4c96487e98c2f")
 matrix_of <- function(file) {
   head <- character()

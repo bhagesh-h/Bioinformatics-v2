@@ -1,6 +1,6 @@
 # Topic 6: Somatic variants and cancer genomes
 
-**Notebook:** `06a` [Python](../../modules/06_somatic_variants/06a_finding_somatic_mutations.ipynb), `06b` [Python](../../modules/06_somatic_variants/06b_signatures_and_cohorts.ipynb), step 6 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `06a` [Python](../../modules/06_somatic_variants/06a_finding_somatic_mutations.ipynb), `06b` [Python](../../modules/06_somatic_variants/06b_signatures_and_cohorts.ipynb), step 6 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -31,7 +31,7 @@ $$\text{LOD}_T = \log_{10} \frac{L(\hat f)}{L(0)} \; \geq \; 6.3 \tag{6.1}$$
 
 **Why 6.3?** Mutations are rare. The paper assumes 3 per million bases, and one third of this for each of the three possible letters: $10^{-6}$. We want to be at least twice as sure of a mutation as of an error. So the reads must speak for the mutation by a factor of $2 / 10^{-6} = 2 \cdot 10^{6}$, and $\log_{10}(2 \cdot 10^6) = 6.3$.
 
-**Example.** 40 reads, 4 of them with the new letter, all with quality 30 ($e = 0.001$), so $\hat f = 0.1$. A read with the new letter is about $0.1 / 0.00033 = 300$ times more likely under the mutation: $\log_{10} = 2.48$. A read with the old letter speaks a little against it: $\log_{10} 0.9 = -0.046$. Together $4 \cdot 2.48 - 36 \cdot 0.046 = 8.3$. This passes. With 3 of 40 reads the same sum gives 5.8, which does not.
+**Example.** 40 reads, 4 of them with the new letter, all with quality 30 ($e = 0.001$), so $\hat f = 0.1$. A read with the new letter is about $0.1 / 0.00033 = 300$ times more likely under the mutation: $\log_{10} = 2.48$. A read with the old letter speaks a little against it: $\log_{10} 0.9 = -0.046$. Together $4 \cdot 2.48 - 36 \cdot 0.046 = 8.3$. This [passes](../terms/circular-consensus.md). With 3 of 40 reads the same sum gives 5.8, which does not.
 
 **Is it inherited?** Now the normal sample must speak **against** an inherited variant with one copy, $f = 0.5$:
 
@@ -173,7 +173,7 @@ The lessons download these open data themselves.
 - Karczewski KJ, et al. (2020). The mutational constraint spectrum quantified from variation in 141,456 humans. *Nature* 581:434-443. [doi](https://doi.org/10.1038/s41586-020-2308-7)
 - Kim S, et al. (2018). Strelka2: fast and accurate calling of germline and somatic variants. *Nature methods* 15:591-594. [doi](https://doi.org/10.1038/s41592-018-0051-x)
 - Koboldt DC (2020). Best practices for variant calling in clinical sequencing. *Genome medicine* 12:91. [doi](https://doi.org/10.1186/s13073-020-00791-w)
-- Li MM, et al. (2017). Standards and Guidelines for the Interpretation and Reporting of Sequence Variants in Cancer: A Joint Consensus Recommendation of the Association for Molecular Pathology, American Society of Clinical Oncology, and College of American Pathologists. *The Journal of molecular diagnostics : JMD* 19:4-23. [doi](https://doi.org/10.1016/j.jmoldx.2016.10.002)
+- Li MM, et al. (2017). Standards and Guidelines for the Interpretation and Reporting of Sequence Variants in Cancer: A Joint [Consensus](../terms/consensus-genome.md) Recommendation of the Association for Molecular Pathology, American Society of Clinical Oncology, and College of American Pathologists. *The Journal of molecular diagnostics : JMD* 19:4-23. [doi](https://doi.org/10.1016/j.jmoldx.2016.10.002)
 - Mayakonda A, Lin DC, Assenov Y, Plass C, Koeffler HP (2018). Maftools: efficient and comprehensive analysis of somatic variants in cancer. *Genome research* 28:1747-1756. [doi](https://doi.org/10.1101/gr.239244.118)
 - McLaren W, et al. (2016). The Ensembl Variant Effect Predictor. *Genome biology* 17:122. [doi](https://doi.org/10.1186/s13059-016-0974-4)
 - Nik-Zainal S, et al. (2012). Mutational processes molding the genomes of 21 breast cancers. *Cell* 149:979-993. [doi](https://doi.org/10.1016/j.cell.2012.04.024)

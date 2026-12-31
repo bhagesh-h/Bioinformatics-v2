@@ -1,6 +1,6 @@
 # Topic 22: Spatial transcriptomics
 
-**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 25 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `22a` [Python](../../modules/22_spatial_transcriptomics/22a_genes_and_regions.ipynb), `22b` [Python](../../modules/22_spatial_transcriptomics/22b_cells_in_a_spot.ipynb), step 27 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -21,7 +21,7 @@
 
 ### 22a: Spatial transcriptomics: genes and regions in a tissue
 
-**1. [Moran](../terms/moran-s-i.md)'s I.** Do [neighbours](../terms/neighbour-graph.md) have similar values? With value $x_i$ in spot $i$, mean $\bar x$, and $w_{ij} = 1$ if $i$ and $j$ are neighbours (else 0):
+**1. [Moran](../terms/moran-s-i.md)'s I.** Do neighbours have similar values? With value $x_i$ in spot $i$, mean $\bar x$, and $w_{ij} = 1$ if $i$ and $j$ are neighbours (else 0):
 
 $$I = \frac{n}{\sum_{ij} w_{ij}} \cdot \frac{\sum_{ij} w_{ij}\,(x_i - \bar x)(x_j - \bar x)}{\sum_i (x_i - \bar x)^2} \tag{22.1}$$
 
@@ -35,7 +35,7 @@ $$\log P(z_i = k) = \log N(y_i \mid \mu_k, \Sigma) + 2\gamma \cdot \frac{\text{n
 
 *Example.* By its genes a spot fits region B better than A: −10 against −12. But five of its six neighbours are in A. With $\gamma = 3$: A gets $-12 + 6 \cdot 5/6 = -7$, B gets $-10 + 6 \cdot 1/6 = -9$. Now A wins, with probability $1/(1 + e^{-2}) = 0.88$.
 
-**4. Adjusted Rand [index](../terms/index-hopping-and-barcodes.md) (ARI).** Take all pairs of spots. Count the pairs on which two drawings agree ("together" in both, or "apart" in both), and correct for chance. Two equal drawings give 1. Random [labels](../terms/permutation-test.md) give about 0. The names of the [clusters](../terms/clustering.md) do not matter.
+**4. [Adjusted Rand index](../terms/adjusted-rand-index.md) (ARI).** Take all pairs of spots. Count the pairs on which two drawings agree ("together" in both, or "apart" in both), and correct for chance. Two equal drawings give 1. Random [labels](../terms/permutation-test.md) give about 0. The names of the [clusters](../terms/clustering.md) do not matter.
 
 ### 22b: Which cells are in a spot? (deconvolution)
 
@@ -161,5 +161,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 21: Single-cell multimodal data](topic-21-single-cell-multimodal-data.md) | Next: [Topic 24: ChIP-seq, CUT&RUN and CUT&Tag](topic-24-chip-seq-cutandrun-and-cutandtag.md) | [All topics](../../README.md#topics)
+Previous: [Topic 21: Single-cell multimodal data](topic-21-single-cell-multimodal-data.md) | Next: [Topic 23: Immune repertoires](topic-23-immune-repertoires.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 31, 35, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **44 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 664 | |
-| Papers stored as PDF | 559 (504 original or open copies, 55 made from PMC text, without figures) | 105 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 328 | |
-| Figures chosen, licence and image checked | 265 | placing them |
-| Rules read in the paper itself | 36 | 18 marked "to check", and every number written later |
-| Data sets chosen | 82 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 12: assembly, crispr, epigenome, hic, metagenome, popgen, proteins, r, reads, scpy, variants, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 31 | 18 |
+| Papers found and checked (title, first author, year) | 745 | |
+| Papers stored as PDF | 629 (572 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 386 | |
+| Figures chosen, licence and image checked | 324 | placing them |
+| Rules read in the paper itself | 71 | 18 marked "to check", and every number written later |
+| Data sets chosen | 102 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Software images built | 17: assembly, crispr, cytometry, epigenome, hic, imaging, metagenome, nanopore, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 44 | 5 |
 
 ## Rules for every module
 
@@ -104,7 +104,7 @@ State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [x] **Format of the lessons.** Jupyter for Python, R Markdown for R, both rendered as HTML. They download their own data.
 - [ ] **Languages.** Proposal: the language of the gold-standard tool (R for DESeq2, Python for scanpy), not everything twice.
 - [ ] **CC BY-NC figures.** Fine as long as the course is free. If it may ever be sold, they have to go.
-- [ ] **Paywalled papers.** 105 papers need your login at the university library.
+- [ ] **Paywalled papers.** 113 papers need your login at the university library.
 - [ ] **Large downloads.** Module 24 about 1 GB of alignments (cut to three chromosomes afterwards).
 - [ ] **Order.** See the next section.
 
@@ -117,6 +117,7 @@ State of 2026-12-24. **31 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 - [ ] **Next, proteomics first (decided 25 December 2026, right after 13, 11 and 10):** 31, 48
 - [ ] **Wave 4, regulation:** 24, 25, 26, 27, 16, 17
 - [ ] **Wave 5, genomes and microbes:** 08, 09, 10, 28, 29, 30
+- [ ] **Aging clocks (added 26 December 2026), right after module 30:** lesson 26e (DNA methylation), lesson 48c (Olink), and one step in module 49 (nanopore)
 - [ ] **Wave 6, small molecules, cells, protein structure, screens:** 32, 33, 34, 23, 37
 - [ ] **Wave 7, joining everything:** 36, 38
 - [ ] **Wave 8, platforms, imaging, editing:** 39, 40, 49, 41, 42, 43, 44, 45, 46, 47
@@ -150,7 +151,7 @@ One folder on disk serves all modules in the row.
 
 | Data set | Modules |
 |---|---|
-| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 09, 17, 24, 25, 47, 49 |
+| `reference/GRCh38_chr20-chr22` | 05, 06, 07, 09, 17, 24, 25, 38, 47, 49 |
 | `reference/Ecoli-K12-MG1655_GCF_000005845.2` | 02, 03, 04, 08, 09, 39, 40, 41 |
 | `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217` | 01, 02, 03, 04, 08, 41 |
 | `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata` | 03, 09, 14, 42 |
@@ -169,20 +170,20 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 | Module | Papers | Stored | Data | Image |
 |---|---|---|---|---|
-| [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 1 of 1 on disk | workflow |
-| [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 4 of 4 on disk | reads |
-| [03 Read quality control](#03-read-quality-control) | 8 | 7 | 3 of 3 on disk | reads |
-| [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 3 of 3 on disk | reads |
+| [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 0 of 1 on disk | workflow |
+| [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 0 of 4 on disk | reads |
+| [03 Read quality control](#03-read-quality-control) | 8 | 7 | 0 of 3 on disk | reads |
+| [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 0 of 3 on disk | reads |
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
-| [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 3 of 3 on disk | assembly |
-| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 3 of 3 on disk | assembly |
+| [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 0 of 3 on disk | assembly |
+| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 1 of 3 on disk | assembly |
 | [10 Phylogenetics](#10-phylogenetics) | 16 | 10 | 0 of 1 on disk | popgen |
 | [11 Population genetics](#11-population-genetics) | 13 | 7 | 0 of 1 on disk | popgen |
 | [12 Genome-wide association studies](#12-genome-wide-association-studies) | 16 | 13 | 0 of 3 on disk | popgen |
 | [13 After a GWAS](#13-after-a-gwas) | 17 | 16 | 0 of 4 on disk | r |
-| [14 Bulk RNA-seq](#14-bulk-rna-seq) | 22 | 20 | 1 of 2 on disk | r |
+| [14 Bulk RNA-seq](#14-bulk-rna-seq) | 22 | 20 | 0 of 2 on disk | r |
 | [15 Isoforms, splicing and long-read RNA](#15-isoforms-splicing-and-long-read-rna) | 18 | 16 | 0 of 1 on disk | r |
 | [16 Small RNA](#16-small-rna) | 11 | 11 | 0 of 5 on disk | proteins |
 | [17 Translation and RNA-binding proteins](#17-translation-and-rna-binding-proteins) | 9 | 8 | 1 of 6 on disk | r |
@@ -191,33 +192,33 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [20 Trajectories and RNA velocity](#20-trajectories-and-rna-velocity) | 13 | 11 | 0 of 1 on disk | scpy |
 | [21 Single-cell multimodal data](#21-single-cell-multimodal-data) | 8 | 8 | 0 of 2 on disk | scpy |
 | [22 Spatial transcriptomics](#22-spatial-transcriptomics) | 15 | 13 | 0 of 2 on disk | scpy |
-| [23 Immune repertoires](#23-immune-repertoires) | 10 | 6 | 1 of 1 on disk | scpy |
+| [23 Immune repertoires](#23-immune-repertoires) | 12 | 8 | 0 of 1 on disk | scpy |
 | [24 ChIP-seq, CUT&RUN and CUT&Tag](#24-chip-seq-cutrun-and-cuttag) | 19 | 17 | 2 of 5 on disk | epigenome |
 | [25 ATAC-seq](#25-atac-seq) | 10 | 10 | 2 of 5 on disk | epigenome |
-| [26 DNA methylation](#26-dna-methylation) | 24 | 20 | 0 of 8 on disk | r |
+| [26 DNA methylation](#26-dna-methylation) | 43 | 39 | 0 of 13 on disk | r |
 | [27 Hi-C and the 3D genome](#27-hi-c-and-the-3d-genome) | 19 | 19 | 0 of 4 on disk | hic |
 | [28 Amplicon microbiome (16S)](#28-amplicon-microbiome-16s) | 17 | 13 | 0 of 2 on disk | r |
 | [29 Shotgun metagenomics](#29-shotgun-metagenomics) | 16 | 16 | 0 of 1 on disk | metagenome |
-| [30 Pathogen genomics](#30-pathogen-genomics) | 11 | 11 | 1 of 1 on disk | pathogen (to build) |
+| [30 Pathogen genomics](#30-pathogen-genomics) | 14 | 14 | 1 of 5 on disk | pathogen |
 | [31 Proteomics](#31-proteomics) | 21 | 12 | 0 of 3 on disk | r |
-| [32 Metabolomics](#32-metabolomics) | 12 | 6 | 0 of 1 on disk | r |
-| [33 Cytometry](#33-cytometry) | 17 | 13 | 0 of 1 on disk | r |
-| [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 13 | 12 | 1 of 1 on disk | proteins |
+| [32 Metabolomics](#32-metabolomics) | 15 | 9 | 0 of 1 on disk | r |
+| [33 Cytometry](#33-cytometry) | 26 | 21 | 3 of 4 on disk | cytometry |
+| [34 Protein sequence and structure](#34-protein-sequence-and-structure) | 24 | 18 | 0 of 1 on disk | proteins |
 | [35 Functional enrichment](#35-functional-enrichment) | 14 | 11 | 0 of 2 on disk | r |
-| [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 1 of 2 on disk | r |
-| [37 CRISPR screens](#37-crispr-screens) | 11 | 10 | 1 of 1 on disk | crispr |
-| [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 13 | 10 | 1 of 1 on disk | scpy |
-| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 15 | 13 | 1 of 3 on disk | viral (to build) |
-| [40 Nanopore sequencing](#40-nanopore-sequencing) | 12 | 12 | 2 of 3 on disk | nanopore (to build) |
-| [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 5 | 5 | 3 of 3 on disk | assembly |
-| [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 1 of 1 on disk | reads |
-| [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 25 | 23 | 0 of 1 on disk | imaging (to build) |
+| [36 Networks and multi-omics](#36-networks-and-multi-omics) | 11 | 9 | 0 of 4 on disk | r |
+| [37 CRISPR screens](#37-crispr-screens) | 16 | 14 | 0 of 2 on disk | crispr |
+| [38 Machine learning and foundation models](#38-machine-learning-and-foundation-models) | 16 | 13 | 2 of 2 on disk | scpy |
+| [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 0 of 5 on disk | viral |
+| [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 0 of 2 on disk | nanopore |
+| [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 7 | 7 | 0 of 3 on disk | assembly |
+| [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 0 of 1 on disk | reads |
+| [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 31 | 28 | 2 of 2 on disk | imaging |
 | [44 Image-based profiling (Cell Painting)](#44-image-based-profiling-cell-painting) | 7 | 7 | 0 of 1 on disk | profiling (to build) |
-| [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging (to build) |
+| [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging |
 | [46 CRISPR editing outcomes](#46-crispr-editing-outcomes) | 14 | 14 | 0 of 1 on disk | editing (to build) |
 | [47 Integrative epigenomics](#47-integrative-epigenomics) | 9 | 9 | 2 of 4 on disk | chromatin (to build) |
-| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 7 | 7 | 0 of 1 on disk | r |
-| [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 10 | 9 | 1 of 1 on disk | nanopore (to build) |
+| [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 1 of 3 on disk | r |
+| [49 Epigenome with nanopore reads](#49-epigenome-with-nanopore-reads) | 11 | 10 | 1 of 2 on disk | nanopore |
 
 ### 01 Reproducible workflows
 
@@ -250,7 +251,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
 
 **To do**
 
@@ -309,10 +310,10 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *on disk (185.8 MB)*
+- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *not fetched*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
+- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *not fetched*
 
 **Notes**
 
@@ -378,9 +379,9 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **To do**
 
@@ -437,9 +438,9 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 **Data**
 
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Sequences, crystal structures and predicted models. Source: UniProt, PDB, AlphaFold DB. *on disk (8.7 MB)*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
+- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *not fetched*
 
 **To do**
 
@@ -708,9 +709,9 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 **Data**
 
-- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *not fetched*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 
 **To do**
 
@@ -774,9 +775,9 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 **Data**
 
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **To do**
 
@@ -1132,7 +1133,7 @@ Stored with another module: [Price2006](https://doi.org/10.1038/ng1847)\*
 **Data**
 
 - `bulk_rnaseq/Himes2014_airway_GSE52778`: Gene counts, airway smooth muscle cells of four donors, with and without dexamethasone. Source: GEO GSE52778, Bioconductor airway. *not fetched*
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **To do**
 
@@ -1707,11 +1708,11 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 
 ### 23 Immune repertoires
 
-**Question.** Which T and B cell clones are present, and which have expanded?
+**Question.** Which T cell clones are present, and which have expanded?
 
-**Biology.** V(D)J recombination, CDR3, clonal selection, somatic hypermutation, class switch.
+**Biology.** V(D)J recombination, CDR3, clonal selection, public and private receptors.
 
-**Mathematics.** Diversity (Hill numbers); generation probability; edit-distance clusters; threshold for clonal groups.
+**Mathematics.** Hill numbers and rarefaction; single linkage on a distance; TCRdist from BLOSUM62; controls by shuffling.
 
 **Workflow and its sources**
 
@@ -1721,29 +1722,37 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 | Bulk workflow | [VanderHeiden2014](https://doi.org/10.1093/bioinformatics/btu138)\*, [Gupta2015](https://doi.org/10.1093/bioinformatics/btv359)\*, [Yaari2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Yaari2015_Practical-guidelines-for-B-cell-receptor-repertoire-sequencing-analysi.pdf) |
 | Standard format | [VanderHeiden2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/VanderHeiden2018_AIRR-Community-Standardized-Representations-for-Annotated-Immune-Reper.pdf) |
 | Single cell | [Sturm2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Sturm2020_Scirpy-a-Scanpy-extension-for-analyzing-single-cell-T-cell-receptor-se.pdf) |
-| Specificity groups | [Glanville2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Glanville2017_Identifying-specificity-groups-in-the-T-cell-receptor-repertoire_from-PMC-XML.pdf), [Dash2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Dash2017_Quantifiable-predictive-features-define-epitope-specific-T-cell-recept_from-PMC-XML.pdf) |
+| Receptor biology | [Rosati2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Rosati2017_Overview-of-methodologies-for-T-cell-receptor-repertoire-analysis.pdf) |
+| Specificity groups | [Glanville2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Glanville2017_Identifying-specificity-groups-in-the-T-cell-receptor-repertoire_from-PMC-XML.pdf), [Dash2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Dash2017_Quantifiable-predictive-features-define-epitope-specific-T-cell-recept_from-PMC-XML.pdf), [ZhangH2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/ZhangH2021_GIANA-allows-computationally-efficient-TCR-clustering-and-multi-diseas.pdf) |
+| Substitution matrices | [Henikoff1992](https://doi.org/10.1073/pnas.89.22.10915)\* |
 | Example data | [Wu2020](https://doi.org/10.1038/s41586-020-2056-8)\* |
 
 **Figures to reuse**
 
-- Yaari2015, Figure 1 (CC BY): An overview of repertoire sequencing data production. The B-cell immunoglobulin receptor (BCR) is composed of ...
+- Rosati2017, Figure 1 (CC BY): Interaction between an antigen presenting cell (APC) and a T cell, and V(D)J recombination. a Interaction ...
 - Yaari2015, Figure 2 (CC BY): The essential steps in repertoire sequencing analysis. Repertoire sequencing (Rep-seq) analysis can be ...
-- Sturm2020, Figure 1 (CC BY): Schematization of the Scirpy workflow. Definition of clonotype networks (top panel), clonotype analysis and ...
+- ZhangH2021, Figure 1 (CC BY): Schematic illustration of GIANA.GIANA workflow. GIANA began with encoding of short CDR3 peptide sequences ...
 
 **Data**
 
-- `immune_repertoire/Wu2020_scTCR-3k_GSE139555`: T cells from tumour, normal tissue and blood with receptor sequences. Source: GEO GSE139555 (scirpy example). *on disk (17.3 MB)*
+- `immune_repertoire/Wu2020_scTCR-3k_GSE139555`: 3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains. Source: GEO GSE139555 (scirpy example). *not fetched*
+
+**Notes**
+
+- The file holds 3,000 cells that the scirpy authors prepared from the data of Wu et al., so clone sizes and diversity describe this sample and not the whole study.
+- Our TCRdist agrees exactly with the one of scirpy for pairs of equal length; for different lengths we put the gaps in the middle and the tool tries several places.
+- The J piece writes the end of the CDR3, which our distance compares, so agreement in J is no evidence. The V piece is kept out and is used as the check.
 
 **To do**
 
 - [ ] Fetch by hand: Bolotin2015, Gupta2015, VanderHeiden2014, Wu2020
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `scpy`, module Dockerfile on top
-- [ ] Analysis: Wu 3k: receptor quality, clonotypes, expansion by tissue, diversity with rarefaction to equal cell numbers.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `scpy`, module Dockerfile on top
+- [x] Analysis: Two lessons. (a) chains per cell, three clone rules against the published grouping, clone sizes by tissue and cell state, clones shared by blood and tumour, diversity by Hill numbers with rarefaction. (b) V usage and CDR3 length, our own TCRdist against scirpy, a limit chosen with shuffled letters, groups by single linkage and how they collapse, public sequences.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 10 papers of module 23</summary>
+<details><summary>All 12 papers of module 23</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -1757,6 +1766,8 @@ Stored with another module: [Heumos2023](../../sync_laptop/2026/ReadingList/Pers
 | [Ye2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Ye2013_IgBLAST-an-immunoglobulin-variable-domain-sequence-analysis-tool.pdf) | [IgBLAST: an immunoglobulin variable domain sequence analysis tool](https://doi.org/10.1093/nar/gkt382) | Nucleic acids research, 2013 | original | PDF |
 | [VanderHeiden2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/VanderHeiden2018_AIRR-Community-Standardized-Representations-for-Annotated-Immune-Reper.pdf) | [AIRR Community Standardized Representations for Annotated Immune Repertoires](https://doi.org/10.3389/fimmu.2018.02206) | Frontiers in immunology, 2018 | resource | PDF, CC BY |
 | [Wu2020](https://doi.org/10.1038/s41586-020-2056-8)\* | [Peripheral T cell expansion predicts tumour infiltration and clinical response](https://doi.org/10.1038/s41586-020-2056-8) | Nature, 2020 | data | no |
+| [Rosati2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/Rosati2017_Overview-of-methodologies-for-T-cell-receptor-repertoire-analysis.pdf) | [Overview of methodologies for T-cell receptor repertoire analysis](https://doi.org/10.1186/s12896-017-0379-9) | BMC biotechnology, 2017 | review | PDF, CC BY |
+| [ZhangH2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/23_immune_repertoire/ZhangH2021_GIANA-allows-computationally-efficient-TCR-clustering-and-multi-diseas.pdf) | [GIANA allows computationally-efficient TCR clustering and multi-disease repertoire classification by isometric transformation](https://doi.org/10.1038/s41467-021-25006-7) | Nature communications, 2021 | statistics | PDF, CC BY |
 
 </details>
 
@@ -1940,9 +1951,24 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | Cell mixture | [Houseman2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Houseman2012_DNA-methylation-arrays-as-surrogate-measures-of-cell-mixture-distribut.pdf), [Koestler2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Koestler2016_Improving-cell-mixture-deconvolution-by-identifying-optimal-DNA-methyl.pdf), [Jaffe2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Jaffe2014_Accounting-for-cellular-heterogeneity-is-critical-in-epigenome-wide-as.pdf), [Teschendorff2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Teschendorff2017_A-comparison-of-reference-based-algorithms-for-correcting-cell-type-he.pdf), [Salas2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Salas2018_An-optimized-library-for-reference-based-deconvolution-of-whole-blood.pdf), [Salas2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Salas2022_Enhanced-cell-deconvolution-of-peripheral-blood-using-DNA-methylation.pdf) |
 | Large cohorts | [Min2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Min2018_Meffil-efficient-normalization-and-analysis-of-very-large-DNA-methylat.pdf) |
 | Clocks | [Horvath2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2013_DNA-methylation-age-of-human-tissues-and-cell-types.pdf), [Heyn2012](https://doi.org/10.1073/pnas.1120658109)\* |
+| Aging clocks, first kind: trained on age | [Hannum2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Hannum2013_Genome-wide-methylation-profiles-reveal-quantitative-views-of-human-ag_from-PMC-XML.pdf), [Horvath2018skin](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2018skin_Epigenetic-clock-for-skin-and-blood-cells-applied-to-Hutchinson-Gilfor.pdf) |
+| Aging clocks, second kind: trained on health and death | [Levine2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Levine2018_An-epigenetic-biomarker-of-aging-for-lifespan-and-healthspan.pdf), [Lu2019grimage](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lu2019grimage_DNA-methylation-GrimAge-strongly-predicts-lifespan-and-healthspan.pdf) |
+| Aging clocks, third kind: the speed of aging | [Belsky2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Belsky2022_DunedinPACE-a-DNA-methylation-biomarker-of-the-pace-of-aging.pdf) |
+| Aging clocks: noise between repeats, and what to be careful with | [HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf), [Sugden2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Sugden2020_Patterns-of-Reliability-Assessing-the-Reproducibility-and-Integrity-of.pdf) |
+| Aging clocks from open chromatin and histone marks | [Morandini2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Morandini2024_ATAC-clock-An-aging-clock-based-on-chromatin-accessibility.pdf), [deLimaCamillo2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/deLimaCamillo2025_Histone-mark-age-of-human-tissues-and-cell-types.pdf) |
+| Which probes to drop, and why: SNPs, cross-reactive probes, sex chromosomes | [Chen2013probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Chen2013probes_Discovery-of-cross-reactive-probes-and-polymorphic-CpGs-in-the-Illumin.pdf), [Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf), [Pidsley2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Pidsley2016_Critical-evaluation-of-the-Illumina-MethylationEPIC-BeadChip-microarra.pdf) |
+| Quality control before a clock: sex check, identity, contamination | [Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), [Wang2021sex](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Wang2021sex_DNA-methylation-based-sex-classifier-to-predict-sex-and-identify-sex-c.pdf) |
+| How a clock is fitted: penalised regression, training size, data leakage | [Friedman2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Friedman2010_Regularization-Paths-for-Generalized-Linear-Models-via-Coordinate-Desc_from-PMC-XML.pdf), [Zhang2019clock](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhang2019clock_Improved-precision-of-epigenetic-clock-estimates-across-tissues-and-it.pdf), [Kapoor2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kapoor2023_Leakage-and-the-reproducibility-crisis-in-machine-learning-based-scien.pdf) |
+| Array generations and missing clock CpGs | [McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), [Lussier2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lussier2024_Technical-variability-across-the-450K-EPICv1-and-EPICv2-DNA-methylatio.pdf) |
+| Blood of a whole population, 14 to 94 years (data) | [Johansson2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Johansson2013_Continuous-Aging-of-the-Human-DNA-Methylome-Throughout-the-Human-Lifes.pdf) |
 
 **Rules to teach**
 
+- Technical noise alone moves six major clocks by up to 3 to 9 years between repeats of the same sample ([HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf), checked)
+- Mask probes whose measured C or whose extension base carries a SNP, and probes that are not unique in the bisulfite genome ([Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf), checked)
+- Autosomal probes that also stick to a sex chromosome show an apparent difference in methylation between men and women ([Chen2013probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Chen2013probes_Discovery-of-cross-reactive-probes-and-polymorphic-CpGs-in-the-Illumin.pdf), checked)
+- 19 of the 353 CpGs of the Horvath clock are not on the EPIC array, so say which array and which filling method was used ([McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf), checked)
+- Check the sex predicted from methylation against the reported sex before any clock ([Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf), checked)
 - Check results against the published list of EPIC probes affected by cross-hybridisation or nearby variants ([Pidsley2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Pidsley2016_Critical-evaluation-of-the-Illumina-MethylationEPIC-BeadChip-microarra.pdf), checked)
 
 **Figures to reuse**
@@ -1958,6 +1984,11 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - Jaffe2014, Figure 1 (CC BY): Illustration of how blood composition drives observed age differences. (A) Heatmap of the cell sorted data ...
 - Houseman2012, Figure 3 (CC BY): Results of cell mixture reconstruction experiments validating prediction of individual profiles. Expected and ...
 - Horvath2013, Figure 2 (CC BY): Chronological age (y-axis) versus DNAm age (x-axis) in the test data. (A) Across all test data, the age ...
+- Wang2021sex, Figure 1 (CC BY): Females and males exhibit distinct methylation patterns at sex-associated CpG sites on the two sex ...
+- Heiss2018, Figure 3 (CC BY): Average fluorescence intensities of probes targeting the X chromosome (x-axis) or targeting the Y chromosome ...
+- McEwen2018, Figure 1 (CC BY): DNA methylation age comparison between 450K or EPIC Monocyte data across preprocessing methods. Identical ...
+- Sugden2020, Figure 4 (CC BY): Reliabilities of Probes Included in Established, Publicly Available DNA Methylation Algorithms ...
+- Zhang2019clock, Figure 1 (CC BY): The relationship between training sample size and predictor error measured at the square root of the mean ...
 
 **Data**
 
@@ -1968,18 +1999,28 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 - `dna_methylation/Salas2018_blood-cells-mixtures_GSE110554`: EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares. Source: GEO GSE110554. *not fetched*
 - `dna_methylation/Koestler2016_blood-mixtures_GSE77797`: 450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells. Source: GEO GSE77797. *not fetched*
 - `dna_methylation/Horvath2013_clock`: 353 CpGs and weights of the epigenetic clock. Source: Additional file 3 of the paper. *not fetched*
+- `dna_methylation/Hannum2013_clock`: 71 CpGs and weights of the blood clock. Source: Supplementary table mmc2 of the paper. *not fetched*
+- `dna_methylation/Levine2018_phenoage_clock`: 513 CpGs and weights of DNAm PhenoAge. Source: Supplement SD2 of the paper. *not fetched*
+- `dna_methylation/Johansson2013_blood-ageing-450k_GSE87571`: 450k arrays of whole blood of 122 people aged 14 to 91. Source: GEO GSE87571. *not fetched*
+- `dna_methylation/Pidsley2016_same-DNA-two-arrays_GSE86833`: The same 15 DNA samples on the 450k and on the EPIC array, two of them in duplicate. Source: GEO GSE86833 and GSE86831. *not fetched*
+- `dna_methylation/Pidsley2016_probe-lists`: Probes that bind in more than one place, and probes over a genetic variant. Source: Additional files 1, 4 and 5 of the paper. *not fetched*
 - `reference/GRCh37`: CpG islands and RefSeq genes of hg19. Source: UCSC hg19. *not fetched*
+
+**Notes**
+
+- 26e explains GrimAge (Lu2019grimage) and DunedinPACE (Belsky2022) but calculates neither. The GrimAge weights are not published, and DunedinPACE needs the mean and the spread of 20,000 probes in its own reference cohort, which are part of its R package and not of the paper.
+- Clocks from open chromatin and histone marks (Morandini2024, deLimaCamillo2025) are not built. They need ATAC or ChIP data and would belong to module 25 or 47.
 
 **To do**
 
 - [ ] Fetch by hand: Aryee2014, Krueger2012, Zhang2013, Heyn2012
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `r`, module Dockerfile on top
-- [x] Analysis: Four parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand.
+- [x] Analysis: Five parts: (a) Bismark rebuilt by hand and checked against ENCODE; (b) BSmooth and regions in colon cancer; (c) 450k arrays of sorted T cells, checked against the published workflow; (d) cell mixtures with known shares and the Horvath clock by hand; (e) three clocks on 122 people of known age, the probe filters they survive, the same DNA on two arrays and twice on one, and a clock fitted here with glmnet.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 24 papers of module 26</summary>
+<details><summary>All 43 papers of module 26</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2007,6 +2048,25 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 | [Koestler2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Koestler2016_Improving-cell-mixture-deconvolution-by-identifying-optimal-DNA-methyl.pdf) | [Improving cell mixture deconvolution by identifying optimal DNA methylation libraries (IDOL)](https://doi.org/10.1186/s12859-016-0943-7) | BMC bioinformatics, 2016 | original | PDF, CC BY |
 | [Heyn2012](https://doi.org/10.1073/pnas.1120658109)\* | [Distinct DNA methylomes of newborns and centenarians](https://doi.org/10.1073/pnas.1120658109) | Proceedings of the National Academy of Sciences of the United States of America, 2012 | data | no |
 | [Jaffe2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Jaffe2014_Accounting-for-cellular-heterogeneity-is-critical-in-epigenome-wide-as.pdf) | [Accounting for cellular heterogeneity is critical in epigenome-wide association studies](https://doi.org/10.1186/gb-2014-15-2-r31) | Genome biology, 2014 | best-practice | PDF, CC BY |
+| [Hannum2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Hannum2013_Genome-wide-methylation-profiles-reveal-quantitative-views-of-human-ag_from-PMC-XML.pdf) | [Genome-wide methylation profiles reveal quantitative views of human aging rates](https://doi.org/10.1016/j.molcel.2012.10.016) | Molecular cell, 2013 | original | text PDF, no figures |
+| [Levine2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Levine2018_An-epigenetic-biomarker-of-aging-for-lifespan-and-healthspan.pdf) | [An epigenetic biomarker of aging for lifespan and healthspan](https://doi.org/10.18632/aging.101414) | Aging, 2018 | original | PDF, CC BY |
+| [Lu2019grimage](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lu2019grimage_DNA-methylation-GrimAge-strongly-predicts-lifespan-and-healthspan.pdf) | [DNA methylation GrimAge strongly predicts lifespan and healthspan](https://doi.org/10.18632/aging.101684) | Aging, 2019 | original | PDF, CC BY |
+| [Belsky2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Belsky2022_DunedinPACE-a-DNA-methylation-biomarker-of-the-pace-of-aging.pdf) | [DunedinPACE, a DNA methylation biomarker of the pace of aging](https://doi.org/10.7554/elife.73420) | eLife, 2022 | original | PDF, CC0 |
+| [HigginsChen2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/HigginsChen2022_A-computational-solution-for-bolstering-reliability-of-epigenetic-cloc.pdf) | [A computational solution for bolstering reliability of epigenetic clocks: Implications for clinical trials and longitudinal tracking](https://doi.org/10.1038/s43587-022-00248-2) | Nature aging, 2022 | original | PDF |
+| [Horvath2018skin](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Horvath2018skin_Epigenetic-clock-for-skin-and-blood-cells-applied-to-Hutchinson-Gilfor.pdf) | [Epigenetic clock for skin and blood cells applied to Hutchinson Gilford Progeria Syndrome and ex vivo studies](https://doi.org/10.18632/aging.101508) | Aging, 2018 | original | PDF, CC BY |
+| [Bell2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Bell2019_DNA-methylation-aging-clocks-challenges-and-recommendations.pdf) | [DNA methylation aging clocks: challenges and recommendations](https://doi.org/10.1186/s13059-019-1824-y) | Genome biology, 2019 | guideline | PDF, CC BY |
+| [Morandini2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Morandini2024_ATAC-clock-An-aging-clock-based-on-chromatin-accessibility.pdf) | [ATAC-clock: An aging clock based on chromatin accessibility](https://doi.org/10.1007/s11357-023-00986-0) | GeroScience, 2024 | original | PDF, CC BY |
+| [deLimaCamillo2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/deLimaCamillo2025_Histone-mark-age-of-human-tissues-and-cell-types.pdf) | [Histone mark age of human tissues and cell types](https://doi.org/10.1126/sciadv.adk9373) | Science advances, 2025 | original | PDF, CC BY-NC |
+| [Zhou2017probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhou2017probes_Comprehensive-characterization-annotation-and-innovative-use-of-Infini.pdf) | [Comprehensive characterization, annotation and innovative use of Infinium DNA methylation BeadChip probes](https://doi.org/10.1093/nar/gkw967) | Nucleic acids research, 2017 | original | PDF, CC BY-NC |
+| [Chen2013probes](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Chen2013probes_Discovery-of-cross-reactive-probes-and-polymorphic-CpGs-in-the-Illumin.pdf) | [Discovery of cross-reactive probes and polymorphic CpGs in the Illumina Infinium HumanMethylation450 microarray](https://doi.org/10.4161/epi.23470) | Epigenetics, 2013 | original | PDF, CC BY-NC |
+| [Heiss2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Heiss2018_Identifying-mislabeled-and-contaminated-DNA-methylation-microarray-dat.pdf) | [Identifying mislabeled and contaminated DNA methylation microarray data: an extended quality control toolset with examples from GEO](https://doi.org/10.1186/s13148-018-0504-1) | Clinical epigenetics, 2018 | original | PDF, CC BY |
+| [McEwen2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/McEwen2018_Systematic-evaluation-of-DNA-methylation-age-estimation-with-common-pr.pdf) | [Systematic evaluation of DNA methylation age estimation with common preprocessing methods and the Infinium MethylationEPIC BeadChip array](https://doi.org/10.1186/s13148-018-0556-2) | Clinical epigenetics, 2018 | benchmark | PDF, CC BY |
+| [Friedman2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Friedman2010_Regularization-Paths-for-Generalized-Linear-Models-via-Coordinate-Desc_from-PMC-XML.pdf) | [Regularization Paths for Generalized Linear Models via Coordinate Descent](https://doi.org/) | Journal of statistical software, 2010 | original | text PDF, no figures |
+| [Zhang2019clock](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Zhang2019clock_Improved-precision-of-epigenetic-clock-estimates-across-tissues-and-it.pdf) | [Improved precision of epigenetic clock estimates across tissues and its implication for biological ageing](https://doi.org/10.1186/s13073-019-0667-1) | Genome medicine, 2019 | original | PDF, CC BY |
+| [Sugden2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Sugden2020_Patterns-of-Reliability-Assessing-the-Reproducibility-and-Integrity-of.pdf) | [Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement](https://doi.org/10.1016/j.patter.2020.100014) | Patterns (New York, N.Y.), 2020 | benchmark | PDF, CC BY |
+| [Wang2021sex](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Wang2021sex_DNA-methylation-based-sex-classifier-to-predict-sex-and-identify-sex-c.pdf) | [DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy](https://doi.org/10.1186/s12864-021-07675-2) | BMC genomics, 2021 | original | PDF, CC BY |
+| [Lussier2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Lussier2024_Technical-variability-across-the-450K-EPICv1-and-EPICv2-DNA-methylatio.pdf) | [Technical variability across the 450K, EPICv1, and EPICv2 DNA methylation arrays: lessons learned for clinical and longitudinal studies](https://doi.org/10.1186/s13148-024-01761-4) | Clinical epigenetics, 2024 | benchmark | PDF, CC BY |
+| [Johansson2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/26_dna_methylation/Johansson2013_Continuous-Aging-of-the-Human-DNA-Methylome-Throughout-the-Human-Lifes.pdf) | [Continuous Aging of the Human DNA Methylome Throughout the Human Lifespan](https://doi.org/10.1371/journal.pone.0067378) | PloS one, 2013 | data | PDF, CC BY |
 
 </details>
 
@@ -2197,7 +2257,7 @@ Stored with another module: [Zhang2008](../../sync_laptop/2026/ReadingList/Perso
 
 **Data**
 
-- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *partly on disk (527 MB), missing: reads_1.fastq.gz, reads_2.fastq.gz*
+- `metagenomics/Nicholls2019_Zymo-mock_ERR2984773`: Mock community of ten microbes in known amounts, Illumina. Source: ENA ERR2984773 (PRJEB29504). *not fetched*
 
 **To do**
 
@@ -2247,37 +2307,51 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Tiled amplicons and iVar | [Quick2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Quick2017_Multiplex-PCR-method-for-MinION-and-Illumina-sequencing-of-Zika-and-ot.pdf), [Grubaugh2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Grubaugh2019_An-amplicon-based-sequencing-framework-for-accurately-measuring-intrah.pdf) |
 | Lineages and clades | [Rambaut2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Rambaut2020_A-dynamic-nomenclature-proposal-for-SARS-CoV-2-lineages-to-assist-geno.pdf), [OToole2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/OToole2021_Assignment-of-epidemiological-lineages-in-an-emerging-pandemic-using-t.pdf), [Aksamentov2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Aksamentov2021_Nextclade-clade-assignment-mutation-calling-and-quality-control-for-vi.pdf) |
 | Reference and tracking | [Wu2020sars](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Wu2020sars_A-new-coronavirus-associated-with-human-respiratory-disease-in-China.pdf), [Hadfield2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Hadfield2018_Nextstrain-real-time-tracking-of-pathogen-evolution.pdf) |
-| Bacteria: typing, resistance, recombination | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf), [Feldgarden2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2021_AMRFinderPlus-and-the-Reference-Gene-Catalog-facilitate-examination-of.pdf), [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) |
+| Data with a known answer: synthetic mixtures and patient swabs | [Valesano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Valesano2021_Temporal-dynamics-of-SARS-CoV-2-mutation-accumulation-within-and-acros.pdf) |
+| Bacteria: typing and resistance genes | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf), [Feldgarden2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2021_AMRFinderPlus-and-the-Reference-Gene-Catalog-facilitate-examination-of.pdf), [Lam2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Lam2021_A-genomic-surveillance-framework-and-genotyping-tool-for-Klebsiella-pn.pdf) |
+| How well resistance genes predict the laboratory result | [Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf) |
 | Fast distance | [Ondov2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Ondov2016_Mash-fast-genome-and-metagenome-distance-estimation-using-MinHash.pdf) |
+| Recombination inside one lineage | [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) |
 
 **Rules to teach**
 
 - Minor variants above 3% need at least 1,000 virus copies and 400x depth ([Grubaugh2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Grubaugh2019_An-amplicon-based-sequencing-framework-for-accurately-measuring-intrah.pdf), checked)
+- Gene calls and laboratory results agreed in 98.4% of 87,679 tests, PPV 0.955, NPV 0.992; an intermediate result counts as susceptible ([Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf), checked)
+- qnr genes predict resistance badly: PPV 0.3, and 71.4% of the isolates that carry one stayed susceptible to nalidixic acid ([Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf), checked)
+- The intrinsic oqxAB, fosA and ampH of this species are not reported, because they are not linked to resistance in the patient; the intrinsic SHV is reported, because it makes the species resistant to the penicillins ([Lam2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Lam2021_A-genomic-surveillance-framework-and-genotyping-tool-for-Klebsiella-pn.pdf), checked)
 
 **Figures to reuse**
 
-- Grubaugh2019, Figure 1 (CC BY): Measurement intrahost variant frequencies are more accurate at high frequencies and are susceptible to input ...
+- Grubaugh2019, Figure 6 (CC BY): Experimental and computational workflow for measuring intrahost virus diversity using PrimalSeq
 - OToole2021, Figure 2 (CC BY): Workflow describing the process of Pango lineage designation and assignment of lineages to SARS-CoV-2 genome ...
+- Valesano2021, Figure 2 (CC BY): Assessing accuracy of intrahost variant detection by sequencing defined viral mixtures.(A) Schematic of the ...
+- Jolley2018, Figure 4 (CC BY): Analysis pipeline for short read data.PubMLST and BIGSdb, its underlying genomics platform, links provenance ...
 - Feldgarden2021, Figure 1 (CC BY): Overview of AMRFinderPlus gene identification method using protein and nucleotide sequences. When ...
+- Lam2021, Figure 3 (CC BY): Distribution of meropenem MIC, stratified by Kleborate-detected carbapenemase genes and OmpK35/36 porin ...
 - Ondov2016, Figure 1 (CC BY): Overview of the MinHash bottom sketch strategy for estimating the Jaccard index. First, the sequences of two ...
 
 **Data**
 
-- `pathogen/SARS-CoV-2_reference_NC_045512.2`: Reference genome Wuhan-Hu-1. Source: RefSeq NC_045512.2. *on disk (0.0 MB)*
+- `pathogen/SARS-CoV-2_reference_NC_045512.2`: Reference genome Wuhan-Hu-1. Source: RefSeq NC_045512.2. *not fetched*
+- `pathogen/ARTIC-nCoV-2019-V3_primer-scheme`: Primer places and reference of the ARTIC V3 tiled scheme. Source: artic-network/primer-schemes, nCoV-2019 V3. *not fetched*
+- `pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212`: ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs. Source: SRA PRJNA682212. *not fetched*
+- `pathogen/MRSN-Klebsiella_PRJNA717739`: 99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results. Source: NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms). *not fetched*
+- `pathogen/AMRFinderPlus_database`: The curated catalogue and models that AMRFinderPlus searches. Source: NCBI Bacterial Antimicrobial Resistance Reference Gene Database. *on disk (256.4 MB)*
 
 **Notes**
 
 - Module 39 covers viruses that nobody has named yet, found in metagenomes.
+- Lesson 30c uses the MRSN diversity panel, in which almost every isolate has its own sequence type. Recombination needs a set of close relatives, so lesson 30d needs other data, for example the PMEN1 pneumococci of Croucher 2015.
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `pathogen`, module Dockerfile on top
-- [ ] Analysis: One public SARS-CoV-2 amplicon run (still to be chosen, primer scheme must be documented): reads to consensus to lineage.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `pathogen`, module Dockerfile on top
+- [x] Analysis: Four runs of Valesano 2021 (ARTIC V3, two synthetic controls and two swabs): scheme, trimming, depth, consensus, lineage, compared with the published genomes. Then the 32 synthetic mixtures for minor variants. Then 99 complete Klebsiella genomes with published antibiograms (PRJNA717739): sequence types, resistance genes, three prediction rules against 2,967 MIC results, and Mash distances.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 11 papers of module 30</summary>
+<details><summary>All 14 papers of module 30</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2292,6 +2366,9 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Jolley2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Jolley2018_Open-access-bacterial-population-genomics-BIGSdb-software-the-PubMLST.pdf) | [Open-access bacterial population genomics: BIGSdb software, the PubMLST.org website and their applications](https://doi.org/10.12688/wellcomeopenres.14826.1) | Wellcome open research, 2018 | resource | PDF, CC BY |
 | [Ondov2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Ondov2016_Mash-fast-genome-and-metagenome-distance-estimation-using-MinHash.pdf) | [Mash: fast genome and metagenome distance estimation using MinHash](https://doi.org/10.1186/s13059-016-0997-x) | Genome biology, 2016 | original | PDF, CC BY |
 | [Croucher2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Croucher2015_Rapid-phylogenetic-analysis-of-large-samples-of-recombinant-bacterial.pdf) | [Rapid phylogenetic analysis of large samples of recombinant bacterial whole genome sequences using Gubbins](https://doi.org/10.1093/nar/gku1196) | Nucleic acids research, 2015 | original | PDF, CC BY |
+| [Valesano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Valesano2021_Temporal-dynamics-of-SARS-CoV-2-mutation-accumulation-within-and-acros.pdf) | [Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts](https://doi.org/10.1371/journal.ppat.1009499) | PLoS pathogens, 2021 | data | PDF, CC BY |
+| [Feldgarden2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Feldgarden2019_Validating-the-AMRFinder-Tool-and-Resistance-Gene-Database-by-Using-An.pdf) | [Validating the AMRFinder Tool and Resistance Gene Database by Using Antimicrobial Resistance Genotype-Phenotype Correlations in a Collection of Isolates](https://doi.org/10.1128/aac.00483-19) | Antimicrobial agents and chemotherapy, 2019 | benchmark | PDF |
+| [Lam2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/30_pathogen_genomics/Lam2021_A-genomic-surveillance-framework-and-genotyping-tool-for-Klebsiella-pn.pdf) | [A genomic surveillance framework and genotyping tool for Klebsiella pneumoniae and its related species complex](https://doi.org/10.1038/s41467-021-24448-3) | Nature communications, 2021 | resource | PDF, CC BY |
 
 </details>
 
@@ -2388,28 +2465,47 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Identify | [Schymanski2014](https://doi.org/10.1021/es5002105)\*, [Sumner2007](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Sumner2007_Proposed-minimum-reporting-standards-for-chemical-analysis-Chemical-An.pdf), [Duhrkop2019](https://doi.org/10.1038/s41592-019-0344-8)\* |
 | Networks and libraries | [Wang2016gnps](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Wang2016gnps_Sharing-and-community-curation-of-mass-spectrometry-data-with-Global-N.pdf), [Nothias2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Nothias2020_Feature-based-molecular-networking-in-the-GNPS-analysis-environment.pdf) |
 | Example data | [Saghatelian2004](https://doi.org/10.1021/bi0480335)\* |
+| Biology | [Ramer2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Ramer2019_Modulation-of-the-Endocannabinoid-System-as-a-Potential-Anticancer-Str.pdf), [Rankin2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Rankin2020_The-Basal-Pharmacology-of-Palmitoylethanolamide.pdf) |
+| Identification in practice | [Blazenovic2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Blazenovic2018_Software-Tools-and-Approaches-for-Compound-Identification-of-LC-MS-MS.pdf) |
+
+**Rules to teach**
+
+- A fixed model peak width misses peaks of other widths, which is why the wavelet runs many widths at once ([Tautenhahn2008](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Tautenhahn2008_Highly-sensitive-feature-detection-for-high-resolution-LC-MS.pdf), checked)
+- Keep a feature only if it is detected in over 70 per cent of samples, its spread in the pooled quality controls is under 20 to 30 per cent, and its dispersion ratio is under 50 per cent ([Broadhurst2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Broadhurst2018_Guidelines-and-considerations-for-the-use-of-system-suitability-and-qu.pdf), checked)
 
 **Figures to reuse**
 
-- Tautenhahn2008, Figure 1 (CC BY): Mass trace and chromatographic peak of Biochanin A [M + H]+ mass signal. The upper panel shows the mass trace ...
 - Tautenhahn2008, Figure 2 (CC BY): Region Of Interest (ROI) detection. Raw data in the chromatographic and m/z region around the [M + H]+ mass ...
+- Tautenhahn2008, Figure 5 (CC BY): Mexican Hat Wavelet. Mexican hat wavelet at different scales.
+- Tautenhahn2008, Figure 6 (CC BY): centWave results for example region 1. centWave results for example region 1. The lower part shows the same ...
 - Broadhurst2018, Figure 2 (CC BY): Visualisation of how a pooled QC sample is prepared from aliquots of the study biological samples from which ...
 - Broadhurst2018, Figure 3 (CC BY): A typical PCA scores plot for a data set deemed of high quality, as the QC data points cluster tightly in ...
+- Broadhurst2018, Figure 4 (CC BY): For a given metabolite peak, the measured response can be plotted against injection order (excluding ...
+- Broadhurst2018, Figure 6 (CC BY): A typical analysis order applied for an untargeted metabolomics assay is composed of system suitability ...
+- Ramer2019, Figure 1 (CC BY): Signaling and degradation of endocannabinoid compounds within the extended endocannabinoid system. CB1 and ...
+- Rankin2020, Figure 5 (CC BY): The canonical pathway for the synthesis of PEA via N-acyltransferases (NATs) and ...
+- Blazenovic2018, Figure 2 (CC BY): In silico fragmentation tools such as MS-Finder, CFM-ID, CSI:FingerID and Metfrag utilized known compounds ...
 
 **Data**
 
 - `metabolomics/Saghatelian2004_faahKO_bioconductor`: LC-MS of spinal cord, FAAH knock-out and wild-type mice. Source: Bioconductor faahKO. *not fetched*
 
+**Notes**
+
+- The faahKO package ships the study description in ISA-Tab form, with the column, the gradient, the mass range and the manual analysis of 2004.
+- The files are MS1 only and the m/z sits on a grid of 0.1, so nothing in this module can be identified above a mass match.
+- No download: the 44.5 MB of CDF files come with the Bioconductor data package, so there is nothing to clear afterwards.
+
 **To do**
 
 - [ ] Fetch by hand: Smith2006, Schymanski2014, Dunn2011, Duhrkop2019, Dieterle2006, Saghatelian2004
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: faahKO with xcms: peaks, alignment, grouping, gap filling; known FAAH substrates as positive control.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `r`, module Dockerfile on top
+- [x] Analysis: Three lessons on faahKO with xcms. (a) raw files to a table of features: centWave, a parameter sweep, the peak list that ships with the package, alignment, correspondence, gap filling. (b) quality control and normalisation: holes, drift along the run, spread inside a group, total area against median against probabilistic quotient, a dilution we apply ourselves and a change we apply ourselves. (c) which features differ and what they could be: 25 at a 5 per cent false discovery rate, carbon 13 partners, mass matching, how many formulas fit, shuffled labels.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 12 papers of module 32</summary>
+<details><summary>All 15 papers of module 32</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2425,6 +2521,9 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Broadhurst2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Broadhurst2018_Guidelines-and-considerations-for-the-use-of-system-suitability-and-qu.pdf) | [Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies](https://doi.org/10.1007/s11306-018-1367-3) | Metabolomics : Official journal of the Metabolomic Society, 2018 | guideline | PDF, CC BY |
 | [Dieterle2006](https://doi.org/10.1021/ac051632c)\* | [Probabilistic quotient normalization as robust method to account for dilution of complex biological mixtures. Application in 1H NMR metabonomics](https://doi.org/10.1021/ac051632c) | Analytical chemistry, 2006 | statistics | no |
 | [Saghatelian2004](https://doi.org/10.1021/bi0480335)\* | [Assignment of endogenous substrates to enzymes by global metabolite profiling](https://doi.org/10.1021/bi0480335) | Biochemistry, 2004 | data | no |
+| [Ramer2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Ramer2019_Modulation-of-the-Endocannabinoid-System-as-a-Potential-Anticancer-Str.pdf) | [Modulation of the Endocannabinoid System as a Potential Anticancer Strategy](https://doi.org/10.3389/fphar.2019.00430) | Frontiers in pharmacology, 2019 | background | PDF, CC BY |
+| [Blazenovic2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Blazenovic2018_Software-Tools-and-Approaches-for-Compound-Identification-of-LC-MS-MS.pdf) | [Software Tools and Approaches for Compound Identification of LC-MS/MS Data in Metabolomics](https://doi.org/10.3390/metabo8020031) | Metabolites, 2018 | review | PDF, CC BY |
+| [Rankin2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/32_metabolomics/Rankin2020_The-Basal-Pharmacology-of-Palmitoylethanolamide.pdf) | [The Basal Pharmacology of Palmitoylethanolamide](https://doi.org/10.3390/ijms21217942) | International journal of molecular sciences, 2020 | background | PDF, CC BY |
 
 </details>
 
@@ -2444,10 +2543,12 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | Guidelines | [Cossarizza2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Cossarizza2021_Guidelines-for-the-use-of-flow-cytometry-and-cell-sorting-in-immunolog.pdf), [denBraanker2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/denBraanker2021_How-to-Prepare-Spectral-Flow-Cytometry-Datasets-for-High-Dimensional-D.pdf) |
 | Spectral cytometry and panels | [Nolan2022](https://doi.org/10.1002/cyto.a.24566)\*, [Robinson2019](https://doi.org/10.1002/cyto.a.23779)\*, [FerrerFont2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/FerrerFont2020_Panel-Design-and-Optimization-for-High-Dimensional-Immunophenotyping-A.pdf), [Park2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Park2020_OMIP-069-Forty-Color-Full-Spectrum-Flow-Cytometry-Panel-for-Deep-Immun.pdf), [Kare2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Kare2023_OMIP-095-40-Color-spectral-flow-cytometry-delineates-all-major-leukocy_from-PMC-XML.pdf) |
 | Spillover and unmixing | [Roca2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Roca2021_AutoSpill-is-a-principled-framework-that-simplifies-the-analysis-of-mu.pdf) |
-| Mass cytometry | [Bendall2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bendall2011_Single-cell-mass-cytometry-of-differential-immune-and-drug-responses-a_from-PMC-XML.pdf) |
-| Clustering | [VanGassen2015](https://doi.org/10.1002/cyto.a.22625)\*, [Quintelier2021](https://doi.org/10.1038/s41596-021-00550-0)\*, [Weber2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Weber2016_Comparison-of-clustering-methods-for-high-dimensional-single-cell-flow.pdf), [Levine2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Levine2015_Data-Driven-Phenotypic-Dissection-of-AML-Reveals-Progenitor-like-Cells_from-PMC-XML.pdf) |
+| Mass cytometry | [Bendall2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bendall2011_Single-cell-mass-cytometry-of-differential-immune-and-drug-responses-a_from-PMC-XML.pdf), [Maecker2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Maecker2015_Immune-monitoring-technology-primer-flow-and-mass-cytometry.pdf), [ZhangT2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ZhangT2020_Progress-and-applications-of-mass-cytometry-in-sketching-immune-landsc.pdf), [Crowell2020catalyst](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Crowell2020catalyst_An-R-based-reproducible-and-user-friendly-preprocessing-pipeline-for-C.pdf) |
+| Clustering | [VanGassen2015](https://doi.org/10.1002/cyto.a.22625)\*, [Quintelier2021](https://doi.org/10.1038/s41596-021-00550-0)\*, [Weber2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Weber2016_Comparison-of-clustering-methods-for-high-dimensional-single-cell-flow.pdf), [Liu2019cytof](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Liu2019cytof_A-comparison-framework-and-guideline-of-clustering-methods-for-mass-cy.pdf), [Couckuyt2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Couckuyt2024_Efficient-cytometry-analysis-with-FlowSOM-in-Python-boosts-interoperab.pdf) |
 | Differential analysis | [Nowicka2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Nowicka2017_CyTOF-workflow-differential-discovery-in-high-throughput-high-dimensio.pdf), [Weber2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Weber2019_diffcyt-Differential-discovery-in-high-dimensional-cytometry-via-high.pdf) |
 | Batches | [VanGassen2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/VanGassen2020_CytoNorm-A-Normalization-Algorithm-for-Cytometry-Data.pdf) |
+| Biology | [Bao2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bao2019_The-genetics-of-human-hematopoiesis-and-its-disruption-in-disease.pdf), [ProfitosPeleja2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ProfitosPeleja2022_Regulation-of-B-Cell-Receptor-Signaling-and-Its-Therapeutic-Relevance.pdf) |
+| Example data | [White2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/White2021_FlowKit-A-Python-Toolkit-for-Integrated-Manual-and-Automated-Cytometry.pdf), [Levine2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Levine2015_Data-Driven-Phenotypic-Dissection-of-AML-Reveals-Progenitor-like-Cells_from-PMC-XML.pdf), [Bodenmiller2012](https://doi.org/10.1038/nbt.2317)\* |
 
 **Rules to teach**
 
@@ -2456,30 +2557,44 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Figures to reuse**
 
-- Nowicka2017, Figure 3 (CC BY): MDS plot for the unstimulated (Ref) and stimulated with BCR/FcR-XL (BCRXL) samples obtained for each of the 8 ...
-- Weber2019, Figure 1 (CC BY): Schematic overview of diffcyt methodology. The diffcyt framework applies high-resolution clustering and ...
-- denBraanker2021, Figure 1 (CC BY): Flowchart of spectral flow cytometry workflow.
+- Maecker2015, Figure 1 (CC BY): a Example of emission spectra of several dyes used in fluorescence flow cytometry, showing the degree of ...
+- Cossarizza2021, Figure 7 (CC BY): Gating strategy to study human CD4+ and CD8+ T cells in the peripheral blood. Lymphocytes are identified ...
+- Roca2021, Figure 2 (CC BY): Robust linear regression effectively estimates spillover coefficients.Each row a–d, e–h, i–l, m–p shows a ...
+- Cossarizza2021, Figure 4 (CC BY): Spreading error and fluorochrome brightness in panel design and common compensation artifacts in quality ...
 - denBraanker2021, Figure 3 (CC BY): Finding the right cofactor for arcsinh transformation. (A) Representative CD4 pseudocolor plot. (B) ...
-- VanGassen2020, Figure 1 (CC BY): Schematic overview of the proposed workflow. First the batch effects are learned on the control sample (blue ...
+- White2021, Figure 1 (CC BY): Basic elements provided by FlowKit for generating reports and downstream analysis. Clockwise from top left – ...
+- Bao2019, Figure 1 (CC BY): Overview of hematopoiesis(A) Schematic of the human hematopoietic hierarchy. Dashed lines indicate recently ...
+- ZhangT2020, Figure 1 (CC BY): Overview of CyTOF analysis
+- Couckuyt2024, Figure 1 (CC BY): Overview of FlowSOM functionalities in Python. (A) A star plot of a FlowSOM object made in matplotlib. Each ...
+- ProfitosPeleja2022, Figure 1 (CC BY): Regulation of BCR signaling and the therapeutic inhibition of BTK and PI3K in DLBCL and MCL. (Left panel) ...
+- Weber2019, Figure 1 (CC BY): Schematic overview of diffcyt methodology. The diffcyt framework applies high-resolution clustering and ...
+- Nowicka2017, Figure 3 (CC BY): MDS plot for the unstimulated (Ref) and stimulated with BCR/FcR-XL (BCRXL) samples obtained for each of the 8 ...
+- Nowicka2017, Figure 24 (CC BY): DS test results and normalized expression of signaling markers in PBMC populations in BCR/FcR- XL stimulated ...
 
 **Data**
 
-- `cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData`: CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation. Source: Bioconductor HDCytoData. *not fetched*
+- `cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData`: CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation. Source: ExperimentHub EH2254 (HDCytoData). *not fetched*
+- `cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github`: Control tubes with one dye each. Source: CytoExploreRData 1.0.3. *on disk (16.8 MB)*
+- `cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github`: Three wells of an intracellular cytokine staining with FlowJo gates. Source: FlowKit test data. *on disk (52.0 MB)*
+- `cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github`: CyTOF of bone marrow of two people with 14 manual gates. Source: lmweber/benchmark-data-Levine-32-dim. *on disk (43.6 MB)*
 
 **Notes**
 
-- CATALYST, diffcyt, FlowSOM, flowCore and HDCytoData are missing from the image r: cytolib does not compile with this compiler. This module needs its own image, for example from Bioconda.
+- This module has its own environment, env/cytometry.yml, with CATALYST, diffcyt, FlowSOM and flowCore from Bioconda.
+- CytoNorm for R is on no channel, so batch correction is explained and not run.
+- Figure 1 of Weber and Robinson 2016 comes from the CC BY preprint, 10.1101/047613, page 17.
+- The panel of the BCR-XL data has no CD8 antibody and its CD4 signal changes with the stimulation, so changes in the number of T cells cannot be read as biology.
 
 **To do**
 
-- [ ] Fetch by hand: VanGassen2015, Quintelier2021, Nolan2022, Robinson2019
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: Bodenmiller BCR-XL with CATALYST and diffcyt, paired by person. Levine 2015 is already in OpenAccess/cytometry and gives manual gates as truth.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: VanGassen2015, Quintelier2021, Nolan2022, Robinson2019, Bodenmiller2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `cytometry`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) control tubes to a spillover matrix by medians and by robust regression, the spreading error in a simulation, the cofactor, FlowJo gates applied by our own code and compared with 42 counts. (b) FlowSOM on the Levine 2015 bone marrow against 14 manual gates: number of clusters, ten random starts, names carried over to a second person, cells stuck together. (c) BCR-XL, paired by person: cells against people as the unit, limma, 15 known signals, swapped labels, abundance, our own clusters with diffcyt.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 17 papers of module 33</summary>
+<details><summary>All 26 papers of module 33</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2500,6 +2615,15 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Park2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Park2020_OMIP-069-Forty-Color-Full-Spectrum-Flow-Cytometry-Panel-for-Deep-Immun.pdf) | [OMIP-069: Forty-Color Full Spectrum Flow Cytometry Panel for Deep Immunophenotyping of Major Cell Subsets in Human Peripheral Blood](https://doi.org/10.1002/cyto.a.24213) | Cytometry. Part A : the journal of the International Society for Analytical Cytology, 2020 | protocol | PDF |
 | [Kare2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Kare2023_OMIP-095-40-Color-spectral-flow-cytometry-delineates-all-major-leukocy_from-PMC-XML.pdf) | [OMIP-095: 40-Color spectral flow cytometry delineates all major leukocyte populations in murine lymphoid tissues](https://doi.org/10.1002/cyto.a.24788) | Cytometry. Part A : the journal of the International Society for Analytical Cytology, 2023 | protocol | text PDF, no figures |
 | [Roca2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Roca2021_AutoSpill-is-a-principled-framework-that-simplifies-the-analysis-of-mu.pdf) | [AutoSpill is a principled framework that simplifies the analysis of multichromatic flow cytometry data](https://doi.org/10.1038/s41467-021-23126-8) | Nature communications, 2021 | original | PDF, CC BY |
+| [White2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/White2021_FlowKit-A-Python-Toolkit-for-Integrated-Manual-and-Automated-Cytometry.pdf) | [FlowKit: A Python Toolkit for Integrated Manual and Automated Cytometry Analysis Workflows](https://doi.org/10.3389/fimmu.2021.768541) | Frontiers in immunology, 2021 | data | PDF, CC BY |
+| [Bodenmiller2012](https://doi.org/10.1038/nbt.2317)\* | [Multiplexed mass cytometry profiling of cellular states perturbed by small-molecule regulators](https://doi.org/10.1038/nbt.2317) | Nature biotechnology, 2012 | data | article XML only |
+| [Crowell2020catalyst](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Crowell2020catalyst_An-R-based-reproducible-and-user-friendly-preprocessing-pipeline-for-C.pdf) | [An R-based reproducible and user-friendly preprocessing pipeline for CyTOF data](https://doi.org/10.12688/f1000research.26073.2) | F1000Research, 2020 | original | PDF, CC BY |
+| [Maecker2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Maecker2015_Immune-monitoring-technology-primer-flow-and-mass-cytometry.pdf) | [Immune monitoring technology primer: flow and mass cytometry](https://doi.org/10.1186/s40425-015-0085-x) | Journal for immunotherapy of cancer, 2015 | review | PDF, CC BY |
+| [ZhangT2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ZhangT2020_Progress-and-applications-of-mass-cytometry-in-sketching-immune-landsc.pdf) | [Progress and applications of mass cytometry in sketching immune landscapes](https://doi.org/10.1002/ctm2.206) | Clinical and translational medicine, 2020 | review | PDF, CC BY |
+| [Couckuyt2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Couckuyt2024_Efficient-cytometry-analysis-with-FlowSOM-in-Python-boosts-interoperab.pdf) | [Efficient cytometry analysis with FlowSOM in Python boosts interoperability with other single-cell tools](https://doi.org/10.1093/bioinformatics/btae179) | Bioinformatics (Oxford, England), 2024 | original | PDF, CC BY |
+| [Liu2019cytof](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Liu2019cytof_A-comparison-framework-and-guideline-of-clustering-methods-for-mass-cy.pdf) | [A comparison framework and guideline of clustering methods for mass cytometry data](https://doi.org/10.1186/s13059-019-1917-7) | Genome biology, 2019 | benchmark | PDF, CC BY |
+| [Bao2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/Bao2019_The-genetics-of-human-hematopoiesis-and-its-disruption-in-disease.pdf) | [The genetics of human hematopoiesis and its disruption in disease](https://doi.org/10.15252/emmm.201910316) | EMBO molecular medicine, 2019 | background | PDF, CC BY |
+| [ProfitosPeleja2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/33_cytometry/ProfitosPeleja2022_Regulation-of-B-Cell-Receptor-Signaling-and-Its-Therapeutic-Relevance.pdf) | [Regulation of B-Cell Receptor Signaling and Its Therapeutic Relevance in Aggressive B-Cell Lymphomas](https://doi.org/10.3390/cancers14040860) | Cancers, 2022 | background | PDF, CC BY |
 
 </details>
 
@@ -2509,40 +2633,55 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 
 **Biology.** Domains, families, folds, active sites, disorder.
 
-**Mathematics.** Profile hidden Markov models; log-odds and E-values; RMSD by singular value decomposition (Kabsch); TM-score, pLDDT and PAE; attention.
+**Mathematics.** Profiles as tables of log-odds, weights and pseudocounts; E-values; best rotation by singular value decomposition; RMSD, lDDT, TM-score, pLDDT and PAE; attention.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
 | Databases | [UniProt2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/UniProt2023_UniProt-the-Universal-Protein-Knowledgebase-in-2023.pdf), [Mistry2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mistry2021_Pfam-The-protein-families-database-in-2021.pdf), [Varadi2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Varadi2022_AlphaFold-Protein-Structure-Database-massively-expanding-the-structura.pdf) |
-| Substitution matrices | [Henikoff1992](https://doi.org/10.1073/pnas.89.22.10915)\* |
+| Substitution matrices and pseudocounts | [Henikoff1992](https://doi.org/10.1073/pnas.89.22.10915)\*, [Altschul2009](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Altschul2009_PSI-BLAST-pseudocounts-and-the-minimum-description-length-principle.pdf) |
 | Family search | [Eddy2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eddy2011_Accelerated-Profile-HMM-Searches.pdf), [Jones2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Jones2014_InterProScan-5-genome-scale-protein-function-classification.pdf), [Steinegger2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Steinegger2017_MMseqs2-enables-sensitive-protein-sequence-searching-for-the-analysis.pdf) |
 | Structure prediction | [Jumper2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Jumper2021_Highly-accurate-protein-structure-prediction-with-AlphaFold.pdf), [Mirdita2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mirdita2022_ColabFold-making-protein-folding-accessible-to-all.pdf), [Lin2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Lin2023_Evolutionary-scale-prediction-of-atomic-level-protein-structure-with-a.pdf), [Abramson2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Abramson2024_Accurate-structure-prediction-of-biomolecular-interactions-with-AlphaF.pdf) |
+| Comparing structures | [Kabsch1976](https://doi.org/10.1107/s0567739476001873)\*, [ZhangY2004](https://doi.org/10.1002/prot.20264)\*, [ZhangY2005](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/ZhangY2005_TM-align-a-protein-structure-alignment-algorithm-based-on-the-TM-score.pdf), [XuJ2010](https://doi.org/10.1093/bioinformatics/btq066)\*, [Mariani2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mariani2013_lDDT-a-local-superposition-free-score-for-comparing-protein-structures.pdf) |
 | Structure search and docking | [vanKempen2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/vanKempen2024_Fast-and-accurate-protein-structure-search-with-Foldseek.pdf), [Eberhardt2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eberhardt2021_AutoDock-Vina-1-2-0-New-Docking-Methods-Expanded-Force-Field-and-Pytho_from-PMC-XML.pdf) |
+| Crystals of p53 | [Cho1994](https://doi.org/10.1126/science.8023157)\*, [Jeffrey1995](https://doi.org/10.1126/science.7878469)\* |
+| Biology | [DeSimone2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/DeSimone2021_Structural-and-Pseudo-Enzymatic-Properties-of-Neuroglobin-Its-Possible.pdf), [Reeder2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Reeder2024_The-circularly-permuted-globin-domain-of-androglobin-exhibits-atypical.pdf), [Uversky2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Uversky2016_p53-Proteoforms-and-Intrinsic-Disorder-An-Illustration-of-the-Protein.pdf) |
 
 **Figures to reuse**
 
+- DeSimone2021, Figure 1 (CC BY): (A) Three-dimensional structure of wild-type human Ngb (ID PDB code: 4MPM) [53]. A, B, E, F, G, and H ...
 - Eddy2011, Figure 1 (CC BY): The MSV profile.A: Profile HMM architecture used by HMMER3 [4], [5], [31]. Regions homologously aligned to ...
+- Eddy2011, Figure 6 (CC BY): Benchmark of search sensitivity and specificity.For different programs, searches are performed either by ...
+- Reeder2024, Figure 2 (CC BY): Androglobin heme-binding globin domain alignment. The alignment of the traditional globins was generated by ...
+- Uversky2016, Figure 2 (CC BY): Schematic representation of the energy landscapes for (a) an ordered protein; (b) an IDP; and (c) a close-up ...
+- Uversky2016, Figure 5 (CC BY): Modeled structure of the DNA-bound 1–360 region of p53. Here, the average ensemble structure of the ...
+- Varadi2022, Figure 3 (CC BY): Visualization of Predicted Aligned Errors. Protein-specific pages contain an interactive 2D plot of the PAE ...
 - Jumper2021, Figure 1 (CC BY): AlphaFold produces highly accurate structures.a, The performance of AlphaFold on the CASP14 dataset (n = 87 ...
 - Jumper2021, Figure 3 (CC BY): Architectural details.a, Evoformer block. Arrows show the information flow. The shape of the arrays is shown ...
-- Varadi2022, Figure 3 (CC BY): Visualization of Predicted Aligned Errors. Protein-specific pages contain an interactive 2D plot of the PAE ...
+- Reeder2024, Figure 3 (CC BY): Structures of the heme-binding globin domain of androglobin. (A) The complex 1 structure determined using ...
 - vanKempen2024, Figure 1 (CC BY): Foldseek workflow.a, Foldseek searches a set of query structures through a set of target structures. (1) ...
 
 **Data**
 
-- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Sequences, crystal structures and predicted models. Source: UniProt, PDB, AlphaFold DB. *on disk (8.7 MB)*
+- `protein/TP53-and-globins_uniprot-pdb-alphafold`: Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models. Source: UniProt, PDB, AlphaFold DB. *not fetched*
+
+**Notes**
+
+- AlphaFold learned from the Protein Data Bank up to 30 April 2018, so the comparison with crystal 1TUP is no test of AlphaFold.
+- The AlphaFold server answers "too many requests" to fast downloads. The notebook waits 1.5 seconds after each file.
+- Docking and own predictions are explained and not run.
 
 **To do**
 
-- [ ] Fetch by hand: Henikoff1992
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `proteins`, module Dockerfile on top
-- [ ] Analysis: Globin HMM against the human proteome compared with BLAST; AlphaFold model of TP53 against crystal 1TUP, with RMSD by hand and pLDDT.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Henikoff1992, ZhangY2004, Cho1994, Kabsch1976, XuJ2010, Jeffrey1995
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `proteins`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) a globin profile by hand against 20,414 human proteins, compared with HMMER and BLAST: 12 of 13 globins with certainty, E-values tested on shuffled proteins, androglobin left open. (b) the AlphaFold model of p53 against three crystal copies: RMSD, lDDT against pLDDT, PAE, what the model leaves out. (c) search with one shape in 213 models, with our own aligner, TM-align and Foldseek; androglobin with its pieces swapped, 126 controls.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 13 papers of module 34</summary>
+<details><summary>All 24 papers of module 34</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2559,6 +2698,17 @@ Stored with another module: [Knight2018](https://doi.org/10.1038/s41579-018-0029
 | [Jones2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Jones2014_InterProScan-5-genome-scale-protein-function-classification.pdf) | [InterProScan 5: genome-scale protein function classification](https://doi.org/10.1093/bioinformatics/btu031) | Bioinformatics (Oxford, England), 2014 | original | PDF, CC BY |
 | [Abramson2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Abramson2024_Accurate-structure-prediction-of-biomolecular-interactions-with-AlphaF.pdf) | [Accurate structure prediction of biomolecular interactions with AlphaFold 3](https://doi.org/10.1038/s41586-024-07487-w) | Nature, 2024 | original | PDF, CC BY |
 | [Eberhardt2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eberhardt2021_AutoDock-Vina-1-2-0-New-Docking-Methods-Expanded-Force-Field-and-Pytho_from-PMC-XML.pdf) | [AutoDock Vina 1.2.0: New Docking Methods, Expanded Force Field, and Python Bindings](https://doi.org/10.1021/acs.jcim.1c00203) | Journal of chemical information and modeling, 2021 | original | text PDF, no figures |
+| [Reeder2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Reeder2024_The-circularly-permuted-globin-domain-of-androglobin-exhibits-atypical.pdf) | [The circularly permuted globin domain of androglobin exhibits atypical heme stabilization and nitric oxide interaction](https://doi.org/10.1039/d4sc00953c) | Chemical science, 2024 | background | PDF, CC BY |
+| [DeSimone2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/DeSimone2021_Structural-and-Pseudo-Enzymatic-Properties-of-Neuroglobin-Its-Possible.pdf) | [Structural and (Pseudo-)Enzymatic Properties of Neuroglobin: Its Possible Role in Neuroprotection](https://doi.org/10.3390/cells10123366) | Cells, 2021 | background | PDF, CC BY |
+| [Altschul2009](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Altschul2009_PSI-BLAST-pseudocounts-and-the-minimum-description-length-principle.pdf) | [PSI-BLAST pseudocounts and the minimum description length principle](https://doi.org/10.1093/nar/gkn981) | Nucleic acids research, 2009 | statistics | PDF, CC BY-NC |
+| [ZhangY2005](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/ZhangY2005_TM-align-a-protein-structure-alignment-algorithm-based-on-the-TM-score.pdf) | [TM-align: a protein structure alignment algorithm based on the TM-score](https://doi.org/10.1093/nar/gki524) | Nucleic acids research, 2005 | original | PDF |
+| [ZhangY2004](https://doi.org/10.1002/prot.20264)\* | [Scoring function for automated assessment of protein structure template quality](https://doi.org/10.1002/prot.20264) | Proteins, 2004 | statistics | no |
+| [Mariani2013](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Mariani2013_lDDT-a-local-superposition-free-score-for-comparing-protein-structures.pdf) | [lDDT: a local superposition-free score for comparing protein structures and models using distance difference tests](https://doi.org/10.1093/bioinformatics/btt473) | Bioinformatics (Oxford, England), 2013 | statistics | PDF, CC BY-NC |
+| [Uversky2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Uversky2016_p53-Proteoforms-and-Intrinsic-Disorder-An-Illustration-of-the-Protein.pdf) | [p53 Proteoforms and Intrinsic Disorder: An Illustration of the Protein Structure-Function Continuum Concept](https://doi.org/10.3390/ijms17111874) | International journal of molecular sciences, 2016 | background | PDF, CC BY |
+| [Cho1994](https://doi.org/10.1126/science.8023157)\* | [Crystal structure of a p53 tumor suppressor-DNA complex: understanding tumorigenic mutations](https://doi.org/10.1126/science.8023157) | Science (New York, N.Y.), 1994 | background | no |
+| [Kabsch1976](https://doi.org/10.1107/s0567739476001873)\* | [A solution for the best rotation to relate two sets of vectors](https://doi.org/10.1107/s0567739476001873) | Acta Crystallographica Section A, 1976 | statistics | no |
+| [XuJ2010](https://doi.org/10.1093/bioinformatics/btq066)\* | [How significant is a protein structure similarity with TM-score = 0.5?](https://doi.org/10.1093/bioinformatics/btq066) | Bioinformatics (Oxford, England), 2010 | statistics | no |
+| [Jeffrey1995](https://doi.org/10.1126/science.7878469)\* | [Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms](https://doi.org/10.1126/science.7878469) | Science (New York, N.Y.), 1995 | background | no |
 
 </details>
 
@@ -2632,11 +2782,11 @@ Stored with another module: [Himes2014](../../sync_laptop/2026/ReadingList/Perso
 
 ### 36 Networks and multi-omics
 
-**Question.** Which genes work together, and how do layers of data join?
+**Question.** Which genes move together, which of them drives the rest, and how do several kinds of measurement join?
 
-**Biology.** Co-expression modules, regulators, driver mutations, layers from DNA to phenotype.
+**Biology.** Co-expression modules in mouse liver, transcription factors and their targets, four kinds of measurement on one set of leukaemia patients.
 
-**Mathematics.** Soft threshold $a_{ij}=|r_{ij}|^\beta$, topological overlap; sparse factor analysis; similarity network fusion; tree-based regulator ranking.
+**Mathematics.** Soft threshold $a_{ij}=|r_{ij}|^\beta$ with the scale free criterion; topological overlap and the dynamic tree cut; module eigengenes and module membership; sparse factor analysis with the variance explained per view and factor; forests of regression trees for the importance of a regulator; similarity network fusion.
 
 **Workflow and its sources**
 
@@ -2647,29 +2797,42 @@ Stored with another module: [Himes2014](../../sync_laptop/2026/ReadingList/Perso
 | Factors | [Argelaguet2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Argelaguet2018_Multi-Omics-Factor-Analysis-a-framework-for-unsupervised-integration-o.pdf), [Argelaguet2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/21_single_cell_multimodal/Argelaguet2020_MOFA-a-statistical-framework-for-comprehensive-integration-of-multi-mo.pdf) |
 | Other integration | [Rohart2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Rohart2017_mixOmics-An-R-package-for-omics-feature-selection-and-multiple-data-in.pdf), [Wang2014snf](https://doi.org/10.1038/nmeth.2810)\*, [Cantini2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Cantini2021_Benchmarking-joint-multi-omics-dimensionality-reduction-approaches-for.pdf) |
 | Known interactions | [Szklarczyk2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Szklarczyk2023_The-STRING-database-in-2023-protein-protein-association-networks-and-f.pdf) |
+| Biology | [Michalska2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/25_atacseq/Michalska2018_A-Positive-Feedback-Amplifier-Circuit-That-Regulates-Interferon-IFN-St.pdf) |
 | Example data | [Ghazalpour2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Ghazalpour2006_Integrating-genetic-and-network-analysis-to-characterize-genes-related.pdf), [Dietrich2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/36_networks_and_multiomics/Dietrich2018_Drug-perturbation-based-stratification-of-blood-cancer.pdf) |
 
 **Figures to reuse**
 
-- Langfelder2008, Figure 1 (CC BY): Overview of WGCNA methodology. This flowchart presents a brief overview of the main steps of Weighted Gene ...
-- Argelaguet2018, Figure 1 (CC BY): Multi‐Omics Factor Analysis: model overview and downstream analyses Model overview: MOFA takes M data ...
+- Langfelder2008, Figure 2 (CC BY): Network visualization plots. A. Log-log plot of whole-network connectivity distribution. The x-axis shows the ...
+- Dietrich2018, Figure 10 (CC BY): Impact of IGHV and trisomy 12 status on drug sensitivity in CLL.(A) Drug responses are modulated by IGHV ...
 - Argelaguet2018, Figure 2 (CC BY): Application of MOFA to a study of chronic lymphocytic leukaemia AStudy overview and data types. Data ...
+- Argelaguet2018, Figure 3 (CC BY): Characterization of the inferred factor associated with the differentiation state of the cell of origin ...
+- Argelaguet2018, Figure EV4 (CC BY): Imputation of missing values in the drug response assay of the CLL data A, BConsidered were MOFA, SoftImpute, ...
+- Michalska2018, Figure 3 (CC BY): IFN-dependent and -independent ISG transcription mediated by IRF1. According to the current state of ...
 - HuynhThu2010, Figure 1 (CC BY): GENIE3 procedure.For each gene , a learning sample is generated with expression levels of j as output values ...
 - Cantini2021, Figure 1 (CC BY): Joint Dimensionality Reduction methods and benchmark workflow overview.a Multiomics are profiled from the ...
 
 **Data**
 
-- `networks/Ghazalpour2006_mouse-liver_GSE2814`: Liver expression and body weight of an F2 mouse cross. Source: GEO GSE2814. *on disk (37.8 MB)*
+- `networks/Ghazalpour2006_mouse-liver_GSE2814`: Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse. Source: GEO GSE2814. *not fetched*
+- `networks/Ghazalpour2006_published-network_plos`: The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight. Source: PLoS Genet supporting information. *not fetched*
+- `networks/STRING-v12_mouse`: Known and predicted links between mouse proteins with a combined score, and the name of each protein. Source: STRING v12.0, Mus musculus. *not fetched*
 - `multiomics/Dietrich2018_CLL_MOFAdata`: 200 leukaemia patients: drugs, methylation, RNA and mutations. Source: Bioconductor MOFAdata. *not fetched*
+
+**Notes**
+
+- The three figures of Ghazalpour et al. 2006 are not in the open access package of PMC, so they are listed in papers/figures.tsv by hand with the PLOS figure address. Their licence is CC BY.
+- GEO holds 134 of the 135 female mice of the paper, and lists 4 of them as male. The body weights were never deposited, so the gene significance for weight is read from the published supplement.
+- MOFA fits its model in Python through reticulate. The Python side prints every iteration, which R cannot catch with capture.output, so the call is wrapped in reticulate::py_capture_output.
+- Lesson 36c reuses the network of 36a and the patients of 36b, so the three lessons run in order.
 
 **To do**
 
 - [ ] Fetch by hand: Zhang2005, Wang2014snf
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `r`, module Dockerfile on top
-- [ ] Analysis: WGCNA of mouse liver and body weight; MOFA on 200 CLL patients, recovering IGHV status and trisomy 12.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `r`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) genes that move together: 23,388 probes on 311 mice from GSE2814, the soft threshold scan rebuilt by hand and checked against pickSoftThreshold, topological overlap, the dynamic tree cut over eight settings, 10 modules against the 12 published ones at an adjusted Rand index of 0.661, eigengenes, hub genes and the gene significance for body weight from the published supplement. (b) four views one patient: 310 drug measurements, 4,248 methylation sites, 5,000 transcripts and 69 mutations on 200 CLL patients, principal components of the glued matrix against MOFA, ten factors, factor 1 as the IGHV status at p 4e-28 and factor 3 as trisomy 12, the weights that carry a factor, hidden drug values predicted back at a correlation of 0.955, and what the seed, the likelihood and the number of factors change. (c) which gene drives which: 243 regulators from the array annotation, GENIE3 over 3,421 targets with 500 trees, a control with the mice shuffled inside every gene, the links against the modules and against the plain correlation, 15.9 per cent of the best 1,000 links found again in STRING against 2.5 per cent for random pairs, and similarity network fusion on the patients of 36b agreeing with MOFA for 95.9 per cent of them.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
 <details><summary>All 11 papers of module 36</summary>
 
@@ -2693,11 +2856,11 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 
 ### 37 CRISPR screens
 
-**Question.** Which genes does a cell need?
+**Question.** Which genes does a cell need, and how sure can a screen be?
 
-**Biology.** Cas9 cuts, guides, dropout and enrichment, copy-number toxicity, Perturb-seq.
+**Biology.** Cas9 cuts, guides as labels, dropping out and enrichment, controls with and without a target, guides that cut in several places, Perturb-seq.
 
-**Mathematics.** Negative binomial guide test; robust rank aggregation; Bayes factors; precision and recall with reference gene sets.
+**Mathematics.** Median normalisation and size factors; a mean variance fit and a negative binomial guide test; rank aggregation with the beta distribution; Bayes factors from the ratio of two trained densities; precision, recall and AUROC against reference gene sets.
 
 **Workflow and its sources**
 
@@ -2705,36 +2868,48 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 |---|---|
 | Origin and protocol | [Shalem2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Shalem2014_Genome-scale-CRISPR-Cas9-knockout-screening-in-human-cells_from-PMC-XML.pdf), [Wang2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2014_Genetic-screens-in-human-cells-using-the-CRISPR-Cas9-system_from-PMC-XML.pdf), [Joung2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Joung2017_Genome-scale-CRISPR-Cas9-knockout-and-transcriptional-activation-scree.pdf) |
 | Guide design | [Doench2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Doench2016_Optimized-sgRNA-design-to-maximize-activity-and-minimize-off-target-ef.pdf) |
-| Statistics | [Li2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Li2014_MAGeCK-enables-robust-identification-of-essential-genes-from-genome-sc.pdf), [Hart2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2016_BAGEL-a-computational-framework-for-identifying-essential-genes-from-p.pdf), [Wang2019mageck](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2019mageck_Integrative-analysis-of-pooled-CRISPR-genetic-screens-using-MAGeCKFlut_from-PMC-XML.pdf) |
-| Reference genes | [Hart2015](https://doi.org/10.1016/j.cell.2015.11.015)\* |
-| Copy-number correction | [Meyers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Meyers2017_Computational-correction-of-copy-number-effect-improves-specificity-of.pdf) |
+| Counting and testing | [Li2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Li2014_MAGeCK-enables-robust-identification-of-essential-genes-from-genome-sc.pdf), [Wang2019mageck](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2019mageck_Integrative-analysis-of-pooled-CRISPR-genetic-screens-using-MAGeCKFlut_from-PMC-XML.pdf) |
+| Evidence instead of a p value | [Hart2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2016_BAGEL-a-computational-framework-for-identifying-essential-genes-from-p.pdf), [Kim2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kim2021_Improved-analysis-of-CRISPR-fitness-screens-and-reduced-off-target-eff.pdf) |
+| Rank aggregation | [Kolde2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kolde2012_Robust-rank-aggregation-for-gene-list-integration-and-meta-analysis.pdf) |
+| Reference genes and screen design | [Hart2015](https://doi.org/10.1016/j.cell.2015.11.015)\*, [Hart2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2017_Evaluation-and-Design-of-Genome-Wide-CRISPR-SpCas9-Knockout-Screens.pdf) |
+| Cuts, copy number and the cell line | [Meyers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Meyers2017_Computational-correction-of-copy-number-effect-improves-specificity-of.pdf), [Essletzbichler2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Essletzbichler2014_Megabase-scale-deletion-using-CRISPR-Cas9-to-generate-a-fully-haploid.pdf) |
 | Single-cell readout | [Dixit2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Dixit2016_Perturb-Seq-Dissecting-Molecular-Circuits-with-Scalable-Single-Cell-RN_from-PMC-XML.pdf), [Replogle2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Replogle2022_Mapping-information-rich-genotype-phenotype-landscapes-with-genome-sca.pdf) |
+| Biology | [Dibble2012](https://doi.org/10.1016/j.molcel.2012.06.009)\* |
 
 **Figures to reuse**
 
-- Li2014, Figure 1 (CC BY): Overview of the MAGeCK algorithm. Raw read counts corresponding to single-guided RNAs (sgRNAs) from different ...
 - Hart2016, Figure 1 (CC BY): BAGEL overview. a Simulated growth curves of wildtype cells (blue), which double at every time increment. ...
-- Hart2016, Figure 2 (CC BY): Precision-recall curves for BAGEL results for GBM (a), HCT116 (b), HeLa (c), and RPE1 (d) screens using the ...
+- Li2014, Figure 1 (CC BY): Overview of the MAGeCK algorithm. Raw read counts corresponding to single-guided RNAs (sgRNAs) from different ...
+- Hart2017, Figure 4 (CC BY): Sequence signature of high-performing guides. (A) Heatmap of the guide score derived from high-performing ...
+- Kim2021, Figure 3 (CC BY): Variable screen performance. a Kernel density estimates of reference core-essential genes (red) and ...
+- Hart2016, Figure 4 (CC BY): Comparing BAGEL with MAGeCK. For each cell line, precision-recall curves were plotted for BAGEL and MAGeCK ...
+- Hart2017, Figure 2 (CC BY): Effect of experimental design on screen performance. (A and B) Effect of number of gRNA per gene. (A) Subsets ...
+- Hart2017, Figure 3 (CC BY): Nonessentials vs. nontargeting controls. The distribution of observed fold-changes of gRNA targeting ...
+- Kim2021, Figure 2 (CC BY): The multi-targeting effect correction reduces false positives from off-targets with 1-bp mismatch. a, b ...
 - Replogle2022, Figure 1 (CC BY): Genome-scale Perturb-seq via multiplexed CRISPRi(A) Experimental strategy.(B) On-target knockdown statistics ...
 
 **Data**
 
-- `crispr/Wang2014_leukaemia-screen_mageck`: Counts of guide RNAs in two leukaemia cell lines, start and end. Source: MAGeCK source, demo. *on disk (0.5 MB)*
+- `crispr/Wang2014_leukaemia-screen_mageck`: MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines. Source: MAGeCK source, demo. *not fetched*
+- `crispr/Kim2021_HAP1-TKOv3-screen_bagel2`: A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets. Source: github hart-lab/bagel (BAGEL2). *not fetched*
 
 **Notes**
 
+- The MAGeCK demo counts hold only the first 1,000 genes in alphabetical order and no ribosomal genes, so they are used for `mageck count` alone. Every measurement comes from the HAP1 screen of Kim and Hart.
+- HAP1 carries one copy of every chromosome and a second copy of a 30 megabase piece of chromosome 15. The region was found from the fold changes alone and matches Essletzbichler et al. 2014.
+- Nothing is corrected here. The price of a cut, the effect of guides that cut in several places and the extra copy of chromosome 15 are measured and left in, and the tools that correct them are named.
 - Module 46 measures the edit itself; this module measures what the cell does afterwards.
 
 **To do**
 
-- [ ] Fetch by hand: Hart2015
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `crispr`, module Dockerfile on top
-- [ ] Analysis: MAGeCK demo counts of leukaemia lines: guide and gene tests, ribosomal genes as positive control.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Hart2015, Dibble2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `crispr`, module Dockerfile on top
+- [x] Analysis: Three lessons on a genome-wide knockout screen in HAP1 cells, 70,877 guides read at day 0, 3 and 18. (a) counts to genes: `mageck count` on the demo reads, library evenness, median normalisation against read totals, guide fold changes by reference set, gene ranking with precision, recall and AUROC, and `mageck test`. (b) how sure a gene is: a binned mean variance fit, our own negative binomial guide test, the rank aggregation rule rebuilt and fed with MAGeCK's p values, a Bayes factor from two trained densities with held out scoring, four rankings compared, and what guides, flasks and depth are worth. (c) what a screen measures besides the gene: the price of one cut from controls without a target, guides that cut in several places, the extra piece of chromosome 15 found from the data, starved against fed cells with `mageck test`, and Perturb-seq as the readout that answers more than one question.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 11 papers of module 37</summary>
+<details><summary>All 16 papers of module 37</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2749,6 +2924,11 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 | [Replogle2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Replogle2022_Mapping-information-rich-genotype-phenotype-landscapes-with-genome-sca.pdf) | [Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq](https://doi.org/10.1016/j.cell.2022.05.013) | Cell, 2022 | resource | PDF, CC BY |
 | [Meyers2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Meyers2017_Computational-correction-of-copy-number-effect-improves-specificity-of.pdf) | [Computational correction of copy number effect improves specificity of CRISPR-Cas9 essentiality screens in cancer cells](https://doi.org/10.1038/ng.3984) | Nature genetics, 2017 | original | PDF |
 | [Wang2019mageck](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Wang2019mageck_Integrative-analysis-of-pooled-CRISPR-genetic-screens-using-MAGeCKFlut_from-PMC-XML.pdf) | [Integrative analysis of pooled CRISPR genetic screens using MAGeCKFlute](https://doi.org/10.1038/s41596-018-0113-7) | Nature protocols, 2019 | protocol | text PDF, no figures |
+| [Kim2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kim2021_Improved-analysis-of-CRISPR-fitness-screens-and-reduced-off-target-eff.pdf) | [Improved analysis of CRISPR fitness screens and reduced off-target effects with the BAGEL2 gene essentiality classifier](https://doi.org/10.1186/s13073-020-00809-3) | Genome medicine, 2021 | original | PDF, CC BY |
+| [Hart2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Hart2017_Evaluation-and-Design-of-Genome-Wide-CRISPR-SpCas9-Knockout-Screens.pdf) | [Evaluation and Design of Genome-Wide CRISPR/SpCas9 Knockout Screens](https://doi.org/10.1534/g3.117.041277) | G3 (Bethesda, Md.), 2017 | resource | PDF, CC BY |
+| [Dibble2012](https://doi.org/10.1016/j.molcel.2012.06.009)\* | [TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1](https://doi.org/10.1016/j.molcel.2012.06.009) | Molecular cell, 2012 | biology | article XML only |
+| [Kolde2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Kolde2012_Robust-rank-aggregation-for-gene-list-integration-and-meta-analysis.pdf) | [Robust rank aggregation for gene list integration and meta-analysis](https://doi.org/10.1093/bioinformatics/btr709) | Bioinformatics (Oxford, England), 2012 | original | PDF, CC BY-NC |
+| [Essletzbichler2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/37_crispr_screens/Essletzbichler2014_Megabase-scale-deletion-using-CRISPR-Cas9-to-generate-a-fully-haploid.pdf) | [Megabase-scale deletion using CRISPR/Cas9 to generate a fully haploid human cell line](https://doi.org/10.1101/gr.177220.114) | Genome research, 2014 | resource | PDF, CC BY-NC |
 
 </details>
 
@@ -2756,9 +2936,9 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 
 **Question.** When does a trained model really predict biology?
 
-**Biology.** Regulatory code, homology between chromosomes, variant effects.
+**Biology.** CTCF reads nineteen letters with eleven zinc fingers, about half of its places are bound at any moment, and nearly all matches of its pattern in the genome are never bound.
 
-**Mathematics.** Convolution as motif scan; attention; cross-entropy; data leakage; AUROC against AUPRC.
+**Mathematics.** Counts of six-letter words and logistic regression with a ridge penalty; cross-entropy; AUROC against AUPRC when the classes are unbalanced; convolution and max pooling as a motif scan; the exact distribution of a profile score on random DNA; the paired bootstrap; learning curves.
 
 **Workflow and its sources**
 
@@ -2771,6 +2951,9 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 | Protein models | [Lin2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Lin2023_Evolutionary-scale-prediction-of-atomic-level-protein-structure-with-a.pdf) |
 | Cell models | [Lopez2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/19_single_cell_rnaseq/Lopez2018_Deep-generative-modeling-for-single-cell-transcriptomics.pdf), [Theodoris2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Theodoris2023_Transfer-learning-enables-predictions-in-network-biology_from-PMC-XML.pdf), [Cui2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Cui2024_scGPT-toward-building-a-foundation-model-for-single-cell-multi-omics-u.pdf) |
 | Independent tests | [Kedzierska2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kedzierska2025_Zero-shot-evaluation-reveals-limitations-of-single-cell-foundation-mod.pdf), [AhlmannEltze2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/AhlmannEltze2025_Deep-learning-based-gene-perturbation-effect-prediction-does-not-yet-o.pdf) |
+| Features and scanning | [Ghandi2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Ghandi2014_Enhanced-regulatory-sequence-prediction-using-gapped-k-mer-features.pdf), [Grant2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Grant2011_FIMO-scanning-for-occurrences-of-a-given-motif.pdf), [Rauluseviciute2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/Rauluseviciute2024_JASPAR-2024-20th-anniversary-of-the-open-access-database-of-transcript.pdf) |
+| Measures | [Saito2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Saito2015_The-precision-recall-plot-is-more-informative-than-the-ROC-plot-when-e.pdf) |
+| The example data | [ENCODE2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/ENCODE2020_Expanded-encyclopaedias-of-DNA-elements-in-the-human-and-mouse-genomes.pdf), [Landt2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/Landt2012_ChIP-seq-guidelines-and-practices-of-the-ENCODE-and-modENCODE-consorti.pdf), [Amemiya2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/24_chipseq_cutandrun_cutandtag/Amemiya2019_The-ENCODE-Blacklist-Identification-of-Problematic-Regions-of-the-Geno.pdf), [Hansen2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/27_hic_3d_genome/Hansen2020_CTCF-as-a-boundary-factor-for-cohesin-mediated-loop-extrusion-evidence.pdf) |
 
 **Rules to teach**
 
@@ -2780,25 +2963,36 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 **Figures to reuse**
 
 - Kelley2016, Figure 1 (CC BY): Deep convolutional neural network (CNN) for DNA sequence analysis. Basset predicts the cell-specific ...
+- Kelley2016, Figure 3 (CC BY): Basset initial convolutional layer discovers known and novel sequence motifs. (A) In the scatter plot, the ...
 - Avsec2021, Figure 1 (CC BY): Enformer improves gene expression prediction in held-out genes by using a larger receptive field.a, Enformer ...
-- AhlmannEltze2025, Figure 1 (CC BY): Double perturbation prediction.a, Beeswarm plot of the prediction errors for 62 double perturbations across ...
+- AhlmannEltze2025, Figure 2 (CC BY): Single perturbation prediction.a, Beeswarm plot of the prediction errors for 134, 210 and 24 unseen single ...
 - Kedzierska2025, Figure 1 (CC BY): Evaluation of the cell embedding space generated by the models. A Overview of the evaluation setup. We ...
 - Kapoor2023, Figure 1 (CC BY): Survey of 22 papers that identify pitfalls in the adoption of ML methods across 17 fields, collectively ...
+- Grant2011, Figure 1 (CC BY-NC): Using FIMO to identify candidate CTCF binding sites in the human genome. (A) Sample FIMO HTML output, showing ...
+- Hansen2020, Figure 2 (CC BY): Overview of cohesin, CTCF, and loop extrusion. (a) Overview of mammalian cohesin and some of its regulatory ...
 
 **Data**
 
+- `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
 - `chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN`: CTCF ChIP-seq, two replicates and input, chr20-22. Source: ENCODE ENCSR000DZN, control ENCSR000EYX. *on disk (93.6 MB)*
+
+**Notes**
+
+- The three lessons use the CTCF peaks of module 24 and the three chromosomes of the reference folder, so they need no data of their own.
+- The peak file of ENCODE holds 44,217 peaks of the whole genome, of which 2,536 lie on chromosomes 20 to 22. That is a small training set, and the lessons say so rather than hiding it.
+- Figure 1 of Kelley et al. 2016 was fetched for the module and is not used in a lesson. It is kept in the folder with the others.
+- No deep network is trained anywhere in the module. The scpy image has no framework for it, and the point of the module is the comparison, not the fitting.
 
 **To do**
 
 - [ ] Fetch by hand: Whalen2022, Eraslan2019, Cheng2023
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `scpy`, module Dockerfile on top
-- [ ] Analysis: k-mer model for CTCF peaks of module 24: random split against split by chromosome, with a shuffled-label control.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `scpy`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) a model that looks right: 2,536 CTCF peak windows of 150 bp against plain and GC matched negatives, 2,080 counts of six-letter words, AUROC 0.875 on a random split and 0.798 once the negatives are matched for GC content, GC alone 0.759 against the plain negatives, shuffled labels 0.522, five overlapping windows per peak giving 0.924 split at random against 0.890 kept together, and AUPRC falling from 0.795 to 0.214 as the test goes from one negative per positive to twenty. (b) what the model learned: the JASPAR profile MA0139.1 with 17.00 bits and the exact null distribution of its score, one motif score reaching AUROC 0.937 against 0.785 for all 2,080 words, 80.7 per cent of peak windows holding a match that sits 5 bp from the summit in the median, 12,360 matches on chromosome 22 of which 6.3 per cent are bound, and word weights that find the motif only as a group and are unstable one by one. (c) when someone else tests the model: seven models on one split with bootstrap intervals, boosted trees on words and motif at 0.952 beating the motif score by 0.015 with an interval of 0.009 to 0.021, learning curves still rising at 3,045 windows, and the published independent tests of Geneformer, scGPT and perturbation prediction.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 13 papers of module 38</summary>
+<details><summary>All 16 papers of module 38</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2815,6 +3009,9 @@ Stored with another module: [Argelaguet2020](../../sync_laptop/2026/ReadingList/
 | [Walsh2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Walsh2021_DOME-recommendations-for-supervised-machine-learning-validation-in-bio.pdf) | [DOME: recommendations for supervised machine learning validation in biology](https://doi.org/10.1038/s41592-021-01205-4) | Nature methods, 2021 | guideline | PDF |
 | [Kapoor2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Kapoor2023_Leakage-and-the-reproducibility-crisis-in-machine-learning-based-scien.pdf) | [Leakage and the reproducibility crisis in machine-learning-based science](https://doi.org/10.1016/j.patter.2023.100804) | Patterns (New York, N.Y.), 2023 | guideline | PDF, CC BY |
 | [Cheng2023](https://doi.org/10.1126/science.adg7492)\* | [Accurate proteome-wide missense variant effect prediction with AlphaMissense](https://doi.org/10.1126/science.adg7492) | Science (New York, N.Y.), 2023 | original | no |
+| [Ghandi2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Ghandi2014_Enhanced-regulatory-sequence-prediction-using-gapped-k-mer-features.pdf) | [Enhanced regulatory sequence prediction using gapped k-mer features](https://doi.org/10.1371/journal.pcbi.1003711) | PLoS computational biology, 2014 | original | PDF, CC BY |
+| [Saito2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Saito2015_The-precision-recall-plot-is-more-informative-than-the-ROC-plot-when-e.pdf) | [The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets](https://doi.org/10.1371/journal.pone.0118432) | PloS one, 2015 | guideline | PDF, CC BY |
+| [Grant2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/38_machine_learning/Grant2011_FIMO-scanning-for-occurrences-of-a-given-motif.pdf) | [FIMO: scanning for occurrences of a given motif](https://doi.org/10.1093/bioinformatics/btr064) | Bioinformatics (Oxford, England), 2011 | original | PDF, CC BY-NC |
 
 Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/05_germline_variants/Poplin2018dv_A-universal-SNP-and-small-indel-variant-caller-using-deep-neural-netwo.pdf), [Lopez2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/19_single_cell_rnaseq/Lopez2018_Deep-generative-modeling-for-single-cell-transcriptomics.pdf), [Lin2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Lin2023_Evolutionary-scale-prediction-of-atomic-level-protein-structure-with-a.pdf)
 
@@ -2824,55 +3021,73 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Question.** Which viruses are in this sample, including the ones nobody has named?
 
-**Biology.** Viruses have no gene that all of them share, so there is no 16S for them. Phages, prophages inside bacterial genomes, lysogeny, hosts, the virus that is mostly unknown sequence ("viral dark matter").
+**Biology.** Viruses share no single gene, so there is no 16S for them. A phage can burst its host or paste itself into the chromosome as a prophage, and a prophage that has decayed is cryptic. Most viral sequence in a metagenome matches nothing known.
 
-**Mathematics.** Marker genes and a classifier score; completeness from a reference set of viral genomes; gene-sharing networks and clustering; host prediction from CRISPR spacers and k-mer similarity; sensitivity and precision against a mock virome.
+**Mathematics.** Marker profiles sorted by which class they are specific to; a neural branch and a tree branch combined by attention; a conditional random field over the genes of a contig; completeness as a length ratio to the closest complete genome, with an error table for confidence; precision, sensitivity and the Matthews correlation on an unbalanced problem; protein clusters and the Jaccard index; the L1 distance between tetranucleotide profiles.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
 | How a virus is recognised in a contig | [Camargo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Camargo2024_Identification-of-mobile-genetic-elements-with-geNomad.pdf), [Guo2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Guo2021_VirSorter2-a-multi-classifier-expert-guided-approach-to-detect-diverse.pdf) |
-| Is the piece a whole virus? | [Nayfach2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021_CheckV-assesses-the-quality-and-completeness-of-metagenome-assembled-v.pdf) |
-| Name it and group it | [BinJang2019](https://doi.org/10.1038/s41587-019-0100-8)\*, [Simmonds2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Simmonds2017_Consensus-statement-Virus-taxonomy-in-the-age-of-metagenomics.pdf), [Camargo2023](https://doi.org/10.1093/nar/gkac1037)\* |
+| Is the piece a whole virus? | [Nayfach2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021_CheckV-assesses-the-quality-and-completeness-of-metagenome-assembled-v.pdf), [Roux2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2019_Minimum-Information-about-an-Uncultivated-Virus-Genome-MIUViG.pdf) |
+| Name it and group it | [BinJang2019](https://doi.org/10.1038/s41587-019-0100-8)\*, [Simmonds2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Simmonds2017_Consensus-statement-Virus-taxonomy-in-the-age-of-metagenomics.pdf), [Camargo2023](https://doi.org/10.1093/nar/gkac1037)\*, [Turner2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Turner2023_Abolishment-of-morphology-based-taxa-and-change-to-binomial-species-na.pdf) |
 | Which host? | [Roux2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2023_iPHoP-An-integrated-machine-learning-framework-to-maximize-host-predic.pdf) |
 | Annotate a phage genome | [Bouras2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Bouras2023_Pharokka-a-fast-scalable-bacteriophage-annotation-tool.pdf) |
 | Reference collections | [Nayfach2021gvd](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021gvd_Metagenomic-compendium-of-189-680-DNA-viruses-from-the-human-gut-micro.pdf) |
 | Sample preparation decides the result | [ConceicaoNeto2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/ConceicaoNeto2015_Modular-approach-to-customise-sample-preparation-procedures-for-viral.pdf) |
 | Benchmarks | [Ho2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Ho2023_Gauge-your-phage-benchmarking-of-bacteriophage-identification-tools-in.pdf), [Wu2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wu2024_Benchmarking-bioinformatic-virus-identification-tools-using-real-world.pdf), [deVries2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/deVries2021_Benchmark-of-thirteen-bioinformatic-pipelines-for-metagenomic-virus-di.pdf), [Cook2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Cook2024_The-long-and-short-of-it-benchmarking-viromics-using-Illumina-Nanopore.pdf) |
 | Remove the human reads first | [Forbes2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Forbes2025_Benchmarking-of-human-read-removal-strategies-for-viral-and-microbial.pdf) |
+| What the cryptic prophages of E. coli still do | [Wang2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wang2010_Cryptic-prophages-help-bacteria-cope-with-adverse-environments.pdf) |
+| The genome the module runs on | [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* |
+| The tools underneath | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf), [Steinegger2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Steinegger2017_MMseqs2-enables-sensitive-protein-sequence-searching-for-the-analysis.pdf), [Buchfink2015](https://doi.org/10.1038/nmeth.3176)\*, [Laslett2004](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Laslett2004_ARAGORN-a-program-to-detect-tRNA-genes-and-tmRNA-genes-in-nucleotide-s.pdf), [Eddy2011](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/34_protein_sequence_and_structure/Eddy2011_Accelerated-Profile-HMM-Searches.pdf) |
 
 **Rules to teach**
 
-- Combining several identification tools raises the false-positive rate, it does not lower it ([Wu2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wu2024_Benchmarking-bioinformatic-virus-identification-tools-using-real-world.pdf), to check)
+- Combining several identification tools raises the false-positive rate, it does not lower it ([Wu2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wu2024_Benchmarking-bioinformatic-virus-identification-tools-using-real-world.pdf), checked)
 - Report completeness and contamination for every viral genome, as for bacterial MAGs ([Nayfach2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Nayfach2021_CheckV-assesses-the-quality-and-completeness-of-metagenome-assembled-v.pdf), to check)
+- A tool that recognises viruses by their genes cannot find a prophage that has lost its genes: four of the nine large prophages of E. coli K-12 were missed by geNomad and are also missed when given to it on their own ([Camargo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Camargo2024_Identification-of-mobile-genetic-elements-with-geNomad.pdf), checked)
+- Score host prediction at the genus or family level: on five known phages neither homology nor composition named E. coli itself ([Roux2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2023_iPHoP-An-integrated-machine-learning-framework-to-maximize-host-predic.pdf), to check)
 
 **Figures to reuse**
 
+- Guo2021, Figure 2 (CC BY): Boxplot of different features across non-viral and viral groups. “Nonviral” includes bacteria and archaea, ...
 - Camargo2024, Figure 1 (CC BY): A hybrid framework for identifying and annotating plasmids and viruses.a, geNomad processes user-provided ...
-- Guo2021, Figure 1 (CC BY): Overview of the VirSorter2 framework. Schematic of the viral prediction pipeline used in VirSorter2. “hmmDB” ...
+- Camargo2024, Figure 4 (CC BY): geNomad uses marker information to demarcate provirus boundaries.a, Provirus identification starts by ...
 - Nayfach2021, Figure 1 (CC BY): A framework for assessing the quality of single-contig viral genomes.a–c, CheckV estimates the quality of ...
+- Nayfach2021, Figure 3 (CC BY): Benchmarking completeness estimation for CheckV and existing tools.a–d, Benchmarking completeness for a mock ...
+- Nayfach2021gvd, Figure 1 (CC BY): Thousands of high-quality viral genomes recovered from human gut metagenomes.a, Overview of viral discovery ...
+- Nayfach2021gvd, Figure 2 (CC BY): Viral connections to human gut Bacteria and Archaea.a, Bar plots indicating the number of CRISPR spacers ...
+- Roux2023, Figure 1 (CC BY): Comparison of different host prediction approaches on a single test dataset.(A) Total number of predictions ...
 - Ho2023, Figure 2 (CC BY): Comparison of viral identification tools on artificial RefSeq contigs. Contigs were generated by randomly ...
 - Wu2024, Figure 3 (CC BY): Percentage of contigs identified as viral in the viral (true positive rate, blue) and microbial (false ...
-- Cook2024, Figure 3 (CC BY): Comparison of genome recovery across sequencing technologies and assemblies. The mock community contained 15 ...
 
 **Data**
 
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `viral/Ecoli-prophages-and-RefSeq-phages`: Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls. Source: RefSeq, reuses the E. coli genome of module 04. *not fetched*
 - `viral/geNomad-database-v1.9_zenodo-14886553`: Marker and classifier database that geNomad needs. 842 MB: ask first. Source: Zenodo 14886553. *not fetched*
+- `viral/CheckV-database-v1.5_nersc`: Reference viral genomes and marker genes that CheckV needs. 1.7 GB. Source: CheckV release v1.5. *not fetched*
+- `viral/Candidate-host-genomes_RefSeq`: Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB. Source: RefSeq. *not fetched*
+
+**Notes**
+
+- The module uses the E. coli K-12 genome of module 04, five RefSeq phage genomes as positive controls, and five more finished bacterial genomes as candidate hosts. The two databases, geNomad 842 MB and CheckV 1.7 GB, are the only large downloads.
+- Figures Guo2021:1 and Nayfach2021gvd fig 1 panel b were fetched and are not used in a lesson. They are kept in the folder with the others.
+- The nine prophages of E. coli K-12 longer than 6 kb add up to 166,108 bp, the same 166 kb that Wang et al. 2010 deleted one by one.
+- geNomad and CheckV are not in the Ho2023 or Wu2024 benchmarks: both benchmarks predate or exclude them, and the module says so instead of borrowing their numbers.
 
 **To do**
 
-- [ ] Fetch by hand: BinJang2019, Camargo2023
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `viral`, module Dockerfile on top
-- [ ] Analysis: Run geNomad on the E. coli K-12 genome of module 04: it should find the known prophages, and the five RefSeq phages added as positive controls. CheckV on the results.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [ ] Fetch by hand: BinJang2019, Camargo2023, Blattner1997, Buchfink2015
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `viral`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) which pieces are virus: geNomad on one FASTA holding the whole E. coli K-12 chromosome and five RefSeq phages, all five phages called virus at 0.9631 to 0.9837, five proviruses found, precision 0.8604 and sensitivity 0.5177 and MCC 0.6584 against the twelve annotated prophage regions, five of the nine large prophages found and the four missed carrying at most two virus-marker genes and no hallmark gene, and the conservative and relaxed presets giving exactly the same ten calls. (b) is the piece a whole virus: CheckV on those ten plus twenty pieces cut to known length, correlation 0.9977 and median unsigned error 0.52 points over 25 sequences with a known answer, 27 answers from the reference method and 2 marker-based lower bounds and 1 terminal repeat, T7 closed by a 160 bp direct repeat, and two proviruses still 52 and 38 per cent host. (c) naming, grouping and the host: taxonomy reaching the family only for T4 and T7 because the morphology-based families were abolished in 2022, 676 proteins in 616 clusters with lambda sharing 8 with DLP12 and T7 sharing nothing with anything, nine CRISPR spacers of E. coli K-12 matching none of the five phages, and homology and composition both right at the family level four times in five and never naming E. coli itself.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 15 papers of module 39</summary>
+<details><summary>All 21 papers of module 39</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2891,6 +3106,12 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Cook2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Cook2024_The-long-and-short-of-it-benchmarking-viromics-using-Illumina-Nanopore.pdf) | [The long and short of it: benchmarking viromics using Illumina, Nanopore and PacBio sequencing technologies](https://doi.org/10.1099/mgen.0.001198) | Microbial genomics, 2024 | benchmark | PDF, CC BY |
 | [ConceicaoNeto2015](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/ConceicaoNeto2015_Modular-approach-to-customise-sample-preparation-procedures-for-viral.pdf) | [Modular approach to customise sample preparation procedures for viral metagenomics: a reproducible protocol for virome analysis](https://doi.org/10.1038/srep16532) | Scientific reports, 2015 | protocol | PDF |
 | [Forbes2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Forbes2025_Benchmarking-of-human-read-removal-strategies-for-viral-and-microbial.pdf) | [Benchmarking of human read removal strategies for viral and microbial metagenomics](https://doi.org/10.1016/j.crmeth.2025.101218) | Cell reports methods, 2025 | benchmark | PDF, CC BY |
+| [Wang2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Wang2010_Cryptic-prophages-help-bacteria-cope-with-adverse-environments.pdf) | [Cryptic prophages help bacteria cope with adverse environments](https://doi.org/10.1038/ncomms1146) | Nature communications, 2010 | background | PDF |
+| [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* | [The complete genome sequence of Escherichia coli K-12](https://doi.org/10.1126/science.277.5331.1453) | Science (New York, N.Y.), 1997 | background | no |
+| [Laslett2004](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Laslett2004_ARAGORN-a-program-to-detect-tRNA-genes-and-tmRNA-genes-in-nucleotide-s.pdf) | [ARAGORN, a program to detect tRNA genes and tmRNA genes in nucleotide sequences](https://doi.org/10.1093/nar/gkh152) | Nucleic acids research, 2004 | original | PDF |
+| [Roux2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Roux2019_Minimum-Information-about-an-Uncultivated-Virus-Genome-MIUViG.pdf) | [Minimum Information about an Uncultivated Virus Genome (MIUViG)](https://doi.org/10.1038/nbt.4306) | Nature biotechnology, 2019 | standard | PDF, CC BY |
+| [Buchfink2015](https://doi.org/10.1038/nmeth.3176)\* | [Fast and sensitive protein alignment using DIAMOND](https://doi.org/10.1038/nmeth.3176) | Nature methods, 2015 | original | no |
+| [Turner2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/39_viral_genomics_and_viromes/Turner2023_Abolishment-of-morphology-based-taxa-and-change-to-binomial-species-na.pdf) | [Abolishment of morphology-based taxa and change to binomial species names: 2022 taxonomy update of the ICTV bacterial viruses subcommittee](https://doi.org/10.1007/s00705-022-05694-2) | Archives of virology, 2023 | standard | PDF, CC BY |
 
 </details>
 
@@ -2898,52 +3119,75 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Question.** What can a nanopore read that short reads cannot, and how far can we trust it?
 
-**Biology.** DNA or RNA pulled through a protein pore; the current depends on several bases at once; modified bases change the current; RNA can be read directly, without copying.
+**Biology.** DNA pulled through a protein pore by a motor that ratchets it one base at a time; the current depends on several bases at once, so the letter is never read alone. One read is one molecule, so an error in a read is not an error in the sample. The errors are not spread evenly: they gather in runs of the same letter and at the motifs a bacterium methylates. A read long enough to cross a repeat tells an assembler which copy is which, and sequence that is in the sample but not in the reference has nowhere to map at all.
 
-**Mathematics.** The signal as a hidden Markov or neural model; CTC loss for basecalling; read identity against reference identity; consensus accuracy against depth; log-likelihood ratio for a modified base.
+**Mathematics.** Phred quality, and why the mean of the Q values of a read is not the quality of that read; read identity from the CIGAR, and the gap between claimed and achieved quality; error rates per aligned base split into mismatch, insertion and deletion; the consensus as a majority vote, and the quality value of what it produces; a repeat graph, and the number of reads expected to span a repeat of length R; recurrent models over a pile of reads, for polishing and for variant calling.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
+| What a nanopore run looks like, and how long the reads are | [Jain2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Jain2016_The-Oxford-Nanopore-MinION-delivery-of-nanopore-sequencing-to-the-geno.pdf), [Rang2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Rang2018_From-squiggle-to-basepair-computational-approaches-for-improving-nanop.pdf) |
 | Basecalling, and how good it is | [Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), [PagesGallego2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/PagesGallego2023_Comprehensive-benchmark-and-architectural-analysis-of-deep-learning-mo.pdf) |
+| Where the errors sit: runs of one letter, and methylated motifs | [Rang2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Rang2018_From-squiggle-to-basepair-computational-approaches-for-improving-nanop.pdf), [Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf) |
+| Variants from long reads | [Zheng2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Zheng2022_Symphonizing-pileup-and-full-alignment-for-deep-learning-based-long-re.pdf), [Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf) |
+| Quinolone resistance, and what one letter does | [Hooper2015](https://doi.org/10.1111/nyas.12830)\*, [Sokurenko2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Sokurenko2026_Fluoroquinolone-resistance-without-fluoroquinolone-use-the-genie-is-tr.pdf) |
+| Assembly from nanopore reads alone | [Kolmogorov2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Kolmogorov2019_Assembly-of-long-error-prone-reads-using-repeat-graphs.pdf), [Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf) |
+| Polishing a consensus | [Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), [Amarasinghe2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Amarasinghe2020_Opportunities-and-challenges-in-long-read-sequencing-data-analysis.pdf) |
+| Judging an assembly | [Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf) |
 | Modified bases from the signal | [Simpson2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Simpson2017_Detecting-DNA-cytosine-methylation-using-nanopore-sequencing.pdf), [Flusberg2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Flusberg2010_Direct-detection-of-DNA-methylation-during-single-molecule-real-time-s.pdf) |
 | Which methylation caller | [Liu2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Liu2021_DNA-methylation-calling-tools-for-Oxford-Nanopore-sequencing-a-survey.pdf), [Yuen2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Yuen2021_Systematic-benchmarking-of-tools-for-CpG-methylation-detection-from-na.pdf), [Kulkarni2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Kulkarni2026_Comprehensive-benchmarking-of-tools-for-nanopore-based-detection-of-DN.pdf) |
 | Direct RNA | [Garalde2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Garalde2018_Highly-parallel-direct-RNA-sequencing-on-an-array-of-nanopores.pdf), [Workman2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Workman2019_Nanopore-native-RNA-sequencing-of-a-human-poly-A-transcriptome.pdf), [Chen2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Chen2025_A-systematic-benchmark-of-Nanopore-long-read-RNA-sequencing-for-transc.pdf) |
-| Variants from long reads | [Zheng2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Zheng2022_Symphonizing-pileup-and-full-alignment-for-deep-learning-based-long-re.pdf), [Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf) |
-| Assembly from nanopore alone | [Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf) |
 | The human genome by long reads | [Jain2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Jain2018_Nanopore-sequencing-and-assembly-of-a-human-genome-with-ultra-long-rea.pdf), [Logsdon2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Logsdon2020_Long-read-human-genome-sequencing-and-its-applications_from-PMC-XML.pdf) |
+| The tools underneath | [Li2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/04_sequence_alignment/Li2018_Minimap2-pairwise-alignment-for-nucleotide-sequences.pdf), [Danecek2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/04_sequence_alignment/Danecek2021_Twelve-years-of-SAMtools-and-BCFtools.pdf), [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* |
 
 **Rules to teach**
 
-- Basecalling model and version change the result; state both ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), to check)
+- State the basecalling model and its version, because the same reads give a different answer under a different one ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), to check)
+- Say which Clair3 model was used: on one alignment the general model passed 106 variants and the bacteria-finetuned model 187 ([Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf), to check)
+- The errors are not spread evenly: 4.95 per cent of positions hold 20.7 per cent of them, and the indel rate climbs from 2.7 per cent in a lone base to 23.2 per cent in a run of nine ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), checked)
+- Most indel calls from a long-read caller sit in a run of the same letter: 85.9 per cent for the general model and 95.3 per cent for the finetuned one, and dropping them leaves 33 and 25 calls ([Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf), checked)
+- Depth helps the consensus far more than it helps a read: at 44x a read of median quality 14 becomes a consensus of QV 34.9, which is 123 times fewer errors ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), checked)
+- An assembly finds what mapping cannot: a copy of IS1 777 bases long inside dgcJ, which the caller never reported, and a plasmid of 85,315 bases holding 1,118 of the 5,193 reads the reference could not place ([Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf), checked)
 
 **Figures to reuse**
 
+- Jain2016, Figure 1 (CC BY): Data for a 2D read of a full-length λ phage dsDNA from the MinION nanopore sequencer. a Steps in DNA ...
+- Rang2018, Figure 2 (CC BY): Overview of MinION nanopore sequencing. The left panel shows sources of errors during MinION sequencing and ...
+- Rang2018, Figure 3 (CC BY): Schematic overview of the algorithms underlying nanopore base callers. a Nanocall uses a Hidden Markov Model ...
 - Wick2019, Figure 1 (CC BY): Read accuracy, consensus accuracy and speed performance for each basecaller version, plotted against the ...
 - Wick2019, Figure 3 (CC BY): Consensus errors per basecaller for the K. pneumoniae benchmarking set, broken down by type. Dcm refers to ...
-- PagesGallego2023, Figure 2 (CC BY): Latest basecallers benchmark on the human task. a Basecalling reads failure rates: pass, failed mapping, ...
-- Liu2021, Figure 1 (CC BY): Technological development of methylation-calling tools and benchmark strategy. A Timeline of publication and ...
-- Yuen2021, Figure 1 (CC BY): Analysis pipeline for 5mC detection at CpG sites from nanopore sequencing.The diagram describes the approach ...
-- Chen2025, Figure 2 (CC BY): Comparison of RNA-seq protocols.a, Violin plot showing the median, upper and lower quartiles and 1.5 times ...
+- Wick2019, Figure 4 (CC BY): Consensus accuracy before (red) and after Nanopolish (blue) for the assemblies of K. pneumoniae benchmarking ...
+- Amarasinghe2020, Figure 2 (CC BY): Paradigms of error correction (a) and polishing (b). Errors in long reads and assembly are denoted by red ...
+- Hall2024, Figure 1 (CC BY): Median alignment-based read identity (x-axis) for each sample (points) stratified by basecalling model ...
 - Hall2024, Figure 2 (CC BY): The highest F1 score for each sample (points), stratified by basecalling model (colours), variant type ...
+- Hall2024, Figure 5 (CC BY): Clair3 sup model recall (y-axis) at the highest F1 score for each sample (x-axis), stratified by variant type ...
+- Koren2024, Figure 2 (CC BY-NC): Duplex data from ONT is accurate and long. A comparison of human HG002 sequencing read length and quality for ...
+- Koren2024, Figure 3 (CC BY-NC): ONT-only assemblies accurately resolve centromeric arrays for both haplotypes. The figure shows StainedGlass ...
 
 **Data**
 
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
-- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *on disk (185.8 MB)*
-- `nanopore/modified-base-example`: A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built. Source: still to be chosen. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
+- `nanopore/Ecoli-K12-ONT_ERR14686181`: E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb. Source: ENA ERR14686181 (PRJEB86481). *not fetched*
+
+**Notes**
+
+- The module uses one MinION run of E. coli K-12, ENA ERR14686181, 57,437 reads and 206,232,451 bases, which is 44.4x of the 4,641,652 base genome. The sample is labelled a ciprofloxacin-resistant mutant, and the lessons find the change that makes it one without being told where to look. The reference and its annotation are the same files module 04 uses.
+- Methylation from the nanopore signal is listed here as part of the field, but no lesson in this module does it. Module 49 does, with data of its own, because these reads were basecalled without modified-base tags.
+- Figure PagesGallego2023:1 was fetched and is not used in a lesson. It is kept in the folder with the others.
+- No open-access figure was found for the mechanism of quinolone resistance, so lesson 40b tells it in prose and cites Hooper and Jacoby 2015.
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `nanopore`, module Dockerfile on top
-- [ ] Analysis: E. coli K-12 on a MinION: read-length and quality distributions, minimap2 against the reference, read identity against consensus identity by depth, and a Flye assembly compared with module 08.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [ ] Fetch by hand: Hooper2015
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `nanopore`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) one long read: 57,437 reads, N50 7,938 and longest 72,300, median read quality 13.72 against a median identity of 0.9602, the mean of the Q values of one read overstating its quality by four times, 4.829 per cent of aligned bases wrong split into 1.733 mismatch and 1.072 insertion and 2.024 deletion, the indel rate rising from 0.0273 in a lone base to 0.2324 in a run of nine, the Dcm motif CCWGG carrying 1.6 to 1.7 times the error of its control at two positions, 4.95 per cent of positions holding 20.7 per cent of the errors, and all seven ribosomal operons and all fifty mobile elements crossed end to end by 13 to 24 reads. (b) from many wrong reads to one right answer: samtools consensus at 5x, 10x, 20x and 44x giving QV 20.06, 29.11, 34.00 and 34.90, 68.4 per cent of the remaining wrong positions in a run of four or more, Clair3 with two models giving 106 and 187 passing calls of which 85.9 and 95.3 per cent of the indels sit in a run of five or more, gyrA D87Y found at quality 36 and 17 with all 44 reads carrying it and found again at 10x and 20x, sixteen single-letter calls in fimA at allele fractions 0.11 to 0.94 explained by eighteen reads carrying a deletion of about 427 bases, and sixteen reads carrying an insertion of about 772 bases at 1,873,031 that the caller never reported. (c) a genome from nanopore reads alone: Flye in 133 seconds giving two closed circles of 4,642,018 and 85,315 bases, QV 37.08 against the parent genome and 38.26 after medaka with 214 of the 216 repairs being missing bases put back, every ribosomal operon found as often in the assembly as in the real genome, 777 bases inserted in dgcJ matching seven annotated IS1 elements, 534 bases of fimA reduced to 88, two prophage stretches different rather than missing, a plasmid of 85,315 bases at 47.58 per cent GC holding 1,118 of the unmapped reads, and 10x giving 21 pieces at QV 28.26 against 20x giving 7 at 34.99.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 12 papers of module 40</summary>
+<details><summary>All 17 papers of module 40</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -2959,53 +3203,76 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Zheng2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Zheng2022_Symphonizing-pileup-and-full-alignment-for-deep-learning-based-long-re.pdf) | [Symphonizing pileup and full-alignment for deep learning-based long-read variant calling](https://doi.org/10.1038/s43588-022-00387-x) | Nature computational science, 2022 | original | PDF |
 | [Hall2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Hall2024_Benchmarking-reveals-superiority-of-deep-learning-variant-callers-on-b.pdf) | [Benchmarking reveals superiority of deep learning variant callers on bacterial nanopore sequence data](https://doi.org/10.7554/elife.98300) | eLife, 2024 | benchmark | PDF, CC BY |
 | [Koren2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Koren2024_Gapless-assembly-of-complete-human-and-plant-chromosomes-using-only-na.pdf) | [Gapless assembly of complete human and plant chromosomes using only nanopore sequencing](https://doi.org/10.1101/gr.279334.124) | Genome research, 2024 | original | PDF, CC BY-NC |
+| [Jain2016](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Jain2016_The-Oxford-Nanopore-MinION-delivery-of-nanopore-sequencing-to-the-geno.pdf) | [The Oxford Nanopore MinION: delivery of nanopore sequencing to the genomics community](https://doi.org/10.1186/s13059-016-1103-0) | Genome biology, 2016 | review | PDF, CC BY |
+| [Rang2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Rang2018_From-squiggle-to-basepair-computational-approaches-for-improving-nanop.pdf) | [From squiggle to basepair: computational approaches for improving nanopore sequencing read accuracy](https://doi.org/10.1186/s13059-018-1462-9) | Genome biology, 2018 | review | PDF, CC BY |
+| [Amarasinghe2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Amarasinghe2020_Opportunities-and-challenges-in-long-read-sequencing-data-analysis.pdf) | [Opportunities and challenges in long-read sequencing data analysis](https://doi.org/10.1186/s13059-020-1935-5) | Genome biology, 2020 | review | PDF, CC BY |
+| [Sokurenko2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Sokurenko2026_Fluoroquinolone-resistance-without-fluoroquinolone-use-the-genie-is-tr.pdf) | [Fluoroquinolone resistance without fluoroquinolone use; the genie is truly out of the bottle](https://doi.org/10.3389/fmicb.2026.1842637) | Frontiers in microbiology, 2026 | review | PDF, CC BY |
+| [Hooper2015](https://doi.org/10.1111/nyas.12830)\* | [Mechanisms of drug resistance: quinolone resistance](https://doi.org/10.1111/nyas.12830) | Annals of the New York Academy of Sciences, 2015 | review | no |
 
 </details>
 
 ### 41 PacBio HiFi sequencing
 
-**Question.** How does reading the same molecule many times make a long read accurate?
+**Question.** How does reading the same molecule many times make a long read accurate, and what does that buy downstream?
 
-**Biology.** A circular library, the polymerase going round and round, subreads of one molecule; the kinetics of the polymerase reveal modified bases; full-length transcripts without assembly.
+**Biology.** The library is a closed circle, because the two adapters are hairpins. One polymerase in one well holds that circle and copies round it, so the same insert is read again and again, and each time round is a pass. One pass is worse than a nanopore read; the consensus of many passes is far better than one. The insert has to be short enough for the polymerase to go round it many times, which is why HiFi reads stop near 20 kilobases while nanopore reads do not. The kinetics of the polymerase also carry the modified bases, in the timing rather than in the letters.
 
-**Mathematics.** Consensus of subreads, accuracy against the number of passes; quality as $Q=-10\log_{10}P(\text{error})$; interpulse duration for methylation; the transformer that replaces the old consensus.
+**Mathematics.** The consensus of n independent passes as a binomial tail, and the quality it reaches; the number of passes as polymerase read length divided by insert length; Phred quality taken over error probabilities and not over Q values; read identity from the CIGAR; the quality value of an assembly from a reference, and from the k-mers of short reads with no reference at all; k-mer completeness; the depth at which a read is expected to span a repeat.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
-| Circular consensus | [Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf) |
+| Circular consensus, and what it gives | [Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), [Hon2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Hon2020_Highly-accurate-long-read-HiFi-sequencing-data-for-five-complex-genome.pdf) |
+| CLR and CCS, and where HiFi is used | [Wang2025hifi](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Wang2025hifi_Long-and-Accurate-How-HiFi-Sequencing-is-Transforming-Genomics.pdf) |
 | Better consensus by deep learning | [Baid2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Baid2023_DeepConsensus-improves-the-accuracy-of-sequences-with-a-gap-aware-sequ.pdf) |
-| Methylation from the polymerase | [Flusberg2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Flusberg2010_Direct-detection-of-DNA-methylation-during-single-molecule-real-time-s.pdf), [Ni2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Ni2023_DNA-5-methylcytosine-detection-and-methylation-phasing-using-PacBio-ci.pdf) |
-| Full-length transcripts | [Shi2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Shi2023_High-throughput-and-high-accuracy-single-cell-RNA-isoform-analysis-usi.pdf), [Guizard2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Guizard2023_nf-core-isoseq-simple-gene-and-isoform-annotation-with-PacBio-Iso-Seq.pdf) |
 | Assembly with HiFi | [Cheng2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Cheng2021_Haplotype-resolved-de-novo-assembly-using-phased-assembly-graphs-with.pdf), [Nurk2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Nurk2022_The-complete-sequence-of-a-human-genome.pdf) |
+| Judging an assembly without a reference | [Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf) |
+| Methylation from the polymerase | [Flusberg2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Flusberg2010_Direct-detection-of-DNA-methylation-during-single-molecule-real-time-s.pdf), [Ni2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Ni2023_DNA-5-methylcytosine-detection-and-methylation-phasing-using-PacBio-ci.pdf), [Amarasinghe2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Amarasinghe2020_Opportunities-and-challenges-in-long-read-sequencing-data-analysis.pdf) |
+| Full-length transcripts | [Shi2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Shi2023_High-throughput-and-high-accuracy-single-cell-RNA-isoform-analysis-usi.pdf), [Guizard2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Guizard2023_nf-core-isoseq-simple-gene-and-isoform-annotation-with-PacBio-Iso-Seq.pdf) |
+| Gene prediction on a finished genome | [Hyatt2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/09_genome_annotation/Hyatt2010_Prodigal-prokaryotic-gene-recognition-and-translation-initiation-site.pdf) |
+| The tools underneath | [Li2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/04_sequence_alignment/Li2018_Minimap2-pairwise-alignment-for-nucleotide-sequences.pdf), [Blattner1997](https://doi.org/10.1126/science.277.5331.1453)\* |
 
 **Rules to teach**
 
 - HiFi quality rises with the number of passes: report the pass distribution, not only the mean quality ([Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), to check)
+- Judge an assembly twice, once against a reference and once from the k-mers of independent reads, and say which k-mers were counted as solid ([Rhie2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Rhie2020_Merqury-reference-free-quality-completeness-and-phasing-assessment-for.pdf), to check)
+- A read quality must be taken over the error probabilities: on these reads the mean of the Q values gives a median of 76.35 where the right calculation gives 30.00 ([Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), checked)
+- The errors that survive the consensus are the ones the passes share: 96 per cent of what is left is an indel, and the indel rate climbs from 0.0010 at a lone base to 0.0267 in a run of nine ([Wick2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/40_nanopore_sequencing/Wick2019_Performance-of-neural-network-basecalling-tools-for-Oxford-Nanopore-se.pdf), checked)
+- A longer insert is a worse read, because it gets fewer passes: reads under 12 kb claim Q33.3 and reads over 16 kb claim Q28.6 in the same run ([Wenger2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/02_sequencing_technologies/Wenger2019_Accurate-circular-consensus-long-read-sequencing-improves-variant-dete.pdf), checked)
+- At 20x these reads give the finished chromosome, and every one of the four differences from the published genome is a real difference of the strain, not an error ([Cheng2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/08_genome_assembly/Cheng2021_Haplotype-resolved-de-novo-assembly-using-phased-assembly-graphs-with.pdf), checked)
 
 **Figures to reuse**
 
-- Ni2023, Figure 1 (CC BY): ccsmeth for 5mCpG detection using PacBio CCS reads.a Illustration of PacBio CCS. b, c Schema of ccsmeth to ...
-- Shi2023, Figure 1 (CC BY): Overview of the workflow and the performance of HIT-scISOseq.a Schematic diagram of the experimental steps of ...
-- Shi2023, Figure 2 (CC BY): Demultiplexing of HIT-scISOseq concatemers.a Four types of terminal combinations present after the ligation ...
+- Wang2025hifi, Figure 1 (CC BY): PacBio HiFi sequencing modesThe PacBio platform produces long reads with two types of sequencing modes: CLR ...
+- Amarasinghe2020, Figure 3 (CC BY): Methods to detect base modifications in long-read sequencing. Base modifications can be inferred from their ...
+- Nurk2022, Figure 2 (CC BY): High-resolution assembly string graph of the CHM13 genome.(A) Bandage (60) visualization, where nodes ...
+- Rhie2020, Figure 1 (CC BY): Merqury copy number spectrum plots for haploid and diploid assemblies of an Arabidopsis thaliana F1 hybrid ...
 
 **Data**
 
-- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *on disk (334.6 MB)*
-- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *on disk (328.8 MB)*
-- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *on disk (2.7 MB)*
+- `long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019`: E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514. Source: SRA SRR10971019 (PRJNA603343). *not fetched*
+- `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
+- `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
+
+**Notes**
+
+- The module uses the first 24,000 reads of SRR10971019, from Wenger et al. 2019: E. coli K-12 MG1655 on a Sequel II, 349,523,318 bases and 75.3x. Module 08 assembled the same file. The Illumina reads of DRR171217, also from module 08, are used only to judge the assembly without a reference.
+- The file at the archive is named SRR10971019_subreads.fastq.gz, but it holds finished circular consensus reads. Lesson 41a checks this from the data: the lowest read quality in the file is exactly Q20, which is the HiFi cut-off, and the median read achieves 99.88 per cent identity. Raw passes reach neither.
+- The archive copy carries no pass count, so the pass effect is measured through read length instead. With the instrument BAM the np tag gives it directly.
+- Figures Hon2020:1, Hon2020:2, Hon2020:3 and Wang2025hifi:4 were fetched and are not used in a lesson. They are kept in the folder with the others.
+- Three of the four differences from the reference found in module 40, in a ciprofloxacin-resistant mutant sequenced on a nanopore in another laboratory, are found again here in an unrelated culture: the IS1 in dgcJ, the insertion near 1,097,159 and the deletion near 4,296,270. The fimA deletion of module 40 is absent here.
 
 **To do**
 
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `assembly`, module Dockerfile on top
-- [ ] Analysis: The E. coli HiFi reads of module 02: quality against pass number, then an hifiasm assembly compared with the Illumina assembly of module 08.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `assembly`, module Dockerfile on top
+- [x] Analysis: Two lessons. (a) one molecule read many times: 24,000 reads of median length 14,305 at 75.3x, all of them mapping, median read identity 0.9988 against a claimed median of exactly Q30.00, the mean of the Q values giving a median of 76.35 instead, mismatch 0.0105 and insertion 0.1354 and deletion 0.1041 per cent of aligned bases against the nanopore figures of 1.733 and 1.072 and 2.024, Spearman 0.944 between claimed quality and achieved identity, claimed quality falling from 33.28 to 28.57 as read length rises from under 12 kb to over 16 kb, 88.76 per cent of positions with no error in any read, 2.93 per cent of positions holding half the errors with 63.5 per cent of those in a run of three or more, the indel rate rising from 0.0010 to 0.0267 between a lone base and a run of nine, the Dam motif GATC carrying 3.25 and 3.46 times the error of positions with the same run length while the Dcm motif cannot be separated from its context, and three places where every spanning read disagrees with the reference. (b) the genome that falls out: hifiasm in about three minutes giving one circular piece of 4,642,499 bases, 4 wrong letters and no short indel against the reference for QV 60.65, all four of those letters being real differences of the strain, three long differences matching the ones module 40 found, QV 56.57 and completeness 99.53 per cent from the k-mers of independent short reads with no reference, every ribosomal operon found as often as in the real genome, 4,319 predicted proteins against the reference's 4,319 with 4,309 of identical length, and 20x giving the same final answer as 76x while 10x gives three pieces and 5x gives 43.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 5 papers of module 41</summary>
+<details><summary>All 7 papers of module 41</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3014,52 +3281,68 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Ni2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Ni2023_DNA-5-methylcytosine-detection-and-methylation-phasing-using-PacBio-ci.pdf) | [DNA 5-methylcytosine detection and methylation phasing using PacBio circular consensus sequencing](https://doi.org/10.1038/s41467-023-39784-9) | Nature communications, 2023 | original | PDF, CC BY |
 | [Shi2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Shi2023_High-throughput-and-high-accuracy-single-cell-RNA-isoform-analysis-usi.pdf) | [High-throughput and high-accuracy single-cell RNA isoform analysis using PacBio circular consensus sequencing](https://doi.org/10.1038/s41467-023-38324-9) | Nature communications, 2023 | original | PDF, CC BY |
 | [Guizard2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Guizard2023_nf-core-isoseq-simple-gene-and-isoform-annotation-with-PacBio-Iso-Seq.pdf) | [nf-core/isoseq: simple gene and isoform annotation with PacBio Iso-Seq long-read sequencing](https://doi.org/10.1093/bioinformatics/btad150) | Bioinformatics (Oxford, England), 2023 | original | PDF, CC BY |
+| [Hon2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Hon2020_Highly-accurate-long-read-HiFi-sequencing-data-for-five-complex-genome.pdf) | [Highly accurate long-read HiFi sequencing data for five complex genomes](https://doi.org/10.1038/s41597-020-00743-4) | Scientific data, 2020 | resource | PDF, CC BY |
+| [Wang2025hifi](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/41_pacbio_hifi_sequencing/Wang2025hifi_Long-and-Accurate-How-HiFi-Sequencing-is-Transforming-Genomics.pdf) | [Long and Accurate: How HiFi Sequencing is Transforming Genomics](https://doi.org/10.1093/gpbjnl/qzaf003) | Genomics, proteomics & bioinformatics, 2025 | review | PDF, CC BY |
 
 </details>
 
 ### 42 Multiplexing and demultiplexing
 
-**Question.** Many samples share one run. How do reads find their sample, and when do they go wrong?
+**Question.** Many samples share one run. How do reads find their sample, when do they go wrong, and what does that do to the answer?
 
-**Biology.** Index (barcode) sequences, single and dual indexing, free adapters on patterned flow cells, pooled libraries of very different size.
+**Biology.** A sequencing library is the sample's DNA with an adapter at each end, and the index is a short sequence inside the adapter. It is read as a separate short read, which keeps phasing out of it and lets it be skipped. Two things move a read to the wrong sample, and they have nothing in common. A sequencing error in the index read is a damaged index, and a well separated barcode set survives it. Index hopping is a correct reading of the wrong index, put there by a free adapter extended during exclusion amplification on a patterned flow cell, and no barcode design and no quality filter can see it.
 
-**Mathematics.** Hamming distance between barcodes and error correction; the hopping rate as a probability; a mixture model that assigns a read to its sample; how a rare sample is harmed most.
+**Mathematics.** Hamming distance between barcodes, the number of errors a minimum distance corrects, and the binomial probability of that many errors; the hopping rate as a probability and the foreign share h(1-f) it leaves in each file; the expected number of reads that survive unique dual indexing in the wrong sample; estimating the hopping rate from the off-diagonal cells of the index table, and the bias of the quick estimator; the count matrix as C times a mixing matrix, and the closed-form inverse of that matrix.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
-| Why two indexes | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf) |
+| Why an index is read on its own, and why two are better than one | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf) |
+| Designing a barcode set, and what its minimum distance buys | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf) |
 | Index hopping and how to stop it | [Sinha2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Sinha2017_Index-switching-causes-spreading-of-signal-among-multiplexed-samples-i.pdf), [Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf) |
+| Measuring the hopping rate from the run itself | [Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf), [Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf) |
+| What it does to a count matrix and a fold change | [vanderValk2020](https://doi.org/)\*, [Sinha2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Sinha2017_Index-switching-causes-spreading-of-signal-among-multiplexed-samples-i.pdf) |
 | Correcting it afterwards | [Larsson2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Larsson2018_Computational-correction-of-index-switching-in-multiplexed-sequencing.pdf), [Farouni2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Farouni2020_Model-based-analysis-of-sample-index-hopping-reveals-its-widespread-ar.pdf) |
-| What it does to results | [vanderValk2020](https://doi.org/)\* |
 | Other platforms, other error patterns | [Simmons2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Simmons2023_Mostly-natural-sequencing-by-synthesis-for-scRNA-seq-using-Ultima-sequ.pdf), [Carroll2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Carroll2025_Accurate-human-genome-analysis-with-element-avidity-sequencing.pdf) |
 
 **Rules to teach**
 
-- Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), to check)
+- Unique dual indexes let hopped reads be thrown away; combinatorial indexes do not: at a 2 per cent rate the same reads and the same hops leave 0.006 per cent in the wrong file with unique indexes and 2.27 per cent with combinatorial ones ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
+- A sequencing error in the index read costs reads and never costs correctness, as long as the set is well separated: 5,773 reads undetermined, 0 in the wrong sample, and a set at distance 1 puts 274 in the wrong sample from the same errors ([Kircher2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Kircher2012_Double-indexing-overcomes-inaccuracies-in-multiplex-sequencing-on-the.pdf), checked)
+- A quality filter on the index read cannot see a hopped read: the mean lowest index quality is 31.78 for hopped reads and 31.75 for the rest, and a cutoff of 30 removes them at the same rate as everything else ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
+- The hopping rate can be read off the run with no special experiment: the 30 off-diagonal cells of the index table give 0.00993 against a true 0.01, and the quick estimate of half the off-diagonal share is low by exactly the factor 1 minus the sum of squared library shares ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
+- At realistic rates an ordinary fold change between two very different tissues barely moves, and the genes that are silent in one group are the ones that are damaged ([Costello2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Costello2018_Characterization-and-remediation-of-sample-index-swaps-by-non-redundan.pdf), checked)
 
 **Figures to reuse**
 
 - Kircher2012, Figure 1 (CC BY-NC): (A) Regular Illumina multiplex library design. The grafting sequences (P5 and P7) are used for template ...
-- Kircher2012, Figure 3 (CC BY-NC): Heat map with the counts observed for all index combinations in the experiments no-CAP, SP-CAP and MP-CAP ...
-- Costello2018, Figure 2 (CC BY): Contamination for single versus dual indexed pooled PCR-free libraries on HiSeqX. Percent contamination month ...
+- Kircher2012, Figure 2 (CC BY-NC): Changes in the fraction of false (blue) and correct (red) index pairs when applying two different types of ...
 - Farouni2020, Figure 1 (CC BY): A model for sample index hopping.a A schematic representation of sample index hopping. b A toy example ...
-- Carroll2025, Figure 1 (CC BY): Variant calling accuracy for Element and Illumina sequencing. A Variant calling accuracy (precision and ...
+- Costello2018, Figure 2 (CC BY): Contamination for single versus dual indexed pooled PCR-free libraries on HiSeqX. Percent contamination month ...
+- Costello2018, Figure 5 (CC BY): Characterization of index swapping mechanism. a Diagram of a HiSeqX flow cell lane colored by number of index ...
+- Costello2018, Figure 3 (CC BY): Index swapping leads to incorrect assignment of reads from fusion transcripts in cell line RNA-seq data. ...
 
 **Data**
 
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
+
+**Notes**
+
+- The module builds its own pooled run from the six HBR and UHR libraries of module 14, because every file in an archive has already been demultiplexed. The reads are real, the index reads and the hopping are simulated, and the true sample of every read is written to a file the demultiplexer never sees.
+- The index read of these files does not exist, so it is given the quality of the first eight cycles of read 1 and each base is then changed with the probability that quality states. That gives 0.075 per cent of index bases wrong, a little under the 0.5 per cent Kircher et al. assumed for their arithmetic.
+- The hopping model replaces a read's index with one drawn from the pool in proportion to library size, which is what free adapter abundance follows. It gives a foreign share of h(1-f) in each file, so a small library in a large pool is hurt most, and that is the formula the lessons check.
+- Figure Kircher2012:3, the heat map of all index combinations, was fetched and is not used. Lesson 42b draws the same table from its own run and uses Costello2018:5 instead.
+- Lesson 42c aligns with HISAT2 rather than STAR, which module 14 used, because featureCounts -R CORE is wanted for the per-read gene assignment and HISAT2 is lighter on memory. The alignment is of the original per-sample files, which are what the demultiplexer returns unchanged.
 
 **To do**
 
 - [ ] Fetch by hand: vanderValk2020
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Test the image `reads`, module Dockerfile on top
-- [ ] Analysis: Simulate a pool from the HBR/UHR reads of module 14, demultiplex with exact and with one-mismatch barcodes, then add hopping at 0.1%, 1% and 2% and watch what it does to a small sample next to a large one.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `reads`, module Dockerfile on top
+- [x] Analysis: Three lessons. (a) how a read finds its sample: 968,390 read pairs from six libraries pooled into one run, 12 barcodes designed at a minimum distance of 3 with the six used here at 5, the whole 8-base space holding 736 barcodes at distance 3, Kircher's 4.31 per million and 172 reads per lane reproduced exactly, 99.404 per cent of index reads perfect against 99.402 predicted by the quality scores, 5,705 with one error and 68 with two, exact matching leaving 5,773 undetermined and 0 misplaced, one mismatch leaving 68 and still 0, a set at distance 1 putting 274 in the wrong sample from the same errors with 182 of them in one file, and a minimum index quality of 15 removing 1.04 per cent of reads to catch 42 per cent of the misread indexes. (b) when a read finds the wrong sample: at a 1 per cent hopping rate every file holds 0.74 to 0.91 per cent foreign reads against h(1-f) of 0.77 to 0.88, nothing at all in the undetermined pile and file sizes unchanged, a library cut to 1 per cent of the pool reaching 1.15 per cent foreign against 0.75 for the largest, unique dual indexes at 2 per cent throwing away 3.27 per cent of reads and leaving 55 in the wrong file against the formula's 55, combinatorial indexes throwing away nothing and leaving 22,006, the 30 off-diagonal cells of the index table estimating the rate at 0.00993, and the index read quality of hopped reads being 31.78 against 31.75 for the rest. (c) what it does to the answer: 781,825 of 981,494 fragments assigned to one of 923 genes, the ERCC spike-ins measuring their known ratios with a slope of 0.960, hopping at 2 per cent moving the median gene by 0.022 in log2 and the spike-in slope only to 0.942, the 159 strongest fold changes shrinking by 0.43, 292 genes above a log2 fold change of 1 becoming 290, six genes with no HBR fragment at all picking up 51, three of them immunoglobulin lambda genes and one PRAME, the foreign part of each file matching h f (N - C) with a correlation of 0.995, and unmixing with the closed-form inverse cutting the mean error per cell from 1.26 to 0.76 and the silent genes from 51 fragments to 13.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
 <details><summary>All 8 papers of module 42</summary>
 
@@ -3080,53 +3363,71 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Question.** How does a picture of cells become a number you can count on?
 
-**Biology.** Light, objectives and resolution; fluorescence, channels, bleed-through, bleaching and background; pixel size and what it can resolve; a cell in an image is a decision, not a fact.
+**Biology.** A fluorescence image is a count of photons that a stain gave back, and a brightfield image is a count of the light a stain removed. What the microscope could resolve was fixed by the objective and the pixel before any software ran. A cell in an image is a decision about which pixels belong together, and the decision is made by a threshold, by a trained model or by a person. Nuclei are the usual handle on a cell because they are compact, separate and brightly stained, and that handle breaks as soon as the nucleus stops being in the middle of its cell, as it does in fat and in muscle.
 
-**Mathematics.** An image as a matrix; convolution, filtering and thresholding (Otsu); watershed; a U-net; intersection over union, and the F1 score of segmentation against a hand-drawn truth.
+**Mathematics.** An image as a matrix; Gaussian filtering, Otsu's threshold, the distance transform and watershed; a star-convex polygon and a flow field as two ways to predict an object; intersection over union and greedy matching; F1, precision and recall as functions of the matching threshold; integrated intensity as a sum over a mask, and why it tracks DNA content; the Abbe limit and the Nyquist condition; optical density as minus the logarithm of transmitted light; holes in a mask as the complement of a filled set.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
-| Classical tools | [Schneider2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schneider2012_NIH-Image-to-ImageJ-25-years-of-image-analysis_from-PMC-XML.pdf), [Schindelin2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schindelin2012_Fiji-an-open-source-platform-for-biological-image-analysis_from-PMC-XML.pdf), [Rueden2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rueden2017_ImageJ2-ImageJ-for-the-next-generation-of-scientific-image-data.pdf), [Carpenter2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Carpenter2006_CellProfiler-image-analysis-software-for-identifying-and-quantifying-c.pdf), [Stirling2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stirling2021_CellProfiler-4-improvements-in-speed-utility-and-usability.pdf) |
-| Machine learning by hand-drawn examples | [Berg2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Berg2019_ilastik-interactive-machine-learning-for-bio-image-analysis.pdf) |
-| Deep segmentation | [Schmidt2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schmidt2018_Cell-Detection-with-Star-Convex-Polygons.pdf), [Pachitariu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2022_Cellpose-2-0-how-to-train-your-own-model.pdf), [Stringer2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stringer2025_Cellpose3-one-click-image-restoration-for-improved-cellular-segmentati.pdf), [Greenwald2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Greenwald2022_Whole-cell-segmentation-of-tissue-images-with-human-level-performance.pdf), [Archit2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Archit2025_Segment-Anything-for-Microscopy.pdf) |
-| How well does it really work? | [Ma2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ma2024_The-multimodality-cell-segmentation-challenge-toward-universal-solutio_from-PMC-XML.pdf) |
-| Tissue slides | [Bankhead2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Bankhead2017_QuPath-Open-source-software-for-digital-pathology-image-analysis.pdf) |
-| Following cells over time | [Tinevez2017](https://doi.org/10.1016/j.ymeth.2016.09.016)\*, [Ershov2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ershov2022_TrackMate-7-integrating-state-of-the-art-segmentation-algorithms-into.pdf) |
-| Quality of the microscope itself | [Boehm2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Boehm2021_QUAREP-LiMi-a-community-endeavor-to-advance-quality-assessment-and-rep.pdf), [Nelson2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Nelson2021_QUAREP-LiMi-A-community-driven-initiative-to-establish-guidelines-for.pdf), [Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\* |
-| Formats, metadata and archives | [Moore2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2021_OME-NGFF-a-next-generation-file-format-for-expanding-bioimaging-data-a.pdf), [Moore2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2023_OME-Zarr-a-cloud-optimized-bioimaging-file-format-with-international-c.pdf), [Allan2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Allan2012_OMERO-flexible-model-driven-data-management-for-experimental-biology.pdf), [Sarkans2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkans2021_REMBI-Recommended-Metadata-for-Biological-Images-enabling-reuse-of-mic.pdf), [Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf), [Williams2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Williams2017_The-Image-Data-Resource-A-Bioimage-Data-Integration-and-Publication-Pl.pdf), [Hartley2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Hartley2022_The-BioImage-Archive-Building-a-Home-for-Life-Sciences-Microscopy-Data.pdf) |
+| From a picture to a count | [Carpenter2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Carpenter2006_CellProfiler-image-analysis-software-for-identifying-and-quantifying-c.pdf), [Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf), [Ljosa2012](https://doi.org/10.1038/nmeth.2083)\*, [Stirling2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stirling2021_CellProfiler-4-improvements-in-speed-utility-and-usability.pdf) |
+| Trained segmentation, and what it buys | [Schmidt2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schmidt2018_Cell-Detection-with-Star-Convex-Polygons.pdf), [Stringer2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/22_spatial_transcriptomics/Stringer2021_Cellpose-a-generalist-algorithm-for-cellular-segmentation.pdf), [Pachitariu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2022_Cellpose-2-0-how-to-train-your-own-model.pdf), [Stringer2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stringer2025_Cellpose3-one-click-image-restoration-for-improved-cellular-segmentati.pdf), [Pachitariu2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2026_Cellpose4-improved-generalization-for-biological-segmentation.pdf), [Archit2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Archit2025_Segment-Anything-for-Microscopy.pdf), [Greenwald2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Greenwald2022_Whole-cell-segmentation-of-tissue-images-with-human-level-performance.pdf), [Berg2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Berg2019_ilastik-interactive-machine-learning-for-bio-image-analysis.pdf), [Ma2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ma2024_The-multimodality-cell-segmentation-challenge-toward-universal-solutio_from-PMC-XML.pdf) |
+| The number you report, and what else is in it | [Nelson2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Nelson2021_QUAREP-LiMi-A-community-driven-initiative-to-establish-guidelines-for.pdf), [Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf), [Sarkans2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkans2021_REMBI-Recommended-Metadata-for-Biological-Images-enabling-reuse-of-mic.pdf), [Moore2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2023_OME-Zarr-a-cloud-optimized-bioimaging-file-format-with-international-c.pdf), [Boehm2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Boehm2021_QUAREP-LiMi-a-community-endeavor-to-advance-quality-assessment-and-rep.pdf), [Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\* |
+| When the nucleus is not in the middle | [Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf), [Sarkis2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkis2023_MarrowQuant-2-0-A-Digital-Pathology-Workflow-Assisting-Bone-Marrow-Eva.pdf), [Waisman2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Waisman2021_Automatic-and-unbiased-segmentation-and-quantification-of-myofibers-in.pdf), [Bankhead2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Bankhead2017_QuPath-Open-source-software-for-digital-pathology-image-analysis.pdf) |
+| Classical tools and time lapse | [Schneider2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schneider2012_NIH-Image-to-ImageJ-25-years-of-image-analysis_from-PMC-XML.pdf), [Schindelin2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schindelin2012_Fiji-an-open-source-platform-for-biological-image-analysis_from-PMC-XML.pdf), [Rueden2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rueden2017_ImageJ2-ImageJ-for-the-next-generation-of-scientific-image-data.pdf), [Tinevez2017](https://doi.org/10.1016/j.ymeth.2016.09.016)\*, [Ershov2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ershov2022_TrackMate-7-integrating-state-of-the-art-segmentation-algorithms-into.pdf) |
+| Formats, metadata and archives | [Moore2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2021_OME-NGFF-a-next-generation-file-format-for-expanding-bioimaging-data-a.pdf), [Allan2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Allan2012_OMERO-flexible-model-driven-data-management-for-experimental-biology.pdf), [Williams2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Williams2017_The-Image-Data-Resource-A-Bioimage-Data-Integration-and-Publication-Pl.pdf), [Hartley2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Hartley2022_The-BioImage-Archive-Building-a-Home-for-Life-Sciences-Microscopy-Data.pdf) |
 
 **Rules to teach**
 
-- Report objective, pixel size, channels, exposure and every processing step: most papers do not ([Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\*, to check)
+- A threshold and a watershed, with no training at all, reach F1 0.893 against hand-drawn nuclei, inside the 0.790 to 0.898 range the benchmark paper reports for five deep learning strategies ([Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf), checked)
+- Training buys fewer merges, not a different kind of answer: hand-built, StarDist and Cellpose-SAM score 0.893, 0.951 and 0.960, and the merges fall from 156 to 66 to 46 while the time per field rises from 0.03 to 0.21 to 10.9 seconds ([Pachitariu2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2026_Cellpose4-improved-generalization-for-biological-segmentation.pdf), checked)
+- A trained model degrades far more slowly than a threshold: at three parts in a thousand of the light, the hand-built pipeline falls from 0.893 to 0.603 and StarDist from 0.951 to 0.882 ([Stringer2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stringer2025_Cellpose3-one-click-image-restoration-for-improved-cellular-segmentati.pdf), checked)
+- The pixel size is in the file, in a place most software never looks: the vendor tag says 0.645 micrometres, the paper says 0.656, and the standard resolution field says 72 dots per inch, which would be 353 micrometres per pixel ([Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf), checked)
+- Which background you subtract is part of the measurement: subtracting none inflates the median integrated intensity by 41 per cent, and the three sensible estimates differ from each other by four ([Carpenter2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Carpenter2006_CellProfiler-image-analysis-software-for-identifying-and-quantifying-c.pdf), checked)
+- Per field counts from three very different segmentations correlate above 0.997, so a screen that ranks wells survives an imperfect segmentation, while a statement about individual cells does not ([Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf), checked)
+- When the nucleus is not in the middle of the cell, nucleus detection does not approximately work, it scores exactly zero: 1,095 nuclei found in bone marrow fat match none of the 592 adipocytes, and growing them by 10, 20 or 40 micrometres changes nothing ([Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf), checked)
+- Defining the object correctly matters more than the model: Cellpose on the inverted image scores 0.338, and keeping only the objects whose inside is empty raises the same objects to 0.828 ([Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf), checked)
 
 **Figures to reuse**
 
 - Carpenter2006, Figure 1 (CC BY): CellProfiler overview and features. (a) Main CellProfiler interface, with an analysis pipeline displayed. (b) ...
 - Stirling2021, Figure 2 (CC BY): Approaches for combining object sets within the CombineObjects module. Results represent the output from ...
+- Caicedo2019, Figure 1 (CC BY-NC): Strategy of the evaluated deep learning approaches. Our main goal is to follow the popular strategy of ...
+- Caicedo2019, Figure 2 (CC BY-NC): Segmentation performance of five strategies compared against ground‐truth expert segmentations. (a) Average F ...
 - Pachitariu2022, Figure 1 (CC BY): Diverse annotation styles across ground-truth datasets.These are examples of images that the human annotators ...
-- Stringer2025, Figure 2 (CC BY): Denoising cells.a, Ground-truth images from the Cellpose test set (top), with Poisson noise added (middle) ...
+- Stringer2025, Figure 3 (CC BY): Denoising nuclei.a, Example ground-truth image crops from the nuclei test set (top), with Poisson noise added ...
 - Archit2025, Figure 1 (CC BY): Overview of μSAM.a, We provide a napari plugin for segmenting multidimensional microscopy data. This tool ...
 - Bankhead2017, Figure 1 (CC BY): Illustration of QuPath’s use and functionality. (a) A typical workflow for TMA analysis (here, p53) ...
-- Moore2023, Figure 1 (CC BY): A common format enables a diverse set of use cases via a consistent API. A wide range of modalities can be ...
-- Rigano2021, Figure 1 (CC BY): Micro-Meta App data processing workflows.Flowchart depicting the three sections of Micro-Meta App (1). a, The ...
+- Nelson2021, Figure 1 (CC BY): Acquiring imaging data that is both quantifiable and reproducible involves a myriad of factors, few of which ...
+- Moore2023, Figure 2 (CC BY): By making use of an annotated hierarchy of arrays, OME-Zarr can represent complex relationships between ...
+- Tratwal2020, Figure 2 (CC BY): Extramedullary adipocyte fragmentation by AdipoQuant. (A) unprocessed image, (B) adipocyte ghost membrane ...
+- Tratwal2020, Figure 3 (CC BY): Flow diagram of MarrowQuant logic. (A) A slidescan is acquired of an H&E stained bone section and loaded into ...
+- Waisman2021, Figure 2 (CC BY): Myofiber segmentation using Cellpose. (a) Schematic of the experimental design. (b) Cross section of a ...
 
 **Data**
 
-- `imaging/BBBC039_nuclei-U2OS_broad`: 200 fields of stained nuclei with hand-drawn masks: the truth for segmentation. Source: Broad Bioimage Benchmark Collection BBBC039. *not fetched*
+- `imaging/BBBC039_nuclei-U2OS_broad`: 200 fields of stained nuclei with hand-drawn masks: the truth for segmentation. Source: Broad Bioimage Benchmark Collection BBBC039. *on disk (80.7 MB)*
+- `imaging/adipocytes_bone-marrow_HE_marrowquant`: 292 patches of human bone marrow stained with haematoxylin and eosin, with every adipocyte outlined by hand. Source: Zenodo 7003909, the training data of MarrowQuant 2.0. *on disk (182.2 MB)*
+
+**Notes**
+
+- The module uses BBBC039, 200 fields of Hoechst stained U2OS nuclei with hand-drawn masks, for lessons a to c, and the MarrowQuant 2.0 training patches of haematoxylin and eosin stained mouse bone marrow for lesson d.
+- The BBBC039 masks are graph coloured, not labelled: each file holds only a handful of distinct values and touching nuclei are given different colours. Separating each colour and then taking connected components recovers 5,720 nuclei in the 50 test fields, which is the number the benchmark paper reports.
+- Figure Rigano2021:1 was fetched and is not used. Lesson 43c reads the acquisition settings out of the files themselves instead.
+- The MarrowQuant test folder holds 29 files but only 15 different images. Several patches are repeated under new names, and the lesson removes them before scoring.
+- The pixel size of the MarrowQuant patches, 1.819 micrometres, is read from the ImageJ resolution tag. It is confirmed independently by the adipocyte sizes, 89.7 per cent of which fall in the 120 to 5,000 square micrometre window the paper recommends for bone marrow.
 
 **To do**
 
-- [ ] Fetch by hand: Tinevez2017, Montero2021
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `imaging`, module Dockerfile on top
-- [ ] Analysis: BBBC039 nuclei with hand-drawn masks: Otsu plus watershed against Cellpose and StarDist, scored by intersection over union and by F1; then count how the cell count changes with the threshold.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Tinevez2017, Montero2021, Ljosa2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `imaging`, module Dockerfile on top
+- [x] Analysis: Four lessons. (a) from a picture to a count: 200 fields holding 23,615 hand-drawn nuclei with 29.3 per cent of them touching another, a median nucleus of 626 pixels or 18.5 micrometres, Otsu at 352 giving 28.1 per cent foreground against 31.0 drawn, 145 regions becoming 132 after a 40 pixel cut and 175 after watershed against 191 drawn, pooled F1 0.893 with precision 0.946 and recall 0.847, 4,842 matched against 277 extra and 878 missed, F1 falling from 0.886 to 0.252 as the required overlap rises from 0.5 to 0.95 for an average of 0.742 against the paper's 0.790 to 0.898, a best field of 1.000 and a worst of 0.230 whose nuclei have a median area of 131 pixels against 628 over the test set, and sweeps showing the threshold is the dangerous parameter at 0.900 to 0.120 while min_distance, min_area and sigma each move F1 by less than 0.02. (b) teaching a computer what a nucleus looks like: StarDist with 1.43 million weights and Cellpose-SAM with 304.6 million on the same 50 fields, 5,129 against 5,289 against 5,491 objects, F1 0.893, 0.951 and 0.960, averaged over the overlap curve 0.742, 0.824 and 0.865, mean intersection over union 0.893, 0.910 and 0.926, 0.034, 0.205 and 10.9 seconds a field, missed 541, 392 and 260, invented 14, 12 and 57, merged 156, 66 and 46, split 113, 18 and 22, the hardest field scoring 0.230, 0.580 and 0.720, Cellpose unchanged within 0.03 over diameters of 20 to 45 and StarDist within 0.02 over probabilities of 0.30 to 0.70, and a light sweep down to three parts in a thousand taking the hand-built pipeline from 0.893 to 0.603 and StarDist from 0.951 to 0.882. (c) the number you report: the pixel size read out of the vendor tag at 0.645 micrometres against 0.656 in the paper and 72 dots per inch in the standard field, an objective of 20x NA 0.45 resolving 512 nanometres and needing 256 nanometre pixels against the 645 it had, 5,256 nuclei from 48 fields giving a DNA content histogram with a G1 peak and a second peak one log2 unit above it holding 20.2 per cent of the nuclei, the same measurement from three segmentations differing by 4 per cent in median area and 7 per cent in the G2 window, five background estimates differing by 41 per cent between subtracting none and subtracting any, per field counts correlating above 0.997 between methods and three of four unusual fields agreed on by all three, and the field written back as OME-TIFF and OME-Zarr with the pixel size, the axes and the processing steps travelling with the pixels. (d) when the nucleus is not in the middle: 15 different patches out of 29 files, 592 hand-drawn adipocytes with a median of 1,989 square micrometres or 50 micrometres across and 89.7 per cent inside the paper's size window, a model trained on this very stain finding 1,095 nuclei and scoring F1 0.000 against the adipocytes, none of the 472 nuclei in the patches with fat lying in the inner half of an adipocyte and 94.9 per cent lying beyond its rim at a median of 1.44 radii from its centre, only 5 of 592 adipocytes carrying a nucleus within 5 micrometres, growing the nuclei by 10, 20 or 40 micrometres still scoring 0.000, segmenting the hole in the tissue instead reaching 0.485, Cellpose on the inverted image finding 2,103 objects for 0.338, and keeping only objects whose inside is empty leaving 486 of them for 0.828 with 446 of the 592 matched and 40 extra.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 25 papers of module 43</summary>
+<details><summary>All 31 papers of module 43</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3155,6 +3456,12 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf) | [Micro-Meta App: an interactive tool for collecting microscopy metadata based on community specifications](https://doi.org/10.1038/s41592-021-01315-z) | Nature methods, 2021 | original | PDF, CC BY |
 | [Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\* | [Best practices and tools for reporting reproducible fluorescence microscopy methods](https://doi.org/10.1038/s41592-021-01156-w) | Nature methods, 2021 | guideline | no |
 | [Schmidt2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schmidt2018_Cell-Detection-with-Star-Convex-Polygons.pdf) | [Cell Detection with Star-Convex Polygons](https://doi.org/10.1007/978-3-030-00934-2_30) | Lecture Notes in Computer Science Medical Image Computing and Computer Assisted Intervention – MICCAI 2018, 2018 | original | PDF |
+| [Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf) | [Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images](https://doi.org/10.1002/cyto.a.23863) | Cytometry. Part A : the journal of the International Society for Analytical Cytology, 2019 | benchmark | PDF, CC BY-NC |
+| [Ljosa2012](https://doi.org/10.1038/nmeth.2083)\* | [Annotated high-throughput microscopy image sets for validation](https://doi.org/10.1038/nmeth.2083) | Nature methods, 2012 | resource | article XML only |
+| [Sarkis2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkis2023_MarrowQuant-2-0-A-Digital-Pathology-Workflow-Assisting-Bone-Marrow-Eva.pdf) | [MarrowQuant 2.0: A Digital Pathology Workflow Assisting Bone Marrow Evaluation in Experimental and Clinical Hematology](https://doi.org/10.1016/j.modpat.2022.100088) | Modern pathology : an official journal of the United States and Canadian Academy of Pathology, Inc, 2023 | original | PDF |
+| [Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf) | [MarrowQuant Across Aging and Aplasia: A Digital Pathology Workflow for Quantification of Bone Marrow Compartments in Histological Sections](https://doi.org/10.3389/fendo.2020.00480) | Frontiers in endocrinology, 2020 | original | PDF, CC BY |
+| [Waisman2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Waisman2021_Automatic-and-unbiased-segmentation-and-quantification-of-myofibers-in.pdf) | [Automatic and unbiased segmentation and quantification of myofibers in skeletal muscle](https://doi.org/10.1038/s41598-021-91191-6) | Scientific reports, 2021 | original | PDF, CC BY |
+| [Pachitariu2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2026_Cellpose4-improved-generalization-for-biological-segmentation.pdf) | [Cellpose4: improved generalization for biological segmentation](https://doi.org/10.1038/s41592-026-03283-8) | Nature methods, 2026 | original | PDF |
 
 </details>
 
@@ -3253,7 +3560,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 - [ ] Fetch by hand: Giesen2014, Bussi2024
 - [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `imaging`, module Dockerfile on top
+- [ ] Test the image `imaging`, module Dockerfile on top
 - [ ] Analysis: Still to be fixed with the data set: segment, measure per cell, cluster into cell types, then test which types sit next to each other against a permutation null.
 - [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
@@ -3418,6 +3725,9 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | Large studies: quality control, doubles, protein QTL | [Sun2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Sun2023_Plasma-proteomic-associations-with-genetics-and-health-in-the-UK-Bioba.pdf) |
 | Compare platforms | [Eldjarn2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Eldjarn2023_Large-scale-plasma-proteomics-comparisons-through-genetics-and-disease.pdf), [Gold2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Gold2010_Aptamer-based-multiplexed-proteomic-technology-for-biomarker-discovery.pdf) |
 | Example data | [Filbin2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Filbin2021_Longitudinal-proteomic-analysis-of-severe-COVID-19-reveals-survival-as.pdf) |
+| Aging clocks from plasma proteins | [Argentieri2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Argentieri2024_Proteomic-aging-clock-predicts-mortality-and-risk-of-common-age-relate.pdf), [Kuo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kuo2024_Proteomic-aging-clock-PAC-predicts-age-related-outcomes-in-middle-aged.pdf), [Lehallier2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Lehallier2019_Undulating-changes-in-human-plasma-proteome-profiles-across-the-lifesp.pdf) |
+| Aging clocks for single organs | [Oh2023organ](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Oh2023organ_Organ-aging-signatures-in-the-plasma-proteome-track-health-and-disease.pdf), [Goeminne2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Goeminne2025_Plasma-protein-based-organ-specific-aging-and-mortality-models-unveil.pdf) |
+| Data with a young and an old group | [Kirsher2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kirsher2025_Current-landscape-of-plasma-proteomics-from-technical-innovations-to-b.pdf) |
 
 **Rules to teach**
 
@@ -3425,6 +3735,8 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - Olink and SomaScan agree only partly (median Spearman correlation 0.33 for 1,848 matched assays), so confirm a finding with a second method ([Eldjarn2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Eldjarn2023_Large-scale-plasma-proteomics-comparisons-through-genetics-and-disease.pdf), checked)
 - Spread cases and controls over all plates, and measure the same bridge samples again in each new run ([Wik2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Wik2021_Proximity-Extension-Assay-in-Combination-with-Next-Generation-Sequenci.pdf), to check)
 - Report how many samples lie under the limit of detection for each protein; do not delete these values without a word ([Sun2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Sun2023_Plasma-proteomic-associations-with-genetics-and-health-in-the-UK-Bioba.pdf), to check)
+- A clock predicts only inside the ages it was trained on: the UK Biobank models saw people of 40 to 69 years and read 41.4 years for people of 18 to 22 ([Goeminne2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Goeminne2025_Plasma-protein-based-organ-specific-aging-and-mortality-models-unveil.pdf), checked)
+- The proteins one clock picks hardly overlap with those another picks, so a protein list is not by itself the finding ([Argentieri2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Argentieri2024_Proteomic-aging-clock-predicts-mortality-and-risk-of-common-age-relate.pdf), checked)
 
 **Figures to reuse**
 
@@ -3432,25 +3744,32 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 - Lundberg2011, Figure 1 (CC BY-NC): Schematic description of the PEA. Upon sample incubation, the proximity probe pair binds its specific ...
 - Sun2023, Figure 1 (CC BY): Overview of UKB-PPP.a, Sample set-up and protein measurements. The number of individuals comprising each ...
 - Eldjarn2023, Figure 1 (CC BY): Protein levels measured by individual assays.Left, repeatability of measurements by platform. The CV for ...
+- Oh2023organ, Figure 1 (CC BY): Plasma proteins can model organ aging.a, Study design to estimate organ-specific biological age. A gene was ...
+- Kuo2024, Figure 2 (CC BY): Associations of biological age acceleration based on different biological age measures with all‐cause ...
+- Argentieri2024, Figure 2 (CC BY): Proteomic aging clock performance across cohorts.a, Density plot of age at recruitment in the UKB, CKB and ...
+- Argentieri2024, Figure 9 (CC BY): Overlap of ProtAge APs with existing DNAm and proteomic clock publications.a) Overlap between genes coding ...
 
 **Data**
 
 - `proteomics/Filbin2021_COVID-plasma-Olink-SomaScan_mendeley-nf853r8xsj`: Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan. Source: Mendeley Data nf853r8xsj. *not fetched*
+- `Olink/Kirsher2025_explore3072-platform-comparison_pride-PAD000022`: Plasma of 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, on Olink Explore 3072: 88 samples of people, 6 control samples, 2,943 assays. Source: PRIDE PAD000022. *on disk (30.7 MB)*
+- `proteomics/Goeminne2025_plasma-aging-models`: The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data. Source: github ludgergoeminne/organAging 5147b03. *not fetched*
 
 **Notes**
 
+- Lesson 48c runs the published Olink aging models of Goeminne 2025 on the plasma of Kirsher 2025. The weights are free for academic and non-commercial use, so the lesson downloads them at a fixed commit and keeps no copy. The sample sheets give no age, so the clock defines the two groups itself and the counts are checked against the 40 aged and 38 young people of the paper.
 - Module 31 measures proteins with a mass spectrometer, module 13 explains QTL and colocalisation, module 33 measures single cells with antibodies.
 
 **To do**
 
 - [x] Cell that downloads the data and checks the checksums
 - [x] Test the image `r`, module Dockerfile on top
-- [x] Analysis: Done in two lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
+- [x] Analysis: Done in three lessons in R with Olink's own package OlinkAnalyze 5.1.0. (a) From barcode reads to NPX: a small FASTQ file with planted barcode pairs, counting, NPX by hand, check_npx, clean_npx, read_npx, olink_plate_randomizer, olink_display_plate_layout, olink_qc_plot, olink_pca_plot, olink_lod, olink_bridge_selector, olink_normalization; joining two runs with bridge samples. (b) Plasma of patients with COVID-19 (Olink Explore 1536, Mendeley nf853r8xsj): t test by hand and with olink_ttest, a linear model with age and illnesses, olink_lmer and olink_lmer_posthoc compared with the 251, 694 and 767 proteins of the paper, olink_volcano_plot, and the same people measured with SomaScan. Not used in the lessons: olink_wilcox, olink_anova, olink_ordinal_regression, olink_umap_plot, olink_heatmap_plot, olink_boxplot, olink_bridgeability_plot and the pathway functions. (c) Aging clocks from plasma proteins (Olink Explore 3072, PRIDE PAD000022): quality control, the limit of detection, six proteins measured four times, coverage of the 2,916 proteins the model asks for, the conventional clock, the five folds, three samples of one person, what losing proteins costs, 20 organ models, the mortality model turned into years, and the model fitted on 1,451 proteins. Olink binaries: NPX Map (desktop and command line) and NPX Signature need a bought licence according to olink.com/software/download (seen on 25 December 2026), so they are explained in lesson a and not run.
 - [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
 - [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 7 papers of module 48</summary>
+<details><summary>All 13 papers of module 48</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3461,6 +3780,12 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Eldjarn2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Eldjarn2023_Large-scale-plasma-proteomics-comparisons-through-genetics-and-disease.pdf) | [Large-scale plasma proteomics comparisons through genetics and disease associations](https://doi.org/10.1038/s41586-023-06563-x) | Nature, 2023 | best | PDF, CC BY |
 | [Gold2010](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Gold2010_Aptamer-based-multiplexed-proteomic-technology-for-biomarker-discovery.pdf) | [Aptamer-based multiplexed proteomic technology for biomarker discovery](https://doi.org/10.1371/journal.pone.0015004) | PloS one, 2010 | original | PDF, CC BY |
 | [Filbin2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Filbin2021_Longitudinal-proteomic-analysis-of-severe-COVID-19-reveals-survival-as.pdf) | [Longitudinal proteomic analysis of severe COVID-19 reveals survival-associated signatures, tissue-specific cell death, and cell-cell interactions](https://doi.org/10.1016/j.xcrm.2021.100287) | Cell reports. Medicine, 2021 | data | PDF |
+| [Argentieri2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Argentieri2024_Proteomic-aging-clock-predicts-mortality-and-risk-of-common-age-relate.pdf) | [Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations](https://doi.org/10.1038/s41591-024-03164-7) | Nature medicine, 2024 | original | PDF, CC BY |
+| [Goeminne2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Goeminne2025_Plasma-protein-based-organ-specific-aging-and-mortality-models-unveil.pdf) | [Plasma protein-based organ-specific aging and mortality models unveil diseases as accelerated aging of organismal systems](https://doi.org/10.1016/j.cmet.2024.10.005) | Cell metabolism, 2025 | original | PDF |
+| [Kuo2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kuo2024_Proteomic-aging-clock-PAC-predicts-age-related-outcomes-in-middle-aged.pdf) | [Proteomic aging clock (PAC) predicts age-related outcomes in middle-aged and older adults](https://doi.org/10.1111/acel.14195) | Aging cell, 2024 | original | PDF, CC BY |
+| [Oh2023organ](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Oh2023organ_Organ-aging-signatures-in-the-plasma-proteome-track-health-and-disease.pdf) | [Organ aging signatures in the plasma proteome track health and disease](https://doi.org/10.1038/s41586-023-06802-1) | Nature, 2023 | original | PDF, CC BY |
+| [Lehallier2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Lehallier2019_Undulating-changes-in-human-plasma-proteome-profiles-across-the-lifesp.pdf) | [Undulating changes in human plasma proteome profiles across the lifespan](https://doi.org/10.1038/s41591-019-0673-2) | Nature medicine, 2019 | original | PDF |
+| [Kirsher2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/48_affinity_proteomics/Kirsher2025_Current-landscape-of-plasma-proteomics-from-technical-innovations-to-b.pdf) | [Current landscape of plasma proteomics from technical innovations to biological insights and biomarker discovery](https://doi.org/10.1038/s42004-025-01665-1) | Communications chemistry, 2025 | data | PDF |
 
 </details>
 
@@ -3483,6 +3808,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | Open chromatin and methylation on one molecule | [Lee2020nano](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Lee2020nano_Simultaneous-profiling-of-chromatin-accessibility-and-methylation-on-h.pdf), [Shipony2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Shipony2020_Long-range-single-molecule-mapping-of-chromatin-accessibility-in-eukar.pdf), [Stergachis2020](https://doi.org/10.1126/science.aaz1646)\* |
 | Where a protein sits, on long molecules | [Altemose2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Altemose2022_DiMeLo-seq-a-long-read-single-molecule-method-for-mapping-protein-DNA.pdf) |
 | Regions that short reads cannot reach | [Gershman2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Gershman2022_Epigenetic-patterns-in-a-complete-human-genome.pdf) |
+| An aging clock from nanopore methylation | [Gaitanaru2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Gaitanaru2025_Exploring-Epigenetic-Ageing-Using-Direct-Methylome-Sequencing.pdf) |
 
 **Rules to teach**
 
@@ -3501,22 +3827,24 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 **Data**
 
 - `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
+- `nanopore/modified-base-example`: A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built. Source: still to be chosen. *not fetched*
 
 **Notes**
 
+- One step of module 49 is an aging clock on nanopore reads: which clock CpGs are covered at which depth, how a methylation share from a few reads differs from an array beta value, and how far a low depth moves the age.
 - Module 40 explains the nanopore itself, basecalling and direct RNA. Module 26 has bisulfite sequencing and arrays, module 25 ATAC-seq, module 24 ChIP-seq. This module needs 40 first. RNA modifications read directly by nanopore belong to module 40. The tools for modified bases of Oxford Nanopore (Dorado, modkit) have no original paper in this list; cite their documentation and version when the lesson is built.
 
 **To do**
 
 - [ ] Fetch by hand: Stergachis2020
 - [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `nanopore`, module Dockerfile on top
+- [ ] Test the image `nanopore`, module Dockerfile on top
 - [ ] Analysis: Planned as Jupyter lessons. (a) A small region of a public human sample with modified-base calls, read from the remote file and not downloaded as a whole: thresholds, methylation shares, comparison with bisulfite or enzymatic data of the same sample. (b) The two parental copies: phasing, an imprinted region as the known answer. (c) Open chromatin on single molecules around CTCF sites, checked against modules 24 and 25. The data sets are chosen and their sizes checked when the module is built.
 - [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"
 - [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 10 papers of module 49</summary>
+<details><summary>All 11 papers of module 49</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3530,12 +3858,13 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Kolmogorov2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Kolmogorov2023_Scalable-Nanopore-sequencing-of-human-genomes-provides-a-comprehensive.pdf) | [Scalable Nanopore sequencing of human genomes provides a comprehensive view of haplotype-resolved variation and methylation](https://doi.org/10.1038/s41592-023-01993-x) | Nature methods, 2023 | protocol | PDF |
 | [Cheetham2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Cheetham2022_Methylartist-tools-for-visualizing-modified-bases-from-nanopore-sequen.pdf) | [Methylartist: tools for visualizing modified bases from nanopore sequence data](https://doi.org/10.1093/bioinformatics/btac292) | Bioinformatics (Oxford, England), 2022 | original | PDF, CC BY |
 | [Sigurpalsdottir2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Sigurpalsdottir2024_A-comparison-of-methods-for-detecting-DNA-methylation-from-long-read-s.pdf) | [A comparison of methods for detecting DNA methylation from long-read sequencing of human genomes](https://doi.org/10.1186/s13059-024-03207-9) | Genome biology, 2024 | benchmark | PDF, CC BY |
+| [Gaitanaru2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/49_nanopore_epigenome/Gaitanaru2025_Exploring-Epigenetic-Ageing-Using-Direct-Methylome-Sequencing.pdf) | [Exploring Epigenetic Ageing Using Direct Methylome Sequencing](https://doi.org/10.3390/epigenomes9030025) | Epigenomes, 2025 | original | PDF, CC BY |
 
 </details>
 
 ## Papers to download by hand
 
-These 105 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
+These 113 papers have no open PDF that a program may download. Open the DOI with your library access; where a PMC number is given, the paper can be read free of charge there. Save the file as `<key>.pdf` in the module folder under GoldStandard. A small script to register them (size, checksum, title check) is still to be written.
 
 | Key | Module | Title | DOI | Free in PMC |
 |---|---|---|---|---|
@@ -3644,6 +3973,14 @@ These 105 papers have no open PDF that a program may download. Open the DOI with
 | Heyn2012 | 26 | Distinct DNA methylomes of newborns and centenarians | [10.1073/pnas.1120658109](https://doi.org/10.1073/pnas.1120658109) | [PMC3387108](https://pmc.ncbi.nlm.nih.gov/articles/PMC3387108/) |
 | Stergachis2020 | 49 | Single-molecule regulatory architectures captured by chromatin fiber sequencing | [10.1126/science.aaz1646](https://doi.org/10.1126/science.aaz1646) |  |
 | Freddolino2012 | 08 | Newly identified genetic variations in common Escherichia coli MG1655 stock cultures | [10.1128/jb.06087-11](https://doi.org/10.1128/jb.06087-11) | [PMC3256642](https://pmc.ncbi.nlm.nih.gov/articles/PMC3256642/) |
+| ZhangY2004 | 34 | Scoring function for automated assessment of protein structure template quality | [10.1002/prot.20264](https://doi.org/10.1002/prot.20264) |  |
+| Cho1994 | 34 | Crystal structure of a p53 tumor suppressor-DNA complex: understanding tumorigenic mutations | [10.1126/science.8023157](https://doi.org/10.1126/science.8023157) |  |
+| Kabsch1976 | 34 | A solution for the best rotation to relate two sets of vectors | [10.1107/s0567739476001873](https://doi.org/10.1107/s0567739476001873) |  |
+| XuJ2010 | 34 | How significant is a protein structure similarity with TM-score = 0.5? | [10.1093/bioinformatics/btq066](https://doi.org/10.1093/bioinformatics/btq066) |  |
+| Jeffrey1995 | 34 | Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms | [10.1126/science.7878469](https://doi.org/10.1126/science.7878469) |  |
+| Blattner1997 | 39 | The complete genome sequence of Escherichia coli K-12 | [10.1126/science.277.5331.1453](https://doi.org/10.1126/science.277.5331.1453) |  |
+| Buchfink2015 | 39 | Fast and sensitive protein alignment using DIAMOND | [10.1038/nmeth.3176](https://doi.org/10.1038/nmeth.3176) |  |
+| Hooper2015 | 40 | Mechanisms of drug resistance: quinolone resistance | [10.1111/nyas.12830](https://doi.org/10.1111/nyas.12830) |  |
 
 - [ ] Download the papers above
 - [ ] Write `tools/register_pdf.py` for them

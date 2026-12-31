@@ -664,3 +664,85 @@ Zallot2016|09|review|2016|Functional Annotations of Paralogs: A Blessing and a C
 Johnson2019|28|benchmark|2019|Evaluation of 16S rRNA gene sequencing for species and strain-level microbiome analysis
 Wood2014|29|method|2014|Kraken: ultrafast metagenomic sequence classification using exact alignments
 Sharpton2014|29|review|2014|An introduction to the analysis of shotgun metagenomic data
+Valesano2021|30|data|2021|Temporal dynamics of SARS-CoV-2 mutation accumulation within and across infected hosts
+Hannum2013|26|original|2013|Genome-wide methylation profiles reveal quantitative views of human aging rates
+Levine2018|26|original|2018|An epigenetic biomarker of aging for lifespan and healthspan
+Lu2019grimage|26|original|2019|DNA methylation GrimAge strongly predicts lifespan and healthspan
+Belsky2022|26|original|2022|DunedinPACE, a DNA methylation biomarker of the pace of aging
+HigginsChen2022|26|original|2022|A computational solution for bolstering reliability of epigenetic clocks: Implications for clinical trials and longitudinal tracking
+Horvath2018skin|26|original|2018|Epigenetic clock for skin and blood cells applied to Hutchinson Gilford Progeria Syndrome and ex vivo studies
+Bell2019|26|guideline|2019|DNA methylation aging clocks: challenges and recommendations
+Morandini2024|26|original|2024|ATAC-clock: An aging clock based on chromatin accessibility
+deLimaCamillo2025|26|original|2025|Histone mark age of human tissues and cell types
+Argentieri2024|48|original|2024|Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations
+Goeminne2025|48|original|2025|Plasma protein-based organ-specific aging and mortality models unveil diseases as accelerated aging of organismal systems
+Kuo2024|48|original|2024|Proteomic aging clock (PAC) predicts age-related outcomes in middle-aged and older adults
+Oh2023organ|48|original|2023|Organ aging signatures in the plasma proteome track health and disease
+Lehallier2019|48|original|2019|Undulating changes in human plasma proteome profiles across the lifespan
+Kirsher2025|48|data|2025|Current landscape of plasma proteomics from technical innovations to biological insights and biomarker discovery
+Gaitanaru2025|49|original|2025|Exploring Epigenetic Ageing Using Direct Methylome Sequencing
+Zhou2017probes|26|original|2017|Comprehensive characterization, annotation and innovative use of Infinium DNA methylation BeadChip probes
+Chen2013probes|26|original|2013|Discovery of cross-reactive probes and polymorphic CpGs in the Illumina Infinium HumanMethylation450 microarray
+Heiss2018|26|original|2018|Identifying mislabeled and contaminated DNA methylation microarray data: an extended quality control toolset with examples from GEO
+McEwen2018|26|benchmark|2018|Systematic evaluation of DNA methylation age estimation with common preprocessing methods and the Infinium MethylationEPIC BeadChip array
+Friedman2010|26|original|2010|Regularization Paths for Generalized Linear Models via Coordinate Descent
+Zhang2019clock|26|original|2019|Improved precision of epigenetic clock estimates across tissues and its implication for biological ageing
+Sugden2020|26|benchmark|2020|Patterns of Reliability: Assessing the Reproducibility and Integrity of DNA Methylation Measurement
+Wang2021sex|26|original|2021|DNA methylation-based sex classifier to predict sex and identify sex chromosome aneuploidy
+Lussier2024|26|benchmark|2024|Technical variability across the 450K, EPICv1, and EPICv2 DNA methylation arrays: lessons learned for clinical and longitudinal studies
+Feldgarden2019|30|benchmark|2019|Validating the AMRFinder Tool and Resistance Gene Database by Using Antimicrobial Resistance Genotype-Phenotype Correlations in a Collection of Isolates
+Lam2021|30|resource|2021|A genomic surveillance framework and genotyping tool for Klebsiella pneumoniae and its related species complex
+Johansson2013|26|data|2013|Continuous Aging of the Human DNA Methylome Throughout the Human Lifespan
+Ramer2019|32|background|2019|Modulation of the Endocannabinoid System as a Potential Anticancer Strategy
+Blazenovic2018|32|review|2018|Software Tools and Approaches for Compound Identification of LC-MS/MS Data in Metabolomics
+Rankin2020|32|background|2020|The Basal Pharmacology of Palmitoylethanolamide
+White2021|33|data|2021|FlowKit: A Python Toolkit for Integrated Manual and Automated Cytometry Analysis Workflows
+Bodenmiller2012|33|data|2012|Multiplexed mass cytometry profiling of cellular states perturbed by small-molecule regulators
+Crowell2020catalyst|33|original|2020|An R-based reproducible and user-friendly preprocessing pipeline for CyTOF data
+Maecker2015|33|review|2015|Immune monitoring technology primer: flow and mass cytometry
+ZhangT2020|33|review|2020|Progress and applications of mass cytometry in sketching immune landscapes
+Couckuyt2024|33|original|2024|Efficient cytometry analysis with FlowSOM in Python boosts interoperability with other single-cell tools
+Liu2019cytof|33|benchmark|2019|A comparison framework and guideline of clustering methods for mass cytometry data
+Bao2019|33|background|2019|The genetics of human hematopoiesis and its disruption in disease
+ProfitosPeleja2022|33|background|2022|Regulation of B-Cell Receptor Signaling and Its Therapeutic Relevance in Aggressive B-Cell Lymphomas.
+Reeder2024|34|background|2024|The circularly permuted globin domain of androglobin exhibits atypical heme stabilization and nitric oxide interaction.
+DeSimone2021|34|background|2021|Structural and (Pseudo-)Enzymatic Properties of Neuroglobin: Its Possible Role in Neuroprotection.
+Altschul2009|34|statistics|2009|PSI-BLAST pseudocounts and the minimum description length principle
+ZhangY2005|34|original|2005|TM-align: a protein structure alignment algorithm based on the TM-score
+ZhangY2004|34|statistics|2004|Scoring function for automated assessment of protein structure template quality
+Mariani2013|34|statistics|2013|lDDT: a local superposition-free score for comparing protein structures and models using distance difference tests
+Uversky2016|34|background|2016|p53 Proteoforms and Intrinsic Disorder: An Illustration of the Protein Structure-Function Continuum Concept
+Cho1994|34|background|1994|Crystal structure of a p53 tumor suppressor-DNA complex: understanding tumorigenic mutations
+Kabsch1976|34|statistics|1976|A solution for the best rotation to relate two sets of vectors
+XuJ2010|34|statistics|2010|How significant is a protein structure similarity with TM-score = 0.5?
+Jeffrey1995|34|background|1995|Crystal structure of the tetramerization domain of the p53 tumor suppressor at 1.7 angstroms
+Rosati2017|23|review|2017|Overview of methodologies for T-cell receptor repertoire analysis
+ZhangH2021|23|statistics|2021|GIANA allows computationally-efficient TCR clustering and multi-disease repertoire classification by isometric transformation
+Kim2021|37|original|2021|Improved analysis of CRISPR fitness screens and reduced off-target effects with the BAGEL2 gene essentiality classifier
+Hart2017|37|resource|2017|Evaluation and Design of Genome-Wide CRISPR/SpCas9 Knockout Screens
+Dibble2012|37|biology|2012|TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1
+Kolde2012|37|original|2012|Robust rank aggregation for gene list integration and meta-analysis
+Essletzbichler2014|37|resource|2014|Megabase-scale deletion using CRISPR/Cas9 to generate a fully haploid human cell line
+Ghandi2014|38|original|2014|Enhanced regulatory sequence prediction using gapped k-mer features
+Saito2015|38|guideline|2015|The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets
+Grant2011|38|original|2011|FIMO: scanning for occurrences of a given motif
+Wang2010|39|background|2010|Cryptic prophages help bacteria cope with adverse environments
+Blattner1997|39|background|1997|The complete genome sequence of Escherichia coli K-12
+Laslett2004|39|original|2004|ARAGORN, a program to detect tRNA genes and tmRNA genes in nucleotide sequences
+Roux2019|39|standard|2019|Minimum Information about an Uncultivated Virus Genome (MIUViG)
+Buchfink2015|39|original|2015|Fast and sensitive protein alignment using DIAMOND
+Turner2023|39|standard|2023|Abolishment of morphology-based taxa and change to binomial species names: 2022 taxonomy update of the ICTV bacterial viruses subcommittee
+Jain2016|40|review|2016|The Oxford Nanopore MinION: delivery of nanopore sequencing to the genomics community
+Rang2018|40|review|2018|From squiggle to basepair: computational approaches for improving nanopore sequencing read accuracy
+Amarasinghe2020|40|review|2020|Opportunities and challenges in long-read sequencing data analysis
+Sokurenko2026|40|review|2026|Fluoroquinolone resistance without fluoroquinolone use; the genie is truly out of the bottle
+Hooper2015|40|review|2015|Mechanisms of drug resistance: quinolone resistance
+Hon2020|41|resource|2020|Highly accurate long-read HiFi sequencing data for five complex genomes
+Wang2025hifi|41|review|2025|Long and Accurate: How HiFi Sequencing is Transforming Genomics
+Caicedo2019|43|benchmark|2019|Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images
+Ljosa2012|43|resource|2012|Annotated high-throughput microscopy image sets for validation
+Sarkis2023|43|original|2023|MarrowQuant 2.0: A Digital Pathology Workflow Assisting Bone Marrow Evaluation in Experimental and Clinical Hematology
+Tratwal2020|43|original|2020|MarrowQuant Across Aging and Aplasia: A Digital Pathology Workflow for Quantification of Bone Marrow Compartments in Histological Sections
+Waisman2021|43|original|2021|Automatic and unbiased segmentation and quantification of myofibers in skeletal muscle
+Pachitariu2026|43|original|2026|Cellpose4: improved generalization for biological segmentation
+Ljosa2013|44|original|2013|Comparison of methods for image-based profiling of cellular morphological responses to small-molecule treatment

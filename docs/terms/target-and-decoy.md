@@ -9,5 +9,5 @@
 **Example.** 1,000 target hits and 10 decoy hits above a limit: about 1 % are false.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 14: Bulk RNA-seq](../topics/topic-14-bulk-rna-seq.md), lesson `14a`; [Topic 31: Proteomics](../topics/topic-31-proteomics.md), lessons `31a`, `31b`, `31c`.
+**Where it appears.** [Topic 14: Bulk RNA-seq](../topics/topic-14-bulk-rna-seq.md), lesson `14a`; [Topic 31: Proteomics](../topics/topic-31-proteomics.md), lessons `31a`, `31b`, `31c`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lesson `39c`.
 <!-- END crossref:where -->

@@ -1,6 +1,6 @@
 # Topic 11: Population genetics
 
-**Notebook:** `11a` [Python](../../modules/11_population_genetics/11a_diversity_and_the_coalescent.ipynb), `11b` [Python](../../modules/11_population_genetics/11b_structure_and_ancestry.ipynb), step 11 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `11a` [Python](../../modules/11_population_genetics/11a_diversity_and_the_coalescent.ipynb), `11b` [Python](../../modules/11_population_genetics/11b_structure_and_ancestry.ipynb), step 11 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -115,7 +115,7 @@ To join many variants, add up all numerators, add up all denominators, and divid
 - [ ] Related people were removed, and the variants were thinned for [LD](../terms/linkage-disequilibrium.md).
 - [ ] Long regions of LD were removed, or the weights of the axes were looked at.
 - [ ] The numbers of people for each group are given.
-- [ ] For ADMIXTURE: several K, several starts, cross-validation error shown.
+- [ ] For ADMIXTURE: several K, several starts, [cross-validation](../terms/cross-validation.md) error shown.
 - [ ] Mixture was tested with a second method such as $f_3$.
 - [ ] The estimator of $F_{ST}$, the choice of variants and the way of averaging are written down.
 - [ ] The words for groups describe the sample, not a "race".

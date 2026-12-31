@@ -1,6 +1,6 @@
 # Topic 10: Phylogenetics
 
-**Notebook:** `10a` [Python](../../modules/10_phylogenetics/10a_from_sequences_to_a_tree.ipynb), `10b` [Python](../../modules/10_phylogenetics/10b_which_tree_is_right.ipynb), step 10 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `10a` [Python](../../modules/10_phylogenetics/10a_from_sequences_to_a_tree.ipynb), `10b` [Python](../../modules/10_phylogenetics/10b_which_tree_is_right.ipynb), step 10 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -144,7 +144,7 @@ The lessons download these open data themselves.
 ## Sources
 
 - Bouckaert R, et al. (2019). BEAST 2.5: An advanced software platform for Bayesian evolutionary analysis. *PLoS computational biology* 15:e1006650. [doi](https://doi.org/10.1371/journal.pcbi.1006650)
-- Brown JM, Thomson RC (2017). Bayes Factors Unmask Highly Variable Information Content, Bias, and Extreme Influence in Phylogenomic Analyses. *Systematic biology* 66:517-530. [doi](https://doi.org/10.1093/sysbio/syw101)
+- Brown JM, Thomson RC (2017). [Bayes Factors](../terms/bayes-factor.md) Unmask Highly Variable Information Content, Bias, and Extreme Influence in Phylogenomic Analyses. *Systematic biology* 66:517-530. [doi](https://doi.org/10.1093/sysbio/syw101)
 - Capella-Gutiérrez S, Silla-Martínez JM, Gabaldón T (2009). trimAl: a tool for automated alignment [trimming](../terms/trimming.md) in large-scale phylogenetic analyses. *Bioinformatics (Oxford, England)* 25:1972-1973. [doi](https://doi.org/10.1093/bioinformatics/btp348)
 - Chiari Y, Cahais V, Galtier N, Delsuc F (2012). Phylogenomic analyses support the position of turtles as the sister group of birds and crocodiles (Archosauria). *BMC biology* 10:65. [doi](https://doi.org/10.1186/1741-7007-10-65)
 - Felsenstein J (1981). Evolutionary trees from DNA sequences: a maximum likelihood approach. *Journal of molecular evolution* 17:368-376. [doi](https://doi.org/10.1007/BF01734359)

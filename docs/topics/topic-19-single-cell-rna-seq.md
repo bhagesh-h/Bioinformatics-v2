@@ -1,6 +1,6 @@
 # Topic 19: Single-cell RNA-seq
 
-**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 22 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `19a` [Python](../../modules/19_single_cell_rnaseq/19a_droplets_to_cell_types.ipynb), `19b` [Python](../../modules/19_single_cell_rnaseq/19b_compare_conditions.ipynb), step 24 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -73,7 +73,7 @@ $$\operatorname{Var}(\bar y) = \frac{\sigma_b^2}{D} + \frac{\sigma_e^2}{D\,n} \t
 
 More cells ($n$) make only the second part smaller. **The first part stays, no matter how many cells you measure.** Only more people help.
 
-**2. How much does that matter?** The share of the variance that belongs to the person is the **intraclass correlation** $\rho = \sigma_b^2 / (\sigma_b^2 + \sigma_e^2)$. A test that treats cells as independent underestimates the variance by the factor
+**2. How much does that matter?** The share of the variance that belongs to the person is the **[intraclass correlation](../terms/intraclass-correlation.md)** $\rho = \sigma_b^2 / (\sigma_b^2 + \sigma_e^2)$. A test that treats cells as independent underestimates the variance by the factor
 
 $$\text{design effect} = 1 + (n - 1)\,\rho \tag{19.7}$$
 
@@ -155,7 +155,7 @@ All steps run in scanpy (Wolf *et al.*, 2018).
 
 ### 19a: Single-cell RNA-seq, part A: from droplets to named cell types
 
-* **Starting from the filtered table.** You cannot see what was thrown away, and you lose the profile of the background.
+* **Starting from the filtered table.** You cannot see what was thrown away, and you lose [the profile](../terms/sequence-profile.md) of the background.
 * **Fixed limits copied from a tutorial.** "At most 5 % mitochondrial" removes whole cell types in some tissues. Look at your distribution.
 * **Clusters taken as facts.** The resolution made them. A cluster becomes a cell type only with independent evidence.
 * **P-values of marker genes.** The same data made the clusters and test them. The p-values are always too small. Use markers as a ranking.
@@ -193,7 +193,7 @@ The lessons download these open data themselves.
 - Heumos L, et al. (2023). Best practices for single-cell analysis across modalities. *Nature reviews. Genetics* 24:550-572. [doi](https://doi.org/10.1038/s41576-023-00586-w)
 - Kang HM, et al. (2018). Multiplexed droplet single-cell RNA-sequencing using natural genetic variation. *Nature biotechnology* 36:89-94. [doi](https://doi.org/10.1038/nbt.4042)
 - Korsunsky I, et al. (2019). Fast, sensitive and accurate integration of single-cell data with Harmony. *Nature methods* 16:1289-1296. [doi](https://doi.org/10.1038/s41592-019-0619-0)
-- Liberzon A, et al. (2015). The Molecular [Signatures](../terms/mutational-signature.md) Database (MSigDB) hallmark gene set collection. *Cell systems* 1:417-425. [doi](https://doi.org/10.1016/j.cels.2015.12.004)
+- Liberzon A, et al. (2015). The Molecular [Signatures](../terms/mutational-signature.md) Database (MSigDB) [hallmark gene](../terms/hallmark-gene.md) set collection. *Cell systems* 1:417-425. [doi](https://doi.org/10.1016/j.cels.2015.12.004)
 - Lopez R, Regier J, Cole MB, Jordan MI, Yosef N (2018). Deep generative modeling for single-cell transcriptomics. *Nature methods* 15:1053-1058. [doi](https://doi.org/10.1038/s41592-018-0229-2)
 - Love MI, Huber W, Anders S (2014). Moderated estimation of [fold change](../terms/fold-change.md) and  [dispersion](../terms/dispersion.md) for RNA-seq data with DESeq2. *Genome biology* 15:550. [doi](https://doi.org/10.1186/s13059-014-0550-8)
 - Luecken MD, Theis FJ (2019). Current best practices in single-cell RNA-seq analysis: a tutorial. *Molecular systems biology* 15:e8746. [doi](https://doi.org/10.15252/msb.20188746)

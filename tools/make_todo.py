@@ -63,7 +63,7 @@ o=[]; w=o.append
 nr=sum(1 for m in mods for r in m['R'] if r[0]); nq=sum(1 for m in mods for r in m['R'] if not r[0]); nf=sum(len(m['figs']) for m in mods)
 w(f'''# TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(sorted(done))}.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **{len(done)} of {len(mods)} modules written: {', '.join(sorted(done))}.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -180,6 +180,7 @@ State of 2026-12-24. **{len(done)} of {len(mods)} modules written: {', '.join(so
 - [ ] **Next, proteomics first (decided 25 December 2026, right after 13, 11 and 10):** 31, 48
 - [ ] **Wave 4, regulation:** 24, 25, 26, 27, 16, 17
 - [ ] **Wave 5, genomes and microbes:** 08, 09, 10, 28, 29, 30
+- [ ] **Aging clocks (added 26 December 2026), right after module 30:** lesson 26e (DNA methylation), lesson 48c (Olink), and one step in module 49 (nanopore)
 - [ ] **Wave 6, small molecules, cells, protein structure, screens:** 32, 33, 34, 23, 37
 - [ ] **Wave 7, joining everything:** 36, 38
 - [ ] **Wave 8, platforms, imaging, editing:** 39, 40, 49, 41, 42, 43, 44, 45, 46, 47
@@ -261,7 +262,7 @@ for m in mods:
     w(B+' Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start\n')
     w(f"<details><summary>All {len(prim[n])} papers of module {n}</summary>\n"); w('| Paper | Title | Journal, year | Role | Stored |\n|---|---|---|---|---|')
     for k in prim[n]:
-        r,f=cat[k],fil[k]; stt={'pdf':'PDF','rendered':'text PDF, no figures','manual':'no'}[f['status']]
+        r,f=cat[k],fil[k]; stt={'pdf':'PDF','rendered':'text PDF, no figures','manual':'no','xml':'article XML only'}[f['status']]
         lic=f['licence'] if f['licence'] in REUSE else ''
         w(f"| {link(k)} | [{r['title'].replace('|','/')}](https://doi.org/{enc(r['doi'])}) | {r['journal']}, {r['year']} | {r['role']} | {stt}{', '+lic if lic else ''} |")
     oth=[k for k in allm[n] if k not in prim[n]]

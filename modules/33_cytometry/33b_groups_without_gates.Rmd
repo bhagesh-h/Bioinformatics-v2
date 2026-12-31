@@ -1,0 +1,429 @@
+---
+title: "33b · Groups of cells without gates"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** With 32 markers there are 496 pairs of markers to plot. Nobody draws gates on all of them. Can a program find the cell types by itself, and how do we know that its groups are right?
+
+**What you need**
+
+* the image `goldstandard/m33-cytometry:1.0`, built from `modules/33_cytometry/Dockerfile`;
+* about 4 minutes on four cores and 3 GB of memory;
+* 44 MB of data. The lesson downloads it if it is not there yet.
+
+```bash
+env/build.sh cytometry                                                    # the tools, once
+docker build -t goldstandard/m33-cytometry:1.0 modules/33_cytometry       # this module
+DATA_RW=1 tools/render.sh m33-cytometry modules/33_cytometry/33b_groups_without_gates.Rmd
+```
+
+**How we check the answers**
+
+* experts gated the same cells by hand into 14 populations. We compare every cluster with these gates;
+* a published benchmark ran the same program on the same file and reports a score of 0.780. Ours should land close to it;
+* the program starts from random numbers. We run it ten times and look at what changes;
+* the cells come from two people. We name the clusters with one person and test the names on the other.
+
+Lesson 33a explains gates and the arcsinh scale. Lesson 33c compares groups of cells between samples.
+
+## The biology
+
+**Bone marrow is where blood is made.** At the top stands the **haematopoietic stem cell** (HSC). It can copy itself, and its daughters can become any blood cell. On the way down the cells lose options step by step. Such in-between cells are called **progenitors**. A sample of bone marrow holds all stages at once, from stem cells to finished T cells.
+
+![The tree of blood formation](figures/Bao2019_fig1.jpg)
+
+**Figure 1. From one stem cell to all blood cells.** Panel A shows the classic tree. The stem cell is at the top, progenitors are in the middle and finished cells at the bottom. Dashed arrows are paths that were found recently. The left side leads to lymphocytes: natural killer cells (NK), T cells (CD4 and CD8) and B cells. The right side leads to monocytes, granulocytes, red cells (Ery) and megakaryocytes (Mega), the cells that release platelets. Panel B shows that most of the output is red cells. Panel C draws the same tree without sharp borders.
+
+**What to take from it:** panel C matters most for this lesson. Finished cell types are far apart and easy to separate. Neighbouring progenitors flow into each other, so any border between them is a choice.
+
+*Source: Fig. 1 of Bao et al. (2019), EMBO Molecular Medicine 11:e10316, [10.15252/emmm.201910316](https://doi.org/10.15252/emmm.201910316). CC BY.*
+
+**Metals instead of dyes.** Lesson 33a showed that dyes run into each other. Mass cytometry, also called CyTOF, avoids most of that. The antibodies carry atoms of heavy metals that do not occur in living cells. Each cell is burned, and a mass spectrometer counts the metal atoms.
+
+![How a mass cytometer works](figures/ZhangT2020_fig1.jpg)
+
+**Figure 2. From a tube of cells to a table.** Cells from blood or tissue are mixed with antibodies that carry metal ions. A nebulizer turns the liquid into droplets with single cells. A very hot torch burns each cell into a cloud of ions. A quadrupole removes the light ions of the cell itself, and the heavy metal ions fly to the detector. Light ions arrive first and heavy ones later. The boxes at the bottom right show the signals of three cells and the usual plots.
+
+**What to take from it:** the cell is destroyed, so it cannot be collected afterwards. In return up to 45 markers can be measured on each cell.
+
+*Source: Fig. 1 of Zhang et al. (2020), Clinical and Translational Medicine 10:e206, [10.1002/ctm2.206](https://doi.org/10.1002/ctm2.206). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 read the cells | 32 markers and the labels of the manual gates | Levine *et al.* 2015, Weber and Robinson 2016 |
+| 2 the scale | arcsinh with cofactor 5 | Bendall *et al.* 2011, Weber and Robinson 2016 |
+| 3 the map | a self-organising map with 100 nodes | Van Gassen *et al.* 2015, Quintelier *et al.* 2021 |
+| 4 the clusters and their score | consensus clustering of the 100 nodes, then F1 with one cluster per gate | Van Gassen *et al.* 2015, Weber and Robinson 2016 |
+| 5 how many clusters | the score for 5 to 100 clusters | Weber and Robinson 2016 |
+| 6 chance | ten starts from different random numbers | Weber and Robinson 2016 |
+| 7 the names | learned on one person, tested on the other | this lesson |
+| 8 cells in no gate | what they are, with DNA and time in the detector | this lesson |
+
+## The mathematics
+
+**A self-organising map** is a net thrown over the data. It has $10 \times 10$ nodes. Each node $j$ has a fixed place in the net and a movable position $w_j$ among the cells, with one number per marker. Take one cell $x$ and find the nearest node, the winner:
+
+$$b = \arg\min_j \lVert x - w_j \rVert$$
+
+Then pull the winner and its neighbours in the net a little towards the cell:
+
+$$w_j \leftarrow w_j + \alpha\,(x - w_j) \qquad \text{for all } j \text{ within distance } r \text{ of } b \text{ in the net}$$
+
+Repeat this for all cells, ten times over. The step $\alpha$ shrinks from 0.05 to 0.01 and the radius $r$ shrinks to zero. At first whole regions of the net move together. At the end each node settles at the centre of its own cells.
+
+**Why a net and not just centres?** Neighbours in the net are pulled together, so they end up with similar cells. No node is left behind in an empty place.
+
+**From 100 nodes to a few clusters.** The nodes are grouped by hierarchical clustering. To make this stable it is done 100 times, each time with 90 per cent of the nodes. For every pair of nodes one counts how often they fell into the same group. This table of agreement is clustered once more, which gives the final groups. The method is called **consensus clustering**. FlowSOM calls the result metaclusters. We simply say clusters.
+
+**Is a cluster the same as a gate?** Compare cluster $c$ with gate $g$:
+
+$$P = \frac{\text{cells in both}}{\text{gated cells in the cluster}}, \qquad R = \frac{\text{cells in both}}{\text{cells in the gate}}, \qquad F_1 = \frac{2PR}{P + R}$$
+
+$P$ is the precision and $R$ the recall. $F_1$ is high only if both are high. Each gate gets one cluster of its own, chosen so that the sum of all $F_1$ is as large as possible. The **mean F1** is the average over the 14 gates. A gate with 304 cells counts as much as one with 26,366.
+
+**A second score.** The adjusted Rand index looks at pairs of cells. Are two cells that share a gate also in one cluster? It is 1 for perfect agreement and about 0 for chance. Here large populations dominate.
+
+![FlowSOM as a tree, and its performance](figures/Couckuyt2024_fig1.jpg)
+
+**Figure 3. What FlowSOM gives back.** Panel A shows the nodes as circles. Larger circles hold more cells. The wedges inside show the level of each marker, with the key at the top right. The coloured rings show which nodes were joined to one cluster, and the lines connect similar nodes. Panels B and C compare the time and memory of the programs in Python and R. Panel D shows the F1 score on six data sets for both programs, ten runs each.
+
+**What to take from it:** look at `Levine_32dim` in panel D. That is the data set of this lesson. The points sit near 0.7 and differ from run to run although nothing changed except the random start.
+
+*Source: Fig. 1 of Couckuyt et al. (2024), Bioinformatics 40:btae179, [10.1093/bioinformatics/btae179](https://doi.org/10.1093/bioinformatics/btae179). CC BY.*
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `Levine_32dim_notransform.fcs` | bone marrow of two healthy people, 265,627 cells, 32 surface markers | Levine *et al.* 2015, prepared by Weber and Robinson 2016 |
+| `population_names_Levine_32dim.txt` | the names of the 14 manual gates | the same |
+
+```{r setup}
+suppressPackageStartupMessages({ library(flowCore); library(FlowSOM); library(data.table); library(clue); library(mclust); library(uwot) })
+root <- file.path(Sys.getenv("GOLDSTANDARD_DATA", "/data"), "cytometry/mass_cytometry")
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 4.5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+cat("FlowSOM", as.character(packageVersion("FlowSOM")), "\n")
+```
+
+```{r fetch}
+fetch <- function(path, url, sha) {
+  to <- file.path(root, path)
+  if (!file.exists(to)) {
+    dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+    if (file.access(dirname(to), 2) != 0) stop("cannot write to ", dirname(to), ". Start the container with DATA_RW=1.")
+    download.file(url, paste0(to, ".part"), mode = "wb", quiet = TRUE); file.rename(paste0(to, ".part"), to)
+  }
+  if (substr(tools::sha256sum(to), 1, 16) != sha) stop("wrong checksum: ", to)
+  to
+}
+here <- "Levine2015_bone-marrow-32dim_github/data/"
+from <- "https://raw.githubusercontent.com/lmweber/benchmark-data-Levine-32-dim/c6737786dcff3a50145993efed451a2af55e0a00/data/"
+file  <- fetch(paste0(here, "Levine_32dim_notransform.fcs"), paste0(from, "Levine_32dim_notransform.fcs"), "2306dc06200bc3c0")
+names_file <- fetch(paste0(here, "population_names_Levine_32dim.txt"), paste0(from, "population_names_Levine_32dim.txt"), "1e86aa5f69466d92")
+```
+
+## Step 1. Read the cells
+
+```{r read}
+all <- exprs(read.FCS(file, transformation = FALSE, truncate_max_range = FALSE))
+markers <- unname(colnames(all)[5:36]); raw <- all[, markers]; colnames(raw) <- markers; x <- asinh(raw / 5)
+known <- fread(names_file)[, gsub("_", " ", population)]
+gate <- known[ifelse(is.nan(all[, "label"]), NA, all[, "label"])]; person <- paste0("H", all[, "individual"])
+cat(nrow(x), "cells,", ncol(x), "markers\n"); print(markers)
+count <- table(gate, person, useNA = "ifany"); rownames(count)[is.na(rownames(count))] <- "in no gate"
+print(cbind(count, "% of all cells" = round(100 * rowSums(count) / nrow(x), 1)))
+```
+
+**Six of ten cells have no gate.** That does not mean they are bad. The experts drew their gates around the clear centres of the populations and left the space between them empty. Our score can only use the 104,184 gated cells. Step 8 comes back to the rest.
+
+H1 gave almost three times as many cells as H2. Keep that in mind for step 7.
+
+## Step 2. The scale
+
+Mass cytometry counts are small and never far below zero, so a cofactor of 5 is the usual choice. What does the scale change?
+
+```{r scale}
+share <- function(m) sort(apply(m, 2, var) / sum(apply(m, 2, var)), decreasing = TRUE)
+cat("raw counts, share of the total variance:\n"); print(round(head(share(raw), 5), 3))
+cat("\nafter arcsinh(x/5):\n"); print(round(head(share(x), 5), 3))
+```
+
+A distance between two cells adds up the differences of all markers. On raw counts CD45 alone holds 54 per cent of the variance. CD45 sits on nearly every white blood cell, so it says little about the cell type. After the transformation CD3 leads with 20 per cent, and CD3 is what makes a T cell. The scale decides which markers count.
+
+## Step 3. Watch a small map learn
+
+Before the real run, here is the rule from the mathematics section in a few lines of our own. We use two markers, 3,000 cells and a net of 4 by 4 nodes.
+
+```{r tiny, fig.width=8.6, fig.height=3.4}
+set.seed(4); some <- sample(which(gate %in% c("CD4 T cells", "CD8 T cells", "Monocytes")), 3000); d <- x[some, c("CD4", "CD8")]
+nodes <- as.matrix(expand.grid(1:4, 1:4)); start <- d[sample(nrow(d), 16), ]
+train <- function(w, passes = 10) {
+  steps <- passes * nrow(d)
+  for (s in seq_len(steps)) { cell <- d[sample(nrow(d), 1), ]; f <- s / steps
+    win <- which.min(colSums((t(w) - cell)^2))                                              # the nearest node wins
+    near <- apply(abs(sweep(nodes, 2, nodes[win, ])), 1, max) <= 2.5 * (1 - f)               # its neighbours on the grid, fewer and fewer
+    w[near, ] <- w[near, ] + (0.05 - 0.04 * f) * sweep(-w[near, , drop = FALSE], 2, cell, "+")   # move them towards the cell
+  }
+  w
+}
+show <- function(w, main) { plot(d, pch = ".", col = grey, xlab = "CD4", ylab = "CD8", main = main)
+  for (i in 1:16) for (j in 1:16) if (i < j && sum(abs(nodes[i, ] - nodes[j, ])) == 1) segments(w[i, 1], w[i, 2], w[j, 1], w[j, 2], col = blue)
+  points(w, pch = 19, col = blue) }
+middle <- train(start, 0.1); end <- train(start, 10)
+par0(mfrow = c(1, 3)); show(start, "16 nodes at the start"); show(middle, "after 300 cells"); show(end, "after 30,000 cells")
+away <- function(w) mean(sqrt(apply(d, 1, function(z) min(colSums((t(w) - z)^2)))))
+round(c(start = away(start), "300 cells" = away(middle), "30,000 cells" = away(end)), 3)
+```
+
+On the left the nodes sit on 16 random cells and the net is tangled. After 300 cells the wide radius has pulled everything together. The net is smooth but too small, and the mean distance to the nearest node is even a little larger than at the start. After 30,000 cells the radius has shrunk and the nodes have spread into the three clouds. The distance falls from 0.259 to 0.171.
+
+Now the real one: 265,627 cells, 32 markers, 100 nodes.
+
+```{r som}
+set.seed(1); time <- system.time(som <- SOM(x, xdim = 10, ydim = 10, silent = TRUE))[["elapsed"]]
+node <- som$mapping[, 1]
+cat("seconds:", round(time, 1), "\ncells per node: smallest", min(table(node)), " median", median(table(node)), " largest", max(table(node)), "\n")
+```
+
+It takes about six seconds. No node is empty, and the smallest holds 565 cells.
+
+## Step 4. Clusters, and a score
+
+There are 14 gates, so 14 clusters look like the natural choice. We also try 40, the number used in the benchmark.
+
+```{r score}
+score <- function(cluster, truth = gate) {
+  i <- !is.na(truth); t <- table(truth[i], cluster[i])
+  precision <- sweep(t, 2, colSums(t), "/"); recall <- sweep(t, 1, rowSums(t), "/")
+  f <- ifelse(t > 0, 2 * precision * recall / (precision + recall), 0)
+  if (ncol(f) < nrow(f)) f <- cbind(f, matrix(0, nrow(f), nrow(f) - ncol(f)))
+  one <- cbind(seq_len(nrow(f)), as.integer(solve_LSAP(f, maximum = TRUE)))                 # each gate gets its own cluster
+  list(f = setNames(f[one], rownames(t)), mean = mean(f[one]), rand = adjustedRandIndex(truth[i], cluster[i]))
+}
+group <- function(k, s = som, seed = 1) metaClustering_consensus(s$codes, k = k, seed = seed)[s$mapping[, 1]]
+c14 <- group(14); c40 <- group(40); s14 <- score(c14); s40 <- score(c40)
+print(data.table(population = names(s14$f), cells = as.integer(table(gate)[names(s14$f)]), "F1, 14 clusters" = round(s14$f, 2), "F1, 40 clusters" = round(s40$f, 2))[order(-cells)])
+cat("\nmean F1:", round(s14$mean, 3), "with 14 clusters,", round(s40$mean, 3), "with 40 clusters\n")
+```
+
+**Fourteen clusters are not enough.** The mean F1 is 0.496, and with 40 clusters it is 0.753. The benchmark reports 0.780 with 40. In the left column CD8 T cells have an F1 of zero. What happened to them?
+
+```{r merged}
+biggest <- names(which.max(table(c14[gate %in% c("CD4 T cells", "CD8 T cells")])))
+cat("cluster", biggest, "of 14 holds:\n"); print(sort(table(gate[which(c14 == biggest)]), decreasing = TRUE)[1:4])
+cat("\nthe same cells with 40 clusters:\n"); t40 <- table(gate[which(c14 == biggest)], c40[which(c14 == biggest)]); print(t40[c("CD4 T cells", "CD8 T cells"), colSums(t40) > 50])
+empty <- tapply(is.na(gate), c14, mean) > .94; cat("\nclusters of 14 with 5 % gated cells or fewer:", sum(empty), "\n")
+```
+
+**CD4 and CD8 T cells ended up in one cluster.** They share almost all markers and differ in two of 32, so their distance is small. Meanwhile five of the 14 clusters went to cells that have hardly any gate at all. The number of gates is not the number of groups in the data. With 40 clusters the two kinds of T cells come apart, with 25,281 cells in one cluster and 18,514 in the other.
+
+![Benchmark of clustering programs on the same file](figures/Weber2016_fig1.jpg)
+
+**Figure 4. Fifteen programs on this data set.** Panel A gives the mean F1, with FlowSOM first at 0.780. Panel B shows the F1 of every single population as a point. Panel C splits the score into precision and recall. Panel D counts the cells of each gate. Panel E shows the running time in seconds, from 13 for k-means to 30,613 for DensVM. Panel F puts time against score, and the best place is the bottom right corner.
+
+**What to take from it:** panel B says more than panel A. Even the best program has a population with an F1 below 0.5. The bars in panel D are the same counts as in our table in step 1.
+
+*Source: Fig. 1 of Weber and Robinson, preprint of 10 November 2016, [10.1101/047613](https://doi.org/10.1101/047613). CC BY. Published in Cytometry A 89:1084, [10.1002/cyto.a.23030](https://doi.org/10.1002/cyto.a.23030).*
+
+## Step 5. How many clusters?
+
+```{r sweep, fig.width=8.6, fig.height=4}
+ks <- c(5, 8, 10, 14, 17, 20, 25, 30, 35, 40, 50, 60, 80, 100)
+curve <- sapply(ks, function(k) { s <- score(if (k == 100) node else group(k)); c(s$mean, s$rand) })
+par0(mfrow = c(1, 2))
+plot(ks, curve[1, ], type = "b", pch = 19, col = blue, ylim = c(0, 1), xlab = "number of clusters", ylab = "mean F1", main = "every population counts the same"); abline(v = 14, lty = 2, col = grey)
+plot(ks, curve[2, ], type = "b", pch = 19, col = orange, ylim = c(0, 1), xlab = "number of clusters", ylab = "adjusted Rand index", main = "every cell counts the same"); abline(v = 14, lty = 2, col = grey)
+print(round(setNames(curve[1, ], ks), 2)); print(round(setNames(curve[2, ], ks), 2))
+```
+
+Both curves rise and then fall. With few clusters different cell types are mixed. With many clusters one cell type is cut into pieces, and only one piece can be matched to the gate.
+
+The left curve is flat between 30 and 40, at 0.75 to 0.78. The right curve is best at 25 to 30. **There is no single best number**, because the two scores ask for different things. Weber and Robinson found that automatic choices often gave too few clusters. They recommend to pick the number by hand, and rather too many than too few. Two clusters of the same type can be joined later by looking at the markers. A cluster with two types cannot be repaired.
+
+## Step 6. Is it the same tomorrow?
+
+```{r seeds}
+runs <- lapply(1:10, function(s) { set.seed(s); m <- SOM(x, silent = TRUE); score(group(40, m, s)) })
+cat("mean F1 of ten runs:", sort(round(sapply(runs, `[[`, "mean"), 3)), "\n\n")
+each <- sapply(runs, `[[`, "f"); print(round(cbind(lowest = apply(each, 1, min), median = apply(each, 1, median), highest = apply(each, 1, max)), 2)[order(apply(each, 1, median)), ])
+```
+
+**The large populations are stable, a small one is not.** CD4 and CD8 T cells score 0.94 or more in every run. Progenitors with CD123 have 304 cells, and their F1 goes from 0.02 to 0.78. In some runs they get a cluster and in others they vanish into a neighbour.
+
+If your question is about a rare population, one run proves nothing. Run it several times, or make the clusters small enough to catch it.
+
+## Step 7. Give the clusters names
+
+A cluster is only a number. In a real study nobody has the gates, so an expert reads the marker levels and writes the names. Here we can test how well names carry over. We name each cluster after the most common gate among the cells of person H1. Then we look at person H2, whose gates were not used for the names.
+
+```{r names}
+one <- person == "H1"; two <- person == "H2"
+label_of <- sapply(split(gate[one], factor(c40[one], 1:40)), function(g) { g <- g[!is.na(g)]; if (length(g) < 10) NA_character_ else names(which.max(table(g))) })
+called <- label_of[as.character(c40)]
+ok <- two & !is.na(gate)
+cat("clusters named with person H1:", sum(!is.na(label_of)), "of 40, for", length(unique(na.omit(label_of))), "populations\n")
+cat("H2, gated cells with the right name:", round(100 * mean(called[ok] == gate[ok], na.rm = TRUE), 1), "%\n\n")
+by <- data.table(gate = gate[ok], called = unname(called[ok]))
+print(by[, .(cells = .N, "right, %" = round(100 * mean(called == gate, na.rm = TRUE), 1), "most often called" = names(which.max(table(called)))), by = gate][order(-cells)])
+```
+
+**95.7 per cent of the gated cells of H2 get the right name.** But read the table to the end. The three large groups are nearly perfect and hide the failures. Pro B cells and stem cells are never right, because no cluster of H1 was named after them. Of the CD16+ NK cells only 23 per cent are right. Most of the others are called CD16- NK cells, their closest relatives. One percentage for all cells tells you about the large groups only.
+
+```{r heat, fig.width=8.6, fig.height=7.4}
+low <- apply(x, 2, quantile, .01); high <- apply(x, 2, quantile, .99)
+z <- pmin(pmax(sweep(sweep(x, 2, low), 2, high - low, "/"), 0), 1)
+med <- t(sapply(1:40, function(k) apply(z[c40 == k, , drop = FALSE], 2, median)))
+or <- order(factor(label_of, known), hclust(dist(med))$order); oc <- hclust(dist(t(med)))$order
+par(mar = c(5, 11, 1, 4), las = 2, cex.axis = .72)
+image(1:32, 1:40, t(med[rev(or), oc]), col = colorRampPalette(c("white", "#cfe2f8", blue, "#123f73"))(50), zlim = c(0, 1), axes = FALSE, xlab = "", ylab = "")
+axis(1, 1:32, markers[oc], tick = FALSE, line = -.7); axis(2, 1:40, rev(paste0(ifelse(is.na(label_of), "no name", label_of), "  ", 1:40)[or]), tick = FALSE, line = -.7)
+axis(4, 1:40, rev(paste0(round(100 * tabulate(c40, 40) / nrow(x), 1), "%")[or]), tick = FALSE, line = -.7)
+```
+
+Each row is a cluster and each column a marker. Dark blue means high. On the left is the name with the cluster number, and on the right the share of all cells. Read it as an expert would. T cells have CD3 and either CD4 or CD8. B cells have CD19 and CD20. Monocytes have CD33, CD11b and CD14.
+
+## Step 8. The cells in no gate
+
+```{r ungated}
+free <- is.na(gate); home <- data.table(cluster = 1:40, name = unname(label_of), cells = tabulate(c40, 40), "in no gate, %" = round(100 * tapply(free, factor(c40, 1:40), mean)))
+top <- function(k) paste(markers[order(med[k, ] - apply(z, 2, median), decreasing = TRUE)[1:5]], collapse = ", ")
+print(home[order(-`in no gate, %`)][1:8][, "highest markers" := sapply(cluster, top)])
+cat("\ncells in no gate:", sum(free), " of them in a cluster with a name:", round(100 * mean(!is.na(called[free])), 1), "%\n")
+sort(round(100 * table(called[free]) / sum(free), 1), decreasing = TRUE)[1:6]
+```
+
+Nearly all ungated cells, 96.8 per cent, fall into a cluster with a name. They are ordinary cells at the edge of a population. The experts did not count them, and the clusters do. So the two methods give different cell numbers even if they agree about what a T cell is.
+
+Six clusters are different. They hold almost no gated cells and mix markers that do not belong together. Cluster 13 has CD3 of T cells and CD19 of B cells. A normal cell is one or the other. Did two cells pass the detector together?
+
+The file lets us test it. It holds a DNA signal and the time each cell took to pass. Two cells together should have more DNA and take longer. The two people were measured at different DNA levels, so we use H1 only and set the median to 1. Clusters 19 and 38 are the normal CD4 and CD8 T cells, for comparison.
+
+```{r stuck}
+h1 <- person == "H1"; dna <- all[, "DNA1"] / median(all[h1, "DNA1"]); long <- all[, "Cell_length"]
+look <- c(9, 14, 32, 8, 13, 18, 19, 38)
+data.table(cluster = look, name = unname(label_of[look]), "highest markers" = sapply(look, function(k) top(k)),
+           "DNA, median" = sapply(look, function(k) round(median(dna[h1 & c40 == k]), 2)), "time in the detector, median" = sapply(look, function(k) median(long[h1 & c40 == k])))
+```
+
+The clusters fall into two kinds.
+
+* **13 and 18: two cells together.** Both take longer than normal T cells and have about 40 per cent more DNA than those. It is not double. A likely reason is that events with double DNA were removed before the file was made, so only the ones near the limit are left. We cannot check that here.
+* **9, 14 and 32: cells with platelets.** They carry CD41 and CD61, the proteins of platelets. They take longer to pass, but their DNA is normal. Platelets have no nucleus, so a platelet on a cell adds length and no DNA.
+
+Cluster 8 has platelet proteins and markers of monocytes, and slightly more DNA. It does not fit cleanly into either kind.
+
+**A cluster is not always a cell type.** Look at clusters with impossible marker pairs before you announce a new cell.
+
+```{r map, fig.width=8.6, fig.height=4.6}
+set.seed(2); pick <- sample(nrow(x), 20000); u <- umap(x[pick, ], n_neighbors = 15, min_dist = .2, n_threads = 4, seed = 2)
+big <- c("CD4 T cells", "CD8 T cells", "Monocytes", "Mature B cells", "Pre B cells", "CD16- NK cells"); tone <- c(blue, "#123f73", orange, "#1c9c62", "#8fd0a8", "#8a5bc7")
+paint <- function(g, main) { plot(u, pch = ".", col = "#dddddd", xlab = "UMAP 1", ylab = "UMAP 2", main = main, xaxt = "n", yaxt = "n"); i <- which(g %in% big); points(u[i, ], pch = ".", cex = 1.6, col = tone[match(g[i], big)]) }
+par0(mfrow = c(1, 2)); paint(gate[pick], "names from the manual gates"); legend("bottomleft", big, pch = 19, col = tone, bty = "n", cex = .6); paint(called[pick], "names from the clusters")
+```
+
+The map shows 20,000 cells in two dimensions. Left, the cells without a gate are grey. Right, most of them have a colour, because their cluster has a name. What stays grey on the right belongs to small populations or to clusters without a name. UMAP is used here only for the picture. The clusters were made in all 32 dimensions.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how long does FlowSOM take? | about 6 seconds for 265,627 cells |
+| 14 clusters for 14 gates? | no, mean F1 0.496, and CD4 and CD8 T cells are merged |
+| 40 clusters? | mean F1 0.753, the benchmark reports 0.780 |
+| does the random start matter? | mean F1 from 0.682 to 0.805 in ten runs |
+| which population is least stable? | CD123+ progenitors with 304 cells, F1 from 0.02 to 0.78 |
+| do names carry over to a second person? | for 95.7 per cent of the gated cells, for none of the stem cells |
+| what are the cells without a gate? | 96.8 per cent lie in a cluster with a name |
+| are all clusters cell types? | no, at least five of 40 are cells stuck to other cells or to platelets |
+
+## What this lesson does not do
+
+* **no removal of cells stuck together before clustering.** Usually DNA and time in the detector are gated first. Here the file came prepared, and we found the leftovers afterwards;
+* **no correction between batches.** Two people measured in one study need none for this question. Lesson 33c shows a paired design;
+* **no search for the best program.** Weber and Robinson 2016 and Liu *et al.* 2019 compare many of them. FlowSOM does well in both, and it is fast;
+* **no proof that the gates are the truth.** They are the work of experts on two markers at a time. A low F1 can also mean that the gate was drawn in an arbitrary place.
+
+## Exercises
+
+**1. Change the cofactor.** Repeat the run with cofactors 1, 5, 15 and 100, and with raw counts.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+set.seed(1); r <- SOM(raw, silent = TRUE); for (cf in c(1, 5, 15, 100)) { set.seed(1); s <- SOM(asinh(raw / cf), silent = TRUE); cat("cofactor", cf, " mean F1", round(score(group(40, s))$mean, 2), "\n") }
+cat("raw counts   mean F1", round(score(group(40, r))$mean, 2), "\n")
+```
+
+Between 1 and 15 the score moves between 0.68 and 0.75, which is no more than chance does in step 6. With 100 small signals are pressed into zero, and on raw counts the score falls to 0.22. You need the right order of magnitude, not the perfect value.
+
+</details>
+
+**2. Use k-means.** It also puts cells to the nearest of 40 centres, but without a net and without the second clustering.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+set.seed(1); t1 <- system.time(km <- kmeans(x, 40, iter.max = 50))[["elapsed"]]; s <- score(km$cluster); cat("k-means, 40 clusters: mean F1", round(s$mean, 2), " seconds", round(t1), "\n"); print(round(sort(s$f), 2)[1:5]); print(table(km$cluster[which(gate == "Monocytes")])[table(km$cluster[which(gate == "Monocytes")]) > 500])
+```
+
+It is faster and much worse, with 0.41. The benchmark reports 0.420 for it. K-means prefers groups of similar size. It cuts the monocytes into ten large pieces and has no centre left for the rare cells. FlowSOM makes many small nodes first and then joins the ones that belong together.
+
+</details>
+
+**3. Use fewer cells.** Take 5,000, 20,000 or 80,000 cells at random.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+sizes <- c(5000, 20000, 80000, nrow(x))
+out <- sapply(sizes, function(n) { set.seed(3); i <- sample(nrow(x), n); s <- SOM(x[i, ], silent = TRUE); r <- score(group(40, s), gate[i]); c(cells = n, "mean F1" = round(r$mean, 2), "smallest gate, cells" = min(table(gate[i])), "its F1" = round(r$f[["CD34+CD38+CD123+ HSPCs"]], 2)) }); t(out)
+```
+
+The score grows with the number of cells. Among 5,000 cells there are only 7 progenitors with CD123, and nothing can find a group of 7. Before you cut down a data set, work out how many cells of your rarest group will be left. The last row uses another random start than step 4, so it is 0.78 and not 0.75.
+
+</details>
+
+**4. Choose the markers.** Use only the 19 markers of the manual gates. Then use all markers except CD4 and CD8.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+used <- c("CD3", "CD4", "CD7", "CD8", "CD15", "CD16", "CD19", "CD20", "CD34", "CD38", "CD41", "CD44", "CD45", "CD61", "CD64", "CD123", "CD11c", "CD235ab", "HLA-DR")
+try_markers <- function(m) { set.seed(1); s <- SOM(x[, m], silent = TRUE); score(group(40, s)) }
+r19 <- try_markers(used); no48 <- try_markers(setdiff(markers, c("CD4", "CD8")))
+cat("the 19 markers of the manual gates:", round(r19$mean, 2), "\nall but CD4 and CD8:", round(no48$mean, 2), "\n"); round(rbind("19 markers" = r19$f, "without CD4, CD8" = no48$f)[, c("CD4 T cells", "CD8 T cells", "Monocytes")], 2)
+```
+
+With 19 markers the score is 0.71, inside the range of step 6. Without CD4 and CD8 the mean is still 0.69, which looks harmless. But the F1 of the CD8 T cells falls from 0.96 to 0.10. The program cannot see a difference that was not measured, and the mean score does not warn you.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Bao *et al.* 2019, EMBO Mol Med 11:e10316 | blood formation, Figure 1 | [10.15252/emmm.201910316](https://doi.org/10.15252/emmm.201910316) |
+| Bendall *et al.* 2011, Science 332:687 | mass cytometry of bone marrow, the arcsinh scale | [10.1126/science.1198704](https://doi.org/10.1126/science.1198704) |
+| Couckuyt *et al.* 2024, Bioinformatics 40:btae179 | FlowSOM in R and Python, Figure 3 | [10.1093/bioinformatics/btae179](https://doi.org/10.1093/bioinformatics/btae179) |
+| Levine *et al.* 2015, Cell 162:184 | the cells and the gates | [10.1016/j.cell.2015.05.047](https://doi.org/10.1016/j.cell.2015.05.047) |
+| Liu *et al.* 2019, Genome Biol 20:297 | a second benchmark | [10.1186/s13059-019-1917-7](https://doi.org/10.1186/s13059-019-1917-7) |
+| Quintelier *et al.* 2021, Nat Protoc 16:3775 | the FlowSOM protocol | [10.1038/s41596-021-00550-0](https://doi.org/10.1038/s41596-021-00550-0) |
+| Van Gassen *et al.* 2015, Cytometry A 87:636 | FlowSOM | [10.1002/cyto.a.22625](https://doi.org/10.1002/cyto.a.22625) |
+| Weber and Robinson 2016, Cytometry A 89:1084 | the benchmark, the score, Figure 4 | [10.1002/cyto.a.23030](https://doi.org/10.1002/cyto.a.23030) |
+| Zhang *et al.* 2020, Clin Transl Med 10:e206 | how CyTOF works, Figure 2 | [10.1002/ctm2.206](https://doi.org/10.1002/ctm2.206) |

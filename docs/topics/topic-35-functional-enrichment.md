@@ -1,6 +1,6 @@
 # Topic 35: Functional enrichment
 
-**Notebook:** `35` [R](../../modules/35_functional_enrichment/35_functional_enrichment.Rmd), step 17 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `35` [R](../../modules/35_functional_enrichment/35_functional_enrichment.Rmd), step 19 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -104,7 +104,7 @@ The lessons download these open data themselves.
 - Goeman JJ, Bühlmann P (2007). Analyzing gene expression data in terms of gene sets: methodological issues. *Bioinformatics (Oxford, England)* 23:980-987. [doi](https://doi.org/10.1093/bioinformatics/btm051)
 - Himes BE, et al. (2014). RNA-Seq transcriptome profiling identifies CRISPLD2 as a glucocorticoid responsive gene that modulates cytokine function in airway smooth muscle cells. *PloS one* 9:e99625. [doi](https://doi.org/10.1371/journal.pone.0099625)
 - Korotkevich G, et al. (2016). Fast gene set enrichment analysis. *bioRxiv*. [doi](https://doi.org/10.1101/060012)
-- Liberzon A, et al. (2015). The Molecular [Signatures](../terms/mutational-signature.md) Database (MSigDB) hallmark gene set collection. *Cell systems* 1:417-425. [doi](https://doi.org/10.1016/j.cels.2015.12.004)
+- Liberzon A, et al. (2015). The Molecular [Signatures](../terms/mutational-signature.md) Database (MSigDB) [hallmark gene](../terms/hallmark-gene.md) set collection. *Cell systems* 1:417-425. [doi](https://doi.org/10.1016/j.cels.2015.12.004)
 - Love MI, Huber W, Anders S (2014). Moderated estimation of [fold change](../terms/fold-change.md) and  [dispersion](../terms/dispersion.md) for RNA-seq data with DESeq2. *Genome biology* 15:550. [doi](https://doi.org/10.1186/s13059-014-0550-8)
 - Müller-Dott S, et al. (2023). Expanding the [coverage](../terms/coverage.md) of regulons from high-confidence prior knowledge for accurate estimation of transcription factor activities. *Nucleic acids research* 51:10934-10949. [doi](https://doi.org/10.1093/nar/gkad841)
 - Reimand J, et al. (2019). Pathway enrichment analysis and visualization of omics data using g:Profiler, GSEA, Cytoscape and EnrichmentMap. *Nature Protocols* 14:482-517. [doi](https://doi.org/10.1038/s41596-018-0103-9)

@@ -2,7 +2,7 @@ folder	modules	paper	accession	licence	what
 long_and_short_read_genomics/Wenger2019_Ecoli-K12-HiFi_SRR10971019	02,08,41	Wenger2019	SRA SRR10971019 (PRJNA603343)	INSDC open data	E. coli K-12 MG1655, PacBio HiFi. First 24,000 reads (about 75x); the full run has 95,514
 long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217	01,02,03,04,08,41	-	SRA DRR171217	INSDC open data	E. coli K-12, Illumina MiSeq paired reads, complete run
 reference/Ecoli-K12-MG1655_GCF_000005845.2	02,03,04,08,09,39,40,41	-	RefSeq GCF_000005845.2	public domain (NCBI)	Reference genome, proteins and annotation of E. coli K-12 MG1655
-reference/GRCh38_chr20-chr22	05,06,07,09,17,24,25,47,49	-	UCSC hg38	public domain (UCSC)	Single chromosomes of GRCh38 for the region-sized human examples
+reference/GRCh38_chr20-chr22	05,06,07,09,17,24,25,38,47,49	-	UCSC hg38	public domain (UCSC)	Single chromosomes of GRCh38 for the region-sized human examples
 germline_variants/Zook2019_GIAB-trio_chr20-10-13Mb	05	Wagner2022	GIAB NIST HiSeq 60x, NISTv4.2.1, stratifications v3.6; ClinVar; gnomAD v4.1	public domain (NIST, NCBI); gnomAD open	HG002, HG003, HG004: Illumina reads, truth sets and difficult regions for chr20:10-13 Mb, cut out of the remote files by the lesson
 structural_variants/Zook2020_HG002-HiFi_T2TQ100-v1.1	07	Zook2020	GIAB defrabb V0.020	public domain (NIST)	HG002, both ends of chr20: PacBio HiFi Revio (48x), Illumina NovaSeq (30x), the draft T2T-Q100 structural variant benchmark, and the gnomAD-SV v4.1 list of chr20
 somatic_variants/Fang2021_HCC1395-SEQC2_v1.2.1	06,07	Fang2021	SEQC2 (PRJNA489865)	public domain (NCBI)	Tumour line HCC1395 and matched normal HCC1395BL, WGS, region chr20:31.5-50 Mb, with the consensus truth set
@@ -26,7 +26,7 @@ single_cell/Kang2018_lupus-IFNb_GSE96583	19	Kang2018	GEO GSE96583, Bioconductor 
 single_cell/BastidasPonce2019_pancreas-E15.5_GSE132188	20	BastidasPonce2019	GEO GSE132188 (scVelo notebooks)	open (GEO)	Mouse pancreas development with spliced and unspliced counts
 single_cell/10x_PBMC5k-CITEseq_v3	21	-	10x Genomics 5k_pbmc_protein_v3	CC BY 4.0 (10x)	RNA and 32 surface proteins in the same blood cells
 spatial/Maynard2021_DLPFC-151673_spatialLIBD	22	Maynard2021	spatialLIBD 151673	open, see source	Visium section of human prefrontal cortex with hand-drawn layers
-immune_repertoire/Wu2020_scTCR-3k_GSE139555	23	Wu2020	GEO GSE139555 (scirpy example)	open (GEO)	T cells from tumour, normal tissue and blood with receptor sequences
+immune_repertoire/Wu2020_scTCR-3k_GSE139555	23	Wu2020	GEO GSE139555 (scirpy example)	open (GEO)	3,000 T cells of 14 patients with cancer: gene expression, cell state, tissue and the receptor chains
 chipseq/ENCODE_CTCF-GM12878_ENCSR000DZN	24,25,38,47	ENCODE2020	ENCODE ENCSR000DZN, control ENCSR000EYX	open (ENCODE)	CTCF ChIP-seq, two replicates and input, chr20-22
 atacseq/Buenrostro2013_GM12878-chr22_zenodo-3862793	25	Buenrostro2013	SRA SRR891268, Zenodo 3862793	CC BY 4.0 (Zenodo)	ATAC-seq of 50,000 GM12878 cells, enriched for chr22
 dna_methylation/Zhang2013_sorted-T-cells-450k_GSE49667	26	Maksimovic2016	GEO GSE49667, Bioconductor methylationArrayAnalysis	open (GEO)	450k arrays of sorted T cells of three donors
@@ -36,17 +36,30 @@ amplicon/Kozich2013_MiSeq-SOP_mothur	28	Kozich2013	mothur MiSeq SOP	open, see so
 amplicon/Quast2013_SILVA-138.1_zenodo-4587955	28	Quast2013	Zenodo 4587955	CC BY 4.0	SILVA training set for DADA2
 metagenomics/Nicholls2019_Zymo-mock_ERR2984773	29	Nicholls2019	ENA ERR2984773 (PRJEB29504)	INSDC open data	Mock community of ten microbes in known amounts, Illumina
 pathogen/SARS-CoV-2_reference_NC_045512.2	30	Wu2020sars	RefSeq NC_045512.2	public domain (NCBI)	Reference genome Wuhan-Hu-1
+pathogen/ARTIC-nCoV-2019-V3_primer-scheme	30	Quick2017	artic-network/primer-schemes, nCoV-2019 V3	MIT	Primer places and reference of the ARTIC V3 tiled scheme
+pathogen/Valesano2021_SARS-CoV-2-ARTIC_PRJNA682212	30	Valesano2021	SRA PRJNA682212	INSDC open data	ARTIC V3 reads: two synthetic controls, two patient swabs, and 32 mixtures of two known RNAs
+pathogen/MRSN-Klebsiella_PRJNA717739	30	Lam2021	NCBI PRJNA717739 (RefSeq assemblies and BioSample antibiograms)	public domain (NCBI)	99 complete Klebsiella pneumoniae genomes with their laboratory susceptibility results
+pathogen/AMRFinderPlus_database	30	Feldgarden2021	NCBI Bacterial Antimicrobial Resistance Reference Gene Database	public domain (NCBI)	The curated catalogue and models that AMRFinderPlus searches
 metabolomics/Saghatelian2004_faahKO_bioconductor	32	Saghatelian2004	Bioconductor faahKO	open, see package	LC-MS of spinal cord, FAAH knock-out and wild-type mice
-cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Nowicka2017	Bioconductor HDCytoData	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation
-protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Sequences, crystal structures and predicted models
-networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression and body weight of an F2 mouse cross
+cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData	33	Bodenmiller2012	ExperimentHub EH2254 (HDCytoData)	open, see package	CyTOF of blood of eight people, with and without BCR/FcR-XL stimulation
+cytometry/conventional_flow/Hammill2020_CytoExploreRData-compensation_github	33	Roca2021	CytoExploreRData 1.0.3	GPL-2	Control tubes with one dye each
+cytometry/conventional_flow/White2021_FlowKit-8-colour-ICS_github	33	White2021	FlowKit test data	BSD-3-Clause	Three wells of an intracellular cytokine staining with FlowJo gates
+cytometry/mass_cytometry/Levine2015_bone-marrow-32dim_github	33	Levine2015	lmweber/benchmark-data-Levine-32-dim	open, see repository	CyTOF of bone marrow of two people with 14 manual gates
+protein/TP53-and-globins_uniprot-pdb-alphafold	04,34	UniProt2023	UniProt, PDB, AlphaFold DB	CC BY 4.0 / CC0	Human proteins, globin family alignment, crystals 1TUP, 1C26, 1MBN and 1A3N, and 213 AlphaFold models
+networks/Ghazalpour2006_mouse-liver_GSE2814	36	Ghazalpour2006	GEO GSE2814	open (GEO)	Liver expression of 311 mice of an F2 cross on 23,390 probes, with the sex of each mouse
+networks/Ghazalpour2006_published-network_plos	36	Ghazalpour2006	PLoS Genet supporting information	CC BY	The published network of the same study: 3,421 genes with their module colour, connectivity and expression in 135 female mice, and the 535 blue module genes with their correlation to body weight
+networks/STRING-v12_mouse	36	Szklarczyk2023	STRING v12.0, Mus musculus	CC BY	Known and predicted links between mouse proteins with a combined score, and the name of each protein
 multiomics/Dietrich2018_CLL_MOFAdata	36	Dietrich2018	Bioconductor MOFAdata	open, see package	200 leukaemia patients: drugs, methylation, RNA and mutations
-crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	Counts of guide RNAs in two leukaemia cell lines, start and end
+crispr/Wang2014_leukaemia-screen_mageck	37	Wang2014	MAGeCK source, demo	BSD	MAGeCK's own demo: reads of a small screen with its guide library, and counts of two leukaemia cell lines
+crispr/Kim2021_HAP1-TKOv3-screen_bagel2	37	Kim2021	github hart-lab/bagel (BAGEL2)	MIT	A genome-wide knockout screen in HAP1 cells: guide counts at day 0, 3 and 18 in two conditions, the guide library with positions and target sites, and the reference gene sets
 viral/Ecoli-prophages-and-RefSeq-phages	39	Camargo2024	RefSeq, reuses the E. coli genome of module 04	public domain (NCBI)	Prophages inside the E. coli K-12 genome, plus five known phage genomes as positive controls
 viral/geNomad-database-v1.9_zenodo-14886553	39	Camargo2024	Zenodo 14886553	CC BY 4.0	Marker and classifier database that geNomad needs. 842 MB: ask first
+viral/CheckV-database-v1.5_nersc	39	Nayfach2021	CheckV release v1.5	public domain (JGI)	Reference viral genomes and marker genes that CheckV needs. 1.7 GB
+viral/Candidate-host-genomes_RefSeq	39	-	RefSeq	public domain (NCBI)	Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB
 nanopore/Ecoli-K12-ONT_ERR14686181	02,40	Wick2019	ENA ERR14686181 (PRJEB86481)	INSDC open data	E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb
-nanopore/modified-base-example	40	Simpson2017	still to be chosen	-	A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built
-imaging/BBBC039_nuclei-U2OS_broad	43	Caicedo2017	Broad Bioimage Benchmark Collection BBBC039	CC0 / open, see source	200 fields of stained nuclei with hand-drawn masks: the truth for segmentation
+nanopore/modified-base-example	49	Simpson2017	still to be chosen	-	A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built
+imaging/BBBC039_nuclei-U2OS_broad	43	Caicedo2019	Broad Bioimage Benchmark Collection BBBC039	CC0 / open, see source	200 fields of stained nuclei with hand-drawn masks: the truth for segmentation
+imaging/adipocytes_bone-marrow_HE_marrowquant	43	Sarkis2023	Zenodo 7003909, the training data of MarrowQuant 2.0	CC BY 4.0	292 patches of human bone marrow stained with haematoxylin and eosin, with every adipocyte outlined by hand
 imaging/BBBC021_MCF7-compounds_broad	44	Bray2017	BBBC021 week 1, plate 22123, with the mechanism table	CC0 / open, see source	Breast cancer cells after compound treatment, three channels, with known mechanisms of action. 839 MB: ask first
 multiplexed_imaging/IMC-example	45	Windhager2023	still to be chosen (steinbock tutorial or MCMICRO exemplar)	-	A small imaging-mass-cytometry or CODEX example. Picked when the module is built
 crispr_editing/CRISPResso2-test-amplicons_github	46	Clement2019	github pinellolab/CRISPResso2	AGPL-3 (test data of the package)	Amplicon reads of edited and unedited cells, the package's own test set
@@ -56,6 +69,8 @@ genesets/MSigDB_CollecTRI	35	Liberzon2015; MullerDott2023	MSigDB 2026.2.Hs (msig
 single_cell/10x_PBMC3k-multiome_arc2	21	-	10x Genomics pbmc_granulocyte_sorted_3k (Cell Ranger ARC 2.0.0)	CC BY 4.0 (10x)	RNA and open chromatin in the same blood cell nuclei, 2711 cells
 single_cell/Lake2018_frontal-cortex-nuclei_GSE97930	22	Lake2018	GEO GSE97930	open, see source	Counts of 10,319 nuclei from human frontal cortex with cell types
 proteomics/Filbin2021_COVID-plasma-Olink-SomaScan_mendeley-nf853r8xsj	48	Filbin2021	Mendeley Data nf853r8xsj	CC BY 4.0	Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan
+Olink/Kirsher2025_explore3072-platform-comparison_pride-PAD000022	48	Kirsher2025	PRIDE PAD000022	CC0	Plasma of 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, on Olink Explore 3072: 88 samples of people, 6 control samples, 2,943 assays
+proteomics/Goeminne2025_plasma-aging-models	48	Goeminne2025	github ludgergoeminne/organAging 5147b03	academic and non-commercial	The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data
 proteomics/Goeminne2016_CPTAC-study6_msqrob2data	31	Goeminne2016	github statOmics/msqrob2data 6338dcf	CC BY-NC-SA 4.0	48 human proteins (UPS1) spiked into yeast in five known amounts, 45 runs in three labs, peptide table of MaxQuant
 proteomics/Gatto2014_TMT-spikes_PXD000001	31	Gatto2014	PRIDE PXD000001	open, see source	Erwinia carotovora with six TMT labels and four spiked proteins in planted ratios, one run of 60 minutes
 proteomics/Staes2024_DIA-spikein_msqrob2data	31	Staes2024	github statOmics/msqrob2data 6338dcf	CC BY-NC-SA 4.0	UPS2 in yeast in the amounts 2, 4 and 8, nine DIA runs, reports of DIA-NN 2.2.0 and Spectronaut
@@ -69,6 +84,11 @@ dna_methylation/Hansen2011_colon-cancer-WGBS_bsseqData	26	Hansen2011	Bioconducto
 dna_methylation/Salas2018_blood-cells-mixtures_GSE110554	26	Salas2018	GEO GSE110554	open (GEO)	EPIC arrays of 37 sorted blood cell samples and 12 mixtures with known shares
 dna_methylation/Koestler2016_blood-mixtures_GSE77797	26	Koestler2016	GEO GSE77797	open (GEO)	450k arrays of 12 mixtures with known shares and 6 blood samples with counted cells
 dna_methylation/Horvath2013_clock	26	Horvath2013	Additional file 3 of the paper	CC BY	353 CpGs and weights of the epigenetic clock
+dna_methylation/Hannum2013_clock	26	Hannum2013	Supplementary table mmc2 of the paper	see source	71 CpGs and weights of the blood clock
+dna_methylation/Levine2018_phenoage_clock	26	Levine2018	Supplement SD2 of the paper	CC BY	513 CpGs and weights of DNAm PhenoAge
+dna_methylation/Johansson2013_blood-ageing-450k_GSE87571	26	Johansson2013	GEO GSE87571	open (GEO)	450k arrays of whole blood of 122 people aged 14 to 91
+dna_methylation/Pidsley2016_same-DNA-two-arrays_GSE86833	26	Pidsley2016	GEO GSE86833 and GSE86831	open (GEO)	The same 15 DNA samples on the 450k and on the EPIC array, two of them in duplicate
+dna_methylation/Pidsley2016_probe-lists	26	Pidsley2016	Additional files 1, 4 and 5 of the paper	CC BY	Probes that bind in more than one place, and probes over a genetic variant
 reference/GRCh37	26		UCSC hg19	open (UCSC)	CpG islands and RefSeq genes of hg19
 hic/Belton2015_yeast-mating-types_GSE73890	27	Belton2015	GSE73890, SRR2601842 and SRR2601851	open, see source	Hi-C reads of baker's yeast, mating types alpha (one run) and a (first 1.84 million pairs)
 hic/Hsieh2022_mESC-degrons_osf	27	Hsieh2022	OSF u75pd, 5xaut, xwy9j	open, see source	Micro-C maps of mouse stem cells: untreated, without RAD21, without CTCF
@@ -81,3 +101,4 @@ translation/Ingolia2009_yeast-footprints_GSE13750	17	Ingolia2009	GEO GSE13750, U
 translation/Chothani2019_deltaTE-fibroblasts_github	17	Chothani2019	GitHub SGDDNB/translational_regulation	no licence stated	counts of footprints and RNA of fibroblasts of 4 donors, with the published results
 translation/VanNostrand2020_eCLIP-peaks_ENCODE	17	VanNostrand2020	ENCODE	open (ENCODE)	eCLIP peaks of RBFOX2, TARDBP, HNRNPC, U2AF2 and PUM2
 translation/Linder2015_miCLIP-m6A_GSE63753	17	Linder2015	GEO GSE63753	open (GEO)	m6A sites of HEK293 cells at single letters
+imaging/BBBC021_MCF7-compounds_broad	44	Ljosa2013	Broad Bioimage Benchmark Collection BBBC021	CC BY 3.0	Two plates of MCF7 cells from different weeks, stained for DNA, tubulin and actin, with compound, concentration and mechanism of action

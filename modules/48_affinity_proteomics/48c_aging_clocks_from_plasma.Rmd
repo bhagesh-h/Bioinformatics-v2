@@ -1,0 +1,789 @@
+---
+title: "48c · Aging clocks from plasma proteins"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Can the proteins in a drop of blood plasma tell how old a person is? And if two clocks disagree, how do we find out which one to believe?
+
+**What you need**
+
+* the image `goldstandard/m48-r:1.0`, built from `modules/48_affinity_proteomics/Dockerfile`;
+* about 1 minute on four cores and 4 GB of memory;
+* no other files. This document downloads its own data (31 MB).
+
+```bash
+env/build.sh r                                                          # Bioconductor, once
+docker build -t goldstandard/m48-r:1.0 modules/48_affinity_proteomics   # this module, with OlinkAnalyze
+DATA_RW=1 tools/render.sh m48-r modules/48_affinity_proteomics/48c_aging_clocks_from_plasma.Rmd
+```
+
+**How we check the answers**
+
+* the plasma comes from two groups of people, 40 of 55 to 65 years and 38 of 18 to 22 years. The sample sheet does not say who is who. If the clock works, it must split these people into two groups of the right size;
+* the weights come from a published model and are used exactly as its authors describe, with their own example script;
+* the same three people were measured three times. The clock must give almost the same age each time;
+* the model was fitted five times on five parts of the training data. The five answers must agree.
+
+Lesson 26e does the same work with DNA methylation. Part a (`48a_from_barcode_reads_to_npx`) explains where an NPX value comes from, part b (`48b_covid_plasma`) compares groups of patients.
+
+## The biology
+
+**Proteins in plasma come from everywhere.** Some are made by the liver and poured into the blood on purpose, such as albumin. Some sit on the surface of a cell and are cut loose. Some leak out when a cell dies. So plasma holds a mixture from the whole body, and the mixture changes with age.
+
+**Why it changes.** Three reasons are easy to name. Tissues lose cells and gain scar, so the proteins they release change. The immune system shifts towards a low, steady inflammation. And the kidney and liver clear proteins more slowly, so what is made stays longer.
+
+**A clock is a weighted sum.** Pick a few hundred proteins, give each a weight, add them up, and the sum follows age. The weights are learned once in a large study and then used unchanged in new people. That is the same idea as the methylation clocks of lesson 26e, with proteins in place of CpGs.
+
+![Plasma proteins can model organ aging](figures/Oh2023organ_fig1.jpg)
+
+**Figure 1. One clock for the whole body, and one for each organ.** Panel a is the plan. First find genes that are read at least four times more strongly in one organ than in any other, in the GTEx tissue atlas. Then take only the plasma proteins of those genes and fit one model per organ. The models were fitted in 1,398 healthy people and tested in five more groups. The scatter plot on the right shows predicted against real age, with a correlation of 0.72. Panels b and d show six people, each dot an organ. For ID3 every organ looks old. For ID4 all the organs sit near the middle. Panel c shows how much the organ age gaps agree with each other, and most pairs agree only a little. Panel e maps the people whose organ ages are far from the mean onto the body.
+
+**What to take from it:** look at b and c. One person can have an old kidney and a young liver. A single number for the whole body hides that.
+
+*Source: Fig. 1 of Oh et al. (2023), Nature 624:164, [10.1038/s41586-023-06802-1](https://doi.org/10.1038/s41586-023-06802-1). CC BY.*
+
+**Two generations of clocks.** A first-generation clock is trained to guess the age on the birth certificate. A second-generation clock is trained on an outcome instead, usually death, and is then read as an age. The first kind answers "how old does this person look to the assay". The second answers "how fast is this person heading for trouble". Both are called clocks and they are not the same thing.
+
+![Different measures of biological age against disease](figures/Kuo2024_fig2.jpg)
+
+**Figure 2. What a clock is worth is measured against outcomes.** Each row is a disease or death. Each coloured mark is the hazard ratio for one standard deviation of age acceleration, measured with four different clocks: PAC, a proteomic clock from Olink data (blue), BioAge and PhenoAge, both from blood chemistry (orange and red), and short telomeres (green). The numbers on the right are for PAC. A ratio of 1 means no link.
+
+**What to take from it:** the four clocks are measured on the same people and do not agree. For death the proteomic clock gives 3.47, telomere length almost nothing. A clock is only as good as the outcome it is checked against.
+
+*Source: Figure 2 of Kuo et al. (2024), Aging Cell 23:e14195, [10.1111/acel.14195](https://doi.org/10.1111/acel.14195). CC BY.*
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 read and look | 94 samples, 8 panels, 2,943 assays | OlinkAnalyze |
+| 2 who is in the file | samples, people, repeats, controls | Kirsher *et al.* 2025 |
+| 3 quality control | warnings, the limit of detection | Wik *et al.* 2021 |
+| 4 one value per protein | six proteins are measured four times | this lesson |
+| 5 the weights | 2,916 proteins, 2,315 weights that are not zero | Goeminne *et al.* 2025 |
+| 6 coverage | which model proteins this panel carries | this lesson |
+| 7 run the clock | predicted age, and the split it finds | Goeminne *et al.* 2025, example script |
+| 8 the optional rescaling | our spread replaced by the training spread | the same script |
+| 9 five folds | the same model fitted five times | Goeminne *et al.* 2025 |
+| 10 the same person again | three people, three samples each | this lesson |
+| 11 warnings | what happens if we repair them | this lesson |
+| 12 losing proteins | how far the clock bends | this lesson |
+| 13 organ by organ | 20 organ models on the same people | Goeminne *et al.* 2025 |
+| 14 a second clock | the mortality model, and a smaller model | Goeminne *et al.* 2025 |
+
+## The mathematics
+
+**NPX.** The Olink read-out is a count of DNA pieces. It is turned into NPX, a value on a log2 scale, by dividing by an extension control and subtracting the median of the plate controls. Lesson 48a builds one by hand. NPX is relative: you may compare one protein between samples, never two proteins with each other.
+
+**The clock.** For person $i$,
+
+$$\text{age}_i = \beta_0 + \sum_{p} \beta_p \, x_{ip}$$
+
+where $x_{ip}$ is the NPX of protein $p$ and $\beta_p$ its weight. The weights come from elastic net regression, the same method as in lesson 26e:
+
+$$\hat{\beta} = \arg\min_\beta \left\{ \frac{1}{2n}\sum_i \left(\text{age}_i - \beta_0 - \sum_p \beta_p x_{ip}\right)^2 + \lambda \left[ \alpha \sum_p |\beta_p| + \frac{1-\alpha}{2} \sum_p \beta_p^2 \right] \right\}$$
+
+The penalty $\lambda$ pushes most weights to zero. Of 2,916 proteins offered, 2,315 keep a weight that is not zero. The intercept, 57.12 years, is close to the mean age of the training group.
+
+**The second-generation model** is fitted with Cox regression instead, on the time to death. Its output is a relative log hazard, not a number of years. The authors publish a straight line to turn one into the other, fitted in their own data.
+
+**Age acceleration** is what is left when the predicted age is regressed on the real age. We cannot measure it here, because the exact ages of these people are not public. We measure the difference between the two groups instead.
+
+![Proteomic aging clock performance across cohorts](figures/Argentieri2024_fig2.jpg)
+
+**Figure 3. A clock is only tested where the training data reached.** Panel a gives the ages of the three groups used, the UK Biobank, the China Kadoorie Biobank and FinnGen. Panel b gives the ages at death. Panel c counts the people with each disease. Panels d to f show the age the clock gives against the real age in each group, with the correlation and the mean absolute error. Panels g to i show the difference between predicted and real age, by sex, by ethnic group and by region.
+
+**What to take from it:** in d the points cover 40 to 70 years, because that is who the UK Biobank recruited. The error grows from 2.85 years at home to 4.12 years in FinnGen. Nothing in this figure says what the clock does in a person of twenty.
+
+*Source: Fig. 2 of Argentieri et al. (2024), Nature Medicine 30:2450, [10.1038/s41591-024-03164-7](https://doi.org/10.1038/s41591-024-03164-7). CC BY.*
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `Olink3K_Data_npx.csv` | NPX of 94 samples on Olink Explore 3072 | Kirsher *et al.* 2025, PRIDE PAD000022, CC0 |
+| `Olink3K_sample_descriptions.xlsx` | which sample belongs to which person | the same |
+| `coefficients.rds` | the weights of 24 models, in two generations | Goeminne *et al.* 2025, GitHub `ludgergoeminne/organAging` |
+| `organ_proteins.rds` | which proteins belong to which organ | the same |
+| `standard_deviations.rds` | the spread of each protein in the training data | the same |
+| `Conventional_coefs_GTEx_4x_FC.csv` | the same weights, all five folds | the same |
+| `Kidney_coefs_GTEx_4x_FC.csv` | one small model, to show the file format | the same |
+| `coefficients_longitudinal.rds` | the weights of the smaller model, 1,451 proteins | the same |
+
+The weights are free for academic and non-commercial use. This lesson downloads them when it runs and keeps no copy of its own. The address carries a commit number, so the file cannot change under us.
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(OlinkAnalyze)
+  library(data.table)
+  library(readxl)
+  library(ggplot2)
+  library(patchwork)
+})
+threads <- as.integer(Sys.getenv("THREADS", "4"))
+setDTthreads(threads)
+blue <- "#257de0"
+orange <- "#f47230"
+grey <- "#a8a8a8"
+ink <- "#191919"
+theme_set(theme_classic(base_size = 10))
+data_dir <- "/data"
+sapply(c("OlinkAnalyze", "data.table", "glmnet"),
+       function(p) as.character(packageVersion(p)))
+```
+
+```{r fetch}
+get_file <- function(folder, name, url, want) {
+  file <- file.path(data_dir, folder, "data", name)
+  if (!file.exists(file)) {
+    if (!dir.exists(dirname(file)) && !dir.create(dirname(file), recursive = TRUE,
+          showWarnings = FALSE))
+      stop("cannot write to ", dirname(file), ". Start the container with DATA_RW=1.")
+    options(timeout = 3600)
+    part <- paste0(file, ".part")
+    ok <- FALSE
+    for (try in seq_len(3)) {
+      if (try > 1) Sys.sleep(20)
+      ok <- tryCatch({download.file(url, part, mode = "wb", quiet = TRUE); TRUE},
+                     error = function(e) FALSE)
+      if (ok && file.exists(part) && file.size(part) > 0) break else ok <- FALSE
+    }
+    if (!ok) stop("could not download ", name, " from ", url)
+    have <- unname(tools::sha256sum(part))
+    if (have != want) stop("checksum of ", name, " is ", have)
+    file.rename(part, file)
+    cat(name, file.size(file), have, url, format(Sys.Date()), sep = "\t",
+        file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+    cat("\n", file = file.path(data_dir, folder, "provenance.tsv"), append = TRUE)
+  }
+  have <- unname(tools::sha256sum(file))
+  if (have != want) stop("checksum of ", name, " is ", have)
+  cat("ready:", name, sprintf("(%.1f MB)\n", file.size(file) / 1e6))
+  file
+}
+plasma <- "Olink/Kirsher2025_explore3072-platform-comparison_pride-PAD000022"
+pride <- "https://ftp.pride.ebi.ac.uk/pride/data/archive/2025/11/PAD000022/"
+models <- "proteomics/Goeminne2025_plasma-aging-models"
+github <- paste0("https://raw.githubusercontent.com/ludgergoeminne/organAging/",
+                 "5147b0301ec7f4abdb10ef650d04f47454ddc8fd/data/")
+```
+
+```{r download}
+f_npx <- get_file(plasma, "Olink3K_Data_npx.csv", paste0(pride, "Olink3K_Data_npx.csv"),
+    "2c932134a20aed4fd705a684b28b093de541705a13b20dcf3c28e9649317c395")
+f_map <- get_file(plasma, "Olink3K_sample_descriptions.xlsx",
+    paste0(pride, "Olink3K_sample_descriptions.xlsx"),
+    "e17f56833b858e6cf4dc6fb5ad63ceb135a98318852cc29ce329b094b2f347f1")
+f_coef <- get_file(models, "coefficients.rds", paste0(github, "rds/coefficients.rds"),
+    "c594a049189a3a466e5376f539b9dcf396aacfd0a70a94a58dc79d0908d8f360")
+f_prot <- get_file(models, "organ_proteins.rds", paste0(github, "rds/organ_proteins.rds"),
+    "0a0a7cf6ba651c8da314f656c3d72d6bf6bd3a34dd5d8773b14c36ca7b3c7581")
+f_sds <- get_file(models, "standard_deviations.rds",
+    paste0(github, "rds/standard_deviations.rds"),
+    "a081382f7c99f7c6a173c69eef400c98d1fb57ec250fa644f74bd60cecb36591")
+f_folds <- get_file(models, "Conventional_coefs_GTEx_4x_FC.csv",
+    paste0(github, "output_Python/instance_0/chronological_models/",
+           "Conventional_coefs_GTEx_4x_FC.csv"),
+    "0e173455e1fa277d9b6539d71561525212f981e46cf7cac1124fd404a29be56e")
+f_kidney <- get_file(models, "Kidney_coefs_GTEx_4x_FC.csv",
+    paste0(github, "output_Python/instance_0/chronological_models/",
+           "Kidney_coefs_GTEx_4x_FC.csv"),
+    "a821681bee54daef1cf62bf1eee7f349a3149a433febdc3d7b78d9aef22a0bc6")
+f_small <- get_file(models, "coefficients_longitudinal.rds",
+    paste0(github, "rds/coefficients_longitudinal.rds"),
+    "267bde7b70093cdd97f12bfc2a9e6aeec0d92d6fda3406a26aaaf99f50f6fafd")
+f_smallsds <- get_file(models, "standard_deviations_longitudinal.rds",
+    paste0(github, "rds/standard_deviations_longitudinal.rds"),
+    "5cca15bd6c41de062da00fbe30b77063a2aff5c92c72a31e1b95e8752ad246a5")
+```
+
+## Step 1. Read the file and look at it
+
+```{r read}
+d <- fread(f_npx)
+cat("rows", nrow(d), "\n")
+cat("samples", uniqueN(d$SampleID), " assays", uniqueN(d$OlinkID),
+    " protein names", uniqueN(d$Assay), " panels", uniqueN(d$Panel), "\n")
+print(d[1:3, .(SampleID, OlinkID, UniProt, Assay, Panel, LOD, NPX, QC_Warning)])
+print(d[, .(assays = uniqueN(OlinkID), samples = uniqueN(SampleID)), by = Panel])
+cat("missing NPX values:", sum(is.na(d$NPX)), "\n")
+```
+
+Eight panels, each with about 368 assays, and every sample measured on all eight. There is no missing value, which is what Olink delivers after its own quality control. The column `LOD` is the limit of detection of that assay on that plate. `QC_Warning` is a flag for the whole sample on one panel. `Assay_Warning` is a flag for the assay itself.
+
+## Step 2. Who is in the file
+
+```{r people}
+map <- as.data.table(read_excel(f_map))
+map[, sid := sub("^0+", "", Olink_SampleId)]
+study <- d[!grepl("CONTROL", SampleID)]
+cat("samples of people:", uniqueN(study$SampleID),
+    " control samples:", uniqueN(d$SampleID) - uniqueN(study$SampleID), "\n")
+cat("rows in the sample list:", nrow(map),
+    " of them control samples:", sum(grepl("CONTROL", map$Olink_SampleId)), "\n")
+cat("every sample of a person is in the list:", all(unique(study$SampleID) %in% map$sid), "\n")
+k <- map[sid %in% study$SampleID]
+cat("subjects:", uniqueN(k$SubjectID), "\n")
+print(k[, .N, by = SubjectID][, .(subjects = .N), by = .(samples_of_this_subject = N)])
+ctl <- d[grepl("CONTROL", SampleID)]
+print(ctl[, .(panels = uniqueN(Panel), assays = uniqueN(OlinkID)), by = SampleID])
+```
+
+88 of the 94 samples come from people, and 6 are control samples. The 88 samples come from 82 people: 79 gave one sample and 3 gave three. The paper describes 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, all regular plasma donors. So the deposit holds four people more than the paper describes.
+
+The six control samples are not useful here. Each was measured on one, three or four of the eight panels, so none of them has a full set of proteins and no clock can be calculated for them.
+
+## Step 3. Quality control
+
+```{r qc}
+print(study[, .N, by = QC_Warning])
+warned <- study[, .(warned = sum(QC_Warning == "WARN")), by = .(SampleID, Panel)][warned > 0]
+cat("sample and panel pairs with a warning:", nrow(warned),
+    " samples touched:", uniqueN(warned$SampleID), "\n")
+print(warned[order(-warned)][1:5])
+print(study[, .N, by = Assay_Warning])
+flagged <- study[Assay_Warning == "WARN", .(samples = uniqueN(SampleID)), by = .(Assay, OlinkID)]
+print(flagged[order(-samples)])
+```
+
+A `QC_Warning` marks one sample on one panel. 48 such pairs are flagged, touching 35 samples. In the worst case all 369 assays of a panel are flagged for one sample, which means that sample failed that panel completely.
+
+An `Assay_Warning` marks the assay itself, in every sample. Nine assays carry it. Several of them leak out of blood cells, such as AZU1 and PRTN3 from the granules of neutrophils. For those the value says as much about how the blood was handled as about the person.
+
+```{r lod}
+study[, below := NPX < LOD]
+per_assay <- study[, .(frac = mean(below)), by = .(Assay, OlinkID)]
+cat("assays never above the limit of detection:", per_assay[frac == 1, .N], "\n")
+cat("assays below the limit in more than half the samples:", per_assay[frac > 0.5, .N],
+    "of", nrow(per_assay), "\n")
+per_sample <- study[, .(frac = mean(below)), by = SampleID]
+cat("share of values below the limit in one sample: smallest",
+    sprintf("%.1f%%", 100 * min(per_sample$frac)), ", middle",
+    sprintf("%.1f%%", 100 * median(per_sample$frac)), ", largest",
+    sprintf("%.1f%%", 100 * max(per_sample$frac)), "\n")
+```
+
+About a quarter of all values sit below the limit of detection. That is normal for a wide panel: a panel that reaches 3,000 proteins must include assays for proteins that are rare in healthy plasma. 60 assays never rise above the limit in any sample, and 731 stay below it in more than half.
+
+## Step 4. One value for each protein
+
+```{r four}
+four <- study[, .(assays = uniqueN(OlinkID)), by = Assay][assays > 1]
+print(four)
+print(dcast(unique(study[Assay %in% four$Assay, .(Assay, Panel)]),
+            Assay ~ Panel, value.var = "Panel", fun.aggregate = length))
+spread <- dcast(study[Assay %in% four$Assay], SampleID + Assay ~ OlinkID, value.var = "NPX")
+agree <- rbindlist(lapply(four$Assay, function(p) {
+  z <- as.matrix(spread[Assay == p, -(1:2)])
+  z <- z[, colSums(!is.na(z)) > 0, drop = FALSE]
+  cm <- cor(z, use = "pairwise")
+  data.table(protein = p, assays = ncol(z),
+             lowest = round(min(cm[upper.tri(cm)]), 2),
+             highest = round(max(cm[upper.tri(cm)]), 2),
+             range_of_means = round(diff(range(colMeans(z, na.rm = TRUE))), 2))
+}))
+print(agree[order(lowest)])
+```
+
+Six proteins are measured by four assays each. The table of panels shows the pattern: each of the six sits once in each of four panels, either the four older panels or the four newer ones. So a protein measured four times is the same protein measured in four different panels.
+
+The four assays for TNF correlate only 0.52 to 0.57 with each other. The same plasma, the same protein, four antibody pairs, and the answers differ. For CXCL8 they agree much better, 0.91 to 0.99. The means also sit up to 0.40 NPX apart, which on a log2 scale is a difference of about 30 %. We take the mean of the four as the value for the protein, which is a choice, and step 4 of the exercises shows what the other choice costs.
+
+```{r matrix}
+w <- dcast(study, SampleID ~ Assay, value.var = "NPX", fun.aggregate = mean, na.rm = TRUE)
+m <- as.matrix(w[, -1]); rownames(m) <- w$SampleID
+cat("table:", nrow(m), "samples by", ncol(m), "proteins, missing cells:", sum(is.na(m)), "\n")
+subject <- k$SubjectID[match(rownames(m), k$sid)]
+```
+
+## Step 5. The weights
+
+```{r weights}
+co <- readRDS(f_coef)
+op <- readRDS(f_prot)
+sds <- readRDS(f_sds)
+cat("sets of weights:", names(co), "\n")
+cat("models in each set:", length(co$gen1), "\n")
+print(data.table(model = names(op), proteins = sapply(op, length))[order(-proteins)][1:8])
+cf <- co$gen1$Conventional
+offered <- names(cf)[names(cf) != "Intercept"]
+cat("the conventional model: intercept", round(cf["Intercept"], 2), "years\n")
+cat("proteins offered:", length(offered), "\n")
+cat("weights that are not zero:", sum(cf[offered] != 0), "\n")
+pull <- sort(cf[offered][cf[offered] != 0])
+print(data.table(protein = names(c(head(pull, 5), tail(pull, 5))),
+                 weight = round(c(head(pull, 5), tail(pull, 5)), 3)))
+print(fread(f_kidney))
+```
+
+The file holds 24 models in two generations. The conventional model is the one for the whole body. It was offered 2,916 proteins and kept 2,315 with a weight that is not zero.
+
+The largest weights are worth reading. Six of these ten proteins are also among the twenty that Argentieri *et al.* (2024) kept for their own clock: ELN, SCARF2, EDA2R and CXCL17 among the risers, PODXL2 and PTPRR among the fallers. Both clocks were fitted in the UK Biobank, so this is agreement between two methods and not between two groups of people. ELN is elastin, which gives the heart, skin, lungs, ligaments and blood vessels their elasticity. EDA2R works in the NF-kB and innate immune pathways. MOG belongs to the sheath around nerve fibres.
+
+The Kidney file shows the format of the published weights: five rows, one per fold, and one column per protein, with the intercept first. Nine proteins is the whole kidney model.
+
+## Step 6. Coverage
+
+```{r coverage}
+have <- intersect(colnames(m), names(sds))
+cat("proteins on this panel:", ncol(m), ", proteins the model knows:", length(sds),
+    ", found by name:", length(have), "\n")
+missing <- setdiff(names(sds), colnames(m))
+cat("model proteins not found:", length(missing), ":", missing,
+    " weight", round(cf[missing], 3), "\n")
+unknown <- setdiff(colnames(m), names(sds))
+cat("panel proteins the model does not know:", length(unknown), "\n")
+print(sort(unknown))
+print(unique(study[Assay %in% c(missing, "GATD3B"), .(Assay, OlinkID, UniProt, Panel)]))
+```
+
+This is the lucky case. The model was trained on the same product, Olink Explore 3072, so 2,915 of its 2,916 proteins are here under the same name. One is not: the model asks for GATD3 and the file offers GATD3B.
+
+These are not two different proteins on the panel. There is one assay, OID30253, and in this file it carries the name GATD3B and the UniProt number A0A0B4J2D5. UniProt has since deleted that entry and keeps a single reviewed entry, P0DPI2, named GATD3 with GATD3A and C21orf33 as earlier names. So the name changed under the assay. Step 12 measures what the mix-up costs: at most 0.24 years.
+
+Ten proteins on the panel are unknown to the model. They were measured in the UK Biobank too, but the model dropped them before fitting, or they were added to the product later.
+
+## Step 7. Run the clock
+
+```{r predict}
+predict_age <- function(cf, mat) {
+  k <- intersect(names(cf)[names(cf) != "Intercept"], colnames(mat))
+  k <- k[cf[k] != 0]
+  out <- as.numeric(mat[, k, drop = FALSE] %*% cf[k])
+  if ("Intercept" %in% names(cf)) out <- out + cf["Intercept"]
+  names(out) <- rownames(mat)
+  out
+}
+age <- predict_age(cf, m)
+r <- data.table(sample = names(age), subject = subject, age = age)
+sorted <- sort(age)
+step <- diff(sorted)
+cat("largest step between two neighbours:", round(max(step), 1), "years, between",
+    round(sorted[which.max(step)], 1), "and", round(sorted[which.max(step) + 1], 1), "\n")
+cut <- mean(sorted[which.max(step) + 0:1])
+r[, clump := ifelse(age > cut, "older", "younger")]
+print(r[, .(samples = .N, subjects = uniqueN(subject), lowest = round(min(age), 1),
+            middle = round(median(age), 1), highest = round(max(age), 1),
+            spread = round(sd(age), 1)), by = clump])
+cat("the paper: 40 people aged 55 to 65 and 38 aged 18 to 22, 78 in all\n")
+cat("here: 82 people, ", r[clump == "older", uniqueN(subject)], "in the older clump and",
+    r[clump == "younger", uniqueN(subject)], "in the younger one\n")
+```
+
+The clock does not know who is old. We give it 88 samples and it returns 88 numbers, and those numbers fall into two clumps with 19.2 empty years between them. Cutting in the middle of that gap gives 42 samples from 40 people in the older clump, and 46 samples from 42 people in the younger one.
+
+The paper says 40 aged people and 38 young ones. The older clump holds exactly 40 people. The younger clump holds 42, which is four more, and four is also the number of people the deposit holds beyond the 78 the paper describes.
+
+```{r plotages, fig.width = 7, fig.height = 2.8}
+p1 <- ggplot(r, aes(age, fill = clump)) +
+  geom_histogram(binwidth = 2, colour = "white", linewidth = 0.2) +
+  scale_fill_manual(values = c(older = orange, younger = blue), name = NULL) +
+  labs(x = "age the clock gives (years)", y = "samples")
+p2 <- ggplot(r, aes(clump, age, colour = clump)) +
+  geom_jitter(width = 0.15, height = 0, size = 1.4, alpha = 0.8) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 55, ymax = 65, alpha = 0.12, fill = orange) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 18, ymax = 22, alpha = 0.12, fill = blue) +
+  scale_colour_manual(values = c(older = orange, younger = blue), guide = "none") +
+  labs(x = NULL, y = "age the clock gives (years)")
+p1 + p2
+```
+
+**Figure 4. The clock splits the people in two, and both clumps sit too high.** Left: all 88 samples. Right: the same values with the real age ranges drawn in, 55 to 65 in orange and 18 to 22 in blue. Not one sample of the younger clump reaches the lower edge of the older clump.
+
+```{r truth}
+cat("middle of the older clump:", round(median(r[clump == "older"]$age), 1),
+    " of the younger clump:", round(median(r[clump == "younger"]$age), 1), "\n")
+cat("difference:", round(median(r[clump == "older"]$age) - median(r[clump == "younger"]$age), 1),
+    "years, against about 40 years between the middles of 55 to 65 and 18 to 22\n")
+cat("the model was trained in people of 40 to 69 years\n")
+```
+
+Now the uncomfortable part. The older people are 55 to 65 and the clock says 74.9. The younger people are 18 to 22 and the clock says 41.4. Both are far too old, and the difference between the groups is 33.5 years where the truth is about 40.
+
+This is not a bug, it is the training range. The model was fitted in UK Biobank volunteers of 40 to 69 years. It has never seen a person of twenty. A linear model asked to go outside its range does not stop at the edge. It keeps going and lands wherever the weights take it. The order is right and the distance is roughly right. The absolute number is not.
+
+## Step 8. The optional rescaling
+
+```{r rescaled}
+rescale <- function(mat, target) {
+  k <- intersect(colnames(mat), names(target))
+  out <- mat[, k, drop = FALSE]
+  sweep(sweep(out, 2, apply(out, 2, sd, na.rm = TRUE), "/"), 2, target[k], "*")
+}
+x <- rescale(m, sds)
+age_sc <- predict_age(cf, x)[rownames(m)]
+r[, rescaled := age_sc]
+print(r[, .(plain = round(median(age), 1), rescaled = round(median(rescaled), 1)), by = clump])
+cat("difference between the middles, plain:",
+    round(median(r[clump == "older"]$age) - median(r[clump == "younger"]$age), 1),
+    ", rescaled:",
+    round(median(r[clump == "older"]$rescaled) - median(r[clump == "younger"]$rescaled), 1), "\n")
+ratio <- apply(m[, have], 2, sd) / sds[have]
+cat("spread of a protein here against the UK Biobank: middle ratio", round(median(ratio), 2),
+    ", quarter points", round(quantile(ratio, c(0.25, 0.75)), 2), "\n")
+```
+
+The authors' example script offers a step we have skipped so far. For each protein, divide by its spread in your own data and multiply by its spread in the training data. The idea is to repair a difference in scale between one laboratory and another.
+
+Here it makes the answer worse. The gap between the groups falls from 33.5 to 25.1 years, and the truth is about 40. The reason is in the last line: the spread of a protein in this study is already very close to the spread in the UK Biobank, with a median ratio of 1.05. There is nothing to repair. What the step does instead is squeeze the real age difference, because in a study built from two age groups a part of each protein's spread is the age difference itself. Dividing by it throws the signal away.
+
+The rule: rescale when you have reason to think the measurement scale differs, not by habit, and never in a group that was chosen to differ in the thing you are measuring.
+
+## Step 9. The same model, fitted five times
+
+```{r folds}
+folds <- fread(f_folds)
+cat("rows (folds):", nrow(folds), ", columns:", ncol(folds), "\n")
+cat("intercepts:", paste(round(folds$Intercept, 2), collapse = ", "), "\n")
+cat("weights that are not zero:",
+    paste(apply(folds[, -1], 1, function(z) sum(z != 0)), collapse = ", "), "\n")
+always <- sum(apply(folds[, -1], 2, function(z) all(z != 0)))
+never <- sum(apply(folds[, -1], 2, function(z) all(z == 0)))
+cat("proteins kept by all five folds:", always, "\n")
+cat("dropped by all five:", never, "\n")
+cat("kept by some folds and not by others:", ncol(folds) - 1 - always - never, "\n")
+fold_age <- sapply(1:5, function(i) predict_age(unlist(folds[i, ]), m))
+cat("fold 1 is the one in coefficients.rds:",
+    isTRUE(all.equal(unname(fold_age[, 1]), unname(age))), "\n")
+cat("middles of the five folds:",
+    paste(round(apply(fold_age, 2, median), 1), collapse = ", "), "\n")
+cat("for one person, the largest difference between folds:",
+    round(max(apply(fold_age, 1, function(z) diff(range(z)))), 2), "years\n")
+```
+
+The published file holds five sets of weights, one per fold of the cross-validation. The five intercepts agree to within 0.1 years and the number of weights that are not zero runs from 2,288 to 2,315. But only 1,600 proteins are kept by all five folds, 83 are dropped by all five, and 1,233 are in some folds and out of others.
+
+That is the nature of an elastic net with thousands of correlated inputs. Which of two proteins that tell the same story gets the weight is close to a coin toss. For one person the five folds differ by at most 2.4 years, so the uncertainty of the clock is at least that.
+
+## Step 10. The same person, three times
+
+```{r repeats}
+again <- r[subject %in% r[, .N, by = subject][N > 1]$subject]
+print(again[order(subject), .(subject, sample, clump, age = round(age, 2))])
+print(again[, .(samples = .N, spread = round(diff(range(age)), 2),
+                sd = round(sd(age), 2)), by = subject])
+```
+
+Three people gave three samples each. The three answers for one person spread by 2.58 to 3.15 years, with a standard deviation near 1.5 years.
+
+So two measurements of the same plasma can differ by three years. Any claim that a person is "two years older than they should be" has to be read against that.
+
+## Step 11. What the warnings cost
+
+```{r qceffect}
+hidden <- copy(study)
+hidden[QC_Warning == "WARN", NPX := NA_real_]
+w2 <- dcast(hidden, SampleID ~ Assay, value.var = "NPX",
+            fun.aggregate = function(z) if (all(is.na(z))) NA_real_ else mean(z, na.rm = TRUE))
+m2 <- as.matrix(w2[, -1]); rownames(m2) <- w2$SampleID
+cat("values set aside:", sum(is.na(m2)),
+    sprintf("(%.1f%% of the table)\n", 100 * mean(is.na(m2))))
+cat("samples with a gap:", sum(rowSums(is.na(m2)) > 0), "\n")
+fill <- colMeans(m2, na.rm = TRUE)
+gaps <- which(is.na(m2), arr.ind = TRUE)
+m2[gaps] <- fill[gaps[, 2]]
+age_qc <- predict_age(cf, m2)[rownames(m)]
+moved <- abs(age_qc - age)
+cat("largest move:", round(max(moved), 2), ", middle move:", round(median(moved), 3), "years\n")
+print(round(sort(moved, decreasing = TRUE)[1:5], 2))
+cat("middles after the repair:", round(median(age_qc[r$clump == "older"]), 1),
+    round(median(age_qc[r$clump == "younger"]), 1), "\n")
+```
+
+We take every value that carries a `QC_Warning`, set it aside, and fill the hole with the mean of that protein across the other samples. That is a crude repair, and the authors of the model used a better one, the mean of the ten nearest neighbours.
+
+2.2 % of the table is set aside and 35 samples are touched. Most samples do not move at all. One moves by 4.02 years, and it is the sample whose whole Inflammation II panel is flagged. The two clumps stay where they are.
+
+## Step 12. Losing proteins
+
+```{r losses}
+score <- function(mat, label) {
+  p <- predict_age(cf, mat)[rownames(m)]
+  kept <- intersect(names(cf)[cf != 0], colnames(mat))
+  data.table(what = label, proteins = ncol(mat), weights = length(kept),
+             older = median(p[r$clump == "older"]),
+             younger = median(p[r$clump == "younger"]),
+             largest_move = max(abs(p - age)),
+             still_apart = min(p[r$clump == "older"]) > max(p[r$clump == "younger"]))
+}
+set.seed(1)
+loss <- rbindlist(c(
+  list(score(m, "every protein")),
+  list(score(m[, setdiff(colnames(m), per_assay[frac == 1]$Assay)],
+             "never above the limit taken out")),
+  list(score(m[, setdiff(colnames(m), per_assay[frac > 0.5]$Assay)],
+             "below the limit in over half taken out")),
+  list(score(m[, setdiff(colnames(m), flagged$Assay)], "flagged assays taken out")),
+  lapply(c(0.1, 0.25, 0.5, 0.75), function(f)
+    score(m[, sample(colnames(m), round(ncol(m) * (1 - f)))],
+          sprintf("a random %.0f%% taken out", 100 * f)))))
+loss[, c("older", "younger", "gap", "largest_move") :=
+       .(round(older, 1), round(younger, 1), round(older - younger, 1), round(largest_move, 1))]
+print(loss[, .(what, proteins, weights, older, younger, gap, largest_move, still_apart)])
+```
+
+Now the question this lesson is really about. A published clock asks for 2,916 proteins. Your panel carries fewer. How much does that matter?
+
+Dropping the assays that never rise above the limit of detection moves one person by 1.3 years. Dropping every assay that is below the limit in more than half the samples removes 729 proteins and moves one person by 3.1 years, and the gap between the groups hardly changes. Dropping the nine flagged assays changes almost nothing.
+
+Random loss is a different story. Take away a tenth of the panel and the gap falls from 33.5 to 32.4 years. Take away a quarter and it falls to 28.4, with one person moving 10.6 years. Take away half and the gap is 13.4 years. Take away three quarters and the two clumps touch.
+
+The pattern is the one to remember. Missing proteins do not add noise around the right answer, they pull every answer towards the intercept, which is the mean age of the training group. A clock run on half a panel does not become less certain, it becomes quietly wrong in one direction.
+
+```{r gatd3}
+renamed <- m
+colnames(renamed)[colnames(renamed) == "GATD3B"] <- "GATD3"
+age_gat <- predict_age(cf, renamed)[rownames(m)]
+cat("largest change if GATD3B is read as the model's GATD3:",
+    round(max(abs(age_gat - age)), 3), "years\n")
+```
+
+And the one renamed protein from step 6 is worth 0.24 years at most, which is less than the difference between two measurements of the same plasma.
+
+## Step 13. Organ by organ
+
+```{r organs}
+organs <- rbindlist(lapply(setdiff(names(op), "Bladder"), function(nm) {
+  cfo <- co$gen1[[nm]]
+  p <- predict_age(cfo, m)[rownames(m)]
+  data.table(model = nm, proteins = length(op[[nm]]),
+             on_panel = sum(op[[nm]] %in% colnames(m)),
+             weights = sum(cfo[names(cfo) != "Intercept"] != 0),
+             older = median(p[r$clump == "older"]), younger = median(p[r$clump == "younger"]),
+             right_order = mean(outer(p[r$clump == "older"], p[r$clump == "younger"], ">")))
+}))
+organs[, gap := older - younger]
+print(organs[order(-gap), .(model, proteins, on_panel, weights, older = round(older, 1),
+                            younger = round(younger, 1), gap = round(gap, 1),
+                            right_order = round(right_order, 3))])
+```
+
+The same people, 23 models, one table. The whole-body models come first, as they should: they have the most proteins to work with.
+
+Then the organ models, and they differ enormously. The brain model, with 118 proteins, puts the two groups 21.6 years apart and never gets a pair the wrong way round. The adrenal model, with four proteins, puts them 0.1 years apart and is barely better than a coin toss. Models with few proteins have little to work with, and the proteins they do have may not be the ones that change with age.
+
+The liver model is the odd one. It gives both groups an age below the training mean, 46.4 and 38.2 years, yet it still separates them. A model can be shifted and still be useful, as long as you compare people with each other and not with a number.
+
+```{r plotorgans, fig.width = 7, fig.height = 4}
+org_long <- rbindlist(lapply(setdiff(names(op), "Bladder"), function(nm) {
+  data.table(model = nm, clump = r$clump, age = predict_age(co$gen1[[nm]], m)[rownames(m)])
+}))
+org_long[, model := factor(model, levels = organs[order(gap)]$model)]
+ggplot(org_long, aes(age, model, colour = clump)) +
+  geom_point(position = position_jitter(height = 0.18, width = 0), size = 0.8, alpha = 0.7) +
+  scale_colour_manual(values = c(older = orange, younger = blue), name = NULL) +
+  labs(x = "age the model gives (years)", y = NULL)
+```
+
+**Figure 5. 23 models on the same 88 samples.** The models are sorted by how far apart they put the two clumps. At the top the two colours are completely separated. At the bottom they lie on top of each other, and every person is given an age near 57, the intercept.
+
+## Step 14. A second clock, and a smaller one
+
+```{r gen2}
+hazard <- predict_age(co$gen2$Conventional, m)[rownames(m)]
+cat("weights that are not zero in the mortality model:", sum(co$gen2$Conventional != 0),
+    "of", length(co$gen2$Conventional), "\n")
+mean_hazard <- -4.801912
+line_intercept <- -9.94613787413831
+line_slope <- 0.0897860500778604
+age2 <- (hazard + mean_hazard - line_intercept) / line_slope
+r[, `:=`(hazard = hazard, age2 = age2)]
+print(r[, .(hazard = round(median(hazard), 2), years = round(median(age2), 1)), by = clump])
+cat("relative log hazard from", round(min(hazard), 2), "to", round(max(hazard), 2), "\n")
+cat("the two clocks agree:", round(cor(r$age, r$age2), 3), "\n")
+shared <- intersect(names(cf)[cf != 0],
+                    names(co$gen2$Conventional)[co$gen2$Conventional != 0])
+cat("proteins used by both:", length(shared), "\n")
+```
+
+The mortality model is the second generation. It was fitted on time to death and keeps only 148 proteins, against 2,315 for the chronological model. Of those 148, 140 are also used by the chronological model.
+
+Its output is a relative log hazard. The authors publish a line to turn that into years, fitted in their own data, and we use it unchanged. It puts the two groups at 76.6 and 47.4 years. The two clocks agree with a correlation of 0.893, which means they share a lot but not everything, and the leftover is what the second clock adds.
+
+```{r smaller}
+co_small <- readRDS(f_small)
+sds_small <- readRDS(f_smallsds)
+cat("proteins the smaller model knows:", length(sds_small),
+    ", found here:", length(intersect(names(sds_small), colnames(m))), "\n")
+cf_small <- co_small$gen1$Conventional
+cat("weights that are not zero:",
+    sum(cf_small[names(cf_small) != "Intercept"] != 0), "\n")
+age_small <- predict_age(cf_small, m)[rownames(m)]
+r[, small := age_small]
+print(r[, .(full = round(median(age), 1), smaller = round(median(small), 1)), by = clump])
+cat("the two agree:", round(cor(r$age, r$small), 3),
+    ", middle difference:", round(median(r$small - r$age), 2), "years\n")
+cat("proteins used by both:",
+    length(intersect(names(cf)[cf != 0], names(cf_small)[cf_small != 0])), "\n")
+```
+
+The smaller model is the same method fitted on the 1,451 proteins that the UK Biobank measured at a later visit. It is what you would use if your panel were the smaller product. It knows every protein it asks for here, keeps 1,328 weights, and agrees with the full model to 0.992.
+
+That is the honest comparison for coverage. Losing half the panel at random costs 20 years of separation, as step 12 showed. Losing the same half, but refitting the model on what is left, costs almost nothing. The loss is not the missing proteins, it is the mismatch between the model and the data.
+
+```{r plotcompare, fig.width = 7, fig.height = 2.8}
+q1 <- ggplot(r, aes(age, age2, colour = clump)) + geom_point(size = 1.3, alpha = 0.8) +
+  geom_abline(linetype = 2, colour = grey) +
+  scale_colour_manual(values = c(older = orange, younger = blue), guide = "none") +
+  labs(x = "chronological age model (years)", y = "mortality model (years)")
+q2 <- ggplot(r, aes(age, small, colour = clump)) + geom_point(size = 1.3, alpha = 0.8) +
+  geom_abline(linetype = 2, colour = grey) +
+  scale_colour_manual(values = c(older = orange, younger = blue), name = NULL) +
+  labs(x = "all 2,916 proteins (years)", y = "1,451 proteins (years)")
+q1 + q2
+```
+
+**Figure 6. Two comparisons.** Left: the chronological model against the mortality model, both in years. The older clump scatters much more, which is what you expect if the second clock is measuring something other than age. Right: the full model against the model fitted on 1,451 proteins. The points lie on the line.
+
+![Overlap of the proteins in different clocks](figures/Argentieri2024_fig9.jpg)
+
+**Figure 7. Clocks built on the same biology share almost no parts.** Panel a sets the genes of the 204 proteins of the ProtAge clock against the CpG sites of three methylation clocks. Panel b sets the same proteins against three lists of aging proteins, among them the 373-protein clock of Lehallier et al. 2019.
+
+**What to take from it:** in a, ProtAge and DNAm PhenoAge share 10 genes out of 186 and 447. In b, ProtAge and the Lehallier clock share 21 of 134 and 268. Two clocks can both predict age well and barely overlap, because many proteins carry the same information and the penalty keeps only one of each group. Lesson 26e found the same thing for methylation clocks.
+
+*Source: Extended Data Fig. 9 of Argentieri et al. (2024), Nature Medicine 30:2450, [10.1038/s41591-024-03164-7](https://doi.org/10.1038/s41591-024-03164-7). CC BY.*
+
+## What we measured
+
+| question | answer |
+|---|---|
+| does the clock find the two groups? | yes, with 19.2 empty years between them |
+| how many people in each clump? | 40 older, 42 younger, against 40 and 38 in the paper |
+| how far apart are the groups? | 33.5 years, against about 40 in truth |
+| is the absolute age right? | no: 74.9 for people of 55 to 65, 41.4 for people of 18 to 22 |
+| how many model proteins does the panel carry? | 2,915 of 2,916 |
+| how much do the five folds differ? | up to 2.4 years for one person |
+| how much do three samples of one person differ? | 2.58 to 3.15 years |
+| what does a quarter of the panel cost? | the gap falls from 33.5 to 28.4 years |
+| what does the optional rescaling cost here? | the gap falls from 33.5 to 25.1 years |
+| do the chronological and mortality clocks agree? | correlation 0.893, 140 proteins in common |
+
+## What this lesson does not do
+
+* **no exact ages.** The deposit gives no age for any person, so we cannot report a mean absolute error. The per-person ages and sexes are in Supplementary Data 10 of Kirsher *et al.* 2025, behind the publisher's download page;
+* **no age acceleration.** That needs the real age of each person;
+* **no outcomes.** The second-generation model is read as years here. Whether it predicts anything in these people cannot be checked, because nobody was followed;
+* **no second platform.** The same people were also measured with Olink Explore HT, SomaScan and four mass spectrometry workflows. Lesson 48b compares Olink with SomaScan on other people;
+* **no clock of our own.** 88 samples in two narrow age bands cannot train a clock;
+* **no GrimAge or DunedinPACE.** Those are methylation clocks, and lesson 26e explains why they are not calculated there either;
+* **no Olink software.** NPX Signature and NPX Explore need a bought licence, so lesson 48a explains them and does not run them.
+
+## Exercises
+
+**1. Keep only the proteins that all five folds agree on.** 1,600 of the 2,916 proteins get a weight in every fold. Run the clock with only those. How far does one person move?
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+steady <- names(which(apply(folds[, -1], 2, function(z) all(z != 0))))
+p <- predict_age(cf[c("Intercept", steady)], m)[rownames(m)]
+cat("proteins:", length(steady), "\n")
+cat("gap:", round(median(p[r$clump == "older"]) - median(p[r$clump == "younger"]), 1), "years\n")
+cat("largest move:", round(max(abs(p - age)), 2), "years\n")
+cat("still apart:", min(p[r$clump == "older"]) > max(p[r$clump == "younger"]), "\n")
+```
+
+The gap stays at 33.4 years and no person moves more than 1.66 years. Half the weights can go, as long as the ones that go are the ones the folds were unsure about.
+
+</details>
+
+**2. Average the five folds.** Instead of using fold 1, take the mean of the five sets of weights. How much does that change the answer?
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+averaged <- colMeans(folds)
+p <- predict_age(averaged, m)[rownames(m)]
+cat("weights that are not zero in the average:", sum(averaged[-1] != 0), "\n")
+cat("largest move against fold 1:", round(max(abs(p - age)), 2), "years\n")
+cat("gap:", round(median(p[r$clump == "older"]) - median(p[r$clump == "younger"]), 1), "years\n")
+```
+
+The average has 2,833 weights that are not zero, because a protein only needs one fold to keep it. No person moves more than 1.39 years. Averaging folds is a reasonable thing to do and it is not what the authors' script does, so this lesson follows the script.
+
+</details>
+
+**3. Use the first assay instead of the mean.** Six proteins are measured four times. We took the mean. Take the assay with the lowest OlinkID instead.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+one <- study[order(OlinkID), .(NPX = NPX[1]), by = .(SampleID, Assay)]
+w4 <- dcast(one, SampleID ~ Assay, value.var = "NPX")
+m4 <- as.matrix(w4[, -1]); rownames(m4) <- w4$SampleID
+p <- predict_age(cf, m4)[rownames(m)]
+cat("largest move:", round(max(abs(p - age)), 3), "years\n")
+cat("weights of the six proteins:", round(cf[four$Assay], 3), "\n")
+```
+
+At most 0.075 years. The six proteins carry tiny weights, and one of them has no weight at all. The choice matters for the proteins themselves, not for this clock.
+
+</details>
+
+**4. Which organ is each person's oldest?** For each person, scale the 20 organ ages and name the one that stands out most. How often is it the same organ?
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+every <- sapply(setdiff(names(op), "Bladder"),
+                function(nm) predict_age(co$gen1[[nm]], m)[rownames(m)])
+single <- every[, !colnames(every) %in% c("Conventional", "Organismal", "Multi-organ")]
+oldest <- colnames(single)[apply(scale(single), 1, which.max)]
+print(sort(table(oldest), decreasing = TRUE))
+cat("organs named by somebody:", uniqueN(oldest), "of", ncol(single), "\n")
+```
+
+All 20 organs are named by somebody, and the most common, the adrenal model, is named 11 times out of 88. This is what a model with four proteins and no real signal does: it produces a number for everyone, and the extremes of that number look like a finding.
+
+</details>
+
+**5. How much does the random loss in step 12 depend on which proteins are lost?** Take a quarter of the panel away twenty times.
+
+<details><summary>Answer</summary>
+
+```{r ex5}
+set.seed(2)
+gaps <- replicate(20, {
+  p <- predict_age(cf, m[, sample(colnames(m), round(ncol(m) * 0.75))])[rownames(m)]
+  median(p[r$clump == "older"]) - median(p[r$clump == "younger"])
+})
+cat("twenty draws: the gap runs from", round(min(gaps), 1), "to", round(max(gaps), 1),
+    ", middle", round(median(gaps), 1), "years\n")
+cat("the whole panel gives",
+    round(median(age[r$clump == "older"]) - median(age[r$clump == "younger"]), 1), "years\n")
+```
+
+The gap lands between 22.7 and 28.7 years, with a middle of 24.9. The whole panel gives 33.5. So the direction is always the same, towards the intercept, and only the size of the fall varies.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Goeminne *et al.* 2025, Cell Metab 37:205 | the models, the weights, the example script | [10.1016/j.cmet.2024.10.005](https://doi.org/10.1016/j.cmet.2024.10.005) |
+| Kirsher *et al.* 2025, Commun Chem 8:279 | the plasma data and the design of the study | [10.1038/s42004-025-01665-1](https://doi.org/10.1038/s42004-025-01665-1) |
+| Oh *et al.* 2023, Nature 624:164 | organ-specific clocks, Figure 1 | [10.1038/s41586-023-06802-1](https://doi.org/10.1038/s41586-023-06802-1) |
+| Argentieri *et al.* 2024, Nat Med 30:2450 | Figures 3 and 7, the training range, clock overlap | [10.1038/s41591-024-03164-7](https://doi.org/10.1038/s41591-024-03164-7) |
+| Kuo *et al.* 2024, Aging Cell 23:e14195 | Figure 2, clocks against outcomes | [10.1111/acel.14195](https://doi.org/10.1111/acel.14195) |
+| Lehallier *et al.* 2019, Nat Med 25:1843 | the first large plasma clock | [10.1038/s41591-019-0673-2](https://doi.org/10.1038/s41591-019-0673-2) |
+| Wik *et al.* 2021, Mol Cell Proteomics 20:100168 | what NPX is and how it is normalised | [10.1016/j.mcpro.2021.100168](https://doi.org/10.1016/j.mcpro.2021.100168) |
+| Assarsson *et al.* 2014, PLoS One 9:e95192 | the proximity extension assay | [10.1371/journal.pone.0095192](https://doi.org/10.1371/journal.pone.0095192) |
+| Lundberg *et al.* 2011, Nucleic Acids Res 39:e102 | the assay with four binders | [10.1093/nar/gkr424](https://doi.org/10.1093/nar/gkr424) |
+| Sun *et al.* 2023, Nature 622:329 | the UK Biobank plasma proteome | [10.1038/s41586-023-06592-6](https://doi.org/10.1038/s41586-023-06592-6) |
+| Eldjarn *et al.* 2023, Nature 622:348 | Olink and SomaScan compared | [10.1038/s41586-023-06563-x](https://doi.org/10.1038/s41586-023-06563-x) |
+| Horvath 2013, Genome Biol 14:R115 | the first multi-tissue methylation clock | [10.1186/gb-2013-14-10-r115](https://doi.org/10.1186/gb-2013-14-10-r115) |
+| Levine *et al.* 2018, Aging 10:573 | PhenoAge, a second-generation clock | [10.18632/aging.101414](https://doi.org/10.18632/aging.101414) |

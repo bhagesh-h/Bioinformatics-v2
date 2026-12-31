@@ -1,6 +1,6 @@
 # Topic 21: Single-cell multimodal data
 
-**Notebook:** `21a` [Python](../../modules/21_single_cell_multimodal/21a_rna_and_protein.ipynb), `21b` [Python](../../modules/21_single_cell_multimodal/21b_rna_and_chromatin.ipynb), step 24 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `21a` [Python](../../modules/21_single_cell_multimodal/21a_rna_and_protein.ipynb), `21b` [Python](../../modules/21_single_cell_multimodal/21b_rna_and_chromatin.ipynb), step 26 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -132,7 +132,7 @@ Heumos *et al.* (2023) give this advice: there is no best method to join the two
 
 ### 21b: RNA and open chromatin in the same cell (multiome)
 
-- [ ] Quality control for RNA and chromatin separately, then the cells that pass both. (For chromatin also look at the [enrichment](../terms/enrichment.md) at gene starts and at the fragment lengths, module 25.)
+- [ ] Quality control for RNA and chromatin separately, then the cells that [pass](../terms/circular-consensus.md) both. (For chromatin also look at the [enrichment](../terms/enrichment.md) at gene starts and at the fragment lengths, module 25.)
 - [ ] I looked at the correlation of **every** component with depth.
 - [ ] I analysed RNA alone and chromatin alone before I joined them.
 - [ ] I know if my cells are paired. If not, I speak only about cell types.
@@ -175,7 +175,7 @@ The lessons download these open data themselves.
 - Argelaguet R, et al. (2020). MOFA+: a statistical framework for comprehensive integration of multi-modal single-cell data. *Genome biology* 21:111. [doi](https://doi.org/10.1186/s13059-020-02015-1)
 - Bredikhin D, Kats I, Stegle O (2022). MUON: multimodal omics analysis framework. *Genome biology* 23:42. [doi](https://doi.org/10.1186/s13059-021-02577-8)
 - Chen H, et al. (2019). Assessment of computational methods for the analysis of single-cell [ATAC-seq](../terms/atac-seq.md) data. *Genome biology* 20:241. [doi](https://doi.org/10.1186/s13059-019-1854-5)
-- Cossarizza A, et al. (2021). Guidelines for the use of flow cytometry and cell sorting in immunological studies (third edition). *European journal of immunology* 51:2708-3145. [doi](https://doi.org/10.1002/eji.202170126)
+- Cossarizza A, et al. (2021). Guidelines for the use of [flow cytometry](../terms/flow-and-mass-cytometry.md) and cell sorting in immunological studies (third edition). *European journal of immunology* 51:2708-3145. [doi](https://doi.org/10.1002/eji.202170126)
 - Gayoso A, et al. (2021). Joint probabilistic modeling of single-cell multi-omic data with totalVI. *Nature methods* 18:272-282. [doi](https://doi.org/10.1038/s41592-020-01050-x)
 - Granja JM, et al. (2021). ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis. *Nature genetics* 53:403-411. [doi](https://doi.org/10.1038/s41588-021-00790-6)
 - Hao Y, et al. (2021). Integrated analysis of multimodal single-cell data. *Cell* 184:3573-3587.e29. [doi](https://doi.org/10.1016/j.cell.2021.04.048)

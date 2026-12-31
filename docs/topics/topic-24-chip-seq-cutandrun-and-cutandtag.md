@@ -1,6 +1,6 @@
 # Topic 24: ChIP-seq, CUT&RUN and CUT&Tag
 
-**Notebook:** `24a` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24a_chipseq_from_reads_to_peaks.ipynb), `24b` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24b_cutandrun.ipynb), `24c` [R](../../modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd), step 26 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `24a` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24a_chipseq_from_reads_to_peaks.ipynb), `24b` [Python](../../modules/24_chipseq_cutandrun_cutandtag/24b_cutandrun.ipynb), `24c` [R](../../modules/24_chipseq_cutandrun_cutandtag/24c_differential_binding.Rmd), step 29 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -45,7 +45,7 @@ For each peak we get the probability that it belongs to the noise. The IDR of a 
 
 ![IDR for a good and a bad pair of replicates](../../modules/24_chipseq_cutandrun_cutandtag/figures/Landt2012_fig6.jpg)
 
-**Figure 2. How IDR looks.** Top (A to C): two good replicates of the protein RAD21. A: signal in one against the other. B: the same with ranks. Black peaks pass an IDR of 1 %. C: IDR against the number of peaks: it stays low for about 20,000 peaks and then rises. Bottom (D to F): two bad replicates of SPT20. Almost no peak passes.
+**Figure 2. How IDR looks.** Top (A to C): two good replicates of the protein RAD21. A: signal in one against the other. B: the same with ranks. Black peaks [pass](../terms/circular-consensus.md) an IDR of 1 %. C: IDR against the number of peaks: it stays low for about 20,000 peaks and then rises. Bottom (D to F): two bad replicates of SPT20. Almost no peak passes.
 
 **What to take from it:** look at B and E. In B the black points lie along the diagonal: a strong peak in one replicate is strong in the other. In E there is no diagonal. Both experiments gave thousands of peaks, but only one of them is worth something.
 
@@ -235,5 +235,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 22: Spatial transcriptomics](topic-22-spatial-transcriptomics.md) | Next: [Topic 25: ATAC-seq](topic-25-atac-seq.md) | [All topics](../../README.md#topics)
+Previous: [Topic 23: Immune repertoires](topic-23-immune-repertoires.md) | Next: [Topic 25: ATAC-seq](topic-25-atac-seq.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

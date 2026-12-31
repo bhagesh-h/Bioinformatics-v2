@@ -1,6 +1,6 @@
 # Topic 13: After a GWAS
 
-**Notebook:** `13a` [R](../../modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd), `13b` [R](../../modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd), `13c` [R](../../modules/13_post_gwas/13c_mendelian_randomisation.Rmd), step 13 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `13a` [R](../../modules/13_post_gwas/13a_ld_scores_and_polygenic_scores.Rmd), `13b` [R](../../modules/13_post_gwas/13b_fine_mapping_and_colocalisation.Rmd), `13c` [R](../../modules/13_post_gwas/13c_mendelian_randomisation.Rmd), step 13 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -36,7 +36,7 @@ This is a straight line. The **slope** comes from real effects. The **intercept*
 
 **Example:** variants with an LD score of 10 have a mean $\chi^2$ of 1.10, those with 60 have 1.35. The slope is $0.25/50 = 0.005$ and the intercept is $1.10 - 0.05 = 1.05$. With $N = 100{,}000$ and $M = 1{,}173{,}569$ we get $h^2 = 0.005 \cdot 1173569/100000 = 0.059$.
 
-**Weights and errors.** Variants with a high LD score vary more, and they are counted several times because they share their [neighbours](../terms/neighbour-graph.md). So they get less weight. The error comes from a **jackknife**: leave out one of 200 blocks of the genome, compute again, and see how much the result moves.
+**Weights and errors.** Variants with a high LD score vary more, and they are counted several times because they share their neighbours. So they get less weight. The error comes from a **jackknife**: leave out one of 200 blocks of the genome, compute again, and see how much the result moves.
 
 **Polygenic score.** For person $i$ with $x_{ij}$ copies of a letter:
 
@@ -51,7 +51,7 @@ $R$ is the table of correlations between variants, $\hat b$ are the estimated ef
 
 ### 13b: From a region to a variant and a gene
 
-**Bayes factor.** For each variant we have an effect with its standard error $s$, and $z$ = effect divided by $s$. How much better does "this variant has an effect" explain the data than "it has none"? If real effects are spread around 0 with variance $W$, then with $r = W/(W+s^2)$
+**[Bayes factor](../terms/bayes-factor.md).** For each variant we have an effect with its standard error $s$, and $z$ = effect divided by $s$. How much better does "this variant has an effect" explain the data than "it has none"? If real effects are spread around 0 with variance $W$, then with $r = W/(W+s^2)$
 
 $$\log \mathrm{BF} = \tfrac{1}{2}\left[\log(1-r) + r z^2\right] \tag{13.5}$$
 

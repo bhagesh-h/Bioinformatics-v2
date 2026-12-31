@@ -1,8 +1,8 @@
 name: viral
 channels: [conda-forge, bioconda]
 dependencies:
-  - genomad
-  - checkv
+  - genomad=1.15.1     # pinned: without a pin the solver falls back to 1.1.0, which does not run on numpy 2
+  - checkv=1.1.1
   - prodigal-gv
   - seqkit
   - minimap2

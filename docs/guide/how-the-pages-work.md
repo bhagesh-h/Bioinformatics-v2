@@ -38,4 +38,5 @@ opened and is only named, ‡ means that only the abstract was read.
 | **Example** | small numbers you can check by hand |
 | **Where it appears** | the topics and lessons that use it |
 
-The first use of a term on a topic page links to its term page.
+The first use of a term on a topic page, and in each lesson on the website, links
+to its term page.

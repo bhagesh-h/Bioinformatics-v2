@@ -1,0 +1,483 @@
+---
+title: "32a · From raw files to a table of features"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Twelve mice, six of them missing one enzyme. Which small molecules pile up when that enzyme is gone, and how do we get from raw instrument files to a table we can count?
+
+**What you need**
+
+* the image `goldstandard/m32-r:1.0`, built from `modules/32_metabolomics/Dockerfile`;
+* about 6 minutes on four cores and 4 GB of memory;
+* no download. The data sits inside the image, in the Bioconductor package faahKO.
+
+```bash
+env/build.sh r                                                      # Bioconductor, once
+docker build -t goldstandard/m32-r:1.0 modules/32_metabolomics      # this module
+tools/render.sh m32-r modules/32_metabolomics/32a_from_raw_files_to_features.Rmd
+```
+
+**How we check the answers**
+
+* the missing enzyme cuts fatty acid amides. Whatever it would have cut must be higher in the knockout mice, and not lower;
+* the same twelve files carry a peak list made by the authors of xcms with the older method of 2006. Our peaks must agree with theirs where both methods work;
+* every parameter is changed one at a time, so each number can be traced back to a setting;
+* the group of each mouse is written in the file name, so no label is guessed.
+
+## The biology
+
+**One enzyme, a whole family of substrates.** Fatty acid amide hydrolase, FAAH for short, sits in the membranes inside a cell and cuts amide bonds. Its best known substrate is anandamide, a fat-like signalling molecule that acts on the cannabinoid receptors CB1 and CB2. FAAH splits it into arachidonic acid and ethanolamine, and the signal stops. The same enzyme cuts a whole family of related molecules, all built from a fatty acid and a small head group.
+
+![How FAAH ends a lipid signal](figures/Ramer2019_fig1.jpg)
+
+**Figure 1. Where FAAH acts.** The drawing follows a lipid signal from the receptor to the enzyme that destroys it. At the top are the membrane receptors CB1 and CB2, GPR55 and TRPV1. In the middle a fatty acid binding protein, FABP, carries the lipid through the watery inside of the cell. On the left MAGL cuts a monoacylglycerol such as 2-AG into glycerol and a free fatty acid. On the right FAAH cuts an N-acylethanolamine such as anandamide into a free fatty acid and ethanolamine. The structures of both reactions are drawn out. At the bottom the same lipids reach PPAR, a receptor that sits on DNA.
+
+**What to take from it:** look at the right-hand reaction. Take FAAH away and the molecule on its left has nowhere to go. That is the prediction this lesson tests.
+
+*Source: Figure 1 of Ramer et al. (2019), Front Pharmacol 10:430, [10.3389/fphar.2019.00430](https://doi.org/10.3389/fphar.2019.00430). CC BY.*
+
+**Why a knockout is the cleanest test there is.** In these mice one gene has been switched off and nothing else was changed on purpose. If the enzyme is gone, the molecules it used to cut must build up. Saghatelian and colleagues used exactly this in 2004. They compared the whole set of small molecules in knockout and wild type tissue and looked for signals that were higher in the knockouts. That search turned up a family of fatty acid amides that nobody had tied to FAAH before. The data in this lesson is part of that experiment.
+
+**What the instrument measures.** The tissue extract is pushed through a chromatography column. Molecules leave the column at different times, and the time at which one leaves is its retention time. What comes off the column is sprayed into a mass spectrometer, which gives each ion an electric charge and sorts the ions by mass over charge, written m/z. The instrument repeats that measurement about every 1.6 seconds, so the result is a stack of spectra.
+
+**One molecule makes several signals.** A molecule of mass M picked up by a proton appears at m/z M + 1.007. The same molecule can pick up a sodium ion instead and appear 21.98 higher. About one carbon atom in a hundred is the heavier isotope carbon 13, so every molecule also has a weaker copy 1.003 higher. Pieces that break off in the spray appear at their own m/z. So a single compound can leave four or five marks in the data, all at the same retention time.
+
+![Raw data in the m/z and time plane](figures/Tautenhahn2008_fig2.jpg)
+
+**Figure 2. What the raw data looks like before anything is done to it.** Every blue dot is one measurement, one m/z in one spectrum. Time runs along the bottom, m/z up the side. Dots that line up in a horizontal row belong to the same ion measured again and again as it comes off the column. The black boxes are the regions of interest that the software keeps. Box 1 is the protonated biochanin A ion at m/z 285. Boxes 2, 3 and 4 are its carbon 13 copies, each one mass unit higher. The scattered dots away from the rows are noise.
+
+**What to take from it:** the rows are the real signal and the single dots are not. A row with no box, and a box with no row, are both mistakes worth hunting.
+
+*Source: Figure 2 of Tautenhahn et al. (2008), BMC Bioinformatics 9:504, [10.1186/1471-2105-9-504](https://doi.org/10.1186/1471-2105-9-504). CC BY.*
+
+**A feature is not a molecule.** The table we build has one row for each m/z at each retention time. That row is called a feature. It may be the ion of a compound, or an isotope of it, or an adduct, or a fragment, or noise that happened to repeat. Finding out which is a separate job, and a hard one.
+
+## The mathematics
+
+**A mass trace.** Take one ion and follow it across the spectra. Its m/z wobbles a little from scan to scan. The wobble is measured in parts per million:
+
+$$\text{ppm} = 10^{6}\,\frac{m_{\text{measured}} - m_{\text{true}}}{m_{\text{true}}}$$
+
+A trace is a run of measurements whose m/z stay inside a chosen ppm window. The `ppm` setting of the peak finder sets how far members of one trace may drift apart. It does not set how close the measured mass is to the true mass of the compound.
+
+**Finding a peak in a trace.** The intensity along a trace rises and falls. The method used here, centWave, slides a wave across it and asks how well the wave fits at each point. The wave is the second derivative of a Gaussian, known as the Mexican hat:
+
+$$\psi_{s}(t) = \frac{2}{\sqrt{3s}\,\pi^{1/4}}\left(1 - \frac{t^{2}}{s^{2}}\right)e^{-t^{2}/(2s^{2})}$$
+
+The width of the wave is set by the scale $s$. A wave much narrower than the peak fits poorly, and so does a wave much wider.
+
+![The Mexican hat at three widths](figures/Tautenhahn2008_fig5.jpg)
+
+**Figure 3. The shape that is slid along the signal.** Three curves, all the same wave at different scales. The solid line is scale 1, narrow and tall. The dash-dot line is scale 2. The dashed line is scale 8, low and wide. Each has one positive hump in the middle and a negative dip on either side.
+
+**What to take from it:** the dips are the point. A wave with negative sides scores high on a hump that sits on a flat baseline, and low on a slope. That is what separates a peak from drifting background.
+
+*Source: Figure 5 of Tautenhahn et al. (2008), BMC Bioinformatics 9:504, [10.1186/1471-2105-9-504](https://doi.org/10.1186/1471-2105-9-504). CC BY.*
+
+**Choosing the scale.** The wave is run at many scales at once. The result is a grid of numbers, one per time point and scale, called the wavelet coefficients. A real peak shows up as a ridge of high coefficients that survives across several scales. The scale at which the ridge is strongest gives the width of the peak, and the position gives its centre.
+
+![Wavelet coefficients and the peaks they find](figures/Tautenhahn2008_fig6.jpg)
+
+**Figure 4. From coefficients to peak boundaries.** The lower panel shows one extracted ion chromatogram as a black line, with three peaks of different widths. The green dashed curves are the Gaussian shapes fitted to the three peaks that were found. The upper panel is the grid of wavelet coefficients, time along the bottom and scale up the side, with bright colours for high values. A cross marks the scale at which each peak scored best. The narrow first peak is found at a small scale, the two broad later peaks at larger scales.
+
+**What to take from it:** the crosses sit at three different heights. One fixed peak width would have missed two of these three peaks.
+
+*Source: Figure 6 of Tautenhahn et al. (2008), BMC Bioinformatics 9:504, [10.1186/1471-2105-9-504](https://doi.org/10.1186/1471-2105-9-504). CC BY.*
+
+**Is it tall enough.** Around each peak the software estimates the local noise and the baseline. The signal to noise ratio is the height of the peak above the baseline divided by that noise. The `snthresh` setting is the smallest ratio that is still accepted. The `noise` setting works earlier and more bluntly: measurements below it are not even considered.
+
+**Putting the same peak in different files together.** Each file is searched on its own, so the same compound gives twelve separate peaks. Grouping them is called correspondence. The method used here looks at one narrow m/z slice at a time, takes the retention times of all peaks in that slice, and smooths them into a density:
+
+$$\hat{f}(t) = \frac{1}{n h}\sum_{i=1}^{n} K\!\left(\frac{t - t_i}{h}\right)$$
+
+$K$ is a Gaussian and $h$ is the bandwidth, the `bw` setting. Each hump in the density becomes one feature. A wide bandwidth merges neighbouring peaks into one feature, a narrow one splits them.
+
+**Pulling the files onto a common time axis.** Columns age and pressure drifts, so the same compound comes off a little earlier or later in different runs. The correction used here first finds features that appear exactly once in every file. Those are the anchors. For each file it then takes the differences between that file's times and the median times. A smooth curve is fitted through those differences by local regression, with the `span` setting, and the whole file is shifted by that curve.
+
+**Filling the holes.** After grouping, a feature can be missing in a file for two reasons. The compound may really be absent, or the peak finder may have been a little too strict. Gap filling goes back to the raw data, takes the m/z and time box agreed by the other files, and integrates whatever signal is inside it. The result is an honest number, often a small one, instead of a missing value.
+
+## The data, and where it comes from
+
+The twelve files come from Saghatelian et al. 2004 and ship as the Bioconductor data package faahKO under the LGPL licence. They are spinal cord extracts from six FAAH knockout mice and six wild type mice, measured by liquid chromatography and mass spectrometry in positive mode. The files are a cut-out of the full runs, from m/z 200 to 600 and from 2500 to 4500 seconds, already reduced to centroids. Nothing is downloaded in this lesson.
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(xcms); library(MsExperiment); library(Spectra)
+  library(faahKO); library(data.table)
+})
+register(SerialParam())
+cat("xcms", as.character(packageVersion("xcms")),
+    " faahKO", as.character(packageVersion("faahKO")), "\n")
+```
+
+```{r files}
+fls <- list.files(system.file("cdf", package = "faahKO"), recursive = TRUE, full.names = TRUE)
+pd <- data.frame(sample_name = sub("\\.CDF$", "", basename(fls)),
+                 sample_group = sub("[0-9]+$", "", sub("\\.CDF$", "", basename(fls))))
+cat("files:", length(fls), "\n")
+cat("size on disk:", round(sum(file.size(fls)) / 1e6, 1), "MB\n")
+print(table(pd$sample_group))
+cat(packageDescription("faahKO")$Description, "\n")
+```
+
+**The protocol travels with the data.** The package also carries the study description in the ISA-Tab format, which is the layout the Metabolomics Standards Initiative asked for. It holds the things a method section would hold.
+
+```{r protocol}
+inv <- readLines(system.file("i_Investigation.txt", package = "faahKO"))
+cells <- strsplit(grep("^Study Protocol Description", inv, value = TRUE), "\t")[[1]]
+cells <- gsub('"', "", cells)
+pick <- function(txt, what) {
+  s <- unlist(strsplit(txt, "(?<=[.]) (?=[A-Z])", perl = TRUE))
+  cat(strwrap(s[grepl(what, s)], 92), sep = "\n")
+}
+pick(cells[grep("^A 2:1:1", cells)], "mice|homogenized")
+pick(cells[grep("^LC-MS analysis", cells)], "column|gradient started|mass range")
+pick(cells[grep("^The analysis of the resulting", cells)], "increments|normalized")
+```
+
+Three points from that text matter for what follows. The mice were killed at the same time of day, which keeps the daily rhythm of metabolism out of the comparison. The full run was 105 minutes over a C18 column, so our window of 2,500 to 4,500 seconds covers minutes 42 to 75, the part where the most greasy molecules come off. And the original analysis was done by hand, in windows of 5 mass units, which is exactly the work that xcms was written to replace.
+
+## Step 1. Look at the raw data before touching it
+
+```{r raw}
+raw <- readMsExperiment(spectraFiles = fls, sampleData = pd)
+s <- spectra(raw)
+cat("spectra:", length(s), "\n")
+cat("MS levels:", paste(unique(msLevel(s)), collapse = ", "), "\n")
+cat("retention time:", paste(round(range(rtime(s))), collapse = " to "), "seconds\n")
+cat("spectra per file:", paste(range(table(dataOrigin(s))), collapse = " to "), "\n")
+mzs <- unlist(mz(s[1:200]))
+cat("m/z range in the first 200 spectra:", paste(round(range(mzs), 2), collapse = " to "), "\n")
+cat("peaks per spectrum: median", median(lengths(intensity(s))), "\n")
+cat("m/z values that sit on a 0.1 grid:", round(mean(abs(mzs * 10 - round(mzs * 10)) < 0.01), 3), "\n")
+cat("smallest gap between two m/z in one spectrum:", min(diff(sort(unlist(mz(s[1]))))), "\n")
+```
+
+Twelve files, 1,278 spectra each, all of them MS1. There is no fragmentation here, so nothing in this data set can tell us what a molecule is made of. Two numbers are worth stopping at. Every m/z value sits on a grid of 0.1, and inside one spectrum no two values are closer than about 0.3. This is a machine of 2004, and it separates masses one unit apart, not one milli-unit apart. At m/z 300 a step of 0.1 is 333 ppm. That limit will come back at the end of the module, when we ask what the molecules are.
+
+```{r tic, fig.width = 8, fig.height = 3.2}
+cols <- ifelse(pd$sample_group == "ko", "#f47230", "#257de0")
+bpc <- chromatogram(raw, aggregationFun = "max")
+par(mar = c(4, 4, 1, 1))
+plot(bpc, col = cols, main = "")
+legend("topright", c("knockout", "wild type"), col = c("#f47230", "#257de0"), lty = 1, bty = "n")
+```
+
+**The base peak chromatogram.** For each spectrum, plot the tallest signal in it. Twelve lines, orange for the knockouts and blue for the wild types. They have the same shape, which is what a working batch looks like. The busiest part of the run is between 3,200 and 3,700 seconds, and after about 4,150 seconds almost nothing comes off the column. Nothing about the genotype of a mouse can be read off this picture, and that is the point. Whatever differs is small against the whole.
+
+```{r eic, fig.width = 8, fig.height = 3.2}
+win <- matrix(c(326.1, 326.3, 3300, 3550), nrow = 1,
+              dimnames = list(NULL, c("mzmin", "mzmax", "rtmin", "rtmax")))
+eic <- chromatogram(raw, mz = win[, 1:2, drop = FALSE], rt = win[, 3:4, drop = FALSE])
+par(mar = c(4, 4, 1, 1))
+plot(eic, col = cols, main = "")
+legend("topright", c("knockout", "wild type"), col = c("#f47230", "#257de0"), lty = 1, bty = "n")
+```
+
+**One narrow slice.** The same twelve files, but only the signal between m/z 326.1 and 326.3. There is one peak near 3,420 seconds. In the six knockout files it is more than ten times taller than in the six wild type files. No statistics are needed to see it. Look also at the tops of the six orange peaks. They are spread over about 20 seconds, although it is the same compound on the same column. That spread is the reason for step 4. The rest of the lesson is about getting from this one picture to a number for every slice of the data at once.
+
+## Step 2. Find the peaks
+
+```{r peaks}
+cwp <- CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 25, noise = 1000)
+t0 <- Sys.time()
+x <- findChromPeaks(raw, param = cwp)
+cat("peak detection took", round(difftime(Sys.time(), t0, units = "secs")), "seconds\n")
+cp <- as.data.table(chromPeaks(x))
+cat("chromatographic peaks:", nrow(cp), "\n")
+cat("peaks per file:", paste(range(table(cp$sample)), collapse = " to "),
+    " median", median(table(cp$sample)), "\n")
+cat("peak width in seconds: median", round(median(cp$rtmax - cp$rtmin), 1),
+    " quartiles", paste(round(quantile(cp$rtmax - cp$rtmin, c(.25, .75)), 1), collapse = " and "), "\n")
+cat("width of the m/z box: median", round(median(cp$mzmax - cp$mzmin), 3), "\n")
+cat("signal to noise: median", round(median(cp$sn), 1),
+    " largest", round(max(cp$sn)), "\n")
+```
+
+The four settings are the ones the centWave paper recommends for this kind of data, with the peak width taken from the chromatograms above. The median peak is 25 seconds wide and the median m/z box has width 0, because most traces never leave one grid point.
+
+```{r sweep}
+one <- readMsExperiment(spectraFiles = fls[1], sampleData = pd[1, ])
+settings <- list(
+  "as above"            = CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 25, noise = 1000),
+  "ppm 5"               = CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 5, noise = 1000),
+  "ppm 500"             = CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 500, noise = 1000),
+  "noise 0"             = CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 25, noise = 0),
+  "noise 5000"          = CentWaveParam(peakwidth = c(20, 80), snthresh = 10, ppm = 25, noise = 5000),
+  "snthresh 3"          = CentWaveParam(peakwidth = c(20, 80), snthresh = 3, ppm = 25, noise = 1000),
+  "snthresh 30"         = CentWaveParam(peakwidth = c(20, 80), snthresh = 30, ppm = 25, noise = 1000),
+  "peakwidth 5 to 20"   = CentWaveParam(peakwidth = c(5, 20), snthresh = 10, ppm = 25, noise = 1000),
+  "peakwidth 40 to 150" = CentWaveParam(peakwidth = c(40, 150), snthresh = 10, ppm = 25, noise = 1000))
+sw <- rbindlist(lapply(names(settings), function(nm) {
+  p <- as.data.table(chromPeaks(findChromPeaks(one, param = settings[[nm]])))
+  hit <- p[mz > 326.0 & mz < 326.4 & rt > 3350 & rt < 3500]
+  data.table(setting = nm, peaks = nrow(p),
+             width = round(median(p$rtmax - p$rtmin), 1),
+             oea = nrow(hit), oea_area = if (nrow(hit)) round(max(hit$into)) else NA_integer_)
+}))
+print(sw)
+```
+
+**What each setting does.** The table runs the same file nine times, changing one setting at a time. Three lessons come out of it. Tightening `ppm` from 25 to 5 changes nothing at all, because the m/z of a trace in this data does not move. Raising `noise` from 1,000 to 5,000 halves the number of peaks, and dropping it to 0 doubles it. Lowering `snthresh` from 10 to 3 gives four times as many peaks, nearly all of them small. The peak of interest near m/z 326 survives every setting, but with a peak width window of 5 to 20 seconds it is split into two peaks instead of one.
+
+## Step 3. Check the peaks against a list we did not make
+
+```{r shipped}
+data("faahko")
+ship <- as.data.table(faahko@peaks)
+ours <- as.data.table(chromPeaks(x))
+cat("peaks that come with the package:", nrow(ship), "\n")
+cat("peaks per file:", paste(range(table(ship$sample)), collapse = " to "), "\n")
+cat("their retention times:", paste(round(range(ship$rt)), collapse = " to "), "seconds\n")
+matched <- function(a, b) sapply(seq_len(nrow(a)), function(i)
+  any(b$sample == a$sample[i] & abs(b$mz - a$mz[i]) < 0.2 & abs(b$rt - a$rt[i]) < 30))
+h1 <- matched(ship, ours); h2 <- matched(ours, ship)
+cat("package peaks we also found:", sum(h1), sprintf("(%.0f%%)\n", 100 * mean(h1)))
+cat("our peaks the package also has:", sum(h2), sprintf("(%.0f%%)\n", 100 * mean(h2)))
+cat("our peaks after 4148 seconds, where the package list stops:",
+    ours[rt > 4148, .N], "\n")
+```
+
+The faahKO package also ships the peak list that the xcms authors made from these files with matchedFilter, the method of the 2006 paper. It is a different algorithm with different settings, so the two lists cannot match exactly. 80 per cent of their peaks have one of ours within 0.2 m/z and 30 seconds. Our list is more than twice as long, and only 47 per cent of our peaks have one of theirs. The extra peaks are not an artefact of the time window: their list stops at 4,148 seconds, but we find only 43 peaks after that. The extra peaks are what the newer method picks up with the settings we chose.
+
+```{r shape, fig.width = 8, fig.height = 3.2}
+pk <- as.data.table(chromPeaks(x))[mz > 326.0 & mz < 326.4 & rt > 3350 & rt < 3500]
+cat("peaks found in that window:", nrow(pk), "in", length(unique(pk$sample)), "files\n")
+print(pk[order(sample), .(sample, mz = round(mz, 2), rt = round(rt), rtmin = round(rtmin),
+                          rtmax = round(rtmax), into = round(into), maxo = round(maxo),
+                          sn = round(sn))])
+par(mar = c(4, 4, 1, 1))
+plot(eic[1, 1], col = "#f47230", main = "")
+abline(v = c(pk$rtmin[1], pk$rtmax[1]), lty = 2, col = "grey40")
+```
+
+**One peak, twelve times.** In the window around m/z 326.2 and 3,420 seconds there are 13 peaks in 12 files, so one file gave two. The areas tell the same story as the picture: about 3 to 5 million in the knockouts, about 60 thousand to 350 thousand in the wild types. The dashed lines on the chromatogram are the boundaries the peak finder chose for the first file.
+
+## Step 4. Put the files on one time axis
+
+```{r align}
+pdp <- PeakDensityParam(sampleGroups = pd$sample_group, minFraction = 0.5, bw = 30)
+x <- groupChromPeaks(x, param = pdp)
+cat("features before alignment:", nrow(featureDefinitions(x)), "\n")
+anchors <- adjustRtimePeakGroups(x, param = PeakGroupsParam(span = 0.4))
+cat("anchor features used for the warp:", nrow(anchors), "\n")
+x <- adjustRtime(x, param = PeakGroupsParam(span = 0.4))
+shift <- rtime(x) - rtime(x, adjusted = FALSE)
+cat("largest shift:", round(max(abs(shift)), 1), "seconds\n")
+cat("median absolute shift:", round(median(abs(shift)), 1), "seconds\n")
+cat("largest shift per file:", paste(round(tapply(abs(shift), dataOrigin(spectra(x)), max), 1),
+                                     collapse = " "), "\n")
+```
+
+17 features are used as anchors. Those are the features that carry a peak in at least 90 per cent of the files, with at most one extra peak, which is what `PeakGroupsParam` asks for by default. The largest correction is 28.3 seconds and the median is 5.3 seconds. That is small against a peak 25 seconds wide, but it is enough to split one compound into two features.
+
+```{r warp, fig.width = 8, fig.height = 3.2}
+par(mar = c(4, 4, 1, 1))
+plotAdjustedRtime(x, col = cols)
+```
+
+**The warp.** Each line is one file, and the height is how far that file's time axis was moved at that point. The dots are the anchor peaks the curve was fitted through. Two things are worth seeing. The file names end in a number, and files that share that number move together. The two files numbered 15 move by 26 and 28 seconds, the two numbered 16 by 6.3 and 6.4, the two numbered 18 by 7.4 and 7.2. The drift follows that number and not the genotype, so it is a property of the run and not of the mouse. And after the last anchor near 3,830 seconds every line is flat, because there is nothing left to fit. Peaks at the end of the run are moved by whatever the last anchor said.
+
+## Step 5. Group the peaks into features
+
+```{r group}
+x <- groupChromPeaks(x, param = pdp)
+cat("features after alignment:", nrow(featureDefinitions(x)), "\n")
+fd <- as.data.table(featureDefinitions(x), keep.rownames = "feature")
+cat("peaks that joined a feature:", sum(lengths(fd$peakidx)), "of", nrow(chromPeaks(x)), "\n")
+nfiles <- sapply(fd$peakidx, function(i) length(unique(chromPeaks(x)[i, "sample"])))
+cat("features with a peak in every file:", sum(nfiles == 12),
+    "  in half the files or fewer:", sum(nfiles <= 6), "\n")
+cat("features holding more peaks than files:", sum(fd$npeaks > nfiles), "\n")
+cat("m/z of the features:", paste(round(range(fd$mzmed), 1), collapse = " to "), "\n")
+cat("how many features share one unit of m/z: median",
+    median(table(round(fd$mzmed))), " largest", max(table(round(fd$mzmed))), "\n")
+```
+
+662 features. Only 6,467 of the 10,826 peaks join one, because a peak that appears in fewer than half the files of either group is left out. 95 features carry a peak in every one of the twelve files, and 327 in half of them or fewer. 493 features collect more peaks than there are files, which means that in at least one file two peaks fell into the same hump.
+
+```{r density, fig.width = 8, fig.height = 4}
+sl <- as.data.table(chromPeaks(x))[mz >= 326.0 & mz <= 326.4]
+cat("peaks in the slice m/z 326.0 to 326.4:", nrow(sl), "\n")
+cat("their retention times:", paste(round(range(sl$rt)), collapse = " to "), "seconds\n")
+dn <- density(sl$rt, bw = 30, from = 2500, to = 4500, n = 1024)
+layout(matrix(1:2, ncol = 1), heights = c(1, 1.4))
+par(mar = c(0.5, 4.5, 1, 1))
+plot(dn$x, dn$y * nrow(sl), type = "l", xaxt = "n", xlab = "", ylab = "peak density", lwd = 2)
+par(mar = c(4, 4.5, 0.5, 1))
+plot(sl$rt, sl$sample, col = cols[sl$sample], pch = 16, yaxt = "n",
+     xlim = range(dn$x), xlab = "retention time (seconds)", ylab = "file")
+axis(2, at = seq_len(12), labels = pd$sample_name, las = 1, cex.axis = 0.6)
+```
+
+**How the grouping decides.** The lower panel shows all 21 peaks in the slice from m/z 326.0 to 326.4, one row per file, orange for the knockouts and blue for the wild types. The upper panel is the smoothed density of their retention times at the bandwidth of 30 seconds that we used. Each hump becomes one feature. The tall hump near 3,420 seconds collects one peak from every file. The small hump near 3,100 holds three wild type peaks and nothing else, and the scattered peaks after 3,700 come from one or two files each. Those fall below the half-of-the-group rule and are dropped.
+
+## Step 6. Fill the holes
+
+```{r fill}
+fv0 <- featureValues(x, value = "into")
+cat("holes before filling:", sum(is.na(fv0)), "of", length(fv0),
+    sprintf("(%.1f%%)\n", 100 * mean(is.na(fv0))))
+cat("features with no hole:", sum(rowSums(is.na(fv0)) == 0), "\n")
+x <- fillChromPeaks(x, param = ChromPeakAreaParam())
+fv <- featureValues(x, value = "into")
+cat("holes after filling:", sum(is.na(fv)), sprintf("(%.1f%%)\n", 100 * mean(is.na(fv))))
+cat("features still holding a hole:", sum(rowSums(is.na(fv)) > 0), "\n")
+cat("peaks added by filling:", sum(chromPeakData(x)$is_filled), "\n")
+cat("values added to the table:", sum(is.na(fv0)) - sum(is.na(fv)), "\n")
+```
+
+Before filling, 39.5 per cent of the table is empty and only 95 features of 662 are complete. That is normal and it is not a sign that the compound is absent. After filling, 3.1 per cent is still empty. Those are the places where the raw data has nothing at all inside the box.
+
+## Step 7. The table
+
+```{r table}
+cat("table:", nrow(fv), "features by", ncol(fv), "files\n")
+fd <- as.data.table(featureDefinitions(x), keep.rownames = "feature")
+print(head(fd[, .(feature, mz = round(mzmed, 2), rt = round(rtmed), npeaks,
+                  files = sapply(peakidx, function(i) length(unique(chromPeaks(x)[i, "sample"]))))], 8))
+cat("intensity range:", paste(signif(range(fv, na.rm = TRUE), 3), collapse = " to "), "\n")
+```
+
+662 rows and 12 columns. Each row carries the m/z and the retention time it was built from, and each cell is an integrated peak area. Intensities run over five orders of magnitude.
+
+## Step 8. Does the knockout show up
+
+```{r positive}
+i <- fd[mzmed > 326.0 & mzmed < 326.4 & rtmed > 3350 & rtmed < 3500, feature]
+v <- fv[i, ]
+cat("feature", i, " m/z", round(fd[feature == i, mzmed], 2), " rt", round(fd[feature == i, rtmed]), "\n")
+cat("knockout area: median", signif(median(v[pd$sample_group == "ko"]), 3), "\n")
+cat("wild type area: median", signif(median(v[pd$sample_group == "wt"]), 3), "\n")
+cat("ratio:", round(median(v[pd$sample_group == "ko"]) / median(v[pd$sample_group == "wt"]), 1), "\n")
+cat("p value of a t test on the log areas:",
+    signif(t.test(log2(v[pd$sample_group == "ko"]), log2(v[pd$sample_group == "wt"]))$p.value, 2), "\n")
+```
+
+```{r box, fig.width = 5, fig.height = 3.4}
+layout(1)
+par(mar = c(4, 4.5, 1, 1))
+boxplot(log2(v) ~ pd$sample_group, col = c("#f4723040", "#257de040"), border = c("#f47230", "#257de0"), outline = FALSE,
+        xlab = "", ylab = "log2 peak area", names = c("knockout", "wild type"))
+points(jitter(as.numeric(factor(pd$sample_group)), 0.4), log2(v), pch = 16, col = cols)
+```
+
+**The positive control.** Feature FT132, m/z 326.2 at 3,420 seconds, is 16.8 times higher in the knockout mice, and every knockout is above every wild type. The mass fits a fatty acid amide, which is what FAAH cuts. We leave the naming for later in the module, because a mass alone is not an identification.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| how many spectra? | 15,336 in 12 files, all MS1 |
+| what resolution? | m/z on a grid of 0.1, which is 333 ppm at m/z 300 |
+| how many chromatographic peaks? | 10,826, between 647 and 1,381 per file |
+| how long did peak finding take? | under a minute for 44.5 MB on one core |
+| do we agree with the peak list in the package? | most of their peaks are in our list, and ours is about twice as long |
+| how far did the files drift apart in time? | up to 28.3 seconds, median 5.3 |
+| how many features? | 662, of which 95 carry a peak in every file |
+| how empty was the table? | 39.5 per cent before gap filling, 3.1 per cent after |
+| does the knockout show? | yes, 16.8 times more of the feature at m/z 326.2 |
+
+## What this lesson does not do
+
+* **no identification.** MS1 alone cannot name a molecule. There is no fragmentation in this data set, so the best we can do is a mass match;
+* **no quality control samples.** This experiment has no pooled quality control and no blanks, which a study designed today would have;
+* **no normalisation.** The peak areas are used as they come. Dilution and drift are not corrected;
+* **no isotope or adduct grouping.** Several of the 662 features belong to the same compound, and nothing here joins them up;
+* **no negative mode.** These files hold positive mode only. The same extracts were also run in negative mode in the original work, and any molecule that only takes a charge there is invisible here;
+* **no second peak finder.** We compare with the peak list that ships with the package, but we do not run matchedFilter ourselves.
+
+## Exercises
+
+**1. Change the bandwidth of the grouping.** The density bandwidth `bw` decides how close two retention times have to be to count as the same feature. Try 5, 15, 30 and 60 seconds.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+for (b in c(5, 15, 30, 60)) {
+  p <- PeakDensityParam(sampleGroups = pd$sample_group, minFraction = 0.5, bw = b)
+  cat("bw", b, "gives", nrow(featureDefinitions(groupChromPeaks(x, param = p))), "features\n")
+}
+```
+
+A wider bandwidth gives more features here, 538 at 5 seconds and 697 at 60. That looks backwards, because a wide window should merge peaks rather than create them. The reason is the half-of-the-group rule. A narrow window cuts one hump into pieces, and each piece then holds peaks from too few files to be kept at all.
+
+</details>
+
+**2. Change how many files a feature must appear in.** `minFraction` is the share of one group that must carry a peak.
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+for (f in c(0.1, 0.25, 0.5, 1)) {
+  p <- PeakDensityParam(sampleGroups = pd$sample_group, minFraction = f, bw = 30)
+  cat("minFraction", f, "gives", nrow(featureDefinitions(groupChromPeaks(x, param = p))), "features\n")
+}
+```
+
+This setting matters far more than the bandwidth. Asking for a peak in one file in ten gives 3,272 features, most of them junk. Asking for all twelve gives 182, and anything the knockouts have and the wild types lack would be thrown away. The half rule keeps the middle.
+
+</details>
+
+**3. What does the time correction buy?** Run the same grouping on the uncorrected data and count the features that have exactly one peak in every file.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+spread <- function(obj) {
+  cpk <- chromPeaks(obj); fdf <- featureDefinitions(obj)
+  one <- Filter(function(i) length(i) == 12 && length(unique(cpk[i, "sample"])) == 12, fdf$peakidx)
+  sapply(one, function(i) diff(range(cpk[i, "rt"])))
+}
+xn <- groupChromPeaks(findChromPeaks(raw, param = cwp), param = pdp)
+s0 <- spread(xn); s1 <- spread(x)
+cat("features in all 12 files, before alignment:", length(s0), " after:", length(s1), "\n")
+cat("retention time spread inside a feature, before: median", round(median(s0), 1),
+    " 90th centile", round(quantile(s0, 0.9), 1), "seconds\n")
+cat("retention time spread inside a feature, after: median", round(median(s1), 1),
+    " 90th centile", round(quantile(s1, 0.9), 1), "seconds\n")
+cat("features without alignment:", nrow(featureDefinitions(xn)), "  with alignment:", nrow(fd), "\n")
+```
+
+The total count barely moves, 653 against 662. The clean features are a different story. Before the correction only 8 features have exactly one peak in each of the twelve files. After it, 111 do. Alignment does not find more compounds. It makes the ones we have line up.
+
+</details>
+
+**4. Do the peaks respect the width window we asked for?** `peakwidth` was set to 20 to 80 seconds.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+w <- as.data.table(chromPeaks(x))[, .(width = rtmax - rtmin)]
+cat("peaks at the lower limit of peakwidth (20 s or less):", w[width <= 20, .N], "\n")
+cat("peaks at the upper limit (80 s or more):", w[width >= 80, .N], "\n")
+cat("share inside the window we asked for:", round(w[width > 20 & width < 80, .N] / nrow(w), 3), "\n")
+```
+
+They do not, and they are not meant to. 4,482 peaks are 20 seconds wide or less and 1,064 are 80 seconds or more. The window only tells centWave which wavelet scales to try. The boundaries come from the fit, so the widths spill out on both sides.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Saghatelian *et al.* 2004, Biochemistry 43:14332 | the experiment and the data | [10.1021/bi0480335](https://doi.org/10.1021/bi0480335) |
+| Smith *et al.* 2006, Anal Chem 78:779 | xcms, the peak list that ships with the data | [10.1021/ac051437y](https://doi.org/10.1021/ac051437y) |
+| Tautenhahn *et al.* 2008, BMC Bioinformatics 9:504 | centWave, Figures 2, 3 and 4 | [10.1186/1471-2105-9-504](https://doi.org/10.1186/1471-2105-9-504) |
+| Ramer *et al.* 2019, Front Pharmacol 10:430 | Figure 1, what FAAH does | [10.3389/fphar.2019.00430](https://doi.org/10.3389/fphar.2019.00430) |
+| Dunn *et al.* 2011, Nat Protoc 6:1060 | the standard shape of an untargeted run | [10.1038/nprot.2011.335](https://doi.org/10.1038/nprot.2011.335) |
+| Sumner *et al.* 2007, Metabolomics 3:211 | what a feature is and what it is not | [10.1007/s11306-007-0082-2](https://doi.org/10.1007/s11306-007-0082-2) |

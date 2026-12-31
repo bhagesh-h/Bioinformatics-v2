@@ -1,6 +1,6 @@
 # Topic 15: Isoforms, splicing and long-read RNA
 
-**Notebook:** `15a` [Python](../../modules/15_isoforms_and_splicing/15a_find_and_count_isoforms.ipynb), `15b` [R](../../modules/15_isoforms_and_splicing/15b_do_the_shares_change.Rmd), step 19 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `15a` [Python](../../modules/15_isoforms_and_splicing/15a_find_and_count_isoforms.ipynb), `15b` [R](../../modules/15_isoforms_and_splicing/15b_do_the_shares_change.Rmd), step 21 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -161,7 +161,7 @@ The lessons download these open data themselves.
 
 - Anders S, Reyes A, Huber W (2012). Detecting differential usage of exons from RNA-seq data. *Genome research* 22:2008-2017. [doi](https://doi.org/10.1101/gr.133744.111)
 - Chen Y, et al. (2023). Context-aware transcript quantification from long-read RNA-seq data with Bambu. *Nature methods* 20:1187-1195. [doi](https://doi.org/10.1038/s41592-023-01908-w)
-- Chen Y, et al. (2025). A systematic benchmark of Nanopore long-read RNA sequencing for transcript-level analysis in human cell lines. *Nature methods* 22:801-812. [doi](https://doi.org/10.1038/s41592-025-02623-4)
+- Chen Y, et al. (2025). A systematic benchmark of [Nanopore](../terms/nanopore-sequencing.md) long-read RNA sequencing for transcript-level analysis in human cell lines. *Nature methods* 22:801-812. [doi](https://doi.org/10.1038/s41592-025-02623-4)
 - Haas BJ, et al. (2013). De novo transcript sequence reconstruction from RNA-seq using the Trinity platform for reference generation and analysis. *Nature protocols* 8:1494-1512. [doi](https://doi.org/10.1038/nprot.2013.084)
 - Hardwick SA, et al. (2016). Spliced synthetic genes as internal controls in RNA sequencing experiments. *Nature methods* 13:792-798. [doi](https://doi.org/10.1038/nmeth.3958)
 - Kim D, Paggi JM, Park C, Bennett C, Salzberg SL (2019). Graph-based genome [alignment](../terms/alignment.md) and genotyping with HISAT2 and HISAT-genotype. *Nature biotechnology* 37:907-915. [doi](https://doi.org/10.1038/s41587-019-0201-4)

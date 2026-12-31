@@ -1,11 +1,12 @@
 # Topic 48: Affinity proteomics: Olink
 
-**Notebook:** `48a` [R](../../modules/48_affinity_proteomics/48a_from_barcode_reads_to_npx.Rmd), `48b` [R](../../modules/48_affinity_proteomics/48b_covid_plasma.Rmd), step 31 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `48a` [R](../../modules/48_affinity_proteomics/48a_from_barcode_reads_to_npx.Rmd), `48b` [R](../../modules/48_affinity_proteomics/48b_covid_plasma.Rmd), `48c` [R](../../modules/48_affinity_proteomics/48c_aging_clocks_from_plasma.Rmd), step 34 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
 - **48a, Olink: from [barcode](../terms/index-hopping-and-barcodes.md) [reads](../terms/read.md) to [NPX](../terms/npx.md).** Olink measures thousands of proteins in one drop of blood plasma. The result is a table with values called NPX. How are these numbers made, and what can go wrong on the way?
 - **48b, Plasma proteins in COVID-19: Olink in real patients.** Which proteins in blood plasma differ between people with and without COVID-19, and between severe and less severe cases? And would another method find the same?
+- **48c, Aging [clocks](../terms/epigenetic-clock.md) from plasma proteins.** Can the proteins in a drop of blood plasma tell how old a person is? And if two clocks disagree, how do we find out which one to believe?
 
 ## The biology in one picture
 
@@ -33,7 +34,7 @@ $$\mathrm{ExtNPX}_{ij} = \log_2 \frac{\mathrm{count}_{ij}}{\mathrm{count\ of\ th
 
 $$\mathrm{NPX}^{\mathrm{int}}_{ij} = \mathrm{NPX}_{ij} - \mathrm{median}_{\mathrm{plate}}(\mathrm{NPX}_i) + \mathrm{median}_{\mathrm{all}}(\mathrm{NPX}_i) \tag{48.2}$$
 
-**Limit of detection (LOD).** From the negative controls (at least 10 wells over all plates):
+**[Limit of detection](../terms/limit-of-detection.md) (LOD).** From the negative controls (at least 10 wells over all plates):
 
 $$\mathrm{LOD}_i = \mathrm{median}(\mathrm{NPX}_i) + \max(0.2,\; 3 \cdot \mathrm{SD}(\mathrm{NPX}_i)) \tag{48.3}$$
 
@@ -75,6 +76,32 @@ The share $\sigma_u^2 / (\sigma_u^2 + \sigma^2)$ says how similar two samples of
 
 **[Many tests](../terms/multiple-testing.md).** 1,429 proteins are tested, so all [p-values](../terms/p-value.md) are corrected ([Benjamini-Hochberg](../terms/benjamini-hochberg.md), module 14).
 
+### 48c: Aging clocks from plasma proteins
+
+**NPX.** The Olink read-out is a count of DNA pieces. It is turned into NPX, a value on a log2 scale, by dividing by an extension control and subtracting the median of the plate controls. Lesson 48a builds one by hand. NPX is relative: you may compare one protein between samples, never two proteins with each other.
+
+**The clock.** For person $i$,
+
+$$\text{age}_i = \beta_0 + \sum_{p} \beta_p \, x_{ip} \tag{48.9}$$
+
+where $x_{ip}$ is the NPX of protein $p$ and $\beta_p$ its weight. The weights come from [elastic net](../terms/elastic-net.md) regression, the same method as in lesson 26e:
+
+$$\hat{\beta} = \arg\min_\beta \left\{ \frac{1}{2n}\sum_i \left(\text{age}_i - \beta_0 - \sum_p \beta_p x_{ip}\right)^2 + \lambda \left[ \alpha \sum_p |\beta_p| + \frac{1-\alpha}{2} \sum_p \beta_p^2 \right] \right\} \tag{48.10}$$
+
+The penalty $\lambda$ pushes most weights to zero. Of 2,916 proteins offered, 2,315 keep a weight that is not zero. The intercept, 57.12 years, is close to the mean age of the training group.
+
+**The second-generation model** is fitted with Cox regression instead, on the time to death. Its output is a relative [log hazard](../terms/hazard-ratio.md), not a number of years. The authors publish a straight line to turn one into the other, fitted in their own data.
+
+**[Age acceleration](../terms/age-acceleration.md)** is what is left when the predicted age is regressed on the real age. We cannot measure it here, because the exact ages of these people are not public. We measure the difference between the two groups instead.
+
+![Proteomic aging clock performance across cohorts](../../modules/48_affinity_proteomics/figures/Argentieri2024_fig2.jpg)
+
+**Figure 3. A clock is only tested where the training data reached.** Panel a gives the ages of the three groups used, the UK Biobank, the China Kadoorie Biobank and FinnGen. Panel b gives the ages at death. Panel c counts the people with each disease. Panels d to f show the age the clock gives against the real age in each group, with the correlation and the mean absolute error. Panels g to i show the difference between predicted and real age, by sex, by ethnic group and by region.
+
+**What to take from it:** in d the points cover 40 to 70 years, because that is who the UK Biobank recruited. The error grows from 2.85 years at home to 4.12 years in FinnGen. Nothing in this figure says what the clock does in a person of twenty.
+
+*Source: Fig. 2 of Argentieri et al. (2024), Nature Medicine 30:2450, [10.1038/s41591-024-03164-7](https://doi.org/10.1038/s41591-024-03164-7). CC BY.*
+
 ## The steps, and where they come from
 
 ### 48a: Olink: from barcode reads to NPX
@@ -105,6 +132,25 @@ The share $\sigma_u^2 / (\sigma_u^2 + \sigma^2)$ says how similar two samples of
 | 6 day by day | `olink_lmer_posthoc`, who is missing | Filbin *et al.* 2021 |
 | 7 the second method | correlation with SomaScan | Eldjarn *et al.* 2023 |
 | 8 does it confirm? | the same test in both methods | |
+
+### 48c: Aging clocks from plasma proteins
+
+| step | what happens | source |
+|---|---|---|
+| 1 read and look | 94 samples, 8 panels, 2,943 assays | OlinkAnalyze |
+| 2 who is in the file | samples, people, repeats, controls | Kirsher *et al.* 2025 |
+| 3 quality control | warnings, the limit of detection | Wik *et al.* 2021 |
+| 4 one value per protein | six proteins are measured four times | this lesson |
+| 5 the weights | 2,916 proteins, 2,315 weights that are not zero | Goeminne *et al.* 2025 |
+| 6 coverage | which model proteins this panel carries | this lesson |
+| 7 run the clock | predicted age, and the split it finds | Goeminne *et al.* 2025, example script |
+| 8 the optional rescaling | our spread replaced by the training spread | the same script |
+| 9 five folds | the same model fitted five times | Goeminne *et al.* 2025 |
+| 10 the same person again | three people, three samples each | this lesson |
+| 11 warnings | what happens if we repair them | this lesson |
+| 12 losing proteins | how far the clock bends | this lesson |
+| 13 organ by organ | 20 organ models on the same people | Goeminne *et al.* 2025 |
+| 14 a second clock | the mortality model, and a smaller model | Goeminne *et al.* 2025 |
 
 ## Diagnostics
 
@@ -157,19 +203,29 @@ The lessons download these open data themselves.
 | Data | Where from | Licence |
 |---|---|---|
 | Plasma of 306 patients with COVID-19 and 78 others on days 0, 3 and 7, measured with Olink Explore 1536 and SomaScan | Mendeley Data nf853r8xsj | CC BY 4.0 |
+| Plasma of 78 people, 40 aged 55 to 65 and 38 aged 18 to 22, on Olink Explore 3072: 88 samples of people, 6 control samples, 2,943 assays | PRIDE PAD000022 | CC0 |
+| The weights of the plasma aging models, 24 models in two generations, the five folds of the conventional model, and the spread of each protein in the training data | github ludgergoeminne/organAging 5147b03 | academic and non-commercial |
 
 ## Sources
 
+- Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)
 - Assarsson E, et al. (2014). Homogenous 96-plex PEA immunoassay exhibiting high [sensitivity](../terms/precision-and-recall.md), specificity, and excellent scalability. *PloS one* 9:e95192. [doi](https://doi.org/10.1371/journal.pone.0095192)
 - Eldjarn GH, et al. (2023). Large-scale plasma proteomics comparisons through genetics and disease associations. *Nature* 622:348-358. [doi](https://doi.org/10.1038/s41586-023-06563-x)
 - Filbin MR, et al. (2021). Longitudinal proteomic analysis of severe COVID-19 reveals survival-associated [signatures](../terms/mutational-signature.md), tissue-specific cell death, and cell-cell interactions. *Cell reports. Medicine* 2:100287. [doi](https://doi.org/10.1016/j.xcrm.2021.100287)
+- Goeminne LJE, et al. (2025). Plasma protein-based organ-specific aging and mortality models unveil diseases as accelerated aging of organismal systems. *Cell metabolism* 37:205-222.e6. [doi](https://doi.org/10.1016/j.cmet.2024.10.005)
 - Gold L, et al. (2010). Aptamer-based multiplexed proteomic technology for biomarker discovery. *PloS one* 5:e15004. [doi](https://doi.org/10.1371/journal.pone.0015004)
-- Lundberg M, Eriksson A, Tran B, Assarsson E, Fredriksson S (2011). Homogeneous antibody-based proximity extension assays provide sensitive and specific detection of low-abundant proteins in human blood. *Nucleic acids research* 39:e102. [doi](https://doi.org/10.1093/nar/gkr424)
+- Horvath S (2013). DNA [methylation](../terms/methylation.md) age of human tissues and [cell types](../terms/cell-type-annotation.md). *Genome biology* 14:R115. [doi](https://doi.org/10.1186/gb-2013-14-10-r115)
+- Kirsher DY, et al. (2025). Current landscape of plasma proteomics from technical innovations to biological insights and biomarker discovery. *Communications chemistry* 8:279. [doi](https://doi.org/10.1038/s42004-025-01665-1)
+- Kuo CL, et al. (2024). Proteomic aging clock (PAC) predicts age-related outcomes in middle-aged and older adults. *Aging cell* 23:e14195. [doi](https://doi.org/10.1111/acel.14195)
+- Lehallier B, et al. (2019). Undulating changes in human plasma proteome profiles across the lifespan. *Nature medicine* 25:1843-1850. [doi](https://doi.org/10.1038/s41591-019-0673-2)
+- Levine ME, et al. (2018). An epigenetic biomarker of aging for lifespan and healthspan. *Aging* 10:573-591. [doi](https://doi.org/10.18632/aging.101414)
+- Lundberg M, Eriksson A, Tran B, Assarsson E, Fredriksson S (2011). Homogeneous antibody-based [proximity extension](../terms/proximity-extension-assay.md) assays provide sensitive and specific detection of low-abundant proteins in human blood. *Nucleic acids research* 39:e102. [doi](https://doi.org/10.1093/nar/gkr424)
+- Oh HS, et al. (2023). Organ aging signatures in the plasma proteome track health and disease. *Nature* 624:164-172. [doi](https://doi.org/10.1038/s41586-023-06802-1)
 - Sun BB, et al. (2023). Plasma proteomic associations with genetics and health in the UK Biobank. *Nature* 622:329-338. [doi](https://doi.org/10.1038/s41586-023-06592-6)
 - Wik L, et al. (2021). Proximity Extension Assay in Combination with Next-Generation Sequencing for High-throughput Proteome-wide Analysis. *Molecular & cellular proteomics : MCP* 20:100168. [doi](https://doi.org/10.1016/j.mcpro.2021.100168)
 
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 31: Proteomics](topic-31-proteomics.md) | [All topics](../../README.md#topics)
+Previous: [Topic 31: Proteomics](topic-31-proteomics.md) | Next: [Topic 32: Metabolomics](topic-32-metabolomics.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->

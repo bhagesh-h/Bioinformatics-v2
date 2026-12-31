@@ -1,0 +1,413 @@
+---
+title: "33c · Which cells respond"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: cosmo
+    highlight: tango
+    df_print: kable
+    self_contained: true
+    md_extensions: -implicit_figures
+---
+
+```{r options, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dpi = 110, comment = "", results = "hold")
+```
+
+**The question.** Blood cells of eight people were measured at rest and after 30 minutes of stimulation. Which cell types react, and with which signals? And what is the sample size here: 172,791 cells, or eight people?
+
+**What you need**
+
+* the image `goldstandard/m33-cytometry:1.0`, built from `modules/33_cytometry/Dockerfile`;
+* about 1 minute on four cores and 3 GB of memory;
+* 25 MB of data. The lesson downloads it if it is not there yet.
+
+```bash
+env/build.sh cytometry                                                    # the tools, once
+docker build -t goldstandard/m33-cytometry:1.0 modules/33_cytometry       # this module
+DATA_RW=1 tools/render.sh m33-cytometry modules/33_cytometry/33c_which_cells_respond.Rmd
+```
+
+**How we check the answers**
+
+* we compare resting people with resting people. Nothing was done to them, so every finding is false and we can count the false ones;
+* we swap the labels "rest" and "stimulated" within people. A sound test must then find little or nothing;
+* the paper of the method names 15 signals that must change in these data. We look for each of them;
+* we cluster the cells ourselves and compare the result with the published cell labels.
+
+Lesson 33a goes from light to counted cells, and lesson 33b finds groups of cells without gates.
+
+## The biology
+
+**A B cell waits for its target.** It carries many copies of one receptor on its surface, the B cell receptor. When a target pulls several receptors together, the inside of the cell gets a signal. In this experiment no target is needed. A reagent ties the receptors together, and ties them to Fc receptors as well. Fc receptors hold antibodies and are found on B cells, monocytes and natural killer cells. The reagent is called BCR/FcR-XL.
+
+**The signal is a chain of phosphate groups.** Enzymes called kinases hang a phosphate group on the next protein. That protein becomes active and passes the signal on. Antibodies exist that bind a protein only if the phosphate is there. They are written with a small p, such as pS6 or pErk. So we can see how far the signal has travelled in every single cell.
+
+![Signalling below the B cell receptor](figures/ProfitosPeleja2022_fig1.jpg)
+
+**Figure 1. Three chains start at the B cell receptor.** Look at the left half, in green. An antigen, in pink, holds two receptors together. The kinases SFK and SYK start the signal at the membrane. From there it runs along three paths: through BTK to NFkB, through the MAPK chain, and through PI3K and AKT to mTOR. All three lead to growth, survival and maturation. The right half, in blue, shows the weak signal of a receptor without antigen. The orange boxes list drugs that block a step. We do not need them here.
+
+**What to take from it:** our panel measures points along these paths. The first path has pBtk and pNFkB. The second ends with pErk. The third has pAkt. pS6 lies below mTOR, so it is far down the chain.
+
+*Source: Fig. 1 of Profitós-Pelejà et al. (2022), Cancers 14:860, [10.3390/cancers14040860](https://doi.org/10.3390/cancers14040860). CC BY.*
+
+**Two kinds of markers.** Some proteins say what a cell **is**, such as CD3 on T cells. They are called type markers. Others say what it is **doing** at this moment, such as pS6. They are called state markers. Cells are grouped with the type markers only. If state markers were used as well, the stimulated B cells would form a group of their own. There would be no resting cells left to compare them with.
+
+## The workflow, and where each step comes from
+
+| step | what happens | source |
+|---|---|---|
+| 1 read the cells | eight people, two conditions, eight published cell types | Bodenmiller *et al.* 2012, Nowicka *et al.* 2017 |
+| 2 look at the samples | a map of the 16 samples | Nowicka *et al.* 2017 |
+| 3 cells or people | a comparison in which nothing should be found | this lesson |
+| 4 the test | medians per person, limma, paired | Weber *et al.* 2019 |
+| 5 the known signals | 15 changes named in the paper | Weber *et al.* 2019 |
+| 6 swapped labels | all 127 ways to swap | this lesson |
+| 7 numbers of cells | a mixed model for proportions | Nowicka *et al.* 2017 |
+| 8 a warning sign | the CD4 signal itself | this lesson |
+| 9 our own clusters | FlowSOM and diffcyt | Weber *et al.* 2019, Crowell *et al.* 2020 |
+
+## The mathematics
+
+**What is one observation?** Take $n$ people and $m$ cells from each. People differ from each other with variance $\sigma_b^2$, and cells within one person with variance $\sigma_w^2$. The variance of the group mean is
+
+$$\frac{\sigma_b^2}{n} + \frac{\sigma_w^2}{n\,m}$$
+
+More cells make only the second part small. The first part stays, however many cells you measure. A test on single cells uses $\sigma^2/(nm)$ and forgets the first part. Its p values are then far too small. The mistake is called **pseudoreplication**.
+
+**One number per person.** The remedy is simple. For each person, condition, cell type and state marker take the **median** over the cells. That leaves 16 numbers per comparison, however many cells there were.
+
+**Pairs.** Each person was measured twice. For person $i$ in condition $c$ the model is
+
+$$y_{ic} = \text{person}_i + \beta \cdot \text{stimulated}_c + \varepsilon_{ic}$$
+
+Each person has a level of their own, and $\beta$ is the change that all share. Differences between people drop out.
+
+**Borrowing strength.** Eight pairs give an uncertain variance $s^2$ for each comparison. limma pulls it towards a value $s_0^2$ that is learned from all 112 comparisons:
+
+$$\tilde s^2 = \frac{d_0 s_0^2 + d\, s^2}{d_0 + d}$$
+
+Here $d$ is the number of degrees of freedom of the comparison, and $d_0$ says how much the common value counts. Lesson 14 explains this in detail. Then the p values are corrected for 112 tests by the method of Benjamini and Hochberg. The result is $q$, and we call $q < 0.05$ a finding.
+
+![The diffcyt scheme](figures/Weber2019_fig1.jpg)
+
+**Figure 2. From cells to a test, as in diffcyt.** Panel a shows one table per sample, with type markers on the left and state markers on the right. Panel b groups the cells by the type markers. Panel c makes two new tables with one column per sample: the number of cells per cluster, and the median of each state marker per cluster. Panel d lists the tests for the two tables. Panel e shows two results. In the right heatmap pS6 is high, in yellow, only in the stimulated samples and only in a few clusters. The black bars mark those that are truly B cells.
+
+**What to take from it:** in panel c the cells are gone. From there on each sample is one column, and the test sees samples only.
+
+*Source: Fig. 1 of Weber et al. (2019), Communications Biology 2:183, [10.1038/s42003-019-0415-5](https://doi.org/10.1038/s42003-019-0415-5). CC BY.*
+
+## The data, and where it comes from
+
+| data | what it is | from |
+|---|---|---|
+| `Bodenmiller_BCR_XL_SE.rda` | blood cells of eight healthy people at rest and after 30 minutes with BCR/FcR-XL, 172,791 cells, 24 markers | Bodenmiller *et al.* 2012, prepared in the R package HDCytoData |
+| the cell labels in the same file | eight cell types, from clusters that an expert merged and named | Nowicka *et al.* 2017 |
+
+```{r setup}
+suppressPackageStartupMessages({ library(SummarizedExperiment); library(CATALYST); library(diffcyt); library(limma); library(lme4); library(data.table) })
+root <- file.path(Sys.getenv("GOLDSTANDARD_DATA", "/data"), "cytometry_links/Bodenmiller2012_BCR-XL_HDCytoData")
+blue <- "#257de0"; orange <- "#f47230"; grey <- "#a8a8a8"; ink <- "#191919"
+par0 <- function(...) par(bty = "l", las = 1, mgp = c(2.6, .7, 0), mar = c(4, 4.5, 2.5, 1), font.main = 1, cex.main = 1, ...)
+sapply(c("CATALYST", "diffcyt", "limma"), function(p) as.character(packageVersion(p)))
+```
+
+```{r fetch}
+to <- file.path(root, "data/Bodenmiller_BCR_XL_SE.rda")
+if (!file.exists(to)) {
+  dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+  if (file.access(dirname(to), 2) != 0) stop("cannot write to ", dirname(to), ". Start the container with DATA_RW=1.")
+  options(timeout = 1200)
+  download.file("https://mghp.osn.xsede.org/bir190004-bucket01/ExperimentHub/HDCytoData/Bodenmiller_BCR_XL/Bodenmiller_BCR_XL_SE.rda", paste0(to, ".part"), mode = "wb", quiet = TRUE)
+  file.rename(paste0(to, ".part"), to)
+}
+stopifnot(substr(tools::sha256sum(to), 1, 16) == "954badd9d92c24b6")
+cat(round(file.size(to) / 1e6, 1), "MB\n")
+```
+
+## Step 1. Read the cells
+
+```{r read}
+load(to); d <- d_SE
+kind <- setNames(as.character(colData(d)$marker_class), colData(d)$marker_name)
+type <- names(kind)[kind == "type"]; state <- names(kind)[kind == "state"]
+x <- asinh(assay(d) / 5); colnames(x) <- names(kind)
+person <- sub("patient", "P", as.character(rowData(d)$patient_id)); pop <- as.character(rowData(d)$population_id)
+stim <- rowData(d)$group_id == "BCR-XL"; sample <- paste(person, ifelse(stim, "stim", "rest"))
+info <- data.table(person = rep(sprintf("P%d", 1:8), 2), group = factor(rep(c("rest", "stim"), each = 8), c("rest", "stim"))); info[, sample := paste(person, group)]
+stopifnot(setequal(info$sample, sample))
+cat("markers that say what a cell is:   ", type, "\nmarkers that say what it is doing:", state, "\n\n")
+cells <- table(factor(person), ifelse(stim, "stim", "rest")); print(cells)
+print(table(pop))
+```
+
+The scale is arcsinh with cofactor 5, as in lesson 33b. The number of cells per sample goes from 2,739 to 16,725. That is one more reason to work with one number per person, because otherwise P2 would count six times as much as P1. The label "surface-" means cells that have none of the type markers at a clear level.
+
+## Step 2. Look at the samples first
+
+For every sample take the median of each marker over all its cells. Samples with similar medians lie close together.
+
+```{r mds, fig.width=8.6, fig.height=4.2}
+middle <- sapply(info$sample, function(s) apply(x[sample == s, c(type, state)], 2, median))
+par0(mfrow = c(1, 2)); tone <- ifelse(info$group == "stim", orange, blue)
+for (set in list(c(type, state), type)) { p <- cmdscale(dist(t(middle[set, ])))
+  plot(p, type = "n", xlab = "first axis", ylab = "second axis", main = if (length(set) > 12) "all 24 markers" else "the 10 type markers only", asp = 1)
+  segments(p[1:8, 1], p[1:8, 2], p[9:16, 1], p[9:16, 2], col = "#dddddd"); text(p, info$person, col = tone, font = 2) }
+```
+
+Blue is rest and orange is stimulated, and a grey line joins the two samples of one person. On the left every line runs from left to right. The stimulation shifts all people in the same direction, and people differ mainly from top to bottom. That is the picture you hope for.
+
+**Now look at the right plot.** It uses only the ten type markers, which should not react to a stimulation of 30 minutes. The two conditions still separate. Something has changed the type markers too, and step 8 comes back to it.
+
+![The same map in the published workflow](figures/Nowicka2017_fig3.jpg)
+
+**Figure 3. The published map of the same 16 samples.** Red is rest, here called Ref, and green is stimulated. The first axis separates the conditions. Ref4 stands alone at the top, as P4 does in our left plot.
+
+**What to take from it:** one look at 16 points shows whether the treatment is stronger than the differences between people, and whether a sample is out of place.
+
+*Source: Fig. 3 of Nowicka et al. (2017), F1000Research 6:748, [10.12688/f1000research.11622.3](https://doi.org/10.12688/f1000research.11622.3). CC BY.*
+
+## Step 3. Cells or people?
+
+We take the eight resting samples only and split them into two groups of four. There are 35 ways to do that. Nobody was treated, so a good test should find nothing. We test 14 state markers in eight cell types, which makes 112 comparisons.
+
+```{r null, fig.width=8.6, fig.height=4}
+combos <- expand.grid(marker = state, population = sort(unique(pop)), stringsAsFactors = FALSE)
+medians <- t(mapply(function(m, p) tapply(x[pop == p, m], factor(sample[pop == p], info$sample), median), combos$marker, combos$population))
+rownames(medians) <- paste(combos$marker, "|", combos$population)
+rest <- !stim; splits <- combn(8, 4)[, 1:35]; people <- sprintf("P%d", 1:8)
+fake <- apply(splits, 2, function(z) { a <- person %in% people[z]
+  by_cell <- mapply(function(m, p) { i <- rest & pop == p; t.test(x[i & a, m], x[i & !a, m])$p.value }, combos$marker, combos$population)
+  by_person <- eBayes(lmFit(medians[, 1:8], cbind(1, people %in% people[z])), trend = TRUE)$p.value[, 2]
+  c(cells = sum(p.adjust(by_cell, "BH") < .05), people = sum(p.adjust(by_person, "BH") < .05)) })
+print(apply(fake, 1, summary)); cat("splits without any finding, people as the unit:", sum(fake["people", ] == 0), "of 35\n")
+par0(mfrow = c(1, 2)); hist(fake["cells", ], breaks = seq(0, 112, 7), col = orange, border = "white", main = "unit = cell", xlab = "false findings of 112", ylab = "splits", ylim = c(0, 35))
+hist(fake["people", ], breaks = seq(0, 112, 7), col = blue, border = "white", main = "unit = person", xlab = "false findings of 112", ylab = "splits", ylim = c(0, 35))
+```
+
+**With cells as the unit, 78 of 112 comparisons are "significant" in a typical split.** Never fewer than 52. The test is not broken. It answers the question whether these four people differ from those four people, and people always do. It does not answer whether the difference has to do with the groups.
+
+With people as the unit, 32 of 35 splits give nothing at all. The remaining three give up to 12. With eight people even a sound test is sometimes unlucky.
+
+## Step 4. The test
+
+```{r test}
+test <- function(m, design, which) { f <- eBayes(lmFit(m, design), trend = TRUE); data.table(what = rownames(m), change = f$coefficients[, which], p = f$p.value[, which], q = p.adjust(f$p.value[, which], "BH")) }
+paired   <- test(medians, model.matrix(~ person + group, info), "groupstim")
+unpaired <- test(medians, model.matrix(~ group, info), "groupstim")
+cat("comparisons:", nrow(medians), " paired:", sum(paired$q < .05), "found,", sum(paired$q < .05 & paired$change > 0), "up and", sum(paired$q < .05 & paired$change < 0), "down;  unpaired:", sum(unpaired$q < .05), "found\n\n")
+print(paired[order(p)][1:14, .(what, change = round(change, 2), q = signif(q, 2), "q, unpaired" = signif(unpaired$q[match(what, unpaired$what)], 2))])
+```
+
+70 of 112 comparisons change, 39 up and 31 down. The strongest is pS6 in B cells. The change is 3.26 on the arcsinh scale, which for large values is a factor of about 26.
+
+The unpaired test uses the same numbers and forgets who is who. It finds only 45. Its p value for pS6 in B cells is even smaller, because that change is larger than any difference between people and the test gains degrees of freedom. For small changes, such as pAkt in IgM- B cells, pairing is what makes them visible.
+
+## Step 5. The signals that must be there
+
+Weber *et al.* 2019 name the signals that their method reproduces in this data set. For B cells they give a direction. For the others they say only that the marker changes.
+
+```{r known}
+known <- rbind(CJ(m = c("pS6", "pPlcg2", "pErk", "pAkt"), p = c("B-cells IgM-", "B-cells IgM+"), way = 1), CJ(m = "pNFkB", p = c("B-cells IgM-", "B-cells IgM+"), way = -1), CJ(m = "pNFkB", p = c("CD4 T-cells", "NK cells"), way = 0),
+               CJ(m = "pBtk", p = c("CD4 T-cells", "NK cells"), way = 0), CJ(m = "pSlp76", p = "NK cells", way = 0))
+hit <- paired[match(paste(known$m, "|", known$p), what)]
+print(data.table(hit[, .(what, change = round(change, 2), q = signif(q, 2))], published = c("down", "changed", "up")[known$way + 2]))
+```
+
+**All 15 are found, and every direction that is given agrees.** Note that this is not an independent experiment. It is the same data with the same kind of test. It shows that our code is right.
+
+```{r picture, fig.width=8.6, fig.height=4.6}
+w <- matrix(paired$change, 14, dimnames = list(state, unique(combos$population))); star <- matrix(paired$q < .05, 14)
+par(mar = c(5, 8, 1, 1), las = 2, cex.axis = .85); lim <- max(abs(w))
+image(1:14, 1:8, w, col = colorRampPalette(c("#1b5fb0", "#9cc3ef", "white", "#f9b691", "#d4500f"))(101), zlim = c(-lim, lim), axes = FALSE, xlab = "", ylab = "")
+axis(1, 1:14, state, tick = FALSE, line = -.5); axis(2, 1:8, colnames(w), tick = FALSE, line = -.5)
+text(row(w), col(w), ifelse(star, sprintf("%.1f", w), ""), cex = .75)
+```
+
+Orange is up, blue is down, and a number means $q < 0.05$. The picture has two parts. On the right, pPlcg2, pErk and pS6 rise strongly in B cells, and pS6 also rises in monocytes. That fits the biology, since these cells carry the receptors that were tied together. On the left, pNFkB and pp38 fall in every cell type, even in T cells, which have no B cell receptor.
+
+A change that is the same in all cells deserves suspicion. It may be biology, for example a messenger that all cells receive. It may also be a difference in how the two tubes were handled. The data cannot tell these apart, because every stimulated sample got both.
+
+![The published heatmap of the same comparisons](figures/Nowicka2017_fig24.jpg)
+
+**Figure 4. The 50 strongest changes in the published workflow.** Each row is one marker in one cell type, and each column one sample. The first eight columns are at rest and the last eight stimulated. Orange is high and blue is low, compared within the row. The numbers on the right are corrected p values.
+
+**What to take from it:** in each row the eight people do the same thing. A finding that rests on one or two people would show as one or two bright squares.
+
+*Source: Fig. 24 of Nowicka et al. (2017), F1000Research 6:748, [10.12688/f1000research.11622.3](https://doi.org/10.12688/f1000research.11622.3). CC BY.*
+
+## Step 6. Swap the labels
+
+Here is a second test with no effect to find, this time with the paired design. For some people we call the resting sample stimulated and the other way round. With eight people there are 127 different ways to do it, apart from the true one.
+
+```{r flips}
+flips <- as.matrix(expand.grid(rep(list(0:1), 7)))[-1, ]; flips <- cbind(flips, 0)
+found <- apply(flips, 1, function(z) { g <- xor(info$group == "stim", z[match(info$person, people)] == 1); sum(test(medians, model.matrix(~ info$person + g), "gTRUE")$q < .05) })
+turned <- pmin(rowSums(flips), 8 - rowSums(flips))
+print(data.table(turned, found)[, .(relabellings = .N, "with any finding" = sum(found > 0), "most findings" = max(found)), by = .("people with swapped labels" = turned)][order(`people with swapped labels`)])
+```
+
+If two or more people are swapped, nothing is left. If one person is swapped, seven of eight pairs still point the right way, and in 2 of 8 cases that is enough for a finding. So the 70 findings are not made by the method. They need the true labels.
+
+## Step 7. Are there more or fewer cells of a type?
+
+The other table in Figure 2 holds the numbers of cells. Here the outcome is a proportion. The model from the published workflow is a logistic regression with a random effect for each person and one for each sample. We put a plain paired t test on the log odds next to it, and a test on all cells pooled.
+
+```{r counts}
+n <- table(pop, factor(sample, info$sample)); total <- colSums(n)
+da <- rbindlist(lapply(rownames(n), function(p) { y <- as.integer(n[p, ]); f <- data.frame(y, total, info)
+  g <- glmer(cbind(y, total - y) ~ group + (1 | person) + (1 | sample), f, family = binomial)
+  naive <- fisher.test(rbind(tapply(y, info$group, sum), tapply(total - y, info$group, sum)))$p.value
+  data.table(population = p, "rest, %" = round(100 * mean((y / total)[1:8]), 1), "stim, %" = round(100 * mean((y / total)[9:16]), 1), p = summary(g)$coefficients["groupstim", 4], "p, paired t" = signif(t.test(qlogis((y / total)[9:16]), qlogis((y / total)[1:8]), paired = TRUE)$p.value, 2), "p, all cells pooled" = signif(naive, 1)) }))
+print(setnames(da[, p := signif(p, 2)], "p", "p, mixed model")[order(`p, mixed model`)])
+```
+
+**Three columns of p values, three different worlds.** The pooled test gives values down to $10^{-212}$. That is step 3 again: it counts cells. The mixed model gives $10^{-13}$ for NK cells, and the paired t test 0.0007. Both use eight people. The mixed model treats its uncertainty as if the number of people were large, and with eight it is too sure. The t test knows that there are only eight pairs. For DC the two even disagree, with 0.00007 and 0.06. With few people, trust the more careful one.
+
+Now read the row of the CD8 T cells: from 24.9 to 33.3 per cent after stimulation. Can that be true?
+
+## Step 8. A result that cannot be biology
+
+Cells need many hours to divide. In 30 minutes a population cannot grow by a third. The change would have to come from other cells that got lost, or from the labels.
+
+The panel holds the answer, or rather it lacks it.
+
+```{r cd4, fig.width=8.6, fig.height=4.4}
+tcell <- pop %in% c("CD4 T-cells", "CD8 T-cells"); par0(mfrow = c(2, 4)); par(mar = c(3.5, 2, 2, .5))
+for (p in people) { a <- density(x[tcell & person == p & !stim, "CD4"], adjust = 1.2); b <- density(x[tcell & person == p & stim, "CD4"], adjust = 1.2)
+  plot(a, main = p, xlab = "CD4", ylab = "", yaxt = "n", ylim = c(0, max(a$y, b$y)), col = blue, lwd = 2); lines(b, col = orange, lwd = 2) }
+legend("top", c("rest", "stim"), col = c(blue, orange), lwd = 2, bty = "n", cex = .8)
+```
+
+```{r between}
+between <- sapply(c(FALSE, TRUE), function(s) sapply(people, function(p) mean(x[tcell & person == p & stim == s, "CD4"] |> (\(v) v > 1 & v < 2.5)())))
+colnames(between) <- c("rest", "stim"); print(round(100 * t(between), 1)); cat("is there a CD8 marker in the panel?", "CD8" %in% names(kind), "\n")
+```
+
+**There is no antibody against CD8 in this panel.** The label "CD8 T cell" means a cell with CD3 and without CD4. So everything depends on the CD4 signal, and the curves show that this signal is different in the two conditions. In most people the upper peak moves to the left after stimulation, and the cells between the peaks become fewer. In P1 to P4 they fall from around 20 per cent of the T cells to less than 10. In P5 they increase. When the marker that defines a group moves, cells change the group without changing anything else.
+
+We cannot say what moved the CD4 signal. What we can say is that these percentages must not be reported as a rise in CD8 T cells. **Before you believe a change in numbers, check that the markers that define the group stayed where they were.** Exercise 3 does this for all of them.
+
+The signals of step 5 are less at risk. Look at the rows of the CD4 and CD8 T cells in the heatmap. Nearly all their values are alike, so a T cell in the wrong one of the two groups hardly changes a median.
+
+## Step 9. From scratch, with our own clusters
+
+So far we used the published labels. Now CATALYST runs FlowSOM on the ten type markers, makes 20 clusters, and diffcyt runs the same limma test on them.
+
+```{r cluster}
+fs <- flowCore::flowSet(lapply(setNames(info$sample, info$sample), function(s) { m <- assay(d)[sample == s, ]; colnames(m) <- colData(d)$channel_name; flowCore::flowFrame(m) }))
+panel <- data.frame(fcs_colname = colData(d)$channel_name, antigen = colData(d)$marker_name, marker_class = as.character(colData(d)$marker_class))
+md <- data.frame(file_name = info$sample, sample_id = info$sample, condition = info$group, patient_id = info$person)
+sce <- prepData(fs, panel[panel$marker_class != "none", ], md, md_cols = list(file = "file_name", id = "sample_id", factors = c("condition", "patient_id")))
+set.seed(1234); sce <- cluster(sce, features = "type", xdim = 10, ydim = 10, maxK = 20, seed = 1234, verbose = FALSE)
+design <- createDesignMatrix(ei(sce), cols_design = c("condition", "patient_id")); contrast <- createContrast(c(0, 1, rep(0, 7)))
+run <- diffcyt(sce, clustering_to_use = "meta20", analysis_type = "DS", method_DS = "diffcyt-DS-limma", design = design, contrast = contrast, verbose = FALSE)
+res <- as.data.table(as.data.frame(rowData(run$res)))
+theirs <- unlist(lapply(info$sample, function(s) pop[sample == s])); mine <- as.integer(cluster_ids(sce, "meta20"))
+name <- apply(table(mine, theirs), 1, function(v) names(which.max(v)))
+cat("clusters:", length(name), " comparisons:", nrow(res), " found:", sum(res$p_adj < .05, na.rm = TRUE), "\n\n")
+print(res[, population := name[as.character(cluster_id)]][order(p_val)][1:12, .(cluster = cluster_id, "mostly" = population, marker = marker_id, change = round(logFC, 2), q = signif(p_adj, 2))])
+```
+
+```{r agree}
+share <- table(mine, theirs); cat("cells whose cluster is named like their published label:", round(100 * mean(name[as.character(mine)] == theirs), 1), "%\n")
+own <- sapply(split(seq_along(mine), name[as.character(mine)]), length); print(own)
+top <- res[, .SD[which.max(tabulate(mine, 20)[as.integer(as.character(cluster_id))])], by = .(population, marker_id)]
+top[, what := paste(marker_id, "|", population)]; j <- merge(top, paired, by = "what")
+cat("change per population, our largest cluster against the published cells: correlation", round(cor(j$logFC, j$change), 3), "over", nrow(j), "comparisons\n")
+```
+
+**The main result is the same.** 161 of 280 comparisons are found, and the top of the list is again pS6 in B cells and monocytes. For each cell type we take our largest cluster and compare its changes with those of the published cells. The correlation is 0.985.
+
+Two details are worth a look.
+
+* **A cell type got lost.** No cluster is named after the IgM- B cells. They share clusters with the IgM+ B cells, so only seven of eight cell types are left. Another random start separates them. This is the lesson of 33b once more.
+* **A tiny change with a small q.** pZap70 in cluster 16 changes by 0.03 and has a q of 0.00005. It is the same in all people and far too small to matter. The q value says how sure we are that a change is not zero. It does not say how large the change is.
+
+## What we measured
+
+| question | answer |
+|---|---|
+| false findings with cells as the unit? | 78 of 112 in a typical split, never fewer than 52 |
+| false findings with people as the unit? | none in 32 of 35 splits |
+| how many signals change? | 70 of 112 with pairs, 45 without |
+| which is the strongest? | pS6 in B cells, up by 3.26 on the arcsinh scale |
+| are the known signals found? | all 15 |
+| what is left after swapping two or more people? | nothing, in 119 relabellings |
+| do CD8 T cells increase? | the label does, by a third, but this cannot be read as biology |
+| do our own clusters agree? | correlation 0.985 with the published cells |
+
+## What this lesson does not do
+
+* **no correction for batches.** Both samples of a person are compared with each other, so differences between people drop out. If all resting samples were measured on one day and all others on the next, no method could repair it. CytoNorm (Van Gassen *et al.* 2020) uses one control sample that is measured in every batch;
+* **no correction for spillover between metals.** It is small but not zero, and CATALYST can do it (Crowell *et al.* 2020);
+* **no time course.** One time point cannot show what comes first in the chain;
+* **no shares of responding cells.** The median moves only if many cells move. If one cell in ten responds, count the cells above a limit instead, as in lesson 33a.
+
+## Exercises
+
+**1. How many people do you need?** Take 3 to 8 people at random and repeat the paired test.
+
+<details><summary>Answer</summary>
+
+```{r ex1}
+set.seed(1)
+few <- sapply(c(3, 4, 5, 6, 7, 8), function(k) { r <- replicate(if (k == 8) 1 else 20, { i <- info$person %in% sample(people, k); s <- droplevels(info[i]); sum(test(medians[, i], model.matrix(~ person + group, s), "groupstim")$q < .05) }); c(people = k, "median findings" = median(r), lowest = min(r), highest = max(r)) }); t(few)
+```
+
+With three people you find 32 or 33 comparisons in a typical draw, and with eight people 70. The curve is still rising at eight. With three people the result also depends on who they are, from 14 to 54. More people help, and more cells per person would not.
+
+</details>
+
+**2. Use the mean instead of the median.**
+
+<details><summary>Answer</summary>
+
+```{r ex2}
+means <- t(mapply(function(m, p) tapply(x[pop == p, m], factor(sample[pop == p], info$sample), mean), combos$marker, combos$population)); rownames(means) <- rownames(medians)
+pm <- test(means, model.matrix(~ person + group, info), "groupstim"); cat("median:", sum(paired$q < .05), " mean:", sum(pm$q < .05), " both:", sum(paired$q < .05 & pm$q < .05), "\n")
+flat <- rowMeans(medians == 0 | abs(medians) < .05) > .5; cat("comparisons whose median sits at zero in most samples:", sum(flat), "\n"); pm[paired$q >= .05 & pm$q < .05][order(p)][1:6, .(what, "change of mean" = round(change, 2), q = signif(q, 2))]
+```
+
+The mean finds 88, among them 69 of the 70. Many additional ones are markers that few cells of a type carry. The mean moves if a small share of the cells moves a lot, and the median does not. The price is that a few extreme cells, or a few cells with the wrong label, can move the mean as well.
+
+</details>
+
+**3. Do the type markers stay where they are?** Compute the change of each type marker in each cell type.
+
+<details><summary>Answer</summary>
+
+```{r ex3}
+change <- t(sapply(sort(unique(pop)), function(p) sapply(type, function(m) { v <- tapply(x[pop == p, m], factor(sample[pop == p], info$sample), median); mean(v[9:16] - v[1:8]) }))); round(change, 1)
+```
+
+No. CD4 falls in every cell type, most of all in monocytes with 1.2. CD20 falls by 0.6 to 0.7 in the cells that are not B cells, and CD7 and HLA-DR rise in most. Changes that appear in cells which should not carry the marker at all point to the measurement and not to the biology. CD3 and CD45 are stable.
+
+</details>
+
+**4. Forget the cell types.** Take the median over all cells of a sample.
+
+<details><summary>Answer</summary>
+
+```{r ex4}
+whole <- sapply(info$sample, function(s) apply(x[sample == s, state], 2, median)); all_cells <- test(whole, model.matrix(~ person + group, info), "groupstim")[, .(marker = what, change = round(change, 2), q = signif(q, 2))]
+best <- paired[, .(population = sub(".* \\| ", "", what), marker = sub(" \\|.*", "", what), change, q)][, .SD[which.max(abs(change))], by = marker]
+merge(all_cells, best[, .(marker, "largest in" = population, "change there" = round(change, 2))], by = "marker")[order(-abs(`change there`))][1:8]
+```
+
+pS6 rises by 0.28 in all cells together and by 3.26 in IgM- B cells. These are only about 2 per cent of the cells, so their strong answer is diluted. pNFkB looks the same with and without cell types, because it falls in all of them. A bulk measurement sees what all cells do and misses what a few cells do.
+
+</details>
+
+## References
+
+| paper | what we used it for | DOI |
+|---|---|---|
+| Bodenmiller *et al.* 2012, Nat Biotechnol 30:858 | the cells | [10.1038/nbt.2317](https://doi.org/10.1038/nbt.2317) |
+| Crowell *et al.* 2020, F1000Research 9:1263 | CATALYST | [10.12688/f1000research.26073.2](https://doi.org/10.12688/f1000research.26073.2) |
+| Nowicka *et al.* 2017, F1000Research 6:748 | the workflow and the cell labels, Figures 3 and 4 | [10.12688/f1000research.11622.3](https://doi.org/10.12688/f1000research.11622.3) |
+| Profitós-Pelejà *et al.* 2022, Cancers 14:860 | signalling in B cells, Figure 1 | [10.3390/cancers14040860](https://doi.org/10.3390/cancers14040860) |
+| Van Gassen *et al.* 2020, Cytometry A 97:268 | differences between batches | [10.1002/cyto.a.23904](https://doi.org/10.1002/cyto.a.23904) |
+| Weber *et al.* 2019, Commun Biol 2:183 | diffcyt and the known signals, Figure 2 | [10.1038/s42003-019-0415-5](https://doi.org/10.1038/s42003-019-0415-5) |

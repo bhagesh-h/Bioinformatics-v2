@@ -1,0 +1,102 @@
+/* Style of every page except the home page (docs/_template.html). */
+:root{--paper:#fcfcf9; --ink:#141414; --ink2:#3c3c3a; --grey:#7c7c78; --hair:rgba(20,20,20,.28);
+  color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{color:var(--ink); background:var(--paper);
+  font-family:'Courier Prime','Courier New',ui-monospace,monospace; line-height:1.6}
+.wrap{max-width:900px; margin:0 auto; padding:0 16px}
+header{display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; padding:22px 0 14px;
+  border-bottom:2px solid var(--ink)}
+header .home{flex-basis:100%; display:flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none;
+  font-family:'Special Elite','Courier Prime',monospace; font-size:22px; line-height:1.1}
+header img{width:46px; height:auto; transform:rotate(-2.2deg); mix-blend-mode:multiply}
+header nav{display:flex; flex-wrap:wrap; gap:8px}
+/* links outside the text look like small buttons, as on the home page */
+header nav a, .nbbar > a, .nbbar button, .done a, footer a{font:inherit; font-size:13.5px; line-height:1.4; color:var(--ink);
+  background:#fff; text-decoration:none; border:1.3px solid var(--ink); padding:3px 10px; cursor:pointer}
+header nav a:hover, header nav a:focus-visible, header nav a[aria-current], .nbbar > a:hover,
+.nbbar > a:focus-visible, .nbbar button:hover, .nbbar button:focus-visible, .done a:hover, .done a:focus-visible, footer a:hover,
+footer a:focus-visible{background:var(--ink); color:var(--paper)}
+.search{margin:0}
+.search input{font:inherit; font-size:14px; color:var(--ink); background:transparent; border:0;
+  border-bottom:1.3px solid var(--ink); padding:3px 2px; width:200px; max-width:100%}
+.search input::placeholder{color:#6b6b67}
+main{padding:10px 0 60px; overflow-wrap:break-word}
+h1{font-family:'Special Elite','Courier Prime',monospace; font-weight:400; font-size:34px;
+  line-height:1.1; margin:26px 0 12px}
+h2{font-size:21px; margin:38px 0 10px; padding-bottom:4px; border-bottom:1.5px solid var(--ink)}
+h3{font-size:17px; margin:28px 0 8px}
+h4{font-size:15px; margin:22px 0 6px}
+a{color:var(--ink)}
+code{font-family:inherit; background:rgba(0,0,0,.07); padding:0 4px}
+.wrap > main > p, .wrap > main li{text-wrap:pretty}
+pre{font-family:inherit; background:#fff; border:1px solid var(--hair); padding:10px 12px; overflow-x:auto}
+pre code{background:none; padding:0}
+blockquote{margin:14px 0; padding:2px 16px; border-left:3px solid var(--ink); color:var(--ink2)}
+img{max-width:100%; height:auto; background:#fff}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse; margin:14px 0; font-size:14px}
+th,td{border-bottom:1px solid var(--hair); padding:5px 10px 5px 0; text-align:left; vertical-align:top}
+th{border-bottom:1.5px solid var(--ink)}
+tbody th{border-bottom:1px solid var(--hair)}
+/* a wide formula scrolls inside its own box; MathJax sets a min-width on numbered ones */
+mjx-container[display="true"]{overflow-x:auto; overflow-y:hidden; max-width:100%; min-width:0 !important;
+  padding:2px 0 6px}
+mjx-container.wide{display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden}
+ol.nbs{list-style:none; margin:0; padding:0}
+ol.nbs li{display:flex; gap:14px; padding:7px 0; border-bottom:1px solid var(--hair)}
+ol.nbs .key{min-width:2.8em; font-weight:700}
+ol.nbs a{text-decoration:none}
+ol.nbs a:hover{text-decoration:underline; text-underline-offset:3px}
+footer{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; border-top:2px solid var(--ink); padding:16px 0 50px; font-size:13.5px; color:var(--ink2)}
+
+/* ---------------------------------------------------------------- notebooks */
+.nbbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13.5px; line-height:1.4;
+  padding:10px 0; border-bottom:1px solid var(--hair)}
+.nbbar .lang{display:inline-flex; border:1.3px solid var(--ink)}
+.nbbar .lang > *{padding:3px 12px; text-decoration:none; color:var(--ink)}
+.nbbar .lang > :first-child:not(:only-child){border-right:1.3px solid var(--ink)}
+.nbbar .lang [aria-current]{background:var(--ink); color:var(--paper)}
+.done{margin:26px 0 0; padding:12px 0 0; border-top:1px solid var(--hair)}
+.done[hidden]{display:none}
+.done button{font:inherit; font-size:14px; color:var(--paper); background:var(--ink); border:1.3px solid var(--ink);
+  padding:4px 12px; cursor:pointer}
+.done{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}
+.done span:empty{display:none}
+.done span:not(:empty) + button{color:var(--ink); background:none}
+.code{margin:14px 0}
+.code pre{margin:0; font-size:13.5px; line-height:1.45; background:#fff; border-left:3px solid var(--ink)}
+.code + .code{margin-top:-15px}
+.no-code .code{display:none}
+pre.out{font-size:13px; line-height:1.4; background:rgba(0,0,0,.045); border:0; margin:0 0 14px}
+.code + pre.out{margin-top:-14px}
+.fig{display:block; margin:14px 0}
+/* code colours: dark enough on white (4.5 to 1 or more), few of them */
+.code .k,.code .kn,.code .kc,.code .kr,.code .kd,.code .ow{font-weight:700}
+.code .c1,.code .c,.code .cm,.code .ch{color:#5b6b52; font-style:italic}
+.code .s,.code .s1,.code .s2,.code .sd,.code .sa,.code .se,.code .si,.code .sb{color:#8a3324}
+.code .m,.code .mi,.code .mf,.code .mh,.code .il{color:#1f4e8c}
+
+/* exercises open their answer; checklists have boxes to tick */
+main details:not(.toc){margin:8px 0 16px}
+main details:not(.toc) > summary{cursor:pointer; font-weight:700}
+main input[type="checkbox"]{accent-color:var(--ink); margin:0 6px 0 0}
+main li:has(> input[type="checkbox"]), main li:has(> label > input[type="checkbox"]){list-style:none; margin-left:-1.2em}
+
+/* ---------------------------------------------------------------- on this page */
+.toc{margin:14px 0 20px; border:1px solid var(--hair); padding:6px 14px; font-size:14px}
+.toc summary{cursor:pointer; font-weight:700}
+.toc ol{list-style:none; margin:6px 0 4px; padding:0}
+.toc li{padding:3px 0; line-height:1.35}
+.toc .l3{padding-left:1.4em}
+.toc a{text-decoration:none}
+.toc a:hover, .toc a[aria-current]{text-decoration:underline; text-underline-offset:3px}
+.toc a[aria-current]{font-weight:700}
+h2,h3{scroll-margin-top:12px}
+/* on a wide screen it stays in view, left of the text */
+@media (min-width:1420px){
+  .toc{position:fixed; top:22px; left:20px; width:calc((100vw - 900px)/2 - 44px); max-width:330px;
+    max-height:calc(100vh - 44px); overflow-y:auto; margin:0; border:0; padding:0; font-size:12.5px}
+}
+@media print{ .toc,.nbbar,.done,header nav,.search{display:none} }

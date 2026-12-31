@@ -3,13 +3,13 @@
 <!-- BEGIN crossref:facts -->
 | What | Count |
 |---|---|
-| topics with finished lessons | 31 |
-| lessons | 67 |
-| Python lessons (Jupyter) | 43 |
-| R lessons (R Markdown) | 24 |
-| numbered equations on the topic pages | 171 |
-| term pages | 142 |
-| papers in the list | 662 |
+| topics with finished lessons | 44 |
+| lessons | 107 |
+| Python lessons (Jupyter) | 72 |
+| R lessons (R Markdown) | 35 |
+| numbered equations on the topic pages | 276 |
+| term pages | 249 |
+| papers in the list | 743 |
 <!-- END crossref:facts -->
 
 | Path | What it is |
@@ -35,19 +35,6 @@ These topics are planned and have no lesson yet. The plan with all papers is in
 <!-- BEGIN crossref:planned -->
 | Topic | Title |
 |---|---|
-| 23 | Immune repertoires |
-| 30 | Pathogen genomics |
-| 32 | Metabolomics |
-| 33 | Cytometry |
-| 34 | Protein sequence and structure |
-| 36 | Networks and multi-omics |
-| 37 | CRISPR screens |
-| 38 | Machine learning and foundation models |
-| 39 | Viral genomics and viromes |
-| 40 | Nanopore sequencing |
-| 41 | PacBio HiFi sequencing |
-| 42 | Multiplexing and demultiplexing |
-| 43 | Microscopy and bioimage analysis |
 | 44 | Image-based profiling (Cell Painting) |
 | 45 | Multiplexed tissue imaging |
 | 46 | CRISPR editing outcomes |

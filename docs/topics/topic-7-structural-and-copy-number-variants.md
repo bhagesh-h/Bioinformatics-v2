@@ -1,6 +1,6 @@
 # Topic 7: Structural and copy-number variants
 
-**Notebook:** `07a` [Python](../../modules/07_structural_variants/07a_finding_structural_variants.ipynb), `07b` [Python](../../modules/07_structural_variants/07b_comparing_and_interpreting.ipynb), step 7 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `07a` [Python](../../modules/07_structural_variants/07a_finding_structural_variants.ipynb), `07b` [Python](../../modules/07_structural_variants/07b_comparing_and_interpreting.ipynb), step 7 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -47,7 +47,7 @@ We take the $C$ with the highest probability. **Example:** two copies would give
 
 $$\text{size} = \frac{\min(|A|, |B|)}{\max(|A|, |B|)} \qquad\qquad \text{letters} = 1 - \frac{e(A, B)}{|A| + |B|} \tag{7.4}$$
 
-$e(A,B)$ is the **edit distance**: the smallest number of letters to change, add or remove to turn $A$ into $B$. **Example:** ACTG and CTGA. Remove the A in front and add one at the end: $e = 2$, similarity $1 - 2/8 = 0.75$. If we turn the word like a wheel, CTGA becomes ACTG, and the similarity is 1.
+$e(A,B)$ is the **[edit distance](../terms/hamming-distance.md)**: the smallest number of letters to change, add or remove to turn $A$ into $B$. **Example:** ACTG and CTGA. Remove the A in front and add one at the end: $e = 2$, similarity $1 - 2/8 = 0.75$. If we turn the word like a wheel, CTGA becomes ACTG, and the similarity is 1.
 
 The standard limits are 0.7 for both, and a distance of 500 letters.
 
@@ -57,7 +57,7 @@ The standard limits are 0.7 for both, and a distance of 500 letters.
 
 $$t_{ij} = \frac{\bar x_{\text{in}} - \bar x_{\text{out}}}{\sigma \sqrt{\frac{1}{k} + \frac{1}{n-k}}} \tag{7.5}$$
 
-Search the piece with the largest $|t|$. Then shuffle the windows many times. If shuffled data seldom reach this value, the piece is real. Cut it out and go on inside each part. This is **circular binary segmentation** (Olshen *et al.*, 2004‡). "Circular" because the two ends are joined, so that a piece in the middle can be cut out with two borders at once.
+Search the piece with the largest $|t|$. Then shuffle the windows many times. If shuffled data seldom reach this value, the piece is real. Cut it out and go on inside each part. This is **circular binary [segmentation](../terms/segmentation-and-iou.md)** (Olshen *et al.*, 2004‡). "Circular" because the two ends are joined, so that a piece in the middle can be cut out with two borders at once.
 
 **Example:** $n = 200$ windows with noise $\sigma = 0.2$. A piece of 4 windows that is lower by 0.5 gives $t = 0.5 / (0.2 \cdot \sqrt{1/4 + 1/196}) = 4.95$. A piece of 20 windows gives 10.6.
 

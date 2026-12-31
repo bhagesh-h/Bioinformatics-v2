@@ -1,6 +1,6 @@
 # Topic 12: Genome-wide association studies
 
-**Notebook:** `12a` [Python](../../modules/12_gwas/12a_quality_control.ipynb), `12b` [Python](../../modules/12_gwas/12b_association.ipynb), `12c` [Python](../../modules/12_gwas/12c_imputation_and_meta_analysis.ipynb), step 12 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `12a` [Python](../../modules/12_gwas/12a_quality_control.ipynb), `12b` [Python](../../modules/12_gwas/12b_association.ipynb), `12c` [Python](../../modules/12_gwas/12c_imputation_and_meta_analysis.ipynb), step 12 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -210,7 +210,7 @@ For Browning *et al.* 2018 we read the preprint.
 * **Calling the best variant the cause** (step 2).
 * **Trusting the effect size of the first study** (step 2).
 * **Using $5\times10^{-8}$ for every population** (step 3).
-* **Believing that all is well because nothing passes the limit.** The Finnish example has $\lambda$ = 1.37 and no hit (step 4).
+* **Believing that all is well because nothing [passes](../terms/circular-consensus.md) the limit.** The Finnish example has $\lambda$ = 1.37 and no hit (step 4).
 * **Using components against relatives** (step 5).
 * **Leaving the tested chromosome in $K$**, so that the model explains the signal away (the mathematics).
 * **Using the bell curve with few cases** (step 6).

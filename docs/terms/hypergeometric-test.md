@@ -9,5 +9,5 @@
 **Example.** $N = 10$, $K = 3$, $n = 3$, all three in the set: $1/\binom{10}{3} = 1/120$.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 3: Read quality control](../topics/topic-3-read-quality-control.md), lesson `03`; [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 6: Somatic variants and cancer genomes](../topics/topic-6-somatic-variants-and-cancer-genomes.md), lesson `06b`; [Topic 14: Bulk RNA-seq](../topics/topic-14-bulk-rna-seq.md), lesson `14a`; [Topic 17: Translation and RNA-binding proteins](../topics/topic-17-translation-and-rna-binding-proteins.md), lesson `17c`; [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26b`.
+**Where it appears.** [Topic 5: Germline small variants](../topics/topic-5-germline-small-variants.md), lesson `05a`; [Topic 6: Somatic variants and cancer genomes](../topics/topic-6-somatic-variants-and-cancer-genomes.md), lesson `06b`; [Topic 14: Bulk RNA-seq](../topics/topic-14-bulk-rna-seq.md), lesson `14a`; [Topic 17: Translation and RNA-binding proteins](../topics/topic-17-translation-and-rna-binding-proteins.md), lesson `17c`; [Topic 26: DNA methylation](../topics/topic-26-dna-methylation.md), lesson `26b`; [Topic 30: Pathogen genomics](../topics/topic-30-pathogen-genomics.md), lesson `30b`.
 <!-- END crossref:where -->

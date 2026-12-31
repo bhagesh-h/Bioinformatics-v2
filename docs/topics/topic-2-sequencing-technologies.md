@@ -1,6 +1,6 @@
 # Topic 2: Sequencing technologies
 
-**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -56,7 +56,7 @@ $$K\left(1 - e^{-n/K}\right) \text{ different tags.} \tag{2.4}$$
 ## What goes wrong
 
 * **Average coverage hides gaps.** Always look at the share of the genome with too few reads as well.
-* **Long does not mean wrong, and short does not mean right.** HiFi reads had fewer errors than the Illumina reads in this test.
+* **Long does not mean wrong, and short does not mean right.** [HiFi](../terms/circular-consensus.md) reads had fewer errors than the Illumina reads in this test.
 * **Do not trust the length of long runs of equal letters** in [long reads](../terms/long-reads.md) without a second source.
 * **More coverage removes random errors only.** An error that comes back in every read stays.
 * **Copies are not evidence.** Ten copies of one molecule carry the information of one molecule.
@@ -78,14 +78,14 @@ The lessons download these open data themselves.
 - Carroll A, et al. (2025). Accurate human genome analysis with element avidity sequencing. *BMC bioinformatics* 26:194. [doi](https://doi.org/10.1186/s12859-025-06191-4)
 - Goodwin S, McPherson JD, McCombie WR (2016). Coming of age: ten years of next-generation sequencing technologies. *Nature reviews. Genetics* 17:333-351. [doi](https://doi.org/10.1038/nrg.2016.49)
 - Heather JM, Chain B (2016). The sequence of sequencers: The history of sequencing DNA. *Genomics* 107:1-8. [doi](https://doi.org/10.1016/j.ygeno.2015.11.003)
-- Jain M, et al. (2018). Nanopore sequencing and [assembly](../terms/assembly.md) of a human genome with ultra-long reads. *Nature biotechnology* 36:338-345. [doi](https://doi.org/10.1038/nbt.4060)
+- Jain M, et al. (2018). [Nanopore](../terms/nanopore-sequencing.md) sequencing and [assembly](../terms/assembly.md) of a human genome with ultra-long reads. *Nature biotechnology* 36:338-345. [doi](https://doi.org/10.1038/nbt.4060)
 - Kivioja T, et al. (2011). Counting absolute numbers of molecules using unique molecular identifiers. *Nature methods* 9:72-74. [doi](https://doi.org/10.1038/nmeth.1778)
 - Li H (2018). Minimap2: pairwise [alignment](../terms/alignment.md) for nucleotide sequences. *Bioinformatics (Oxford, England)* 34:3094-3100. [doi](https://doi.org/10.1093/bioinformatics/bty191)
 - Logsdon GA, Vollger MR, Eichler EE (2020). Long-read human genome sequencing and its applications. *Nature reviews. Genetics* 21:597-614. [doi](https://doi.org/10.1038/s41576-020-0236-x)
 - Simmons SK, et al. (2023). Mostly natural sequencing-by-synthesis for scRNA-seq using Ultima sequencing. *Nature biotechnology* 41:204-211. [doi](https://doi.org/10.1038/s41587-022-01452-6)
 - Skovgaard O, Bak M, Løbner-Olesen A, Tommerup N (2011). Genome-wide detection of chromosomal rearrangements, [indels](../terms/indel.md), and mutations in circular chromosomes by short read sequencing. *Genome research* 21:1388-1393. [doi](https://doi.org/10.1101/gr.117416.110)
 - Smith T, Heger A, Sudbery I (2017). UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy. *Genome research* 27:491-499. [doi](https://doi.org/10.1101/gr.209601.116)
-- Wenger AM, et al. (2019). Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature biotechnology* 37:1155-1162. [doi](https://doi.org/10.1038/s41587-019-0217-9)
+- Wenger AM, et al. (2019). Accurate circular [consensus](../terms/consensus-genome.md) long-read sequencing improves variant detection and assembly of a human genome. *Nature biotechnology* 37:1155-1162. [doi](https://doi.org/10.1038/s41587-019-0217-9)
 
 <!-- BEGIN crossref:nav -->
 ---

@@ -7,34 +7,48 @@
     html/python/index.html, html/r/index.html   lists of the lessons
     html/contents.html                the README: every topic, term and guide page by title
     html/topics/, html/terms/, html/guide/   every page under docs/, as a web page
+    html/vendor/                      the fonts and MathJax, downloaded once
     html/figures/, html/logo/         images used by the pages
 
 Every page opens in any browser and needs nothing installed. Links between
 pages are rewritten to point at the other pages of the site; links to files
 that are not pages (a script, the licence) point at the file on GitHub.
 
-The lesson pages are the finished pages next to each lesson in modules/. The
-reading pages are made by pandoc: the one on this computer, or else the one in
-the shared R image.
+The lesson pages come from the finished pages next to each lesson in modules/:
+tools/render_lessons.py turns both languages into the same plain HTML, and
+docs/_site.css gives every page one look. The reading pages are made by pandoc:
+the one on this computer, or else the one in the shared R image.
 
     python3 tools/build_html.py
 """
+import base64
+import collections
+import hashlib
 import html
+import io
+import json
 import os
 import posixpath
 import re
 import shutil
 import subprocess
+import tarfile
+import unicodedata
+import urllib.request
 
 import build_site
 import course
-from course import ROOT
+import render_lessons
+from build_docs import TERMS
+from course import NAME, ROOT, SITE
 
 OUT = ROOT / "html"
 REPO_URL = course.REPO + "blob/main/"
 PAGE_FOLDERS = ("topics", "terms", "guide")
 MODULES = course.modules()
+LESSONS = {l.id: l for m in MODULES for l in m.lessons}
 SITE_PAGE = {l.repo: f"{l.lang}/{m.track}/{l.id}.html" for m in MODULES for l in m.lessons}
+LANGS = {"python": "Python", "r": "R"}
 
 
 def reading_pages():
@@ -79,6 +93,8 @@ def rewrite_links(text, source, page):
         # skip absolute links, anchors, and pieces of JavaScript ('...'+x+'...')
         if not target or re.match(r"^([a-z]+:|#|//|data:)", target) or re.search(r"['+${}]", target):
             return m.group(0)
+        if attr == "src" and re.fullmatch(r"\w+/\d+\.(png|jpg|gif)", target):
+            return m.group(0)                       # a figure of a lesson, saved next to its page
         path, _, anchor = target.partition("#")
         repo = posixpath.normpath(posixpath.join(src_dir, path))
         if repo.startswith(".."):
@@ -96,37 +112,54 @@ def rewrite_links(text, source, page):
 
 
 # ---------------------------------------------------------------- page chrome
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400'
-         '&family=Special+Elite&display=swap" rel="stylesheet">')
-
-# The bar on top of every notebook page: back to the map, the same notebook in
-# the other language, and the reading material. Same look as the course map.
-BAR_CSS = """<style>
-.course-bar{font-family:'Courier Prime','Courier New',monospace; font-size:14px;
-  background:#fcfcf9; color:#141414; border-bottom:2px solid #141414;
-  padding:10px 16px; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center;
-  position:relative; z-index:10}
-.course-bar a{color:#141414; text-decoration:none; border-bottom:1px solid transparent}
-.course-bar a:hover{border-bottom-color:#141414}
-.course-bar .home{font-family:'Special Elite','Courier Prime',monospace; font-size:16px}
-.course-bar .here{background:#141414; color:#fcfcf9; padding:1px 6px}
-</style>"""
+# The fonts and the formula program (MathJax) are part of the site, so a page asks
+# no other server for anything. They are downloaded once, at these versions, and
+# compared with the checksum the npm registry gives for each package.
+NPM = "https://registry.npmjs.org/"
+VENDOR = [
+    ("mathjax", "mathjax/-/mathjax-3.2.2.tgz",
+     "Bt+SSVU8eBG27zChVewOicYs7Xsdt40qm4+UpHyX7k0/O9NliPc+x77k1/FEsPsjKPZGJvtRZM1vO+geW0OhGw==",
+     r"LICENSE|es5/tex-chtml\.js|es5/input/tex/extensions/\w+\.js|es5/output/chtml/fonts/woff-v2/\w+(-\w+)?\.woff"),
+    ("courier-prime", "@fontsource/courier-prime/-/courier-prime-5.2.5.tgz",
+     "je73pcLzFavKXNPBZP07paiTqK3DS5wUl3JDpcsxrBbVGtznK975WwEIZ+Bd8zC2eCebPJVkddJAY8qQMv2TBQ==",
+     r"LICENSE|(400|400-italic|700)\.css|files/[\w-]+-(400-normal|400-italic|700-normal)\.woff2"),
+    ("special-elite", "@fontsource/special-elite/-/special-elite-5.2.5.tgz",
+     "QsRlePOb2e6JEwuqZMv76TXiV0nkiCNgiy8LmOTAnhQ2ni5eC1BtTpvsyKeVQ3PZr7ib1N6TsIqAuNc+V9gILQ==",
+     r"LICENSE|400\.css|files/[\w-]+\.woff2"),
+]
 
 
-def bar(page, lesson, module):
-    """Links for the bar on a lesson page (all relative to `page`)."""
-    rel = lambda p: posixpath.relpath(p, posixpath.dirname(page))
-    order = [(l, m) for m in MODULES for l in m.lessons]
-    i = [l.key for l, _ in order].index(lesson.key)
-    near = [f'<a href="{rel(SITE_PAGE[order[j][0].repo])}">{word} {order[j][0].key}</a>'
-            for j, word in ((i - 1, "Previous:"), (i + 1, "Next:")) if 0 <= j < len(order)]
-    return (f'<nav class="course-bar" aria-label="Course">'
-            f'<a class="home" href="{rel("index.html")}">Bioinformatics, one method at a time</a>'
-            f'<span class="here">{lesson.key} / {"R" if lesson.lang == "r" else "Python"}</span>'
-            f'<a href="{rel("topics/" + module.topic + ".html")}">The topic in short</a>'
-            f'<a href="{rel("contents.html")}">All topics and terms</a>' + "".join(near) + "</nav>")
+def build_vendor():
+    """html/vendor/: MathJax, the two fonts, and fonts.css. Kept between builds."""
+    done, versions = OUT / "vendor" / "versions.txt", "".join(f"{path}\n" for _, path, _, _ in VENDOR)
+    if done.exists() and done.read_text() == versions:
+        return
+    shutil.rmtree(OUT / "vendor", ignore_errors=True)
+    css = ""
+    for name, path, checksum, wanted in VENDOR:
+        with urllib.request.urlopen(NPM + path, timeout=120) as answer:
+            data = answer.read()
+        if base64.b64encode(hashlib.sha512(data).digest()).decode() != checksum:
+            raise SystemExit(f"{path}: the download does not match its checksum")
+        with tarfile.open(fileobj=io.BytesIO(data)) as package:
+            for member in package:
+                inside = member.name.removeprefix("package/")
+                if not member.isfile() or not re.fullmatch(wanted, inside):
+                    continue
+                content = package.extractfile(member).read()
+                if inside.endswith(".css"):         # the .woff copies are for very old browsers
+                    text = re.sub(r",\s*url\([^)]*\.woff\) format\('woff'\)", "", content.decode())
+                    css += text.replace("url(./", f"url({name}/") + "\n"
+                    continue
+                file = OUT / "vendor" / name / inside
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(content)
+    (OUT / "vendor" / "fonts.css").write_text(css, encoding="utf-8")
+    done.write_text(versions)
+
+
+NODES = {n["id"]: n for n in build_site.collect()["nodes"]}
+NODE_OF = {n["key"]: n for n in NODES.values()}
 
 
 # A plain page (reading material, notebook lists) in the course map's design.
@@ -136,55 +169,20 @@ PAGE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Bioinformatics, one method at a time</title>
+{about}
 <link rel="icon" type="image/png" href="{base}logo/favicon.png">
-{fonts}
+<link rel="stylesheet" href="{base}vendor/fonts.css">
 {mathjax}
-<style>
-:root{{--paper:#fcfcf9; --ink:#141414; --ink2:#3c3c3a; --grey:#7c7c78; --hair:rgba(20,20,20,.28);
-  color-scheme:light}}
-*{{box-sizing:border-box}}
-html,body{{margin:0;padding:0}}
-body{{color:var(--ink); background:var(--paper);
-  font-family:'Courier Prime','Courier New',ui-monospace,monospace; line-height:1.6}}
-.wrap{{max-width:900px; margin:0 auto; padding:0 16px}}
-header{{display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; padding:22px 0 14px;
-  border-bottom:2px solid var(--ink)}}
-header .home{{display:flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none;
-  font-family:'Special Elite','Courier Prime',monospace; font-size:22px; line-height:1.1}}
-header img{{width:46px; height:auto; transform:rotate(-2.2deg); mix-blend-mode:multiply}}
-header nav{{display:flex; flex-wrap:wrap; gap:4px 16px; font-size:14px}}
-header nav a{{color:var(--ink); text-decoration:none; border-bottom:1px solid transparent}}
-header nav a:hover, header nav a[aria-current]{{border-bottom-color:var(--ink)}}
-main{{padding:10px 0 60px; overflow-wrap:break-word}}
-h1{{font-family:'Special Elite','Courier Prime',monospace; font-weight:400; font-size:34px;
-  line-height:1.1; margin:26px 0 12px}}
-h2{{font-size:21px; margin:38px 0 10px; padding-bottom:4px; border-bottom:1.5px solid var(--ink)}}
-h3{{font-size:17px; margin:28px 0 8px}}
-h4{{font-size:15px; margin:22px 0 6px}}
-a{{color:var(--ink)}}
-code{{font-family:inherit; background:rgba(0,0,0,.07); padding:0 4px}}
-pre{{background:#fff; border:1px solid var(--hair); padding:10px 12px; overflow-x:auto}}
-pre code{{background:none; padding:0}}
-blockquote{{margin:14px 0; padding:2px 16px; border-left:3px solid var(--ink); color:var(--ink2)}}
-img{{max-width:100%; height:auto; background:#fff}}
-.table-wrap{{overflow-x:auto}}
-table{{border-collapse:collapse; margin:14px 0; font-size:14px}}
-th,td{{border-bottom:1px solid var(--hair); padding:5px 10px 5px 0; text-align:left; vertical-align:top}}
-th{{border-bottom:1.5px solid var(--ink)}}
-mjx-container[display="true"]{{overflow-x:auto; overflow-y:hidden}}
-ol.nbs{{list-style:none; margin:0; padding:0}}
-ol.nbs li{{display:flex; gap:14px; padding:7px 0; border-bottom:1px solid var(--hair)}}
-ol.nbs .key{{min-width:2.8em; font-weight:700}}
-ol.nbs a{{text-decoration:none}}
-ol.nbs a:hover{{text-decoration:underline; text-underline-offset:3px}}
-footer{{border-top:2px solid var(--ink); padding:16px 0 50px; font-size:13.5px; color:var(--ink2)}}
-</style>
+<link rel="stylesheet" href="{base}site.css">
+<script defer src="{base}site.js"></script>
 </head>
-<body>
+<body{data}>
 <div class="wrap">
 <header>
   <a class="home" href="{base}index.html"><img src="{base}logo/logo-photocopy.png" alt="">Bioinformatics, one method at a time</a>
   <nav aria-label="Course">{nav}</nav>
+  <form class="search" action="{base}index.html" role="search"><input type="search" name="q"
+    placeholder="Search the course..." aria-label="Search the course"></form>
 </header>
 <main>
 {body}
@@ -196,37 +194,188 @@ footer{{border-top:2px solid var(--ink); padding:16px 0 50px; font-size:13.5px; 
 </html>
 """
 
+# Formulas are sized to match the text, so they wait until the text font is there.
 MATHJAX = """<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],
-displayMath:[['$$','$$'],['\\\\[','\\\\]']]}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>"""
+displayMath:[['$$','$$'],['\\\\[','\\\\]']]},
+startup:{pageReady:()=>document.fonts.load('16px "Courier Prime"').catch(()=>0)
+.then(()=>MathJax.startup.defaultPageReady())}};</script>
+<script defer src="BASEvendor/mathjax/es5/tex-chtml.js"></script>"""
 
 
-def plain_page(page, title, body, math=False):
+ABOUT = "The analysis of sequencing, proteomics and imaging data, in Python and R: every lesson can be read or run."
+
+
+def first_words(body, limit=170):
+    """The first real paragraph of a page as plain text, for search engines and link previews."""
+    for p in re.findall(r"<p>(.*?)</p>", body, flags=re.S):
+        text = re.sub(r"<[^>]+>", "", re.sub(r"^\s*<strong>In words\.</strong>|<sup>.*?</sup>", "", p))
+        text = re.sub(r"\\\((.+?)\\\)|\$([^$]+)\$", lambda m: build_site.plain_math(m.group(1) or m.group(2)),
+                      html.unescape(text), flags=re.S)
+        text = " ".join(text.split())
+        whole = text.endswith((".", "?", "!", ")")) and not re.search(r"\\|\^[a-z]", text)
+        if len(text) > 40 and whole and not text.startswith(("Notebook", "Previous:", "All lessons in one list")):
+            return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0].rstrip(",;:.") + " ..."
+    return ABOUT
+
+
+def head_about(page, title, text):
+    """Description, address and link preview of a page."""
+    title, text = html.escape(title), html.escape(text)
+    return (f'<meta name="description" content="{text}">\n<link rel="canonical" href="{SITE}{page}">\n'
+            f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{text}">\n'
+            f'<meta property="og:type" content="article">\n<meta property="og:url" content="{SITE}{page}">\n'
+            f'<meta property="og:site_name" content="{NAME}">\n'
+            f'<meta property="og:image" content="{SITE}logo/logo-photocopy.png">\n'
+            '<meta name="twitter:card" content="summary">')
+
+
+def plain_page(page, title, body, math=False, section=None, data="", about=None):
+    """Write one page. `section` is the menu entry to mark when it is not the page itself;
+    `data` is extra attributes of <body> for docs/_site.js; `about` describes the page."""
     base = posixpath.relpath(".", posixpath.dirname(page) or ".") + "/"
     base = "" if base == "./" else base
-    items = [("index.html", "Home"), ("contents.html", "All topics and terms"),
-             ("python/index.html", "Python lessons"), ("r/index.html", "R lessons"),
+    if page == "404.html":                  # shown at any address, so its links start at the top
+        base = SITE.split("github.io")[1]
+        about = '<meta name="robots" content="noindex">'
+    else:
+        about = head_about(page, title, about or first_words(body))
+    items = [("index.html", "Lessons"), ("contents.html", "Topics and terms"),
              ("guide/how-to-study.html", "How to study")]
-    nav = " ".join(f'<a href="{base}{href}"' + (' aria-current="page"' if href == page else "")
+    nav = " ".join(f'<a href="{base}{href}"' + (' aria-current="page"' if href == (section or page) else "")
                    + f">{name}</a>" for href, name in items)
     out = OUT / page
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(PAGE.format(title=html.escape(title), base=base, fonts=FONTS,
-                               mathjax=MATHJAX if math else "", nav=nav, body=body),
+    out.write_text(PAGE.format(title=html.escape(title), about=about, base=base,
+                               mathjax=MATHJAX.replace("BASE", base) if math else "", nav=nav, body=body, data=data),
                    encoding="utf-8")
 
 
+# ---------------------------------------------------------------- links to lessons and terms
+def link_lessons(body, address):
+    """Turn "lesson 36a" and "lessons 13a and 13b" in the running text into links.
+
+    address(node) gives the link for a lesson, relative to the page."""
+    def one(m):
+        node = NODE_OF.get(m.group(0))
+        return f'<a href="{address(node)}" title="{html.escape(node["title"])}">{m.group(0)}</a>' if node else m.group(0)
+
+    def mention(m):
+        return m.group(1) + re.sub(r"\d\d[a-z]?\b", one, m.group(2))
+
+    def code(m):                            # a lesson named by its file: 14b_counts_to_results.Rmd
+        node = NODES.get(m.group(1))
+        return f'<a href="{address(node)}">{node["key"]} \u00b7 {node["title"]}</a>' if node else m.group(0)
+
+    out, inside = [], 0
+    for piece in re.split(r"(<[^>]+>)", re.sub(r"<code>(\d\d[a-z]?_\w+)(?:\.(?:Rmd|ipynb))?</code>", code, body)):
+        if piece.startswith("<"):
+            tag = re.match(r"</?(\w+)", piece)
+            if tag and tag.group(1) in ("a", "code", "pre", "h1", "h2", "h3"):
+                inside += -1 if piece.startswith("</") else 1
+        elif not inside:
+            piece = re.sub(r"\b([Ll]essons?\s+)(\d\d[a-z]?\b(?:(?:,| and|, and| or| to)\s+\d\d[a-z]\b)*)", mention, piece)
+        out.append(piece)
+    return "".join(out)
+
+
+# Words that also have an everyday meaning: a lesson links them only in these forms, or not at all.
+NARROW = {
+    "read": [], "library": [], "peak": [], "background": [], "enrichment": [], "gate": [], "workflow": [], "reproducibility": [],
+    "identification-confidence": [], "distance-matrix": ["distance matrix"], "sequence-profile": ["sequence profile", "profile HMM"],
+    "base-quality": ["base quality", "base qualities"], "batch-effect": ["batch effect"], "k-mer": ["k-mer"], "bam-and-sam": ["BAM file"],
+    "cell-type-annotation": ["cell type annotation"], "permutation-test": ["permutation test"], "neighbour-graph": ["neighbour graph"],
+    "fasta-and-fastq": ["FASTQ"], "isotope-pattern": ["isotope pattern"], "phosphorylation": ["phosphorylation"],
+    "epigenetic-clock": ["epigenetic clock"], "mutational-signature": ["mutational signature"], "variant-calling": ["variant calling", "variant caller"],
+    "strand-bias": ["strand bias"], "transitions-and-transversions": ["transitions and transversions"], "random-forest": ["random forest"],
+}
+
+
+def term_pattern(term):
+    if term.slug not in NARROW:
+        return term.pattern
+    words = "|".join(re.escape(w).replace(r"\ ", r"\s+") for w in NARROW[term.slug])
+    return re.compile(rf"(?<![\w/-])((?:{words})s?)(?![\w/-])", re.I) if words else None
+
+
+def link_terms(body, folder):
+    """Link the first use of every term in the running text to its page."""
+    skip = ("a", "code", "pre", "h1", "h2", "h3", "h4", "em", "summary", "table", "span")
+    pieces, plain, depth = re.split(r"(<[^>]+>)", body), [], 0
+    for i, piece in enumerate(pieces):
+        if piece.startswith("<"):
+            tag = re.match(r"</?(\w+)", piece)
+            if tag and tag.group(1) in skip:
+                depth += -1 if piece.startswith("</") else 1
+        elif not depth and piece.strip():
+            plain.append(i)
+    for term in sorted(TERMS, key=lambda t: -len(t.title)):
+        pattern = term_pattern(term)
+        for i in plain if pattern else ():
+            formulas = [m.span() for m in re.finditer(r"\$\$.*?\$\$|\$[^$\n]*\$|\x01.*?\x02", pieces[i], re.S)]
+            m = next((m for m in pattern.finditer(pieces[i]) if not any(a < m.end() and m.start() < b for a, b in formulas)), None)
+            if m:                           # \x01 and \x02 mark links made here, so that no link lands in another
+                pieces[i] = f'{pieces[i][:m.start()]}\x01<a href="{folder}{term.slug}.html">{m.group(1)}</a>\x02{pieces[i][m.end():]}'
+                break
+    return re.sub("[\x01\x02]", "", "".join(pieces))
+
+
 # ---------------------------------------------------------------- lessons
+def add_contents(body):
+    """Give every section an address and return (body, "On this page" list)."""
+    used, entries = set(), []
+
+    def number(m):
+        level, inner = m.group(1), m.group(3)
+        text = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+        name = base = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "section"
+        n = 2
+        while name in used:
+            name, n = f"{base}-{n}", n + 1
+        used.add(name)
+        entries.append((level, name, re.sub(r"</?a\b[^>]*>", "", inner).strip()))
+        return f'<h{level} id="{name}">{inner}</h{level}>'
+
+    body = re.sub(r"<h([23])\b([^>]*)>(.*?)</h\1>", number, body, flags=re.S)
+    rows = "".join(f'<li class="l{level}"><a href="#{name}">{text}</a></li>' for level, name, text in entries)
+    return body, (f'<details class="toc" id="toc"><summary>On this page</summary>'
+                  f'<nav aria-label="On this page"><ol>{rows}</ol></nav></details>\n')
+
+
+def lesson_page(module, lesson):
+    """One lesson: its text and results, the list of its sections, and the links around it."""
+    page = SITE_PAGE[lesson.repo]
+    body = render_lessons.body(lesson.page, (OUT / page).with_suffix(""))
+    body = rewrite_links(body, lesson.repo, page)
+    # one main title per page
+    first, *rest = re.split(r"(?=<h1)", body)[1:]
+    body = first + "".join(re.sub(r"(</?)h1", r"\1h2", part) for part in rest)
+    body = link_lessons(body, lambda n: posixpath.relpath(f'{n["lang"]}/{n["track"]}/{n["id"]}.html', posixpath.dirname(page)))
+    body = link_terms(body, "../../terms/")
+    body, contents = add_contents(body)
+    body = body.replace("</h1>", "</h1>\n" + contents, 1)
+    name = LANGS[lesson.lang]
+    bar = (f'<div class="nbbar"><span class="lang"><span aria-current="page">{name}</span></span>'
+           f'<a href="../../topics/{module.topic}.html">The maths</a>'
+           '<button type="button" id="toggle-code" hidden>Hide the code</button></div>\n')
+    about = f"A worked lesson in {name}"
+    for i, item in enumerate(NODES[lesson.id]["learn"]):        # as many steps as fit
+        item = html.unescape(item)
+        if len(about) + len(item) > 170:
+            break
+        about += (": " if i == 0 else " " if about.endswith("?") else "; ") + item
+    done = ('\n<p class="done" id="done" hidden><span aria-live="polite"></span>'
+            '<button type="button">Mark as read</button>'
+            f'<a href="{REPO_URL}{lesson.repo}">The {"notebook" if lesson.lang == "python" else "R Markdown"} file</a></p>')
+    plain_page(page, f"{lesson.key} {lesson.title} ({name})", bar + body + done, math=True, section="index.html",
+               data=f' data-module="{lesson.id}" data-lang="{lesson.lang}"', about=about + ("" if about.endswith("?") else "."))
+
+
 def build_lessons():
-    "Copy every finished lesson page and put the course bar on top."
-    for m in MODULES:
-        for l in m.lessons:
-            page = SITE_PAGE[l.repo]
-            text = l.page.read_text(encoding="utf-8")
-            text = text.replace("</head>", FONTS + "\n" + BAR_CSS + "\n</head>", 1)
-            text = re.sub(r"(<body[^>]*>)", lambda found: found.group(1) + bar(page, l, m), text, count=1)
-            (OUT / page).parent.mkdir(parents=True, exist_ok=True)
-            (OUT / page).write_text(text, encoding="utf-8")
+    for lang in LANGS:
+        shutil.rmtree(OUT / lang, ignore_errors=True)
+    for module in MODULES:
+        for lesson in module.lessons:
+            lesson_page(module, lesson)
 
 
 def write_list(lang):
@@ -240,7 +389,7 @@ def write_list(lang):
                 f'<li><span class="key">{l.key}</span><a href="{track}/{l.id}.html">{html.escape(l.title)}</a></li>' for l in found) + "\n</ol>")
     body = (f"<h1>{name} lessons</h1>\n<p>Every lesson of the course in {name}, already run: the full text, code, tables "
             f'and figures. {count} lessons, listed by track. The <a href="../index.html">course map</a> gives the reading order.</p>\n' + "\n".join(parts))
-    plain_page(f"{lang}/index.html", f"{name} lessons", body)
+    plain_page(f"{lang}/index.html", f"{name} lessons", body, section="index.html")
     return count
 
 
@@ -259,6 +408,8 @@ def build_reading():
     """Render the README and every docs/ page with pandoc."""
     folder = OUT / ".pandoc"
     folder.mkdir(parents=True, exist_ok=True)
+    for old in PAGE_FOLDERS + ("figures",):         # no pages left over from an older build
+        shutil.rmtree(OUT / old, ignore_errors=True)
     pages = reading_pages()
     pandoc(pages, folder)
     figures = set()
@@ -266,11 +417,17 @@ def build_reading():
         body = (folder / f"{i}.html").read_text(encoding="utf-8")
         figures |= {posixpath.normpath(posixpath.join(posixpath.dirname(md), f)) for f in re.findall(r'src="([^"]*/figures/[^"]+)"', body)}
         body = rewrite_links(body, md, page)
+        if page.startswith("terms/"):               # "lesson `36a`" leads to the lesson in the list of the home page
+            body = re.sub(r"<code>(\d\d[a-z]?)</code>", lambda m: f'<a href="../index.html#{m.group(1)}" title="{html.escape(NODE_OF[m.group(1)]["title"])}">{m.group(1)}</a>' if m.group(1) in NODE_OF else m.group(0), body)
         body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
         title = (ROOT / md).read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ").strip()
         if md == "README.md":
             title = "All topics and terms"
             body = re.sub(r"<h1[^>]*>.*?</h1>", "<h1>All topics and terms</h1>", body, count=1, flags=re.S)
+            # the README tells GitHub readers where the site is; here they are on it
+            body = body.replace("</h1>", '</h1>\n<p>All lessons in one list: <a href="python/index.html">Python</a>, '
+                                '<a href="r/index.html">R</a>.</p>', 1)
+            body = re.sub(r'\s*<strong>Read it online:</strong>.*?(?=</p>)', "", body, count=1, flags=re.S)
         plain_page(page, re.sub(r"<[^>]+>", "", title), body, math=True)
     shutil.rmtree(folder)
     for figure in figures:
@@ -279,14 +436,82 @@ def build_reading():
     return len(pages)
 
 
+# ---------------------------------------------------------------- search
+def simple(text):
+    """Text as the search compares it: small letters, no accents or signs, one
+    spelling for -ise/-ize, no plural s. docs/_template.html does the same to
+    what the reader types; keep the two in step."""
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    words = re.sub(r"[^a-z0-9]+", " ", text).split()
+    words = [re.sub(r"is(ation|ed|e|ing|er)$", r"iz\1", w) for w in words]
+    return " ".join(re.sub(r"(?<=[a-z]{3})(?<!s)s$", "", w) for w in words)
+
+
+def page_text(page):
+    """(headings, all words) of a finished page, without its code, menus and formulas."""
+    text = (OUT / page).read_text(encoding="utf-8").split("<main>")[1].split("</main>")[0]
+    text = re.sub(r'<div class="code">.*?</div>|<pre class="out">.*?</pre>|<details class="toc".*?</details>'
+                  r'|<div class="nbbar">.*?</div>|\$\$.*?\$\$|\\\[.*?\\\]', " ", text, flags=re.S)
+    # short formulas as words, so that a search for EC50 or R2 finds them
+    text = re.sub(r"\$([^$<]{1,60})\$|\\\((.{1,60}?)\\\)",
+                  lambda m: build_site.plain_math(html.unescape(m.group(1) or m.group(2))), text)
+    strip = lambda h: html.unescape(re.sub(r"<[^>]+>", " ", h))
+    heads = " ".join(strip(h) for h in re.findall(r"<h[23]\b[^>]*>(.*?)</h[23]>", text, flags=re.S))
+    return heads, strip(re.split('<h2 id="(?:sources|references)">', text)[0])
+
+
+def build_search():
+    """html/search.js: the words of every term, topic, guide page and lesson."""
+    entries = []
+    for md, page in reading_pages():
+        if page == "contents.html":
+            continue
+        title = (ROOT / md).read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ").strip()
+        heads, words = page_text(page)
+        if not page.startswith("terms/"):
+            entries.append(["page", title, page, simple(heads), simple(words)])
+        else:
+            entries.append(["term", title, page, "", simple(words)])
+    for n in NODES.values():
+        heads, words = page_text(f'{n["lang"]}/{n["track"]}/{n["id"]}.html')
+        entries.append(["module", html.unescape(n["title"]), n["id"], simple(heads), simple(words)])
+    # keep each word once per page, and drop words that are on most pages
+    count = collections.Counter(w for e in entries for w in set(e[4].split()))
+    common = {w for w, c in count.items() if c > 0.6 * len(entries)}
+    for e in entries:
+        e[3] = " ".join(dict.fromkeys(e[3].split())) if e[0] == "module" else e[3]
+        e[4] = " ".join(sorted(w for w in set(e[4].split()) - common if len(w) > 1 and not w.isdigit()))
+    (OUT / "search.js").write_text("window.SEARCH=" + json.dumps(entries, separators=(",", ":")) + ";\n",
+                                   encoding="utf-8")
+    print(f"search: {len(entries)} pages, {(OUT / 'search.js').stat().st_size // 1024} KB")
+
+
+# ---------------------------------------------------------------- the rest
+def build_extras():
+    """The page for a wrong address, and the list of all pages for search engines."""
+    base = SITE.split("github.io")[1]
+    plain_page("404.html", "Page not found", f"""<h1>This page does not exist</h1>
+<p>The link may be old, or the address may have a typing error. Search for the topic above, or go to
+<a href="{base}index.html">all lessons</a> or <a href="{base}contents.html">all topics and terms</a>.</p>""")
+    pages = sorted(p.relative_to(OUT).as_posix() for p in OUT.rglob("*.html") if p.name != "404.html")
+    rows = "".join(f"<url><loc>{SITE}{'' if p == 'index.html' else p}</loc></url>\n" for p in pages)
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns='
+                                     f'"http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n')
+
+
 def main():
-    shutil.rmtree(OUT, ignore_errors=True)
-    OUT.mkdir()
+    OUT.mkdir(exist_ok=True)
+    build_vendor()
     build_lessons()
     print(f"lessons: {write_list('python')} Python, {write_list('r')} R")
-    shutil.copytree(ROOT / "docs/logo", OUT / "logo")
     print(f"reading: {build_reading()} pages")
+    shutil.rmtree(OUT / "logo", ignore_errors=True)
+    shutil.copytree(ROOT / "docs/logo", OUT / "logo")
+    for name in ("site.css", "site.js"):
+        shutil.copyfile(ROOT / "docs" / f"_{name}", OUT / name)
     build_site.write(OUT / "index.html")
+    build_search()
+    build_extras()
     (OUT / ".nojekyll").write_text("")
     print("Open html/index.html in your browser.")
 

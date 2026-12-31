@@ -1,6 +1,6 @@
 # Topic 31: Proteomics
 
-**Notebook:** `31a` [R](../../modules/31_proteomics/31a_spectra_to_peptides.Rmd), `31b` [R](../../modules/31_proteomics/31b_peptides_to_proteins.Rmd), `31c` [R](../../modules/31_proteomics/31c_dia.Rmd), step 30 of 31 in the [reading order](../guide/reading-order.md).
+**Notebook:** `31a` [R](../../modules/31_proteomics/31a_spectra_to_peptides.Rmd), `31b` [R](../../modules/31_proteomics/31b_peptides_to_proteins.Rmd), `31c` [R](../../modules/31_proteomics/31c_dia.Rmd), step 33 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -32,7 +32,7 @@ $$\frac{m}{z} = \frac{M + z \cdot 1.00728}{z} \tag{31.1}$$
 
 **Pieces.** $b_i$ is the sum of the first $i$ amino acids plus a proton. $y_i$ is the sum of the last $i$ plus water plus a proton.
 
-**The error in ppm.** An error of 0.005 at a mass of 1000 is 5 parts per million. Orbitrap machines can be that good, so a spectrum is only compared with peptides of nearly the same mass. Step 5 shows what happens if the machine is not well adjusted.
+**The error in ppm.** An error of 0.005 at a mass of 1000 is 5 [parts per million](../terms/parts-per-million.md). Orbitrap machines can be that good, so a spectrum is only compared with peptides of nearly the same mass. Step 5 shows what happens if the machine is not well adjusted.
 
 **The score.** Count how many pieces of the candidate are in the spectrum. The *hyperscore* rewards many hits:
 
@@ -58,7 +58,7 @@ $\text{peptide}_p$ is the layer of the peptide, $\text{run}_r$ is what we want.
 
 **Three ways to solve the model:**
 
-* **median polish:** take away the median of each row, then of each column, and repeat;
+* **median [polish](../terms/polishing.md):** take away the median of each row, then of each column, and repeat;
 * **robust regression:** least squares, but a value far away from the rest gets a small weight;
 * **MaxLFQ** (Cox *et al.*, 2014): for each pair of runs $i$, $j$ take the median difference $r_{ij}$ of the peptides seen in both. Then find the values that fit best to all pairs:
 
