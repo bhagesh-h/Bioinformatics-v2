@@ -5,6 +5,7 @@ dependencies:
   - scikit-image
   - cellpose
   - stardist
+  - tensorflow-cpu
   - tifffile
   - zarr
   - napari-base
