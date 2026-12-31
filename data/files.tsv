@@ -104,3 +104,7 @@ crispr/Kim2021_HAP1-TKOv3-screen_bagel2	CEGv2.txt	https://raw.githubusercontent.
 crispr/Kim2021_HAP1-TKOv3-screen_bagel2	NEGv1.txt	https://raw.githubusercontent.com/hart-lab/bagel/53388adbb4fb0931e5c9dda135502be19e4555f0/NEGv1.txt
 crispr/Kim2021_HAP1-TKOv3-screen_bagel2	TKOv3_align_summary_REAGENT_ID.txt	https://raw.githubusercontent.com/hart-lab/bagel/53388adbb4fb0931e5c9dda135502be19e4555f0/data/libraries_for_multi_targeting_correction/TKOv3_align_summary_REAGENT_ID.txt
 crispr/Kim2021_HAP1-TKOv3-screen_bagel2	TKOv3_library_forCRISPRcleanR_REAGENT_ID.txt	https://raw.githubusercontent.com/hart-lab/bagel/53388adbb4fb0931e5c9dda135502be19e4555f0/data/libraries_for_CRISPRcleanR/TKOv3_library_forCRISPRcleanR_REAGENT_ID.txt
+imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_image.csv	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_image.csv
+imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_moa.csv	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_moa.csv
+imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_images_Week1_22123.zip	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_images_Week1_22123.zip
+imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_images_Week3_25421.zip	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_images_Week3_25421.zip

@@ -101,3 +101,4 @@ translation/Ingolia2009_yeast-footprints_GSE13750	17	Ingolia2009	GEO GSE13750, U
 translation/Chothani2019_deltaTE-fibroblasts_github	17	Chothani2019	GitHub SGDDNB/translational_regulation	no licence stated	counts of footprints and RNA of fibroblasts of 4 donors, with the published results
 translation/VanNostrand2020_eCLIP-peaks_ENCODE	17	VanNostrand2020	ENCODE	open (ENCODE)	eCLIP peaks of RBFOX2, TARDBP, HNRNPC, U2AF2 and PUM2
 translation/Linder2015_miCLIP-m6A_GSE63753	17	Linder2015	GEO GSE63753	open (GEO)	m6A sites of HEK293 cells at single letters
+imaging/BBBC021_MCF7-compounds_broad	44	Ljosa2013	Broad Bioimage Benchmark Collection BBBC021	CC BY 3.0	Two plates of MCF7 cells from different weeks, stained for DNA, tubulin and actin, with compound, concentration and mechanism of action

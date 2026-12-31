@@ -1,5 +1,6 @@
 # Module 44: Image-based profiling (Cell Painting).
-# A start for a planned module: not built or tested yet. The tools come from the shared image env/profiling.yml.
+# All three lessons are Python. The tools come from the shared image env/profiling.yml; this one adds Jupyter.
+# CellProfiler 4.2 pins h5py and wxpython, so the whole environment is on python 3.9.
 #   env/build.sh profiling
 #   docker build -t goldstandard/m44-profiling:1.0 modules/44_cell_painting
 FROM goldstandard/profiling:1.0
