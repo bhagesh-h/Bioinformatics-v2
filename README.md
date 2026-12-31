@@ -95,6 +95,10 @@ something that is known, and names the paper behind each step.
 - [Topic 40: Nanopore sequencing](docs/topics/topic-40-nanopore-sequencing.md)
 - [Topic 41: PacBio HiFi sequencing](docs/topics/topic-41-pacbio-hifi-sequencing.md)
 
+**12. Images**
+
+- [Topic 43: Microscopy and bioimage analysis](docs/topics/topic-43-microscopy-and-bioimage-analysis.md)
+
 **Reference**
 
 - [Notation](docs/guide/notation.md)

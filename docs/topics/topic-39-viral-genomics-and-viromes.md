@@ -1,6 +1,6 @@
 # Topic 39: Viral genomics and viromes
 
-**Notebook:** `39a` [Python](../../modules/39_viral_genomics/39a_which_pieces_are_virus.ipynb), `39b` [Python](../../modules/39_viral_genomics/39b_is_the_piece_a_whole_virus.ipynb), `39c` [Python](../../modules/39_viral_genomics/39c_naming_grouping_and_the_host.ipynb), step 17 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `39a` [Python](../../modules/39_viral_genomics/39a_which_pieces_are_virus.ipynb), `39b` [Python](../../modules/39_viral_genomics/39b_is_the_piece_a_whole_virus.ipynb), `39c` [Python](../../modules/39_viral_genomics/39c_naming_grouping_and_the_host.ipynb), step 17 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

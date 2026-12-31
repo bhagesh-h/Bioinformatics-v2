@@ -1,6 +1,6 @@
 # Topic 29: Shotgun metagenomics
 
-**Notebook:** `29a` [Python](../../modules/29_shotgun_metagenomics/29a_who_is_there.ipynb), `29b` [Python](../../modules/29_shotgun_metagenomics/29b_genomes_from_the_mixture.ipynb), step 15 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `29a` [Python](../../modules/29_shotgun_metagenomics/29a_who_is_there.ipynb), `29b` [Python](../../modules/29_shotgun_metagenomics/29b_genomes_from_the_mixture.ipynb), step 15 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

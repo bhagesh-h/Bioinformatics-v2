@@ -73,6 +73,7 @@ million reads. The lesson says which part.
 | Reference viral genomes and marker genes that CheckV needs. 1.7 GB | 39 | CheckV release v1.5 | public domain (JGI) |
 | Five finished bacterial genomes used as candidate hosts for phage host prediction. 6.8 MB | 39 | RefSeq | public domain (NCBI) |
 | E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb | 2, 40 | ENA ERR14686181 (PRJEB86481) | INSDC open data |
+| 200 fields of stained nuclei with hand-drawn masks: the truth for segmentation | 43 | Broad Bioimage Benchmark Collection BBBC039 | CC0 / open, see source |
 | Gene sets (hallmark, Reactome, GO biological process, published experiments) and signed regulator-target pairs | 35 | MSigDB 2026.2.Hs (msigdbr 26.2.0), CollecTRI (OmniPath) | see the licence pages of MSigDB and OmniPath |
 | RNA and open chromatin in the same blood cell nuclei, 2711 cells | 21 | 10x Genomics pbmc_granulocyte_sorted_3k (Cell Ranger ARC 2.0.0) | CC BY 4.0 (10x) |
 | Counts of 10,319 nuclei from human frontal cortex with cell types | 22 | GEO GSE97930 | open, see source |

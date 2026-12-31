@@ -1,6 +1,6 @@
 # Topic 2: Sequencing technologies
 
-**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `02` [Python](../../modules/02_sequencing_technologies/02_sequencing_technologies.ipynb), step 2 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

@@ -1,6 +1,6 @@
 # Topic 23: Immune repertoires
 
-**Notebook:** `23a` [Python](../../modules/23_immune_repertoire/23a_chains_to_clones.ipynb), `23b` [Python](../../modules/23_immune_repertoire/23b_receptors_that_look_alike.ipynb), step 28 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `23a` [Python](../../modules/23_immune_repertoire/23a_chains_to_clones.ipynb), `23b` [Python](../../modules/23_immune_repertoire/23b_receptors_that_look_alike.ipynb), step 28 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

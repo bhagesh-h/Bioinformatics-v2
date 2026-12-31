@@ -1,6 +1,6 @@
 # Topic 40: Nanopore sequencing
 
-**Notebook:** `40a` [Python](../../modules/40_nanopore_sequencing/40a_one_long_read.ipynb), `40b` [Python](../../modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb), `40c` [Python](../../modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb), step 42 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `40a` [Python](../../modules/40_nanopore_sequencing/40a_one_long_read.ipynb), `40b` [Python](../../modules/40_nanopore_sequencing/40b_from_reads_to_consensus.ipynb), `40c` [Python](../../modules/40_nanopore_sequencing/40c_assembly_from_nanopore.ipynb), step 42 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

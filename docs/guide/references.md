@@ -798,6 +798,13 @@ belongs to, is in [todo.md](../../todo.md).
 - Liao Y, Smyth GK, Shi W (2014). featureCounts: an efficient general purpose program for assigning sequence reads to genomic features. *Bioinformatics (Oxford, England)* 30:923-930. [doi](https://doi.org/10.1093/bioinformatics/btt656)
 - Sinha R, et al. (2017). Index switching causes “spreading-of-signal” among multiplexed samples in Illumina HiSeq 4000 DNA sequencing. *bioRxiv*. [doi](https://doi.org/10.1101/125724)
 
+## [Topic 43: Microscopy and bioimage analysis](../topics/topic-43-microscopy-and-bioimage-analysis.md)
+
+- Caicedo JC, et al. (2019). Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images. *Cytometry. Part A : the journal of the International Society for Analytical Cytology* 95:952-965. [doi](https://doi.org/10.1002/cyto.a.23863)
+- Carpenter AE, et al. (2006). CellProfiler: image analysis software for identifying and quantifying cell phenotypes. *Genome biology* 7:R100. [doi](https://doi.org/10.1186/gb-2006-7-10-r100)
+- Ljosa V, Sokolnicki KL, Carpenter AE (2012). Annotated high-throughput microscopy image sets for validation. *Nature methods* 9:637. [doi](https://doi.org/10.1038/nmeth.2083)
+- Stirling DR, et al. (2021). CellProfiler 4: improvements in speed, utility and usability. *BMC bioinformatics* 22:433. [doi](https://doi.org/10.1186/s12859-021-04344-9)
+
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 
 - Argentieri MA, et al. (2024). Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations. *Nature medicine* 30:2450-2460. [doi](https://doi.org/10.1038/s41591-024-03164-7)

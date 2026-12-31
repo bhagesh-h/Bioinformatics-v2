@@ -1,6 +1,6 @@
 # Topic 42: Multiplexing and demultiplexing
 
-**Notebook:** `42a` [Python](../../modules/42_multiplexing_and_demultiplexing/42a_how_a_read_finds_its_sample.ipynb), `42b` [Python](../../modules/42_multiplexing_and_demultiplexing/42b_when_a_read_finds_the_wrong_sample.ipynb), `42c` [Python](../../modules/42_multiplexing_and_demultiplexing/42c_what_it_does_to_the_answer.ipynb), step 41 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `42a` [Python](../../modules/42_multiplexing_and_demultiplexing/42a_how_a_read_finds_its_sample.ipynb), `42b` [Python](../../modules/42_multiplexing_and_demultiplexing/42b_when_a_read_finds_the_wrong_sample.ipynb), `42c` [Python](../../modules/42_multiplexing_and_demultiplexing/42c_what_it_does_to_the_answer.ipynb), step 41 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 

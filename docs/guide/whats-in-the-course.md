@@ -3,11 +3,11 @@
 <!-- BEGIN crossref:facts -->
 | What | Count |
 |---|---|
-| topics with finished lessons | 43 |
-| lessons | 103 |
-| Python lessons (Jupyter) | 68 |
+| topics with finished lessons | 44 |
+| lessons | 104 |
+| Python lessons (Jupyter) | 69 |
 | R lessons (R Markdown) | 35 |
-| numbered equations on the topic pages | 263 |
+| numbered equations on the topic pages | 268 |
 | term pages | 243 |
 | papers in the list | 738 |
 <!-- END crossref:facts -->
@@ -35,7 +35,6 @@ These topics are planned and have no lesson yet. The plan with all papers is in
 <!-- BEGIN crossref:planned -->
 | Topic | Title |
 |---|---|
-| 43 | Microscopy and bioimage analysis |
 | 44 | Image-based profiling (Cell Painting) |
 | 45 | Multiplexed tissue imaging |
 | 46 | CRISPR editing outcomes |

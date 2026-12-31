@@ -18,6 +18,7 @@ this order.
 | Proteins, metabolites and cells | `31a` `31b` `31c` `48a` `48b` `48c` `32a` `32b` `32c` `34a` `34b` `34c` `33a` `33b` `33c` |
 | Screens, networks and learning | `37a` `37b` `37c` `36a` `36b` `36c` `38a` `38b` `38c` |
 | Platforms | `42a` `42b` `42c` `40a` `40b` `40c` `41a` `41b` |
+| Images | `43a` |
 <!-- END crossref:reading-order -->
 
 The first stage is needed for all others. After it, you can go to the stage that

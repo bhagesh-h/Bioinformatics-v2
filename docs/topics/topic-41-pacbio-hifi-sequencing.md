@@ -1,6 +1,6 @@
 # Topic 41: PacBio HiFi sequencing
 
-**Notebook:** `41a` [Python](../../modules/41_pacbio_hifi/41a_one_molecule_read_many_times.ipynb), `41b` [Python](../../modules/41_pacbio_hifi/41b_the_genome_that_falls_out.ipynb), step 43 of 43 in the [reading order](../guide/reading-order.md).
+**Notebook:** `41a` [Python](../../modules/41_pacbio_hifi/41a_one_molecule_read_many_times.ipynb), `41b` [Python](../../modules/41_pacbio_hifi/41b_the_genome_that_falls_out.ipynb), step 43 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
@@ -126,5 +126,5 @@ The lessons download these open data themselves.
 <!-- BEGIN crossref:nav -->
 ---
 
-Previous: [Topic 40: Nanopore sequencing](topic-40-nanopore-sequencing.md) | [All topics](../../README.md#topics)
+Previous: [Topic 40: Nanopore sequencing](topic-40-nanopore-sequencing.md) | Next: [Topic 43: Microscopy and bioimage analysis](topic-43-microscopy-and-bioimage-analysis.md) | [All topics](../../README.md#topics)
 <!-- END crossref:nav -->
