@@ -59,6 +59,7 @@ viral/Candidate-host-genomes_RefSeq	39	-	RefSeq	public domain (NCBI)	Five finish
 nanopore/Ecoli-K12-ONT_ERR14686181	02,40	Wick2019	ENA ERR14686181 (PRJEB86481)	INSDC open data	E. coli K-12, a ciprofloxacin-resistant mutant, on a MinION, about 57,000 reads, 206 Mb
 nanopore/modified-base-example	49	Simpson2017	still to be chosen	-	A small alignment with MM/ML tags, for methylation from the raw signal. Picked when the module is built
 imaging/BBBC039_nuclei-U2OS_broad	43	Caicedo2019	Broad Bioimage Benchmark Collection BBBC039	CC0 / open, see source	200 fields of stained nuclei with hand-drawn masks: the truth for segmentation
+imaging/adipocytes_bone-marrow_HE_marrowquant	43	Sarkis2023	Zenodo 7003909, the training data of MarrowQuant 2.0	CC BY 4.0	292 patches of human bone marrow stained with haematoxylin and eosin, with every adipocyte outlined by hand
 imaging/BBBC021_MCF7-compounds_broad	44	Bray2017	BBBC021 week 1, plate 22123, with the mechanism table	CC0 / open, see source	Breast cancer cells after compound treatment, three channels, with known mechanisms of action. 839 MB: ask first
 multiplexed_imaging/IMC-example	45	Windhager2023	still to be chosen (steinbock tutorial or MCMICRO exemplar)	-	A small imaging-mass-cytometry or CODEX example. Picked when the module is built
 crispr_editing/CRISPResso2-test-amplicons_github	46	Clement2019	github pinellolab/CRISPResso2	AGPL-3 (test data of the package)	Amplicon reads of edited and unedited cells, the package's own test set

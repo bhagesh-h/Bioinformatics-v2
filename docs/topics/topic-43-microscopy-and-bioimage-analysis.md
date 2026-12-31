@@ -1,10 +1,11 @@
 # Topic 43: Microscopy and bioimage analysis
 
-**Notebook:** `43a` [Python](../../modules/43_microscopy_and_bioimage_analysis/43a_from_a_picture_to_a_count.ipynb), step 44 of 44 in the [reading order](../guide/reading-order.md).
+**Notebook:** `43a` [Python](../../modules/43_microscopy_and_bioimage_analysis/43a_from_a_picture_to_a_count.ipynb), `43b` [Python](../../modules/43_microscopy_and_bioimage_analysis/43b_teaching_a_computer_what_a_nucleus_looks_like.ipynb), step 44 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
-A microscope image of stained nuclei is a grid of numbers. Counting the cells in it means deciding, for every pixel, whether it belongs to a nucleus and to which one. How is that decision made, how close does it come to what an expert drew by hand, and how much does the count depend on the numbers we picked along the way?
+- **43a, From a picture to a count.** A microscope image of stained nuclei is a grid of numbers. Counting the cells in it means deciding, for every pixel, whether it belongs to a nucleus and to which one. How is that decision made, how close does it come to what an expert drew by hand, and how much does the count depend on the numbers we picked along the way?
+- **43b, Teaching a computer what a nucleus looks like.** The pipeline in lesson 43a needed four numbers chosen by eye, and it still missed 878 of the 5,720 nuclei in the test fields. Two networks trained on other people's images have never seen this screen. Point them at the same 50 fields: how much better are they, where exactly do they get better, and what have we handed over in exchange?
 
 ## The biology in one picture
 
@@ -17,6 +18,8 @@ A microscope image of stained nuclei is a grid of numbers. Counting the cells in
 *Source: Figure 1 of Carpenter et al. (2006), Genome Biology 7:R100, [10.1186/gb-2006-7-10-r100](https://doi.org/10.1186/gb-2006-7-10-r100), CC BY.*
 
 ## Key equations
+
+### 43a: From a picture to a count
 
 **An image is a matrix.** A grey image is a function $I(y, x)$ from pixel positions to numbers. Here the numbers are 16 bit integers from a 12 bit camera, so they run from 0 to 4095. There is no unit attached. A value of 300 means the camera counted enough photons at that pixel to reach level 300, and nothing more.
 
@@ -50,7 +53,33 @@ $$\text{precision} = \frac{tp}{tp+fp}, \qquad \text{recall} = \frac{tp}{tp+fn}, 
 
 $F_1$ counts whole objects, not pixels. That is the point of using it here. A pipeline that covers 95 per cent of the stained pixels but merges every touching pair looks excellent by pixel overlap and is useless for counting cells.
 
+### 43b: Teaching a computer what a nucleus looks like
+
+**A convolution layer.** A network for images is built from the same convolution that blurred the picture in lesson 43a, except that the weights are learned and there are many of them. A layer takes $C$ input maps and produces $C'$ output maps,
+
+$$y_{c'}(y, x) \;=\; \phi\!\left(b_{c'} + \sum_{c=1}^{C} \sum_{j,i} w_{c'c}(j, i)\; x_c(y - j,\; x - i)\right) \tag{43.6}$$
+
+with $\phi$ a simple nonlinear function. Stacking these layers, with the image shrunk between some of them and grown again later, gives the U-net, the shape almost every segmentation network has used since 2015. The number of pixels that can influence one output pixel is the receptive field. It has to be at least as large as the object: the network in Caicedo's comparison used 61 by 61 pixels, which is about the size of one cell in these images.
+
+**StarDist: an object is a polygon.** For every pixel the network predicts an object probability $p$ and $n$ radial distances $r_1, \dots, r_n$ to the object boundary along $n$ fixed directions, here $n = 32$. A pixel with high $p$ therefore comes with a complete candidate shape, the star-convex polygon through those $n$ points. Candidates are sorted by $p$ and taken greedily: the best one is kept, every candidate overlapping it too much is dropped, and the process repeats. This is non-maximum suppression, and it is where the objects are separated. Star-convex means the whole polygon can be seen from its centre, which fits a nucleus and does not fit a neuron.
+
+**Cellpose: an object is a basin of a flow.** The network predicts two numbers per pixel. Together they are a vector pointing towards the centre of the cell that pixel belongs to. A third number gives the probability that the pixel is inside a cell at all. Following the vectors step by step,
+
+$$\mathbf{z}_{k+1} \;=\; \mathbf{z}_k + \mathbf{v}(\mathbf{z}_k) \tag{43.7}$$
+
+every pixel of one cell ends up at the same point, and pixels that arrive at the same point are collected into one object. The idea is the watershed of lesson 43a with the surface predicted instead of computed, which is why it survives nuclei that are not round.
+
+**Average precision and $F_1$.** The segmentation literature reports two numbers built from the same counts. With $tp$ matched objects, $fp$ extra and $fn$ missed,
+
+$$\mathrm{AP} \;=\; \frac{tp}{tp + fp + fn}, \qquad F_1 \;=\; \frac{2\,tp}{2\,tp + fp + fn}, \qquad F_1 = \frac{2\,\mathrm{AP}}{1 + \mathrm{AP}} \tag{43.8}$$
+
+They are the same ranking in different clothes, and AP is always the smaller of the two. We report $F_1$, as lesson 43a did, and the formula above converts it whenever a paper quotes AP.
+
+**Four kinds of error.** A score of 0.9 does not say what went wrong. Following Caicedo and colleagues we also count two things at a loose overlap of 0.1. Predicted objects that cover more than one true nucleus are merges. True nuclei covered by more than one predicted object are splits. The remaining mistakes are objects with no partner at all: missed nuclei and invented ones.
+
 ## The steps, and where they come from
+
+### 43a: From a picture to a count
 
 | step | what happens | source |
 |---|---|---|
@@ -63,6 +92,19 @@ $F_1$ counts whole objects, not pixels. That is the point of using it here. A pi
 | 7 the whole curve | the score at stricter and stricter overlap | Caicedo *et al.* 2019 |
 | 8 the parameters | how far the count moves when we move each dial | Stirling *et al.* 2021 |
 
+### 43b: Teaching a computer what a nucleus looks like
+
+| step | what happens | source |
+|---|---|---|
+| 1 the models | loading two published networks, and what they weigh | Schmidt *et al.* 2018, Pachitariu and Stringer 2022 |
+| 2 one field | the same crop, segmented three ways | Caicedo *et al.* 2019 |
+| 3 the test set | all 50 fields, same rule, same score | Caicedo *et al.* 2019 |
+| 4 the curve | the score as the overlap required gets stricter | Caicedo *et al.* 2019 |
+| 5 four kinds of error | missed, extra, merged and split objects | Caicedo *et al.* 2019 |
+| 6 the hard field | the one the hand-built pipeline could not do | Ma *et al.* 2024 |
+| 7 what you still choose | the diameter, and the probability threshold | Stringer *et al.* 2025 |
+| 8 noise | the same fields with fewer photons | Stringer *et al.* 2025 |
+
 ## Real data to try
 
 The lessons download these open data themselves.
@@ -70,13 +112,19 @@ The lessons download these open data themselves.
 | Data | Where from | Licence |
 |---|---|---|
 | 200 fields of stained nuclei with hand-drawn masks: the truth for segmentation | Broad Bioimage Benchmark Collection BBBC039 | CC0 / open, see source |
+| 292 patches of human bone marrow stained with haematoxylin and eosin, with every adipocyte outlined by hand | Zenodo 7003909, the training data of MarrowQuant 2.0 | CC BY 4.0 |
 
 ## Sources
 
+- Archit A, et al. (2025). Segment Anything for Microscopy. *Nature methods* 22:579-591. [doi](https://doi.org/10.1038/s41592-024-02580-4)
 - Caicedo JC, et al. (2019). Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images. *Cytometry. Part A : the journal of the International Society for Analytical Cytology* 95:952-965. [doi](https://doi.org/10.1002/cyto.a.23863)
 - Carpenter AE, et al. (2006). CellProfiler: image analysis software for identifying and quantifying cell phenotypes. *Genome biology* 7:R100. [doi](https://doi.org/10.1186/gb-2006-7-10-r100)
 - Ljosa V, Sokolnicki KL, Carpenter AE (2012). Annotated high-throughput microscopy image sets for validation. *Nature methods* 9:637. [doi](https://doi.org/10.1038/nmeth.2083)
+- Ma J, et al. (2024). The multimodality cell segmentation challenge: toward universal solutions. *Nature methods* 21:1103-1113. [doi](https://doi.org/10.1038/s41592-024-02233-6)
+- Pachitariu M, Stringer C (2022). Cellpose 2.0: how to train your own model. *Nature methods* 19:1634-1641. [doi](https://doi.org/10.1038/s41592-022-01663-4)
+- Schmidt U, Weigert M, Broaddus C, Myers G (2018). Cell Detection with Star-Convex Polygons. *Lecture Notes in Computer Science Medical Image Computing and Computer Assisted Intervention – MICCAI 2018*:265-273. [doi](https://doi.org/10.1007/978-3-030-00934-2_30)
 - Stirling DR, et al. (2021). CellProfiler 4: improvements in speed, utility and usability. *BMC bioinformatics* 22:433. [doi](https://doi.org/10.1186/s12859-021-04344-9)
+- Stringer C, Pachitariu M (2025). Cellpose3: one-click image restoration for improved cellular segmentation. *Nature methods* 22:592-599. [doi](https://doi.org/10.1038/s41592-025-02595-5)
 
 <!-- BEGIN crossref:nav -->
 ---

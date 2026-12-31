@@ -800,10 +800,15 @@ belongs to, is in [todo.md](../../todo.md).
 
 ## [Topic 43: Microscopy and bioimage analysis](../topics/topic-43-microscopy-and-bioimage-analysis.md)
 
+- Archit A, et al. (2025). Segment Anything for Microscopy. *Nature methods* 22:579-591. [doi](https://doi.org/10.1038/s41592-024-02580-4)
 - Caicedo JC, et al. (2019). Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images. *Cytometry. Part A : the journal of the International Society for Analytical Cytology* 95:952-965. [doi](https://doi.org/10.1002/cyto.a.23863)
 - Carpenter AE, et al. (2006). CellProfiler: image analysis software for identifying and quantifying cell phenotypes. *Genome biology* 7:R100. [doi](https://doi.org/10.1186/gb-2006-7-10-r100)
 - Ljosa V, Sokolnicki KL, Carpenter AE (2012). Annotated high-throughput microscopy image sets for validation. *Nature methods* 9:637. [doi](https://doi.org/10.1038/nmeth.2083)
+- Ma J, et al. (2024). The multimodality cell segmentation challenge: toward universal solutions. *Nature methods* 21:1103-1113. [doi](https://doi.org/10.1038/s41592-024-02233-6)
+- Pachitariu M, Stringer C (2022). Cellpose 2.0: how to train your own model. *Nature methods* 19:1634-1641. [doi](https://doi.org/10.1038/s41592-022-01663-4)
+- Schmidt U, Weigert M, Broaddus C, Myers G (2018). Cell Detection with Star-Convex Polygons. *Lecture Notes in Computer Science Medical Image Computing and Computer Assisted Intervention – MICCAI 2018*:265-273. [doi](https://doi.org/10.1007/978-3-030-00934-2_30)
 - Stirling DR, et al. (2021). CellProfiler 4: improvements in speed, utility and usability. *BMC bioinformatics* 22:433. [doi](https://doi.org/10.1186/s12859-021-04344-9)
+- Stringer C, Pachitariu M (2025). Cellpose3: one-click image restoration for improved cellular segmentation. *Nature methods* 22:592-599. [doi](https://doi.org/10.1038/s41592-025-02595-5)
 
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 

@@ -90,6 +90,7 @@ nanopore/Ecoli-K12-ONT_ERR14686181	reads.fastq.gz	ena:ERR14686181:1
 imaging/BBBC039_nuclei-U2OS_broad	images.zip	https://data.broadinstitute.org/bbbc/BBBC039/images.zip
 imaging/BBBC039_nuclei-U2OS_broad	masks.zip	https://data.broadinstitute.org/bbbc/BBBC039/masks.zip
 imaging/BBBC039_nuclei-U2OS_broad	metadata.zip	https://data.broadinstitute.org/bbbc/BBBC039/metadata.zip
+imaging/adipocytes_bone-marrow_HE_marrowquant	round2_data.zip	https://zenodo.org/api/records/7003909/files/round2_data.zip/content
 imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_images_Week1_22123.zip	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_images_Week1_22123.zip
 imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_moa.csv	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_moa.csv
 imaging/BBBC021_MCF7-compounds_broad	BBBC021_v1_image.csv	https://data.broadinstitute.org/bbbc/BBBC021/BBBC021_v1_image.csv

@@ -43,7 +43,8 @@ pace: some lessons are much longer than others.
 | 35 | 38a, 38b, 38c | Machine learning and foundation models |
 | 36 | 42a, 42b, 42c | Multiplexing and demultiplexing |
 | 37 | 40a, 40b, 40c | Nanopore sequencing |
-| 38 | 41a, 41b, 43a | PacBio HiFi sequencing, Microscopy and bioimage analysis |
+| 38 | 41a, 41b | PacBio HiFi sequencing |
+| 39 | 43a, 43b | Microscopy and bioimage analysis |
 <!-- END crossref:weeks -->
 
 ## Look back every week
