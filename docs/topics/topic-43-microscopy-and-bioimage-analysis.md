@@ -1,11 +1,12 @@
 # Topic 43: Microscopy and bioimage analysis
 
-**Notebook:** `43a` [Python](../../modules/43_microscopy_and_bioimage_analysis/43a_from_a_picture_to_a_count.ipynb), `43b` [Python](../../modules/43_microscopy_and_bioimage_analysis/43b_teaching_a_computer_what_a_nucleus_looks_like.ipynb), step 44 of 44 in the [reading order](../guide/reading-order.md).
+**Notebook:** `43a` [Python](../../modules/43_microscopy_and_bioimage_analysis/43a_from_a_picture_to_a_count.ipynb), `43b` [Python](../../modules/43_microscopy_and_bioimage_analysis/43b_teaching_a_computer_what_a_nucleus_looks_like.ipynb), `43c` [Python](../../modules/43_microscopy_and_bioimage_analysis/43c_the_number_you_report.ipynb), step 44 of 44 in the [reading order](../guide/reading-order.md).
 
 ## The question
 
 - **43a, From a picture to a count.** A microscope image of stained nuclei is a grid of numbers. Counting the cells in it means deciding, for every pixel, whether it belongs to a nucleus and to which one. How is that decision made, how close does it come to what an expert drew by hand, and how much does the count depend on the numbers we picked along the way?
 - **43b, Teaching a computer what a nucleus looks like.** The pipeline in lesson 43a needed four numbers chosen by eye, and it still missed 878 of the 5,720 nuclei in the test fields. Two networks trained on other people's images have never seen this screen. Point them at the same 50 fields: how much better are they, where exactly do they get better, and what have we handed over in exchange?
+- **43c, The number you report.** Two lessons found the nuclei. A screen does not report nuclei, it reports numbers: how many cells, how big they are, how much DNA they hold. What is in those numbers besides biology, and what has to be written down for anyone, including you next year, to get them again?
 
 ## The biology in one picture
 
@@ -77,6 +78,26 @@ They are the same ranking in different clothes, and AP is always the smaller of 
 
 **Four kinds of error.** A score of 0.9 does not say what went wrong. Following Caicedo and colleagues we also count two things at a loose overlap of 0.1. Predicted objects that cover more than one true nucleus are merges. True nuclei covered by more than one predicted object are splits. The remaining mistakes are objects with no partner at all: missed nuclei and invented ones.
 
+### 43c: The number you report
+
+**Integrated intensity.** For a nucleus with pixel set $S$, an image $I$ and a background estimate $b$,
+
+$$T \;=\; \sum_{(y,x) \in S} \bigl(I(y,x) - b\bigr) \tag{43.9}$$
+
+is the integrated intensity, and $T / |S|$ is the mean. $T$ tracks the amount of stain, which tracks the amount of DNA. The mean does not: a nucleus that spreads out while keeping its DNA has the same $T$ and a lower mean.
+
+**Area in real units.** With a pixel of side $p$ micrometres, an object of $n$ pixels covers $n p^2$ square micrometres, and its equivalent diameter is $2\sqrt{n p^2 / \pi}$. Areas carry the square of any error in $p$. Mistaking 0.645 for 0.656 micrometres, a difference of 1.7 per cent, moves every area by 3.4 per cent.
+
+**What the objective can resolve.** For emission wavelength $\lambda$ and numerical aperture $\mathrm{NA}$, two points are separable when they are further apart than about
+
+$$d \;=\; \frac{\lambda}{2\,\mathrm{NA}} \tag{43.10}$$
+
+To record that detail the pixel must be at most half of $d$, which is the Nyquist condition. Step 2 computes both from the numbers in the file and compares them with the pixel the camera actually had.
+
+**Why a histogram of DNA content has two peaks.** Let $T_1$ be the mean integrated intensity of a G1 nucleus. G2 and mitotic nuclei hold two genomes, so they sit near $2T_1$, and S phase nuclei fill the space between. On a $\log_2$ axis the two peaks are one unit apart, whatever the exposure, because multiplying every intensity by a constant shifts the whole axis and does not stretch it. That is why step 4 works on $\log_2$ of each nucleus divided by the median of its own field.
+
+**What a merge does to that histogram.** Two touching nuclei counted as one object have about twice the area and twice the integrated intensity of a single nucleus. They land exactly where a G2 cell lands. A segmentation that merges one pair in fifty therefore adds two per cent of false G2 cells, and no amount of statistics downstream can tell them apart.
+
 ## The steps, and where they come from
 
 ### 43a: From a picture to a count
@@ -105,6 +126,19 @@ They are the same ranking in different clothes, and AP is always the smaller of 
 | 7 what you still choose | the diameter, and the probability threshold | Stringer *et al.* 2025 |
 | 8 noise | the same fields with fewer photons | Stringer *et al.* 2025 |
 
+### 43c: The number you report
+
+| step | what happens | source |
+|---|---|---|
+| 1 what the file says | reading the acquisition settings out of the TIFF | Rigano *et al.* 2021 |
+| 2 resolution and sampling | what the objective can resolve, and what the pixel keeps | Nelson *et al.* 2021 |
+| 3 one table per nucleus | area, shape and intensity, in micrometres | Carpenter *et al.* 2006 |
+| 4 DNA content | the cell cycle, read off a histogram | Carpenter *et al.* 2006 |
+| 5 the segmentation moves it | the same measurements from three sets of objects | Caicedo *et al.* 2019 |
+| 6 background and illumination | what the subtraction decides | Carpenter *et al.* 2006 |
+| 7 the screen's answer | per field summaries, and what a hit would look like | Caicedo *et al.* 2019 |
+| 8 writing it down | OME-TIFF, OME-Zarr and what belongs beside the pixels | Moore *et al.* 2023, Sarkans *et al.* 2021 |
+
 ## Real data to try
 
 The lessons download these open data themselves.
@@ -121,7 +155,11 @@ The lessons download these open data themselves.
 - Carpenter AE, et al. (2006). CellProfiler: image analysis software for identifying and quantifying cell phenotypes. *Genome biology* 7:R100. [doi](https://doi.org/10.1186/gb-2006-7-10-r100)
 - Ljosa V, Sokolnicki KL, Carpenter AE (2012). Annotated high-throughput microscopy image sets for validation. *Nature methods* 9:637. [doi](https://doi.org/10.1038/nmeth.2083)
 - Ma J, et al. (2024). The multimodality cell segmentation challenge: toward universal solutions. *Nature methods* 21:1103-1113. [doi](https://doi.org/10.1038/s41592-024-02233-6)
+- Moore J, et al. (2023). OME-Zarr: a cloud-optimized bioimaging file format with international community support. *Histochemistry and cell biology* 160:223-251. [doi](https://doi.org/10.1007/s00418-023-02209-1)
+- Nelson G, et al. (2021). QUAREP-LiMi: A community-driven initiative to establish guidelines for quality assessment and [reproducibility](../terms/reproducibility.md) for instruments and images in light microscopy. *Journal of microscopy* 284:56-73. [doi](https://doi.org/10.1111/jmi.13041)
 - Pachitariu M, Stringer C (2022). Cellpose 2.0: how to train your own model. *Nature methods* 19:1634-1641. [doi](https://doi.org/10.1038/s41592-022-01663-4)
+- Rigano A, et al. (2021). Micro-Meta App: an interactive tool for collecting microscopy metadata based on community specifications. *Nature methods* 18:1489-1495. [doi](https://doi.org/10.1038/s41592-021-01315-z)
+- Sarkans U, et al. (2021). REMBI: Recommended Metadata for Biological Images-enabling reuse of microscopy data in biology. *Nature methods* 18:1418-1422. [doi](https://doi.org/10.1038/s41592-021-01166-8)
 - Schmidt U, Weigert M, Broaddus C, Myers G (2018). Cell Detection with Star-Convex Polygons. *Lecture Notes in Computer Science Medical Image Computing and Computer Assisted Intervention – MICCAI 2018*:265-273. [doi](https://doi.org/10.1007/978-3-030-00934-2_30)
 - Stirling DR, et al. (2021). CellProfiler 4: improvements in speed, utility and usability. *BMC bioinformatics* 22:433. [doi](https://doi.org/10.1186/s12859-021-04344-9)
 - Stringer C, Pachitariu M (2025). Cellpose3: one-click image restoration for improved cellular segmentation. *Nature methods* 22:592-599. [doi](https://doi.org/10.1038/s41592-025-02595-5)
