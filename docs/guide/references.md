@@ -801,18 +801,23 @@ belongs to, is in [todo.md](../../todo.md).
 ## [Topic 43: Microscopy and bioimage analysis](../topics/topic-43-microscopy-and-bioimage-analysis.md)
 
 - Archit A, et al. (2025). Segment Anything for Microscopy. *Nature methods* 22:579-591. [doi](https://doi.org/10.1038/s41592-024-02580-4)
+- Bankhead P, et al. (2017). QuPath: Open source software for digital pathology image analysis. *Scientific reports* 7:16878. [doi](https://doi.org/10.1038/s41598-017-17204-5)
 - Caicedo JC, et al. (2019). Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images. *Cytometry. Part A : the journal of the International Society for Analytical Cytology* 95:952-965. [doi](https://doi.org/10.1002/cyto.a.23863)
 - Carpenter AE, et al. (2006). CellProfiler: image analysis software for identifying and quantifying cell phenotypes. *Genome biology* 7:R100. [doi](https://doi.org/10.1186/gb-2006-7-10-r100)
+- Greenwald NF, et al. (2022). Whole-cell segmentation of tissue images with human-level performance using large-scale data annotation and deep learning. *Nature biotechnology* 40:555-565. [doi](https://doi.org/10.1038/s41587-021-01094-0)
 - Ljosa V, Sokolnicki KL, Carpenter AE (2012). Annotated high-throughput microscopy image sets for validation. *Nature methods* 9:637. [doi](https://doi.org/10.1038/nmeth.2083)
 - Ma J, et al. (2024). The multimodality cell segmentation challenge: toward universal solutions. *Nature methods* 21:1103-1113. [doi](https://doi.org/10.1038/s41592-024-02233-6)
 - Moore J, et al. (2023). OME-Zarr: a cloud-optimized bioimaging file format with international community support. *Histochemistry and cell biology* 160:223-251. [doi](https://doi.org/10.1007/s00418-023-02209-1)
 - Nelson G, et al. (2021). QUAREP-LiMi: A community-driven initiative to establish guidelines for quality assessment and reproducibility for instruments and images in light microscopy. *Journal of microscopy* 284:56-73. [doi](https://doi.org/10.1111/jmi.13041)
+- Pachitariu M, Rariden M, Stringer C (2026). Cellpose4: improved generalization for biological segmentation. *Nature methods*. [doi](https://doi.org/10.1038/s41592-026-03283-8)
 - Pachitariu M, Stringer C (2022). Cellpose 2.0: how to train your own model. *Nature methods* 19:1634-1641. [doi](https://doi.org/10.1038/s41592-022-01663-4)
 - Rigano A, et al. (2021). Micro-Meta App: an interactive tool for collecting microscopy metadata based on community specifications. *Nature methods* 18:1489-1495. [doi](https://doi.org/10.1038/s41592-021-01315-z)
 - Sarkans U, et al. (2021). REMBI: Recommended Metadata for Biological Images-enabling reuse of microscopy data in biology. *Nature methods* 18:1418-1422. [doi](https://doi.org/10.1038/s41592-021-01166-8)
 - Schmidt U, Weigert M, Broaddus C, Myers G (2018). Cell Detection with Star-Convex Polygons. *Lecture Notes in Computer Science Medical Image Computing and Computer Assisted Intervention – MICCAI 2018*:265-273. [doi](https://doi.org/10.1007/978-3-030-00934-2_30)
 - Stirling DR, et al. (2021). CellProfiler 4: improvements in speed, utility and usability. *BMC bioinformatics* 22:433. [doi](https://doi.org/10.1186/s12859-021-04344-9)
 - Stringer C, Pachitariu M (2025). Cellpose3: one-click image restoration for improved cellular segmentation. *Nature methods* 22:592-599. [doi](https://doi.org/10.1038/s41592-025-02595-5)
+- Tratwal J, et al. (2020). MarrowQuant Across Aging and Aplasia: A Digital Pathology Workflow for Quantification of Bone Marrow Compartments in Histological Sections. *Frontiers in endocrinology* 11:480. [doi](https://doi.org/10.3389/fendo.2020.00480)
+- Waisman A, Norris AM, Elías Costa M, Kopinke D (2021). Automatic and unbiased segmentation and quantification of myofibers in skeletal muscle. *Scientific reports* 11:11793. [doi](https://doi.org/10.1038/s41598-021-91191-6)
 
 ## [Topic 48: Affinity proteomics: Olink](../topics/topic-48-affinity-proteomics-olink.md)
 

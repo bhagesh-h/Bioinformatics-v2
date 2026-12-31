@@ -106,7 +106,7 @@ The lessons download these open data themselves.
 - Sturm G, et al. (2020). Scirpy: a Scanpy extension for analyzing single-cell T-cell receptor-sequencing data. *Bioinformatics (Oxford, England)* 36:4817-4818. [doi](https://doi.org/10.1093/bioinformatics/btaa611)
 - Vander Heiden JA, et al. (2014). pRESTO: a toolkit for processing high-throughput sequencing raw reads of lymphocyte receptor repertoires. *Bioinformatics (Oxford, England)* 30:1930-1932. [doi](https://doi.org/10.1093/bioinformatics/btu138)
 - Vander Heiden JA, et al. (2018). AIRR Community Standardized Representations for Annotated Immune Repertoires. *Frontiers in immunology* 9:2206. [doi](https://doi.org/10.3389/fimmu.2018.02206)
-- Wu TD, et al. (2020). Peripheral T cell expansion predicts tumour infiltration and clinical response. *Nature* 579:274-278. [doi](https://doi.org/10.1038/s41586-020-2056-8)
+- Wu TD, et al. (2020). Peripheral T [cell expansion](../terms/nucleus-is-not-the-cell.md) predicts tumour infiltration and clinical response. *Nature* 579:274-278. [doi](https://doi.org/10.1038/s41586-020-2056-8)
 - Yaari G, Kleinstein SH (2015). Practical guidelines for B-cell receptor repertoire sequencing analysis. *Genome medicine* 7:121. [doi](https://doi.org/10.1186/s13073-015-0243-2)
 - Ye J, Ma N, Madden TL, Ostell JM (2013). IgBLAST: an immunoglobulin variable domain sequence analysis tool. *Nucleic acids research* 41:W34-40. [doi](https://doi.org/10.1093/nar/gkt382)
 - Zhang H, Zhan X, Li B (2021). GIANA allows computationally-efficient TCR [clustering](../terms/clustering.md) and multi-disease repertoire classification by isometric transformation. *Nature communications* 12:4699. [doi](https://doi.org/10.1038/s41467-021-25006-7)

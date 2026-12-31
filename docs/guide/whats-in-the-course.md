@@ -4,12 +4,12 @@
 | What | Count |
 |---|---|
 | topics with finished lessons | 44 |
-| lessons | 106 |
-| Python lessons (Jupyter) | 71 |
+| lessons | 107 |
+| Python lessons (Jupyter) | 72 |
 | R lessons (R Markdown) | 35 |
-| numbered equations on the topic pages | 273 |
-| term pages | 243 |
-| papers in the list | 741 |
+| numbered equations on the topic pages | 276 |
+| term pages | 249 |
+| papers in the list | 742 |
 <!-- END crossref:facts -->
 
 | Path | What it is |

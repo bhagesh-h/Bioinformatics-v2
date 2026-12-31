@@ -255,10 +255,12 @@ something that is known, and names the paper behind each step.
 <details><summary><b>I</b></summary>
 
 - [Identification confidence](docs/terms/identification-confidence.md)
+- [Image metadata](docs/terms/image-metadata.md)
 - [Imputation](docs/terms/imputation.md)
 - [Indel](docs/terms/indel.md)
 - [Index hopping and barcodes](docs/terms/index-hopping-and-barcodes.md)
 - [Insertion sequence](docs/terms/insertion-sequence.md)
+- [Integrated intensity](docs/terms/integrated-intensity.md)
 - [Interpulse duration](docs/terms/interpulse-duration.md)
 - [Intraclass correlation](docs/terms/intraclass-correlation.md)
 - [Intrahost variant (iSNV)](docs/terms/intrahost-variant.md)
@@ -351,6 +353,7 @@ something that is known, and names the paper behind each step.
 - [Permutation test](docs/terms/permutation-test.md)
 - [Phosphorylation](docs/terms/phosphorylation.md)
 - [Phred quality](docs/terms/phred-quality.md)
+- [Pixel size and sampling](docs/terms/pixel-size-and-sampling.md)
 - [Plasmid](docs/terms/plasmid.md)
 - [pLDDT and PAE](docs/terms/plddt-and-pae.md)
 - [Poisson distribution](docs/terms/poisson-distribution.md)
@@ -398,6 +401,7 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>S</b></summary>
 
+- [Segmentation and intersection over union](docs/terms/segmentation-and-iou.md)
 - [Self-organising map](docs/terms/self-organising-map.md)
 - [Sequence profile](docs/terms/sequence-profile.md)
 - [Sequence type](docs/terms/sequence-type.md)
@@ -444,6 +448,8 @@ something that is known, and names the paper behind each step.
 </details>
 <details><summary><b>W</b></summary>
 
+- [Watershed and the distance transform](docs/terms/watershed-and-the-distance-transform.md)
+- [When the nucleus is not the cell](docs/terms/nucleus-is-not-the-cell.md)
 - [Workflow](docs/terms/workflow.md)
 
 </details>

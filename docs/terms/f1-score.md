@@ -9,5 +9,5 @@
 **Example.** Precision 0.9 and recall 0.1 give an F1 of 0.18. The plain average would be 0.5.
 
 <!-- BEGIN crossref:where -->
-**Where it appears.** [Topic 33: Cytometry](../topics/topic-33-cytometry.md), lesson `33b`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lesson `39c`; [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md), lesson `40b`; [Topic 41: PacBio HiFi sequencing](../topics/topic-41-pacbio-hifi-sequencing.md), lesson `41b`; [Topic 43: Microscopy and bioimage analysis](../topics/topic-43-microscopy-and-bioimage-analysis.md), lessons `43a`, `43b`.
+**Where it appears.** [Topic 33: Cytometry](../topics/topic-33-cytometry.md), lesson `33b`; [Topic 39: Viral genomics and viromes](../topics/topic-39-viral-genomics-and-viromes.md), lesson `39c`; [Topic 40: Nanopore sequencing](../topics/topic-40-nanopore-sequencing.md), lesson `40b`; [Topic 43: Microscopy and bioimage analysis](../topics/topic-43-microscopy-and-bioimage-analysis.md), lessons `43a`, `43b`, `43d`.
 <!-- END crossref:where -->

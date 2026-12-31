@@ -1,6 +1,6 @@
 # TODO: one learning resource for all bioinformatics methods
 
-State of 2026-12-26. **43 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
+State of 2026-12-26. **44 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 48.** The others are planned only. This file is generated: edit `papers/plan.txt` or `tools/make_todo.py`, then run `python3 tools/make_todo.py`.
 
 **Goal.** One course that takes each sequencing and bioinformatics method from the biology and the mathematics to a tested analysis on real open data. Every tool and every step rests on its original paper or a gold-standard protocol. Figures come from the papers. Style and layout follow [the statistics course](../learn/README.md), which stays the place for statistics; this course links to it.
 
@@ -33,14 +33,14 @@ State of 2026-12-26. **43 of 49 modules written: 01, 02, 03, 04, 05, 06, 07, 08,
 
 | Part | Done | Open |
 |---|---|---|
-| Papers found and checked (title, first author, year) | 739 | |
-| Papers stored as PDF | 624 (567 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
-| Papers whose figures may be reused | 383 | |
-| Figures chosen, licence and image checked | 319 | placing them |
-| Rules read in the paper itself | 63 | 19 marked "to check", and every number written later |
-| Data sets chosen | 101 | fetched one module at a time; a first part (1.8 GB) is already on disk |
-| Software images built | 16: assembly, crispr, cytometry, epigenome, hic, metagenome, nanopore, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
-| Modules written | 43 | 6 |
+| Papers found and checked (title, first author, year) | 745 | |
+| Papers stored as PDF | 629 (572 original or open copies, 57 made from PMC text, without figures) | 113 need your library access, [listed below](#papers-to-download-by-hand) |
+| Papers whose figures may be reused | 386 | |
+| Figures chosen, licence and image checked | 324 | placing them |
+| Rules read in the paper itself | 71 | 18 marked "to check", and every number written later |
+| Data sets chosen | 102 | fetched one module at a time; a first part (1.8 GB) is already on disk |
+| Software images built | 17: assembly, crispr, cytometry, epigenome, hic, imaging, metagenome, nanopore, pathogen, popgen, proteins, r, reads, scpy, variants, viral, workflow | the others, when their module is built; `reads` and `r` were tested by module 14 |
+| Modules written | 44 | 5 |
 
 ## Rules for every module
 
@@ -172,18 +172,18 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 |---|---|---|---|---|
 | [01 Reproducible workflows](#01-reproducible-workflows) | 11 | 10 | 0 of 1 on disk | workflow |
 | [02 Sequencing technologies](#02-sequencing-technologies) | 12 | 8 | 0 of 4 on disk | reads |
-| [03 Read quality control](#03-read-quality-control) | 8 | 7 | 1 of 3 on disk | reads |
+| [03 Read quality control](#03-read-quality-control) | 8 | 7 | 0 of 3 on disk | reads |
 | [04 Sequence alignment](#04-sequence-alignment) | 15 | 10 | 0 of 3 on disk | reads |
 | [05 Germline small variants](#05-germline-small-variants) | 17 | 15 | 1 of 2 on disk | variants |
 | [06 Somatic variants and cancer genomes](#06-somatic-variants-and-cancer-genomes) | 13 | 11 | 1 of 4 on disk | variants |
 | [07 Structural and copy-number variants](#07-structural-and-copy-number-variants) | 10 | 9 | 1 of 3 on disk | variants |
 | [08 Genome assembly](#08-genome-assembly) | 15 | 9 | 0 of 3 on disk | assembly |
-| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 2 of 3 on disk | assembly |
+| [09 Genome annotation](#09-genome-annotation) | 12 | 8 | 1 of 3 on disk | assembly |
 | [10 Phylogenetics](#10-phylogenetics) | 16 | 10 | 0 of 1 on disk | popgen |
 | [11 Population genetics](#11-population-genetics) | 13 | 7 | 0 of 1 on disk | popgen |
 | [12 Genome-wide association studies](#12-genome-wide-association-studies) | 16 | 13 | 0 of 3 on disk | popgen |
 | [13 After a GWAS](#13-after-a-gwas) | 17 | 16 | 0 of 4 on disk | r |
-| [14 Bulk RNA-seq](#14-bulk-rna-seq) | 22 | 20 | 1 of 2 on disk | r |
+| [14 Bulk RNA-seq](#14-bulk-rna-seq) | 22 | 20 | 0 of 2 on disk | r |
 | [15 Isoforms, splicing and long-read RNA](#15-isoforms-splicing-and-long-read-rna) | 18 | 16 | 0 of 1 on disk | r |
 | [16 Small RNA](#16-small-rna) | 11 | 11 | 0 of 5 on disk | proteins |
 | [17 Translation and RNA-binding proteins](#17-translation-and-rna-binding-proteins) | 9 | 8 | 1 of 6 on disk | r |
@@ -211,10 +211,10 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 | [39 Viral genomics and viromes](#39-viral-genomics-and-viromes) | 21 | 17 | 0 of 5 on disk | viral |
 | [40 Nanopore sequencing](#40-nanopore-sequencing) | 17 | 16 | 0 of 2 on disk | nanopore |
 | [41 PacBio HiFi sequencing](#41-pacbio-hifi-sequencing) | 7 | 7 | 0 of 3 on disk | assembly |
-| [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 1 of 1 on disk | reads |
-| [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 25 | 23 | 0 of 1 on disk | imaging (to build) |
+| [42 Multiplexing and demultiplexing](#42-multiplexing-and-demultiplexing) | 8 | 7 | 0 of 1 on disk | reads |
+| [43 Microscopy and bioimage analysis](#43-microscopy-and-bioimage-analysis) | 31 | 28 | 2 of 2 on disk | imaging |
 | [44 Image-based profiling (Cell Painting)](#44-image-based-profiling-cell-painting) | 7 | 7 | 0 of 1 on disk | profiling (to build) |
-| [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging (to build) |
+| [45 Multiplexed tissue imaging](#45-multiplexed-tissue-imaging) | 9 | 7 | 0 of 1 on disk | imaging |
 | [46 CRISPR editing outcomes](#46-crispr-editing-outcomes) | 14 | 14 | 0 of 1 on disk | editing (to build) |
 | [47 Integrative epigenomics](#47-integrative-epigenomics) | 9 | 9 | 2 of 4 on disk | chromatin (to build) |
 | [48 Affinity proteomics: Olink](#48-affinity-proteomics-olink) | 13 | 13 | 1 of 3 on disk | r |
@@ -381,7 +381,7 @@ In the lists: a link opens the stored PDF; **\*** means not stored, the link goe
 
 - `long_and_short_read_genomics/Ecoli-K12-Illumina_DRR171217`: E. coli K-12, Illumina MiSeq paired reads, complete run. Source: SRA DRR171217. *not fetched*
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **To do**
 
@@ -777,7 +777,7 @@ Stored with another module: [Wenger2019](../../sync_laptop/2026/ReadingList/Pers
 
 - `reference/Ecoli-K12-MG1655_GCF_000005845.2`: Reference genome, proteins and annotation of E. coli K-12 MG1655. Source: RefSeq GCF_000005845.2. *not fetched*
 - `reference/GRCh38_chr20-chr22`: Single chromosomes of GRCh38 for the region-sized human examples. Source: UCSC hg38. *on disk (48.6 MB)*
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **To do**
 
@@ -1133,7 +1133,7 @@ Stored with another module: [Price2006](https://doi.org/10.1038/ng1847)\*
 **Data**
 
 - `bulk_rnaseq/Himes2014_airway_GSE52778`: Gene counts, airway smooth muscle cells of four donors, with and without dexamethasone. Source: GEO GSE52778, Bioconductor airway. *not fetched*
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **To do**
 
@@ -3325,7 +3325,7 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 
 **Data**
 
-- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *on disk (315.7 MB)*
+- `bulk_rnaseq/Griffith_HBR-UHR-ERCC-chr22_genomedata`: Two reference RNAs with spike-ins of known amounts, three replicates each, reads of chr22. Source: genomedata.org rnaseq-tutorial. *not fetched*
 
 **Notes**
 
@@ -3357,61 +3357,77 @@ Stored with another module: [Poplin2018dv](../../sync_laptop/2026/ReadingList/Pe
 | [Carroll2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Carroll2025_Accurate-human-genome-analysis-with-element-avidity-sequencing.pdf) | [Accurate human genome analysis with element avidity sequencing](https://doi.org/10.1186/s12859-025-06191-4) | BMC bioinformatics, 2025 | benchmark | PDF, CC BY |
 | [Sinha2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/42_multiplexing_and_demultiplexing/Sinha2017_Index-switching-causes-spreading-of-signal-among-multiplexed-samples-i.pdf) | [Index switching causes “spreading-of-signal” among multiplexed samples in Illumina HiSeq 4000 DNA sequencing](https://doi.org/10.1101/125724) | bioRxiv, 2017 | original | PDF |
 
-Stored with another module: [Kim2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/14_bulk_rnaseq/Kim2019_Graph-based-genome-alignment-and-genotyping-with-HISAT2-and-HISAT-geno_from-PMC-XML.pdf), [Liao2014](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/14_bulk_rnaseq/Liao2014_featureCounts-an-efficient-general-purpose-program-for-assigning-seque.pdf), [Griffith2015rnaseq](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/14_bulk_rnaseq/Griffith2015rnaseq_Informatics-for-RNA-Sequencing-A-Web-Resource-for-Analysis-on-the-Clou.pdf)
-
 </details>
 
 ### 43 Microscopy and bioimage analysis
 
 **Question.** How does a picture of cells become a number you can count on?
 
-**Biology.** Light, objectives and resolution; fluorescence, channels, bleed-through, bleaching and background; pixel size and what it can resolve; a cell in an image is a decision, not a fact.
+**Biology.** A fluorescence image is a count of photons that a stain gave back, and a brightfield image is a count of the light a stain removed. What the microscope could resolve was fixed by the objective and the pixel before any software ran. A cell in an image is a decision about which pixels belong together, and the decision is made by a threshold, by a trained model or by a person. Nuclei are the usual handle on a cell because they are compact, separate and brightly stained, and that handle breaks as soon as the nucleus stops being in the middle of its cell, as it does in fat and in muscle.
 
-**Mathematics.** An image as a matrix; convolution, filtering and thresholding (Otsu); watershed; a U-net; intersection over union, and the F1 score of segmentation against a hand-drawn truth.
+**Mathematics.** An image as a matrix; Gaussian filtering, Otsu's threshold, the distance transform and watershed; a star-convex polygon and a flow field as two ways to predict an object; intersection over union and greedy matching; F1, precision and recall as functions of the matching threshold; integrated intensity as a sum over a mask, and why it tracks DNA content; the Abbe limit and the Nyquist condition; optical density as minus the logarithm of transmitted light; holes in a mask as the complement of a filled set.
 
 **Workflow and its sources**
 
 | Step | Papers |
 |---|---|
-| Classical tools | [Schneider2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schneider2012_NIH-Image-to-ImageJ-25-years-of-image-analysis_from-PMC-XML.pdf), [Schindelin2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schindelin2012_Fiji-an-open-source-platform-for-biological-image-analysis_from-PMC-XML.pdf), [Rueden2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rueden2017_ImageJ2-ImageJ-for-the-next-generation-of-scientific-image-data.pdf), [Carpenter2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Carpenter2006_CellProfiler-image-analysis-software-for-identifying-and-quantifying-c.pdf), [Stirling2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stirling2021_CellProfiler-4-improvements-in-speed-utility-and-usability.pdf) |
-| Machine learning by hand-drawn examples | [Berg2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Berg2019_ilastik-interactive-machine-learning-for-bio-image-analysis.pdf) |
-| Deep segmentation | [Schmidt2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schmidt2018_Cell-Detection-with-Star-Convex-Polygons.pdf), [Pachitariu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2022_Cellpose-2-0-how-to-train-your-own-model.pdf), [Stringer2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stringer2025_Cellpose3-one-click-image-restoration-for-improved-cellular-segmentati.pdf), [Greenwald2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Greenwald2022_Whole-cell-segmentation-of-tissue-images-with-human-level-performance.pdf), [Archit2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Archit2025_Segment-Anything-for-Microscopy.pdf) |
-| How well does it really work? | [Ma2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ma2024_The-multimodality-cell-segmentation-challenge-toward-universal-solutio_from-PMC-XML.pdf) |
-| Tissue slides | [Bankhead2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Bankhead2017_QuPath-Open-source-software-for-digital-pathology-image-analysis.pdf) |
-| Following cells over time | [Tinevez2017](https://doi.org/10.1016/j.ymeth.2016.09.016)\*, [Ershov2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ershov2022_TrackMate-7-integrating-state-of-the-art-segmentation-algorithms-into.pdf) |
-| Quality of the microscope itself | [Boehm2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Boehm2021_QUAREP-LiMi-a-community-endeavor-to-advance-quality-assessment-and-rep.pdf), [Nelson2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Nelson2021_QUAREP-LiMi-A-community-driven-initiative-to-establish-guidelines-for.pdf), [Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\* |
-| Formats, metadata and archives | [Moore2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2021_OME-NGFF-a-next-generation-file-format-for-expanding-bioimaging-data-a.pdf), [Moore2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2023_OME-Zarr-a-cloud-optimized-bioimaging-file-format-with-international-c.pdf), [Allan2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Allan2012_OMERO-flexible-model-driven-data-management-for-experimental-biology.pdf), [Sarkans2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkans2021_REMBI-Recommended-Metadata-for-Biological-Images-enabling-reuse-of-mic.pdf), [Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf), [Williams2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Williams2017_The-Image-Data-Resource-A-Bioimage-Data-Integration-and-Publication-Pl.pdf), [Hartley2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Hartley2022_The-BioImage-Archive-Building-a-Home-for-Life-Sciences-Microscopy-Data.pdf) |
+| From a picture to a count | [Carpenter2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Carpenter2006_CellProfiler-image-analysis-software-for-identifying-and-quantifying-c.pdf), [Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf), [Ljosa2012](https://doi.org/10.1038/nmeth.2083)\*, [Stirling2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stirling2021_CellProfiler-4-improvements-in-speed-utility-and-usability.pdf) |
+| Trained segmentation, and what it buys | [Schmidt2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schmidt2018_Cell-Detection-with-Star-Convex-Polygons.pdf), [Stringer2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/22_spatial_transcriptomics/Stringer2021_Cellpose-a-generalist-algorithm-for-cellular-segmentation.pdf), [Pachitariu2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2022_Cellpose-2-0-how-to-train-your-own-model.pdf), [Stringer2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stringer2025_Cellpose3-one-click-image-restoration-for-improved-cellular-segmentati.pdf), [Pachitariu2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2026_Cellpose4-improved-generalization-for-biological-segmentation.pdf), [Archit2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Archit2025_Segment-Anything-for-Microscopy.pdf), [Greenwald2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Greenwald2022_Whole-cell-segmentation-of-tissue-images-with-human-level-performance.pdf), [Berg2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Berg2019_ilastik-interactive-machine-learning-for-bio-image-analysis.pdf), [Ma2024](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ma2024_The-multimodality-cell-segmentation-challenge-toward-universal-solutio_from-PMC-XML.pdf) |
+| The number you report, and what else is in it | [Nelson2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Nelson2021_QUAREP-LiMi-A-community-driven-initiative-to-establish-guidelines-for.pdf), [Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf), [Sarkans2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkans2021_REMBI-Recommended-Metadata-for-Biological-Images-enabling-reuse-of-mic.pdf), [Moore2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2023_OME-Zarr-a-cloud-optimized-bioimaging-file-format-with-international-c.pdf), [Boehm2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Boehm2021_QUAREP-LiMi-a-community-endeavor-to-advance-quality-assessment-and-rep.pdf), [Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\* |
+| When the nucleus is not in the middle | [Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf), [Sarkis2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkis2023_MarrowQuant-2-0-A-Digital-Pathology-Workflow-Assisting-Bone-Marrow-Eva.pdf), [Waisman2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Waisman2021_Automatic-and-unbiased-segmentation-and-quantification-of-myofibers-in.pdf), [Bankhead2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Bankhead2017_QuPath-Open-source-software-for-digital-pathology-image-analysis.pdf) |
+| Classical tools and time lapse | [Schneider2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schneider2012_NIH-Image-to-ImageJ-25-years-of-image-analysis_from-PMC-XML.pdf), [Schindelin2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schindelin2012_Fiji-an-open-source-platform-for-biological-image-analysis_from-PMC-XML.pdf), [Rueden2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rueden2017_ImageJ2-ImageJ-for-the-next-generation-of-scientific-image-data.pdf), [Tinevez2017](https://doi.org/10.1016/j.ymeth.2016.09.016)\*, [Ershov2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Ershov2022_TrackMate-7-integrating-state-of-the-art-segmentation-algorithms-into.pdf) |
+| Formats, metadata and archives | [Moore2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Moore2021_OME-NGFF-a-next-generation-file-format-for-expanding-bioimaging-data-a.pdf), [Allan2012](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Allan2012_OMERO-flexible-model-driven-data-management-for-experimental-biology.pdf), [Williams2017](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Williams2017_The-Image-Data-Resource-A-Bioimage-Data-Integration-and-Publication-Pl.pdf), [Hartley2022](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Hartley2022_The-BioImage-Archive-Building-a-Home-for-Life-Sciences-Microscopy-Data.pdf) |
 
 **Rules to teach**
 
-- Report objective, pixel size, channels, exposure and every processing step: most papers do not ([Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\*, to check)
+- A threshold and a watershed, with no training at all, reach F1 0.893 against hand-drawn nuclei, inside the 0.790 to 0.898 range the benchmark paper reports for five deep learning strategies ([Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf), checked)
+- Training buys fewer merges, not a different kind of answer: hand-built, StarDist and Cellpose-SAM score 0.893, 0.951 and 0.960, and the merges fall from 156 to 66 to 46 while the time per field rises from 0.03 to 0.21 to 10.9 seconds ([Pachitariu2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2026_Cellpose4-improved-generalization-for-biological-segmentation.pdf), checked)
+- A trained model degrades far more slowly than a threshold: at three parts in a thousand of the light, the hand-built pipeline falls from 0.893 to 0.603 and StarDist from 0.951 to 0.882 ([Stringer2025](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Stringer2025_Cellpose3-one-click-image-restoration-for-improved-cellular-segmentati.pdf), checked)
+- The pixel size is in the file, in a place most software never looks: the vendor tag says 0.645 micrometres, the paper says 0.656, and the standard resolution field says 72 dots per inch, which would be 353 micrometres per pixel ([Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf), checked)
+- Which background you subtract is part of the measurement: subtracting none inflates the median integrated intensity by 41 per cent, and the three sensible estimates differ from each other by four ([Carpenter2006](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Carpenter2006_CellProfiler-image-analysis-software-for-identifying-and-quantifying-c.pdf), checked)
+- Per field counts from three very different segmentations correlate above 0.997, so a screen that ranks wells survives an imperfect segmentation, while a statement about individual cells does not ([Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf), checked)
+- When the nucleus is not in the middle of the cell, nucleus detection does not approximately work, it scores exactly zero: 1,095 nuclei found in bone marrow fat match none of the 592 adipocytes, and growing them by 10, 20 or 40 micrometres changes nothing ([Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf), checked)
+- Defining the object correctly matters more than the model: Cellpose on the inverted image scores 0.338, and keeping only the objects whose inside is empty raises the same objects to 0.828 ([Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf), checked)
 
 **Figures to reuse**
 
 - Carpenter2006, Figure 1 (CC BY): CellProfiler overview and features. (a) Main CellProfiler interface, with an analysis pipeline displayed. (b) ...
 - Stirling2021, Figure 2 (CC BY): Approaches for combining object sets within the CombineObjects module. Results represent the output from ...
+- Caicedo2019, Figure 1 (CC BY-NC): Strategy of the evaluated deep learning approaches. Our main goal is to follow the popular strategy of ...
+- Caicedo2019, Figure 2 (CC BY-NC): Segmentation performance of five strategies compared against ground‐truth expert segmentations. (a) Average F ...
 - Pachitariu2022, Figure 1 (CC BY): Diverse annotation styles across ground-truth datasets.These are examples of images that the human annotators ...
-- Stringer2025, Figure 2 (CC BY): Denoising cells.a, Ground-truth images from the Cellpose test set (top), with Poisson noise added (middle) ...
+- Stringer2025, Figure 3 (CC BY): Denoising nuclei.a, Example ground-truth image crops from the nuclei test set (top), with Poisson noise added ...
 - Archit2025, Figure 1 (CC BY): Overview of μSAM.a, We provide a napari plugin for segmenting multidimensional microscopy data. This tool ...
 - Bankhead2017, Figure 1 (CC BY): Illustration of QuPath’s use and functionality. (a) A typical workflow for TMA analysis (here, p53) ...
-- Moore2023, Figure 1 (CC BY): A common format enables a diverse set of use cases via a consistent API. A wide range of modalities can be ...
-- Rigano2021, Figure 1 (CC BY): Micro-Meta App data processing workflows.Flowchart depicting the three sections of Micro-Meta App (1). a, The ...
+- Nelson2021, Figure 1 (CC BY): Acquiring imaging data that is both quantifiable and reproducible involves a myriad of factors, few of which ...
+- Moore2023, Figure 2 (CC BY): By making use of an annotated hierarchy of arrays, OME-Zarr can represent complex relationships between ...
+- Tratwal2020, Figure 2 (CC BY): Extramedullary adipocyte fragmentation by AdipoQuant. (A) unprocessed image, (B) adipocyte ghost membrane ...
+- Tratwal2020, Figure 3 (CC BY): Flow diagram of MarrowQuant logic. (A) A slidescan is acquired of an H&E stained bone section and loaded into ...
+- Waisman2021, Figure 2 (CC BY): Myofiber segmentation using Cellpose. (a) Schematic of the experimental design. (b) Cross section of a ...
 
 **Data**
 
-- `imaging/BBBC039_nuclei-U2OS_broad`: 200 fields of stained nuclei with hand-drawn masks: the truth for segmentation. Source: Broad Bioimage Benchmark Collection BBBC039. *not fetched*
+- `imaging/BBBC039_nuclei-U2OS_broad`: 200 fields of stained nuclei with hand-drawn masks: the truth for segmentation. Source: Broad Bioimage Benchmark Collection BBBC039. *on disk (80.7 MB)*
+- `imaging/adipocytes_bone-marrow_HE_marrowquant`: 292 patches of human bone marrow stained with haematoxylin and eosin, with every adipocyte outlined by hand. Source: Zenodo 7003909, the training data of MarrowQuant 2.0. *on disk (182.2 MB)*
+
+**Notes**
+
+- The module uses BBBC039, 200 fields of Hoechst stained U2OS nuclei with hand-drawn masks, for lessons a to c, and the MarrowQuant 2.0 training patches of haematoxylin and eosin stained mouse bone marrow for lesson d.
+- The BBBC039 masks are graph coloured, not labelled: each file holds only a handful of distinct values and touching nuclei are given different colours. Separating each colour and then taking connected components recovers 5,720 nuclei in the 50 test fields, which is the number the benchmark paper reports.
+- Figure Rigano2021:1 was fetched and is not used. Lesson 43c reads the acquisition settings out of the files themselves instead.
+- The MarrowQuant test folder holds 29 files but only 15 different images. Several patches are repeated under new names, and the lesson removes them before scoring.
+- The pixel size of the MarrowQuant patches, 1.819 micrometres, is read from the ImageJ resolution tag. It is confirmed independently by the adipocyte sizes, 89.7 per cent of which fall in the 120 to 5,000 square micrometre window the paper recommends for bone marrow.
 
 **To do**
 
-- [ ] Fetch by hand: Tinevez2017, Montero2021
-- [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `imaging`, module Dockerfile on top
-- [ ] Analysis: BBBC039 nuclei with hand-drawn masks: Otsu plus watershed against Cellpose and StarDist, scored by intersection over union and by F1; then count how the cell count changes with the threshold.
-- [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
-- [ ] Check the rules marked "to check"
-- [ ] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
+- [ ] Fetch by hand: Tinevez2017, Montero2021, Ljosa2012
+- [x] Cell that downloads the data and checks the checksums
+- [x] Test the image `imaging`, module Dockerfile on top
+- [x] Analysis: Four lessons. (a) from a picture to a count: 200 fields holding 23,615 hand-drawn nuclei with 29.3 per cent of them touching another, a median nucleus of 626 pixels or 18.5 micrometres, Otsu at 352 giving 28.1 per cent foreground against 31.0 drawn, 145 regions becoming 132 after a 40 pixel cut and 175 after watershed against 191 drawn, pooled F1 0.893 with precision 0.946 and recall 0.847, 4,842 matched against 277 extra and 878 missed, F1 falling from 0.886 to 0.252 as the required overlap rises from 0.5 to 0.95 for an average of 0.742 against the paper's 0.790 to 0.898, a best field of 1.000 and a worst of 0.230 whose nuclei have a median area of 131 pixels against 628 over the test set, and sweeps showing the threshold is the dangerous parameter at 0.900 to 0.120 while min_distance, min_area and sigma each move F1 by less than 0.02. (b) teaching a computer what a nucleus looks like: StarDist with 1.43 million weights and Cellpose-SAM with 304.6 million on the same 50 fields, 5,129 against 5,289 against 5,491 objects, F1 0.893, 0.951 and 0.960, averaged over the overlap curve 0.742, 0.824 and 0.865, mean intersection over union 0.893, 0.910 and 0.926, 0.034, 0.205 and 10.9 seconds a field, missed 541, 392 and 260, invented 14, 12 and 57, merged 156, 66 and 46, split 113, 18 and 22, the hardest field scoring 0.230, 0.580 and 0.720, Cellpose unchanged within 0.03 over diameters of 20 to 45 and StarDist within 0.02 over probabilities of 0.30 to 0.70, and a light sweep down to three parts in a thousand taking the hand-built pipeline from 0.893 to 0.603 and StarDist from 0.951 to 0.882. (c) the number you report: the pixel size read out of the vendor tag at 0.645 micrometres against 0.656 in the paper and 72 dots per inch in the standard field, an objective of 20x NA 0.45 resolving 512 nanometres and needing 256 nanometre pixels against the 645 it had, 5,256 nuclei from 48 fields giving a DNA content histogram with a G1 peak and a second peak one log2 unit above it holding 20.2 per cent of the nuclei, the same measurement from three segmentations differing by 4 per cent in median area and 7 per cent in the G2 window, five background estimates differing by 41 per cent between subtracting none and subtracting any, per field counts correlating above 0.997 between methods and three of four unusual fields agreed on by all three, and the field written back as OME-TIFF and OME-Zarr with the pixel size, the axes and the processing steps travelling with the pixels. (d) when the nucleus is not in the middle: 15 different patches out of 29 files, 592 hand-drawn adipocytes with a median of 1,989 square micrometres or 50 micrometres across and 89.7 per cent inside the paper's size window, a model trained on this very stain finding 1,095 nuclei and scoring F1 0.000 against the adipocytes, none of the 472 nuclei in the patches with fat lying in the inner half of an adipocyte and 94.9 per cent lying beyond its rim at a median of 1.44 radii from its centre, only 5 of 592 adipocytes carrying a nucleus within 5 micrometres, growing the nuclei by 10, 20 or 40 micrometres still scoring 0.000, segmenting the hole in the tissue instead reaching 0.485, Cellpose on the inverted image finding 2,103 objects for 0.338, and keeping only objects whose inside is empty leaving 486 of them for 0.828 with 446 of the 592 matched and 40 extra.
+- [x] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
+- [x] Figures described, with source and licence; HTML page rendered and looked at; claims checked; clean run from the start
 
-<details><summary>All 25 papers of module 43</summary>
+<details><summary>All 31 papers of module 43</summary>
 
 | Paper | Title | Journal, year | Role | Stored |
 |---|---|---|---|---|
@@ -3440,6 +3456,12 @@ Stored with another module: [Kim2019](../../sync_laptop/2026/ReadingList/Persona
 | [Rigano2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Rigano2021_Micro-Meta-App-an-interactive-tool-for-collecting-microscopy-metadata.pdf) | [Micro-Meta App: an interactive tool for collecting microscopy metadata based on community specifications](https://doi.org/10.1038/s41592-021-01315-z) | Nature methods, 2021 | original | PDF, CC BY |
 | [Montero2021](https://doi.org/10.1038/s41592-021-01156-w)\* | [Best practices and tools for reporting reproducible fluorescence microscopy methods](https://doi.org/10.1038/s41592-021-01156-w) | Nature methods, 2021 | guideline | no |
 | [Schmidt2018](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Schmidt2018_Cell-Detection-with-Star-Convex-Polygons.pdf) | [Cell Detection with Star-Convex Polygons](https://doi.org/10.1007/978-3-030-00934-2_30) | Lecture Notes in Computer Science Medical Image Computing and Computer Assisted Intervention – MICCAI 2018, 2018 | original | PDF |
+| [Caicedo2019](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Caicedo2019_Evaluation-of-Deep-Learning-Strategies-for-Nucleus-Segmentation-in-Flu.pdf) | [Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images](https://doi.org/10.1002/cyto.a.23863) | Cytometry. Part A : the journal of the International Society for Analytical Cytology, 2019 | benchmark | PDF, CC BY-NC |
+| [Ljosa2012](https://doi.org/10.1038/nmeth.2083)\* | [Annotated high-throughput microscopy image sets for validation](https://doi.org/10.1038/nmeth.2083) | Nature methods, 2012 | resource | article XML only |
+| [Sarkis2023](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Sarkis2023_MarrowQuant-2-0-A-Digital-Pathology-Workflow-Assisting-Bone-Marrow-Eva.pdf) | [MarrowQuant 2.0: A Digital Pathology Workflow Assisting Bone Marrow Evaluation in Experimental and Clinical Hematology](https://doi.org/10.1016/j.modpat.2022.100088) | Modern pathology : an official journal of the United States and Canadian Academy of Pathology, Inc, 2023 | original | PDF |
+| [Tratwal2020](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Tratwal2020_MarrowQuant-Across-Aging-and-Aplasia-A-Digital-Pathology-Workflow-for.pdf) | [MarrowQuant Across Aging and Aplasia: A Digital Pathology Workflow for Quantification of Bone Marrow Compartments in Histological Sections](https://doi.org/10.3389/fendo.2020.00480) | Frontiers in endocrinology, 2020 | original | PDF, CC BY |
+| [Waisman2021](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Waisman2021_Automatic-and-unbiased-segmentation-and-quantification-of-myofibers-in.pdf) | [Automatic and unbiased segmentation and quantification of myofibers in skeletal muscle](https://doi.org/10.1038/s41598-021-91191-6) | Scientific reports, 2021 | original | PDF, CC BY |
+| [Pachitariu2026](../../sync_laptop/2026/ReadingList/Personal/GoldStandard/43_microscopy_and_bioimage_analysis/Pachitariu2026_Cellpose4-improved-generalization-for-biological-segmentation.pdf) | [Cellpose4: improved generalization for biological segmentation](https://doi.org/10.1038/s41592-026-03283-8) | Nature methods, 2026 | original | PDF |
 
 </details>
 
@@ -3538,7 +3560,7 @@ Stored with another module: [Kim2019](../../sync_laptop/2026/ReadingList/Persona
 
 - [ ] Fetch by hand: Giesen2014, Bussi2024
 - [ ] Cell that downloads the data and checks the checksums
-- [ ] Build and test the image `imaging`, module Dockerfile on top
+- [ ] Test the image `imaging`, module Dockerfile on top
 - [ ] Analysis: Still to be fixed with the data set: segment, measure per cell, cluster into cell types, then test which types sit next to each other against a permutation null.
 - [ ] Lesson: biology with a figure, mathematics, workflow, results, pitfalls, checklist, exercises
 - [ ] Check the rules marked "to check"

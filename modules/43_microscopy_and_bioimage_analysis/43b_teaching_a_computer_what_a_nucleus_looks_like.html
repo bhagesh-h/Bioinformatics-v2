@@ -240,7 +240,7 @@ docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </
 <p><strong>Figure 2. Three classes, not two.</strong> Panel (a) is training. A training image goes into the network. The manual annotation of the same field, shown as coloured object instances, is turned into a boundary map. Red is background, green is the interior of a nucleus, and blue is the thin boundary between touching nuclei. The network is trained to predict that map. Panel (b) is prediction. A test image goes through the same network, which returns the three class map, and the green interiors are then turned back into labelled objects.</p>
 <p><strong>What to take from it:</strong> the network is not asked to count or to split. It is asked to paint a thin blue line where two nuclei meet, and the splitting falls out of that line. This is the strategy Caicedo and colleagues measured on the very fields we are using, and the models in this lesson are two later answers to the same problem.</p>
 <p><em>Source: Figure 1 of Caicedo et al. (2019), Cytometry Part A 95:952, <a href="https://doi.org/10.1002/cyto.a.23863">10.1002/cyto.a.23863</a>, CC BY-NC.</em></p>
-<p><strong>The two models we use.</strong> StarDist predicts, for every pixel, how far it is to the edge of its nucleus along a fixed set of directions, which builds a polygon directly and never needs a boundary class. Cellpose predicts a flow that points at the centre of the cell a pixel belongs to, and pixels that flow to the same centre become one cell. Its fourth version replaces the network underneath with the image encoder of a general purpose segmentation model trained on everyday photographs, and fine tunes it on microscopy.</p>
+<p><strong>The two models we use.</strong> StarDist predicts, for every pixel, how far it is to the edge of its nucleus along a fixed set of directions, which builds a polygon directly and never needs a boundary class. Cellpose predicts a flow that points at the centre of the cell a pixel belongs to, and pixels that flow to the same centre become one cell. Its fourth version, the one used here, replaces the network underneath with the image encoder of a general purpose segmentation model trained on everyday photographs, and fine tunes it on microscopy.</p>
 </div>
 </div>
 </div>
@@ -258,7 +258,7 @@ docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </
 <tr>
 <td>1 the models</td>
 <td>loading two published networks, and what they weigh</td>
-<td>Schmidt <em>et al.</em> 2018, Pachitariu and Stringer 2022</td>
+<td>Schmidt <em>et al.</em> 2018, Pachitariu <em>et al.</em> 2026</td>
 </tr>
 <tr>
 <td>2 one field</td>
@@ -288,7 +288,7 @@ docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </
 <tr>
 <td>7 what you still choose</td>
 <td>the diameter, and the probability threshold</td>
-<td>Stringer <em>et al.</em> 2025</td>
+<td>Pachitariu <em>et al.</em> 2026</td>
 </tr>
 <tr>
 <td>8 noise</td>
@@ -1254,6 +1254,10 @@ In step 8 the hand-built pipeline falls first. Name the step that fails and pred
 <tr>
 <td>Stringer and Pachitariu 2025, Nat Methods 22:592, <a href="https://doi.org/10.1038/s41592-025-02595-5">10.1038/s41592-025-02595-5</a></td>
 <td>Cellpose 3, denoising, and Figure 3</td>
+</tr>
+<tr>
+<td>Pachitariu <em>et al.</em> 2026, Nat Methods, <a href="https://doi.org/10.1038/s41592-026-03283-8">10.1038/s41592-026-03283-8</a></td>
+<td>Cellpose 4, the weights actually loaded here</td>
 </tr>
 <tr>
 <td>Caicedo <em>et al.</em> 2019, Cytometry A 95:952, <a href="https://doi.org/10.1002/cyto.a.23863">10.1002/cyto.a.23863</a></td>
